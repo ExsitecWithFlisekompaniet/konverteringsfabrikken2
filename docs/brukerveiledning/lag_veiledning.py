@@ -212,11 +212,12 @@ s += tabell(['Nr', 'Del', 'Funksjon'], [
     ['5', 'Databasetriggere', 'Om triggerne i Visma Business-databasen skal kjøres under import. Standard er av.'],
     ['6', 'Brukerveiledning (PDF)', 'Åpner dette dokumentet.'],
     ['7', 'Push til GitHub', 'Arkiverer en testet versjon av programmet i GitHub-repoet. Se kapittel 12.'],
-    ['8', 'Stegknapper', 'Én knapp per del, gruppert og i rekkefølge. Hold musen over en knapp for å se beskrivelse og måltabell.'],
-    ['9', 'Forhåndsvis', 'Viser de første 200 radene slik de blir i Visma Business. Ingenting skrives.'],
-    ['10', 'Status', 'Resultatet av siste kjøring: antall skrevet og feil. Blått betyr prøvekjøring, grønt betyr lagret, oransje betyr feil og rødt betyr at steget feilet.'],
-    ['11', 'Kjør alle, Avstem og Stopp', 'Kjører alle aktive steg i rekkefølge, sammenligner M3 med Visma Business, eller stopper pågående kjøring.'],
-    ['12', 'Logg', 'Alt som skjer, med klokkeslett. Det samme skrives til en fil i mappen logg.'],
+    ['8', 'Dagens sitat', 'Et nytt sitat fra en kjent person hver gang programmet startes. Sitatene ligger i konfig\\sitater.txt, og du kan legge til egne.'],
+    ['9', 'Stegknapper', 'Én knapp per del, gruppert og i rekkefølge. Avkrysningsboksen foran slår steget av og på: bare avkryssede steg kjøres med Kjør alle aktive steg. Hold musen over en knapp for å se beskrivelse og måltabell.'],
+    ['10', 'Forhåndsvis', 'Viser de første 200 radene slik de blir i Visma Business. Ingenting skrives.'],
+    ['11', 'Status', 'Resultatet av siste kjøring: antall skrevet og feil. Blått betyr prøvekjøring, grønt betyr lagret, oransje betyr feil og rødt betyr at steget feilet.'],
+    ['12', 'Kjør alle, Avstem og Stopp', 'Kjører alle aktive steg i rekkefølge, sammenligner M3 med Visma Business, eller stopper pågående kjøring.'],
+    ['13', 'Aktivitetsvinduet', 'Alt som skjer, med klokkeslett. Det samme skrives til en fil i mappen logg. Kopier feil og mangler herfra og lim dem inn til Claude når noe skal rettes.'],
 ], [6, 22, 72])
 
 s += H1('5  Innstillinger')
@@ -254,6 +255,8 @@ s += [liste([
     '<b>Regenerer saldoer i Visma Business.</b> Se kapittel 9.',
     '<b>Kontroller i Visma Business.</b> Kontroller saldobalanse per år, åpne poster, ordre og lager, og få kunden til å godkjenne.',
 ], True)]
+s += [H2('Velge hvilke steg som kjøres')]
+s += [P('Foran hver stegknapp er det en avkrysningsboks. Fjern krysset for steg som ikke skal være med for denne kunden, for eksempel innkjøpsordre. Steget blir grått og hoppes over i <b>Kjør alle aktive steg</b>. Valget lagres i mapping-filen for steget og huskes til neste gang.')]
 s += [boks('Rekkefølgen betyr noe', 'Kunder og leverandører må kjøres skarpt før ordre og reskontro. Lagre må kjøres skarpt før lagerbeholdning og ordrelinjer. Grunnen er at senere steg bruker nummerkartene som lages i de første stegene.')]
 
 s += H1('7  Prøvekjøring og skarp kjøring')
@@ -327,7 +330,7 @@ s += tabell(['Felt', 'Betydning'], [
     ['MaalTabell, Nokkel', 'Tabellen i Visma Business, og kolonnene som identifiserer en rad'],
     ['Modus', 'hoppOverEksisterende (standard) eller insert'],
     ['KunHvisTom', 'true = steget kjøres bare mot en tom tabell'],
-    ['Aktiv', 'false = knappen vises grå og hoppes over i Kjør alle'],
+    ['Aktiv', 'false = knappen vises grå og hoppes over i Kjør alle. Settes enklest med avkrysningsboksen foran steget i vinduet.'],
     ['Kolonner', 'Maal (VB-kolonne), og enten Kilde (M3-kolonne), Konstant eller Sekvens ("max" = fortsett fra høyeste). Transform er valgfri.'],
 ], [24, 76])
 s += [CondPageBreak(70 * mm), H2('Transformasjoner')]

@@ -135,6 +135,41 @@ public static class Test
         Er(GitArkiv.ErForbudt("src/GitHub.cs"), false, "kildekode sendes");
         Er(GitArkiv.Siter("v1.0: Rettet \"avstemming\" i C:\\Mappe\\"), "\"v1.0: Rettet \\\"avstemming\\\" i C:\\Mappe\\\\\"", "argument med mellomrom og anførselstegn");
 
+        // Slå steg av og på: bare "Aktiv" endres i mapping-filen
+        string tmpMap = Path.Combine(Path.GetTempPath(), "kf_map_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(tmpMap);
+        try
+        {
+            string kilde = Path.Combine(rot, "mapping", steg[0].Fil);
+            string kopi = Path.Combine(tmpMap, steg[0].Fil);
+            File.Copy(kilde, kopi);
+            MappingLaster.SettAktiv(kopi, false);
+            var f2 = new List<string>();
+            var lest = MappingLaster.LesSteg(tmpMap, f2);
+            Er(lest.Count == 1 && !lest[0].ErAktiv && f2.Count == 0, true, "steg deaktivert i fil");
+            MappingLaster.SettAktiv(kopi, true);
+            Er(File.ReadAllText(kopi), File.ReadAllText(kilde), "aktivert igjen gir identisk fil");
+            File.WriteAllText(kopi, "{\n  \"Id\": \"x\",\n  \"Knapp\": \"X\"\n}");
+            MappingLaster.SettAktiv(kopi, false);
+            Er(MappingLaster.LesSteg(tmpMap, f2)[0].ErAktiv, false, "Aktiv legges til når den mangler");
+        }
+        finally { Directory.Delete(tmpMap, true); }
+
+        // Dagens sitat: lest fra konfig\sitater.txt, aldri det samme to ganger på rad
+        var sitater = Sitater.Les(Path.Combine(rot, "konfig", "sitater.txt"));
+        Er(sitater.Count >= 20 && sitater.All(x => x.Tekst.Length > 0 && x.Hvem.Length > 0), true, "sitater lest");
+        string husk = Path.Combine(Path.GetTempPath(), "kf_sitat_" + Guid.NewGuid().ToString("N") + ".txt");
+        try
+        {
+            var tilf = new Random(1);
+            bool likt = false;
+            string forrige = null;
+            for (int n = 0; n < 50; n++) { var v = Sitater.Velg(sitater, husk, tilf); if (v.Tekst == forrige) likt = true; forrige = v.Tekst; }
+            Er(likt, false, "nytt sitat hver gang");
+            Er(Sitater.Velg(new List<Sitater.Sitat>(), husk, tilf) == null, true, "ingen sitater gir tomt felt");
+        }
+        finally { File.Delete(husk); }
+
         // Gjenoppretting: tilkobling til master og lokal/ekstern SQL-instans
         var mt = new System.Data.SqlClient.SqlConnectionStringBuilder(new Innstillinger { SqlInstans = "localhost", VbDatabase = "F0001", SqlLogin = "sa", SqlPassord = "x" }.MasterTilkobling());
         Er(mt.InitialCatalog + "|" + mt.DataSource, "master|localhost", "gjenoppretting kobler til master");

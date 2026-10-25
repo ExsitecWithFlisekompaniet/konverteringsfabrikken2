@@ -242,6 +242,26 @@ namespace Konverteringsfabrikken
             return liste.OrderBy(s => s.Rekkefolge).ThenBy(s => s.Fil).ToList();
         }
 
+        /// <summary>Slår et steg av eller på ved å endre "Aktiv" i mapping-filen. Resten av filen beholdes som den er.</summary>
+        public static void SettAktiv(string fil, bool aktiv)
+        {
+            byte[] raa = File.ReadAllBytes(fil);
+            bool bom = raa.Length >= 3 && raa[0] == 0xEF && raa[1] == 0xBB && raa[2] == 0xBF;
+            string tekst = new UTF8Encoding(false).GetString(raa, bom ? 3 : 0, raa.Length - (bom ? 3 : 0));
+            string verdi = aktiv ? "true" : "false";
+            var rx = new System.Text.RegularExpressions.Regex("\"Aktiv\"\\s*:\\s*(true|false|null)");
+            string ny;
+            if (rx.IsMatch(tekst)) ny = rx.Replace(tekst, "\"Aktiv\": " + verdi, 1);
+            else
+            {
+                int i = tekst.IndexOf('{');
+                if (i < 0) throw new InvalidOperationException(Path.GetFileName(fil) + " er ikke en gyldig mapping-fil.");
+                string linjeskift = tekst.Contains("\r\n") ? "\r\n" : "\n";
+                ny = tekst.Substring(0, i + 1) + linjeskift + "  \"Aktiv\": " + verdi + "," + tekst.Substring(i + 1);
+            }
+            File.WriteAllText(fil, ny, new UTF8Encoding(bom));
+        }
+
         public static AvstemmingFil LesAvstemming(string mappe, List<string> feil)
         {
             var resultat = new AvstemmingFil();

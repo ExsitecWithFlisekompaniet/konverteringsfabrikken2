@@ -92,6 +92,7 @@ Knappen **Gjenopprett VB-databasen** åpner et filvindu i backupmappen. Velg en 
 ```
 
 - **`KildeSql`**: vanlig SQL mot M3. `{M3}` erstattes med skjemaet. `@CONO`, `@DIVI` og `@FROMYEAR` fylles inn fra innstillingene. Bruk `Sortering` i stedet for `ORDER BY`.
+- **`Aktiv`**: `true` eller `false`. Settes også med avkrysningsboksen foran steget i vinduet. Deaktiverte steg vises grå og hoppes over i **Kjør alle aktive steg**.
 - **`Modus`**: `hoppOverEksisterende` hopper over rader der `Nokkel` finnes i Visma Business. `insert` skriver alt.
 - **Påkrevde kolonner** i Visma Business som ikke er mappet, og som mangler standardverdi, får 0 eller tom tekst. Valideringen lister hvilke kolonner det gjelder.
 - **Tekst** som er lengre enn kolonnen, kuttes med en advarsel i loggen. Tall med desimaler til en heltallskolonne gir feil på raden.

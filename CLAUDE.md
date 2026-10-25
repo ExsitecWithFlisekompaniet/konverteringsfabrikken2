@@ -37,6 +37,7 @@ Programmet er et Windows-program (WinForms) som migrerer én firmaklient fra M3 
 | `HovedVindu.cs` | Hele grensesnittet, bygget i kode uten designer. `Tabellvindu` viser forhåndsvisning og avstemming. |
 | `GitHub.cs` | `GitArkiv`: finner git.exe, kjører git uten vindu, commit, versjonsmerke og push (knappen **Push til GitHub**). Stopper hvis logg, innstillinger, nummerkart eller exe er med. `PushDialog` ligger i `HovedVindu.cs`. |
 | `Versjon.cs` | Programmets versjonsnummer (`Versjon.Nummer`). Brukes i vinduet, exe-filens egenskaper, versjonsmerket på GitHub og brukerveiledningen. |
+| `Sitater.cs` | Dagens sitat: leser `konfig\sitater.txt` (`sitat|hvem`), velger tilfeldig og aldri samme to ganger på rad (forrige huskes i `logg\sist_sitat.txt`). Sitatene hentes ikke fra BrainyQuote på nett: migreringsserveren har ofte ikke internett, og BrainyQuote har ikke noe åpent API for automatisk henting. Listen er håndplukket med godt dokumenterte sitater; legg til flere i filen. |
 | `Logg.cs` | Loggfil og hendelse til vinduet, og `FeilFil` som skriver CSV med rader som feilet |
 
 ### Viktige oppførsler i motoren
@@ -126,6 +127,17 @@ Hele datagrunnlaget ligger i `docs\vb_schema.json`, med SQL-navn per felt, regle
   - 1.1 (25.10.2026): «Infor» fjernet fra vindustittel, undertittel, snarvei, README og begge veiledningene. Backup: mappen opprettes av SQL Server (`xp_create_subdir`), tom `BackupMappe` gir SQL Servers standardmappe, og bedre feilmelding ved «Operating system error». Tre understreker mellom dato og klokkeslett i backupfilnavnet.
   - 1.2 (25.10.2026): «KF» fjernet fra backupfilnavnet (`F0001_20261025___095756.bak`).
   - 1.3 (25.10.2026): Ny knapp **Gjenopprett VB-databasen**: velg .bak i backupmappen, bekreft med databasenavnet, valgfri backup først, kobler fra alle tilkoblinger og overskriver databasen.
+  - 1.4 (25.10.2026): Avkrysningsboks foran hvert steg slår steget av og på. Lagres som "Aktiv" i mapping-filen (`MappingLaster.SettAktiv`, endrer bare den verdien).
+  - 1.5 (25.10.2026): Teksten «Aktivitetsvindu. Kopier inn feil og mangler herfra og til Claude.» over loggvinduet.
+  - 1.6 (25.10.2026): Teksten over loggvinduet endret til «Aktivitetsvinduet. …».
+  - 1.7 (25.10.2026): Teksten over loggvinduet: «Aktivitetsvinduet. Kopier inn feil og mangler herfra og inn til Claude for videre utvikling.»
+  - 1.8 (25.10.2026): Dagens sitat etter Push til GitHub, nytt tilfeldig sitat ved hver oppstart fra `konfig\sitater.txt`.
+  - 1.9 (25.10.2026): Dagens sitat i fet skrift, større (10 pt), og midtstilt i høyden på linjen.
+  - 1.10 (25.10.2026): Den lilla linjen med prøvekjøring, knapper og sitat er høyere (60 px), så sitatet får plass til tre linjer. Etter 1.9 kommer 1.10, ikke 2.0 – hovedversjonen økes bare når Tom sier fra.
+  - 1.11 (25.10.2026): Alt på den lilla linjen midtstilles i høyden ut fra faktisk høyde (`MidtstillValgLinje`), uten negative marger (som ikke virker likt på Windows).
+  - 1.12 (25.10.2026): Dagens sitat høyrestilt mot høyre kant av vinduet.
+  - 1.13 (25.10.2026): Aktivitetsvinduet har hvit bakgrunn og sort skrift.
+  - 1.14 (25.10.2026): Aktivitetsvinduet har samme lyslilla bakgrunn som linjen med prøvekjøring og sitat (`LysLilla`), med sort skrift.
 
 ## GitHub-arkivering
 

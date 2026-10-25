@@ -1,0 +1,32 @@
+# Sitater som vises øverst i Konverteringsfabrikken. Ett nytt sitat (tilfeldig) hver gang programmet startes.
+# Format: sitat|hvem. Linjer som starter med # hoppes over. Legg gjerne til egne.
+# Sitatene er valgt fordi de er godt dokumentert hos personen de tilskrives.
+Testing shows the presence, not the absence of bugs.|Edsger W. Dijkstra
+Premature optimization is the root of all evil.|Donald Knuth
+Talk is cheap. Show me the code.|Linus Torvalds
+Programs must be written for people to read, and only incidentally for machines to execute.|Harold Abelson og Gerald Jay Sussman
+The best way to predict the future is to invent it.|Alan Kay
+Any sufficiently advanced technology is indistinguishable from magic.|Arthur C. Clarke
+Stay hungry, stay foolish.|Steve Jobs
+Plans are worthless, but planning is everything.|Dwight D. Eisenhower
+Well done is better than well said.|Benjamin Franklin
+Genius is one percent inspiration and ninety-nine percent perspiration.|Thomas Edison
+Imagination is more important than knowledge.|Albert Einstein
+Life is like riding a bicycle. To keep your balance you must keep moving.|Albert Einstein
+If I have seen further it is by standing on the shoulders of Giants.|Isaac Newton
+Nothing in life is to be feared, it is only to be understood.|Marie Curie
+The only thing we have to fear is fear itself.|Franklin D. Roosevelt
+Never give in, never give in, never, never, never, never.|Winston Churchill
+Ask not what your country can do for you – ask what you can do for your country.|John F. Kennedy
+Injustice anywhere is a threat to justice everywhere.|Martin Luther King Jr.
+Education is the most powerful weapon which you can use to change the world.|Nelson Mandela
+That's one small step for man, one giant leap for mankind.|Neil Armstrong
+The journey of a thousand miles begins with one step.|Lao Tzu
+Well begun is half done.|Aristoteles
+The unexamined life is not worth living.|Sokrates
+I think, therefore I am.|René Descartes
+Knowledge is power.|Francis Bacon
+Fortune favors the bold.|Vergil
+Veni, vidi, vici.|Julius Caesar
+Den sterkeste mann i verden, det er han som står mest alene.|Henrik Ibsen
+Det vanskelige er det som tar litt tid; det umulige er det som tar litt lengre tid.|Fridtjof Nansen

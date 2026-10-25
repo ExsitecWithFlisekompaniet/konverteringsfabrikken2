@@ -28,6 +28,20 @@ namespace Konverteringsfabrikken
         private TextBox loggBoks;
         private ToolStripStatusLabel statusTekst;
         private Label lblPush;
+        private FlowLayoutPanel valgLinje;
+
+        /// <summary>Midtstiller alt på den lilla linjen i høyden: avkrysningsbokser, knapper og sitat får lik avstand over og under.</summary>
+        private void MidtstillValgLinje()
+        {
+            if (valgLinje == null) return;
+            int hoyde = valgLinje.ClientSize.Height;
+            foreach (Control c in valgLinje.Controls)
+            {
+                int topp = Math.Max(0, (hoyde - c.Height) / 2);
+                if (c.Margin.Top != topp || c.Margin.Bottom != 0)
+                    c.Margin = new Padding(c.Margin.Left, topp, c.Margin.Right, 0);
+            }
+        }
         private Button btnStopp;
         private SplitContainer delt;
         private readonly List<Control> handlinger = new List<Control>();
@@ -133,7 +147,7 @@ namespace Konverteringsfabrikken
             tl.Controls.Add(knapper, 0, 3); tl.SetColumnSpan(knapper, 8);
             innstillinger.Controls.Add(tl);
 
-            var valg = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 40, BackColor = LysLilla, Padding = new Padding(12, 6, 0, 0), FlowDirection = FlowDirection.LeftToRight, WrapContents = false };
+            var valg = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 60, BackColor = LysLilla, Padding = new Padding(12, 0, 0, 0), FlowDirection = FlowDirection.LeftToRight, WrapContents = false };
             cbProve = new CheckBox { Text = "Prøvekjøring – alt rulles tilbake etter kjøring", Checked = true, AutoSize = true, Margin = new Padding(0, 5, 40, 0), Font = new Font("Segoe UI Semibold", 9f) };
             cbTriggere = new CheckBox { Text = "Kjør databasetriggere i Visma Business under import", AutoSize = true, Margin = new Padding(0, 5, 40, 0) };
             cbProve.CheckedChanged += (s, e) => { cbProve.ForeColor = cbProve.Checked ? Color.Black : Color.FromArgb(192, 0, 0); cbProve.Text = cbProve.Checked ? "Prøvekjøring – alt rulles tilbake etter kjøring" : "SKARP KJØRING – data lagres i Visma Business"; };
@@ -145,7 +159,16 @@ namespace Konverteringsfabrikken
             github.Click += PushTilGitHub;
             handlinger.Add(github);
             tips.SetToolTip(github, "Arkiverer en testet versjon av programmet i GitHub-repoet: commit, versjonsmerke og push.\nLogg, innstillinger og nummerkart sendes aldri.");
-            valg.Controls.Add(cbProve); valg.Controls.Add(cbTriggere); valg.Controls.Add(veiledning); valg.Controls.Add(github);
+            var sitat = new Label { AutoSize = false, AutoEllipsis = true, Height = 60, Width = 300, Margin = new Padding(16, 0, 0, 0), TextAlign = ContentAlignment.MiddleRight, ForeColor = Color.FromArgb(90, 60, 150), Font = new Font("Segoe UI", 10f, FontStyle.Bold | FontStyle.Italic) };
+            try
+            {
+                var valgt = Sitater.Velg(Sitater.Les(Path.Combine(Program.Rot, "konfig", "sitater.txt")), Path.Combine(Program.LoggMappe, "sist_sitat.txt"), new Random());
+                if (valgt != null) { sitat.Text = valgt.ToString(); tips.SetToolTip(sitat, valgt.ToString()); }
+            }
+            catch (Exception) { }
+            valg.Controls.Add(cbProve); valg.Controls.Add(cbTriggere); valg.Controls.Add(veiledning); valg.Controls.Add(github); valg.Controls.Add(sitat);
+            valg.Resize += (s, e) => sitat.Width = Math.Max(100, valg.ClientSize.Width - sitat.Left - 16);
+            valgLinje = valg;
 
             delt = new SplitContainer { Dock = DockStyle.Fill, FixedPanel = FixedPanel.Panel1 };
             delt.Panel1.Padding = new Padding(10, 8, 4, 8);
@@ -160,8 +183,9 @@ namespace Konverteringsfabrikken
             delt.Panel1.Controls.Add(stegPanel);
             delt.Panel1.Controls.Add(bunn);
 
-            loggBoks = new TextBox { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Both, WordWrap = false, Font = new Font("Consolas", 9f), BackColor = Color.FromArgb(20, 18, 30), ForeColor = Color.FromArgb(230, 228, 240) };
+            loggBoks = new TextBox { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Both, WordWrap = false, Font = new Font("Consolas", 9f), BackColor = LysLilla, ForeColor = Color.Black };
             delt.Panel2.Controls.Add(loggBoks);
+            delt.Panel2.Controls.Add(new Label { Text = "Aktivitetsvinduet. Kopier inn feil og mangler herfra og inn til Claude for videre utvikling.", Dock = DockStyle.Top, Height = 22, ForeColor = Lilla, Font = new Font("Segoe UI Semibold", 9f), TextAlign = ContentAlignment.MiddleLeft });
             delt.Panel2.Padding = new Padding(4, 8, 10, 8);
 
             var status = new StatusStrip();
@@ -283,7 +307,7 @@ namespace Konverteringsfabrikken
 
             foreach (var c in stegPanel.Controls.OfType<Control>().ToList())
             {
-                foreach (var b in c.Controls.OfType<Button>()) handlinger.Remove(b);
+                foreach (var b in c.Controls.OfType<Control>()) handlinger.Remove(b);
                 c.Dispose();
             }
             stegPanel.Controls.Clear();
@@ -297,28 +321,57 @@ namespace Konverteringsfabrikken
                     gruppe = s.Gruppe;
                     stegPanel.Controls.Add(new Label { Text = (gruppe ?? "Øvrig").ToUpperInvariant(), AutoSize = true, ForeColor = Lilla, Font = new Font("Segoe UI Semibold", 8.5f), Margin = new Padding(2, 12, 0, 2) });
                 }
-                var rad = new Panel { Width = 520, Height = 42, Margin = new Padding(0, 2, 0, 2) };
+                var rad = new Panel { Width = 544, Height = 42, Margin = new Padding(0, 2, 0, 2) };
+                var aktiv = new CheckBox { Checked = s.ErAktiv, AutoSize = true, Location = new Point(2, 13) };
                 var b = new Button
                 {
-                    Text = s.Knapp, Width = 250, Height = 36, Location = new Point(0, 3), TextAlign = ContentAlignment.MiddleLeft,
-                    FlatStyle = FlatStyle.Flat, BackColor = s.ErAktiv ? LysLilla : Color.WhiteSmoke, ForeColor = s.ErAktiv ? Color.Black : Color.Gray,
-                    Font = new Font("Segoe UI Semibold", 9.5f), Padding = new Padding(8, 0, 0, 0)
+                    Text = s.Knapp, Width = 250, Height = 36, Location = new Point(24, 3), TextAlign = ContentAlignment.MiddleLeft,
+                    FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI Semibold", 9.5f), Padding = new Padding(8, 0, 0, 0)
                 };
                 b.FlatAppearance.BorderColor = Color.FromArgb(200, 190, 240);
                 var lokalt = s;
                 b.Click += async (o, e) => await KjorEtt(lokalt);
-                var vis = new Button { Text = "Forhåndsvis", Width = 88, Height = 36, Location = new Point(256, 3), FlatStyle = FlatStyle.Flat };
+                var vis = new Button { Text = "Forhåndsvis", Width = 88, Height = 36, Location = new Point(280, 3), FlatStyle = FlatStyle.Flat };
                 vis.FlatAppearance.BorderColor = Color.Gainsboro;
                 vis.Click += async (o, e) => await Forhandsvis(lokalt);
-                var st = new Label { Text = s.ErAktiv ? "–" : "deaktivert", AutoSize = false, Width = 170, Height = 36, Location = new Point(350, 3), TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.DimGray };
-                rad.Controls.Add(b); rad.Controls.Add(vis); rad.Controls.Add(st);
-                handlinger.Add(b); handlinger.Add(vis);
+                var st = new Label { Text = s.ErAktiv ? "–" : "deaktivert", AutoSize = false, Width = 170, Height = 36, Location = new Point(374, 3), TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.DimGray };
+                VisAktiv(b, st, s.ErAktiv);
+                aktiv.CheckedChanged += (o, e) => SettAktiv(lokalt, aktiv, b, st);
+                tips.SetToolTip(aktiv, "Kryss av for at steget skal være med i «Kjør alle aktive steg». Lagres i mapping\\" + s.Fil + ".");
+                rad.Controls.Add(aktiv); rad.Controls.Add(b); rad.Controls.Add(vis); rad.Controls.Add(st);
+                handlinger.Add(aktiv); handlinger.Add(b); handlinger.Add(vis);
                 statusEtiketter[s.Id] = st;
                 tips.SetToolTip(b, string.Format("{0}\n\nMål: {1}\nFil: mapping\\{2}{3}", s.Beskrivelse, s.MaalTabell, s.Fil,
                     string.IsNullOrEmpty(s.Merknad) ? "" : "\n\nMerk: " + s.Merknad));
                 stegPanel.Controls.Add(rad);
             }
             Logg.Info(string.Format("Lastet {0} steg og {1} avstemmingskontroller fra mapping-mappen", steg.Count, avstemming.Kontroller.Count));
+        }
+
+        private static void VisAktiv(Button b, Label st, bool aktiv)
+        {
+            b.BackColor = aktiv ? LysLilla : Color.WhiteSmoke;
+            b.ForeColor = aktiv ? Color.Black : Color.Gray;
+            if (!aktiv) { st.Text = "deaktivert"; st.ForeColor = Color.DimGray; }
+            else if (st.Text == "deaktivert") st.Text = "–";
+        }
+
+        /// <summary>Slår steget av eller på og lagrer det i mapping-filen ("Aktiv").</summary>
+        private void SettAktiv(StegDef s, CheckBox cb, Button b, Label st)
+        {
+            if (cb.Checked == s.ErAktiv) return;
+            try
+            {
+                MappingLaster.SettAktiv(Path.Combine(Program.MappingMappe, s.Fil), cb.Checked);
+                s.Aktiv = cb.Checked;
+                VisAktiv(b, st, cb.Checked);
+                Logg.Info(string.Format("«{0}» er {1} (lagret i mapping\\{2})", s.Knapp, cb.Checked ? "aktivert" : "deaktivert", s.Fil));
+            }
+            catch (Exception ex)
+            {
+                Logg.Feil(string.Format("Kunne ikke lagre «{0}» i {1}: {2}", s.Knapp, s.Fil, ex.Message));
+                cb.Checked = s.ErAktiv;
+            }
         }
 
         // ================================================================ handlinger
@@ -356,7 +409,7 @@ namespace Konverteringsfabrikken
 
         private async Task KjorEtt(StegDef s)
         {
-            if (!s.ErAktiv) { Logg.Advarsel(s.Knapp + " er deaktivert i " + s.Fil + " (\"Aktiv\": false)"); return; }
+            if (!s.ErAktiv) { Logg.Advarsel(s.Knapp + " er deaktivert. Kryss av for steget for å aktivere det."); return; }
             if (!BekreftSkarp("«" + s.Knapp + "»")) return;
             var motor = NyMotor();
             bool prove = cbProve.Checked;
@@ -379,6 +432,7 @@ namespace Konverteringsfabrikken
         private async void KjorAlle(object sender, EventArgs e)
         {
             var aktive = steg.Where(s => s.ErAktiv).ToList();
+            if (aktive.Count == 0) { Logg.Advarsel("Ingen steg er aktive. Kryss av for stegene som skal kjøres."); return; }
             if (!BekreftSkarp(string.Format("Alle {0} aktive steg", aktive.Count))) return;
             var motor = NyMotor();
             bool prove = cbProve.Checked;
@@ -505,8 +559,9 @@ namespace Konverteringsfabrikken
         protected override void OnShown(EventArgs e)
         {
             base.OnShown(e);
+            MidtstillValgLinje();
             delt.Panel1MinSize = 400;
-            delt.SplitterDistance = Math.Min(580, Math.Max(400, ClientSize.Width - 420));
+            delt.SplitterDistance = Math.Min(600, Math.Max(400, ClientSize.Width - 420));
         }
 
         protected override void OnFormClosed(FormClosedEventArgs e)
