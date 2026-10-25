@@ -1,0 +1,7 @@
+M3;VB
+# M3 betalingsbetingelse (TEPY) ; Visma Business betalingsbetingelse (PmtTrm.PmtTrmNo, heltall).
+# Linjen * brukes for verdier som ikke står i listen. Fjern den for å få feil i stedet.
+10;1
+14;2
+30;3
+*;1

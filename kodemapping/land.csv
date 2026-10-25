@@ -1,0 +1,11 @@
+M3;VB
+# M3 landkode (CSCD) ; Visma Business landnr (Ctry.CtryNo, heltall).
+# Visma anbefaler ISO-numerisk kode. Sjekk tabellen Land (Ctry) i kundens base.
+NO;578
+SE;752
+DK;208
+FI;246
+DE;276
+GB;826
+US;840
+;578

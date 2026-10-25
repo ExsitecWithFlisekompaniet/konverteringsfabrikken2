@@ -1,0 +1,65 @@
+{
+  "Aktiv": true,
+  "Modus": "hoppOverEksisterende",
+  "StoppVedFeil": false,
+  "KunHvisTom": false,
+  "Id": "kundeordre",
+  "Rekkefolge": 70,
+  "Gruppe": "Ordre",
+  "Knapp": "Importer kundeordre (hode)",
+  "Beskrivelse": "Åpne kundeordre fra M3 OOHEAD (laveste status under 77) til Visma Business Ord.",
+  "KildeSql": "SELECT OAORNO, OACUNO, OAORDT, OARLDT, OACUOR, OAYREF, OACUCD FROM {M3}OOHEAD WHERE OACONO = @CONO AND OADIVI = @DIVI AND OAORSL < '77'",
+  "Sortering": "OAORNO",
+  "MaalTabell": "Ord",
+  "Nokkel": [
+    "OrdNo"
+  ],
+  "Kolonner": [
+    {
+      "Maal": "OrdNo",
+      "Kilde": "OAORNO",
+      "Transform": "trim|nummer:kundeordre"
+    },
+    {
+      "Maal": "OrdTp",
+      "Konstant": "1",
+      "Merknad": "1 = Normalordre."
+    },
+    {
+      "Maal": "TrTp",
+      "Konstant": "1",
+      "Merknad": "1 = Salg."
+    },
+    {
+      "Maal": "CustNo",
+      "Kilde": "OACUNO",
+      "Transform": "trim|nummer:kunde"
+    },
+    {
+      "Maal": "OrdDt",
+      "Kilde": "OAORDT",
+      "Transform": "date"
+    },
+    {
+      "Maal": "DelDt",
+      "Kilde": "OARLDT",
+      "Transform": "date"
+    },
+    {
+      "Maal": "CSOrdNo",
+      "Kilde": "OACUOR",
+      "Transform": "trim"
+    },
+    {
+      "Maal": "YrRef",
+      "Kilde": "OAYREF",
+      "Transform": "trim"
+    },
+    {
+      "Maal": "Cur",
+      "Kilde": "OACUCD",
+      "Transform": "trim|lookup:valuta"
+    }
+  ],
+  "Merknad": "Krever at kundene er importert skarpt først. Statusgrensen 77 bør bekreftes med statusfordelingen hos kunden. SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net)."
+}

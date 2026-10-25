@@ -1,0 +1,17 @@
+# Bygg
+Konverteringsfabrikken.exe
+tests/test.exe
+bin/
+obj/
+
+# Logg og feilfiler kan inneholde kundedata
+logg/
+
+# Nummerkart lages per kunde under kjøring
+kodemapping/nummerkart_*.csv
+
+# Lokale innstillinger med servernavn – bruk konfig/innstillinger.eksempel.json som mal
+konfig/innstillinger.json
+
+# Personlige Claude-notater
+CLAUDE.local.md

@@ -1,0 +1,37 @@
+{
+  "Aktiv": true,
+  "Modus": "hoppOverEksisterende",
+  "StoppVedFeil": false,
+  "KunHvisTom": false,
+  "Id": "lagerbeholdning",
+  "Rekkefolge": 60,
+  "Gruppe": "Artikler og lager",
+  "Knapp": "Importer lagerbeholdning",
+  "Beskrivelse": "Realisert beholdning per artikkel og lager fra M3 MITBAL til Visma Business StcBal.",
+  "KildeSql": "SELECT MBITNO, MBWHLO, MBSTQT FROM {M3}MITBAL WHERE MBCONO = @CONO AND MBSTQT <> 0",
+  "Sortering": "MBITNO, MBWHLO",
+  "MaalTabell": "StcBal",
+  "Nokkel": [
+    "ProdNo",
+    "StcNo"
+  ],
+  "Kolonner": [
+    {
+      "Maal": "ProdNo",
+      "Kilde": "MBITNO",
+      "Transform": "trim"
+    },
+    {
+      "Maal": "StcNo",
+      "Kilde": "MBWHLO",
+      "Transform": "trim|nummer:lager"
+    },
+    {
+      "Maal": "Bal",
+      "Kilde": "MBSTQT",
+      "Transform": "decimal",
+      "Merknad": "Bal = realisert lagerbeholdning."
+    }
+  ],
+  "Merknad": "Kjør «Importer lagre» skarpt først. Kostpris (PhCstPr) og lagerverdi er ikke med. Kjør «Regenerer lagersaldoer» i Visma Business etterpå, og avstem lagerverdi mot hovedbok. SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net)."
+}

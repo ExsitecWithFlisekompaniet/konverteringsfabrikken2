@@ -1,0 +1,103 @@
+{
+  "Aktiv": true,
+  "Modus": "insert",
+  "StoppVedFeil": false,
+  "KunHvisTom": true,
+  "Id": "kundereskontro",
+  "Rekkefolge": 120,
+  "Gruppe": "Regnskap – transaksjoner",
+  "Knapp": "Importer kundereskontro",
+  "Beskrivelse": "Alle kundetransaksjoner fra M3 FSLEDG fra og med valgt år til Visma Business CustTr.",
+  "KildeSql": "SELECT t.*, CASE WHEN Nr = 1 THEN Restbelop ELSE 0 END AS RAm, CASE WHEN Nr = 1 THEN RestValuta ELSE 0 END AS RCurAm, CASE WHEN Nr > 1 OR Restbelop = 0 THEN 4 WHEN Restbelop = ESACAM THEN 1 ELSE 2 END AS Status FROM (SELECT (ESYEA4 % 100) * 10000000 + ESJRNO AS JNo, ESJSNO, ESCUNO, ESCINO, ESVONO, ESACDT, ESDUDT, ESCUAM, ESACAM, ESCUCD, ESVTXT, SUM(ESACAM) OVER (PARTITION BY ESCUNO, ESCINO) AS Restbelop, SUM(ESCUAM) OVER (PARTITION BY ESCUNO, ESCINO) AS RestValuta, ROW_NUMBER() OVER (PARTITION BY ESCUNO, ESCINO ORDER BY ESYEA4, ESJRNO, ESJSNO) AS Nr FROM {M3}FSLEDG WHERE ESCONO = @CONO AND ESDIVI = @DIVI AND ESYEA4 >= @FROMYEAR) t",
+  "Sortering": "JNo, ESJSNO",
+  "MaalTabell": "CustTr",
+  "Nokkel": [
+    "JNo",
+    "EntNo"
+  ],
+  "Kolonner": [
+    {
+      "Maal": "JNo",
+      "Kilde": "JNo",
+      "Transform": "int"
+    },
+    {
+      "Maal": "EntNo",
+      "Kilde": "ESJSNO",
+      "Transform": "int"
+    },
+    {
+      "Maal": "CustNo",
+      "Kilde": "ESCUNO",
+      "Transform": "trim|nummer:kunde"
+    },
+    {
+      "Maal": "InvoNo",
+      "Kilde": "ESCINO",
+      "Transform": "trim"
+    },
+    {
+      "Maal": "VoNo",
+      "Kilde": "ESVONO",
+      "Transform": "int"
+    },
+    {
+      "Maal": "VoDt",
+      "Kilde": "ESACDT",
+      "Transform": "date"
+    },
+    {
+      "Maal": "DueDt",
+      "Kilde": "ESDUDT",
+      "Transform": "date"
+    },
+    {
+      "Maal": "AcYr",
+      "Kilde": "ESACDT",
+      "Transform": "year"
+    },
+    {
+      "Maal": "AcPr",
+      "Kilde": "ESACDT",
+      "Transform": "month"
+    },
+    {
+      "Maal": "Am",
+      "Kilde": "ESACAM",
+      "Transform": "decimal"
+    },
+    {
+      "Maal": "CurAm",
+      "Kilde": "ESCUAM",
+      "Transform": "decimal"
+    },
+    {
+      "Maal": "Cur",
+      "Kilde": "ESCUCD",
+      "Transform": "trim|lookup:valuta"
+    },
+    {
+      "Maal": "Txt",
+      "Kilde": "ESVTXT",
+      "Transform": "trim"
+    },
+    {
+      "Maal": "RAm",
+      "Kilde": "RAm",
+      "Transform": "decimal",
+      "Merknad": "Restbeløp per faktura legges på fakturaens første linje."
+    },
+    {
+      "Maal": "RCurAm",
+      "Kilde": "RCurAm",
+      "Transform": "decimal"
+    },
+    {
+      "Maal": "St",
+      "Kilde": "Status",
+      "Transform": "int",
+      "Merknad": "1 åpen, 2 delvis åpen, 4 utlignet."
+    }
+  ],
+  "Merknad": "Utlikning er tilnærmet: alle linjer med samme kunde og fakturanummer regnes som én post. Restbeløpet legges på første linje og de øvrige markeres utlignet. Kontroller åpne poster mot M3 før go-live. Kjør «Regenerer regnskapssaldoer» etterpå. SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net). M3-kolonnene sjekkes med «Valider mapping»."
+}

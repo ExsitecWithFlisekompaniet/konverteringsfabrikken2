@@ -1,0 +1,143 @@
+# Konverteringsfabrikken – utviklernotater
+
+Les denne filen først når du skal endre programmet. Den gjelder både for utviklere og for Claude, som leser `CLAUDE.md` automatisk. Brukerdokumentasjonen ligger i `README.md` og `Brukerveiledning.pdf`.
+
+## Hva programmet gjør
+
+Programmet er et Windows-program (WinForms) som migrerer én firmaklient fra Infor M3 (SQL Server) til en tom Visma Business-firmadatabase.
+
+- **Generell motor.** Motoren leser M3 med SQL og skriver til Visma Business med `SqlBulkCopy` inne i én transaksjon per steg.
+- **Alt fagspesifikt ligger i datafiler**, ikke i koden:
+  - `mapping\*.json` har ett steg per fil, og hver fil blir én knapp.
+  - `mapping\avstemming.json` har avstemmingskontrollene.
+  - `kodemapping\*.csv` har kodeoversetting, og nummerkartene som lages under kjøring.
+  - `konfig\innstillinger.json` har tilkoblinger og nummerserier.
+- **Hvor du endrer.** Nye felt og nye tabeller endres nesten alltid i mapping-filene, ikke i C#.
+
+## Tekniske rammer – må holdes
+
+- **Plattform:** .NET Framework 4.8, **C# 5**. Grunnen er at `build.bat` bruker `csc.exe` som følger med Windows, så programmet kan bygges på migreringsserveren uten Visual Studio eller internett.
+  - Ikke bruk `$"..."`, `?.`, `nameof`, `out var`, tupler, auto-property-initialisering eller `=>`-metoder.
+  - `async`/`await` er lov.
+- **Ingen NuGet-pakker.** Bare rammeverkets egne biblioteker:
+  - `System.Data.SqlClient` til databasene.
+  - `JavaScriptSerializer` (System.Web.Extensions) til JSON.
+  - `ProtectedData` (System.Security) til å kryptere SQL-passordet.
+- **Pålogging:** M3 og Visma Business ligger på samme SQL Server-instans (`SqlInstans`) og bruker SQL Server-pålogging med én felles login (`SqlLogin`, standard `sa`). Tilkoblingsstrengene bygges i `Innstillinger.M3Tilkobling()` og `VbTilkobling()` fra instansen og `M3Database`/`VbDatabase`. Passordet lagres som `SqlPassordKryptert`, kryptert med DPAPI (CurrentUser). Klarteksten (`SqlPassord`) finnes bare i minnet og skal aldri logges eller lagres. Eldre filer med `M3Tilkobling`/`VbTilkobling` eller `M3Instans`/`VbInstans` leses inn automatisk.
+- **Språk:** Norsk i brukergrensesnittet, loggen og navnene i koden. Unngå æøå i `build.bat`.
+
+## Kodeoversikt (`src\`)
+
+| Fil | Innhold |
+|---|---|
+| `Program.cs` | Oppstart, og stier til `konfig`, `mapping`, `kodemapping` og `logg` (alle relativt til exe-filen) |
+| `Modell.cs` | `Innstillinger`, `NummerSerie`, `StegDef`, `KolonneDef`, `AvstemDef` og `MappingLaster`. Egenskapsnavnene er JSON-nøklene. |
+| `Transformasjoner.cs` | Transform-kjeden (`trim|lookup:x|int` osv.), oppslag i kodemapping og `Nummerkart` (M3-nøkkel → heltall, lagres i CSV) |
+| `Motor.cs` | `KjorSteg` (lese, transformere, nøkkelsjekk, sekvenser, bulk-skriving, prøvekjøring = rollback), `Forhandsvis`, `Valider`, `Avstem`, `TaBackup`, `TestTilkoblinger`, typekonvertering (`TilMaal`) og skjemalesing fra `sys.columns` |
+| `HovedVindu.cs` | Hele grensesnittet, bygget i kode uten designer. `Tabellvindu` viser forhåndsvisning og avstemming. |
+| `GitHub.cs` | `GitArkiv`: finner git.exe, kjører git uten vindu, commit, versjonsmerke og push (knappen **Push til GitHub**). Stopper hvis logg, innstillinger, nummerkart eller exe er med. `PushDialog` ligger i `HovedVindu.cs`. |
+| `Logg.cs` | Loggfil og hendelse til vinduet, og `FeilFil` som skriver CSV med rader som feilet |
+
+### Viktige oppførsler i motoren
+
+- **Påkrevde kolonner:** VB-kolonner som er NOT NULL, mangler standardverdi og ikke er mappet, får 0, tom tekst eller 1900-01-01.
+- **Modus:**
+  - `hoppOverEksisterende` leser eksisterende nøkler fra måltabellen og hopper over dem.
+  - `KunHvisTom` nekter å kjøre hvis måltabellen har rader. Det brukes for hovedbok og reskontro.
+- **Feil per rad:** Raden skrives til `logg\feil_*.csv`, og kjøringen fortsetter, med mindre steget har `StoppVedFeil`.
+- **Nummerkart:** Lagres bare ved skarp kjøring (`LagreNummerkart`), og forkastes ved prøvekjøring og feil.
+- **Triggere:** Kjøres ikke som standard. Det er bulk-standard, og innstillingen `KjorTriggere` overstyrer.
+
+## Bygge og teste
+
+- **Bygge:** `build.bat` lager `Konverteringsfabrikken.exe` i rotmappen.
+- **Ikon:** `ikon\Konverteringsfabrikken.ico` bygges inn i exe-filen (`/win32icon` i `build.bat`, `ApplicationIcon` i csproj), og vinduet henter det med `Icon.ExtractAssociatedIcon`. `lag_snarvei.bat` lager snarvei på skrivebordet. Ikonet lages med `python ikon\lag_ikon.py docs\brukerveiledning\image67.png ikon` (krever Pillow).
+- **Teste:** `tests\kjor_tester.bat` kompilerer og kjører `tests\Test.cs`. Testene dekker:
+  - innlesing av alle JSON-filer
+  - transformasjoner
+  - nummerkart
+  - typekonvertering
+  - GitHub-arkivering: versjonsnummer, GitHub-adresse og filer som aldri skal sendes
+
+  De krever ingen database. Oppdater forventede antall i testen når steg eller kolonner endres.
+- **Linux/mono:** Det fungerer også, og er slik programmet ble utviklet:
+  ```
+  mcs -langversion:5 -target:winexe -win32icon:ikon/Konverteringsfabrikken.ico -out:Konverteringsfabrikken.exe -r:System.Windows.Forms.dll -r:System.Drawing.dll -r:System.Data.dll -r:System.Data.DataSetExtensions.dll -r:System.Web.Extensions.dll -r:System.Core.dll -r:System.Security.dll src/*.cs
+  mcs -langversion:5 -main:Test -out:test.exe <samme -r> src/*.cs tests/Test.cs && mono test.exe .
+  ```
+  `-langversion:5` fanger opp syntaks som Windows-kompilatoren ikke forstår.
+- **Det som ikke er testet:** Motoren er ikke kjørt mot ekte M3- eller Visma Business-databaser per versjon 1.0. Første reelle test er **Valider mapping**, deretter **Forhåndsvis** og **Prøvekjøring** mot et testfirma.
+
+## Fakta om Visma Business (kilde: doc.visma.net, versjon 18.00, kontrollert mot 20.00)
+
+Hele datagrunnlaget ligger i `docs\vb_schema.json`, med SQL-navn per felt, regler og behandlinger. Alle 178 feltene (inkludert kontrollkolonnene) og 22 tabellene er kontrollert mot 20.00-dokumentasjonen (oktober 2026). Resultatet per felt ligger i `docs\vb_20_kontroll.json`. SQL-navn, tabellnumre, behandlingsnumre og verdilister er de samme som i 18.00.
+
+- **Tabeller:**
+  - Grunndata: `Ac` (hovedbokskonto), `Actor` (kunder og leverandører, nøkkel `ActNo`), `Prod`, `Stc` (lager), `StcBal` (nøkkel `ProdNo`+`StcNo`)
+  - Ordre: `Ord`, `OrdLn` (nøkkel `OrdNo`+`LnNo`)
+  - Transaksjoner: `AcTr`, `CustTr`, `SupTr`
+  - Oppslag: `Cur`, `Ctry`, `PmtTrm`, `Unit`, `TxCd`
+- **Transaksjonsnøkkel:** `AcTr`, `CustTr` og `SupTr` har nøkkelen `JNo` + `EntNo`. Fabrikken bruker `JNo` = (år % 100) × 10 000 000 + M3 `JRNO`, og `EntNo` = M3 `JSNO`.
+- **AcTr:**
+  - `AcAm` er bokført beløp, eksklusiv mva. Debet er positiv. Kolonnen heter **ikke** `Am`.
+  - `EntAm` er registrert beløp, og `CurAm` er beløp i valuta.
+  - `AcYr` og `AcPr` er regnskapsår og periode. Året settes fra valuteringsdato.
+  - Kunde og leverandør heter `Cust` og `Sup` i AcTr.
+- **CustTr og SupTr:** `Am`, `CurAm`, restbeløp `RAm` og `RCurAm`, og status `St` (1 åpen, 2 delvis, 3 utlignet for sent, 4 utlignet i tide).
+- **Ord:**
+  - `OrdTp` er ordretype: 1 Normalordre, 2 Direkte, 3 Kontant, 5 Tilbud, 6 Ubehandlet osv.
+  - `TrTp` er transaksjonstype og avgjør salg eller innkjøp: 1 Salg, 6 Innkjøp.
+- **OrdLn:** `NoInvoAb` («Antall») er restantall, `NoOrg` er opprinnelig antall, og `NoFin` er ferdigmeldt.
+- **Prod:** Har ingen priser. Salgspriser ligger i `PrDcMat`, og kostpris i `StcBal.PhCstPr`.
+- **Kontrollkolonner:** Alle tabeller har `ChDt`, `ChTm`, `ChUsr`, `CreDt`, `CreTm`, `CreUsr`, `ChPrc` og `LckSt`. I 20.00-dokumentasjonen står det også to tidsstempler av typen DateTime: `ChTs` (endret) og `CreTs` (opprettet, UTC-tid). Er de NOT NULL uten standardverdi i kundens base, får de 1900-01-01 av motoren. Sjekk dette med **Valider mapping**.
+- **Tekstlengder i 20.00:** `InvoNo` (AcTr, CustTr, SupTr) og `AgRef` (CustTr, SupTr) er Tekst(40). Datagrunnlaget fra 18.00 sa Tekst(20). Motoren leser lengden fra `sys.columns`, så koden påvirkes ikke.
+- **Nye felt i Actor som ikke er i bruk:** e-faktura (AutoInvoice endepunkt-ID, endepunkt-skjema (EAS), e-postadresse og operatørnr). «eBusiness behandling» er merket som utgått.
+- **Nummerserier:** Kunde- og leverandørnumre bør ligge i seriene i `AcInt` (Kontonr-serie).
+- **Saldoer:** Etter direkte import må saldoene bygges i Visma Business:
+  - «Regenerer regnskapssaldoer» (behandling 196) bygger `AcBal`, `CustCurBal` og `SupCurBal`.
+  - «Regenerer lagersaldoer» (behandling 244).
+- **SQL Server (VB 20.00):** Støttet er SQL Server 2017, 2019 og 2022. Express anbefales bare til test og har en grense på 10 GB per database, og full hovedbokshistorikk kan overstige det.
+- **Regel – ikke bruk `XACT_ABORT`:** Visma sier at `SET XACT_ABORT` forstyrrer transaksjonshåndteringen og kan gi inkonsistente data. Motoren bruker det ikke, og det skal ikke legges til.
+- **Kryptert tilkobling:** VB 20.00 støtter SSL/TLS mellom klient og SQL Server, og Visma anbefaler å slå av TLS 1.0 og 1.1. `Encrypt=True` i tilkoblingsstrengen fungerer med `System.Data.SqlClient` på .NET 4.8. Streng kryptering (TDS 8) er ikke nevnt som krav.
+- **Ikke bekreftet:** Hvilket valutanummer NOK har. Visma anbefaler ISO-numerisk, altså 578.
+- **Oppslagstabeller:** Feltdokumentasjonen ligger på `https://doc.visma.net/userdoc/business/20.00/nb-no/products/business/auto/reference/r_c_<tabell>_<felt>.html`. Tabellisten ligger på `r_table_all_with_numbers.html`, og behandlingene på `r_processing_all_with_numbers.html`. Tabellsidene i 20.00 viser bare norske navn, så SQL-navnet må leses på hver enkelt feltside. Kontrollkolonnene står på en egen side per tabell (`r_c_<tabell>_controlcolumns.html`).
+
+## Fakta om M3
+
+- **Kolonnenavn:** Har to bokstaver foran feltnavnet, for eksempel `OKCUNO`, og firma er alltid `xxCONO`. Datoer er tall på formen yyyymmdd.
+- **Tabeller i bruk:** `OCUSMA`, `CIDMAS`, `CIDVEN`, `CIDADR`, `MITMAS`, `MITBAL`, `MITWHL`, `OOHEAD`, `OOLINE`, `MPHEAD`, `MPLINE`, `FCHACC`, `FGLEDG`, `FSLEDG` og `FPLEDG`. Standard skjema er `MVXJDTA`.
+- **Ikke bekreftet mot kundens base:**
+  - kolonnenavnene i reskontro (`ESACAM`/`ESCUAM`, `ESJRNO`/`ESJSNO`)
+  - statusgrensene for åpne ordre: kundeordre `< '77'`, innkjøp `< '75'`
+
+## GitHub-arkivering
+
+- **Repo:** `https://github.com/ExsitecWithFlisekompaniet/konverteringsfabrikken` (privat). Adressen er standardverdi i `GitArkiv.StandardRepo`. Selve koblingen ligger i Git (`remote.origin.url`), ikke i innstillingene.
+- **Knappen Push til GitHub:** `git init` første gang, `add -A`, commit og annotert tag med meldingen «vX.Y: beskrivelse», og push av gjeldende gren og taggen. Feiler pushen etter at taggen er laget, kan samme versjon sendes på nytt.
+- **Innlogging:** Git Credential Manager i Git for Windows åpner GitHub-pålogging i nettleseren. Ingen token lagres av programmet, og adresser med `@` avvises.
+- **Mappe eid av annen bruker:** Ved «dubious ownership» legges akkurat programmappen til i `safe.directory` (global Git-konfig).
+- **Testet:** I Linux/mono mot et lokalt bare-repo (oktober 2026): første push, ny versjon, nytt forsøk og stopp når `logg\` ikke var ignorert. Ikke testet mot GitHub eller på Windows ennå.
+
+## Status og videre arbeid
+
+Versjon 1.0 (oktober 2026). Neste steg, i prioritert rekkefølge:
+
+1. Kjør **Valider mapping** mot kundens M3 og en tom VB-base, og rett mapping-filene.
+2. Bekreft kodeverdiene i `kodemapping\` mot VB-tabellene `Cur`, `Ctry`, `Unit`, `TxCd` og `PmtTrm`.
+3. Legg til nye steg:
+   - priser til `PrDcMat`
+   - kostpris til `StcBal.PhCstPr`
+   - ordrerabatter til `OrdLn.Dc1P`
+   - e-post fra M3 `CEMAIL` til `Actor.MailAd`
+4. Gjør utlikningen i reskontro eksakt hvis tilnærmingen per fakturanummer ikke holder.
+
+## Arbeidsmåte for videre utvikling
+
+Den fullstendige beskrivelsen står i `Utviklerveiledning.pdf`, som lages med `docs\brukerveiledning\lag_utviklerveiledning.py`. Kort fortalt:
+
+- **Repo:** Prosjektet ligger i et privat Git-repo hos Exsitec. Bruk GitHub hvis dere vil bruke Claude Code i skyen. `.gitignore` holder exe-filen, `logg\`, `kodemapping\nummerkart_*.csv`, `konfig\innstillinger.json` og `CLAUDE.local.md` utenfor.
+- **Innstillinger:** `konfig\innstillinger.eksempel.json` er malen. Programmet bruker den automatisk når `innstillinger.json` mangler.
+- **Hver økt:** Start med «Les CLAUDE.md». Avslutt med å oppdatere denne filen: nye fakta, beslutninger og status.
+- **Endringer:** Én oppgave per branch og pull request. `main` skal alltid kunne bygges.
+- **Kundedata:** Ingen kundedata eller passord skal ligge i repoet eller i Claude-prosjekter.
+- **Brukerveiledningen:** Bygges på nytt med `python docs\brukerveiledning\lag_veiledning.py Brukerveiledning.pdf`, og utviklerveiledningen tilsvarende. Det krever Python med reportlab og fontene Poppins og Carlito. Fontstiene i skriptet er Linux-stier og må tilpasses på Windows.

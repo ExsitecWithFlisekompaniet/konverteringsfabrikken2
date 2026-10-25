@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- For Visual Studio. Alternativt: dobbeltklikk build.bat, som ikke krever Visual Studio. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net48</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <LangVersion>5</LangVersion>
+    <RootNamespace>Konverteringsfabrikken</RootNamespace>
+    <AssemblyName>Konverteringsfabrikken</AssemblyName>
+    <ApplicationIcon>ikon\Konverteringsfabrikken.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System.Data.DataSetExtensions" />
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Security" />
+    <None Update="konfig\**;mapping\**;kodemapping\**;Brukerveiledning.pdf" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

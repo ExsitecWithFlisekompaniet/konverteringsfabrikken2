@@ -1,0 +1,30 @@
+{
+  "Aktiv": true,
+  "Modus": "hoppOverEksisterende",
+  "StoppVedFeil": false,
+  "KunHvisTom": false,
+  "Id": "lagre",
+  "Rekkefolge": 40,
+  "Gruppe": "Artikler og lager",
+  "Knapp": "Importer lagre",
+  "Beskrivelse": "Lagersteder fra M3 MITWHL til Visma Business Stc (Lager).",
+  "KildeSql": "SELECT MWWHLO, MWWHNM FROM {M3}MITWHL WHERE MWCONO = @CONO",
+  "Sortering": "MWWHLO",
+  "MaalTabell": "Stc",
+  "Nokkel": [
+    "StcNo"
+  ],
+  "Kolonner": [
+    {
+      "Maal": "StcNo",
+      "Kilde": "MWWHLO",
+      "Transform": "trim|nummer:lager"
+    },
+    {
+      "Maal": "Nm",
+      "Kilde": "MWWHNM",
+      "Transform": "trim"
+    }
+  ],
+  "Merknad": "M3-lagerkoder får lagernummer 1, 2, 3 … via kodemapping\\nummerkart_lager.csv. SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net)."
+}

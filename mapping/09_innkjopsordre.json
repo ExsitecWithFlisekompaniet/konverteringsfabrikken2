@@ -1,0 +1,56 @@
+{
+  "Aktiv": true,
+  "Modus": "hoppOverEksisterende",
+  "StoppVedFeil": false,
+  "KunHvisTom": false,
+  "Id": "innkjopsordre",
+  "Rekkefolge": 90,
+  "Gruppe": "Ordre",
+  "Knapp": "Importer innkjøpsordre (hode)",
+  "Beskrivelse": "Åpne innkjøpsordre fra M3 MPHEAD (laveste status under 75) til Visma Business Ord.",
+  "KildeSql": "SELECT IAPUNO, IASUNO, IAPUDT, IADWDT, IACUCD FROM {M3}MPHEAD WHERE IACONO = @CONO AND IADIVI = @DIVI AND IAPUSL < '75'",
+  "Sortering": "IAPUNO",
+  "MaalTabell": "Ord",
+  "Nokkel": [
+    "OrdNo"
+  ],
+  "Kolonner": [
+    {
+      "Maal": "OrdNo",
+      "Kilde": "IAPUNO",
+      "Transform": "trim|nummer:innkjop",
+      "Merknad": "Egen nummerserie så innkjøp ikke kolliderer med kundeordre."
+    },
+    {
+      "Maal": "OrdTp",
+      "Konstant": "1",
+      "Merknad": "1 = Normalordre."
+    },
+    {
+      "Maal": "TrTp",
+      "Konstant": "6",
+      "Merknad": "6 = Innkjøp."
+    },
+    {
+      "Maal": "SupNo",
+      "Kilde": "IASUNO",
+      "Transform": "trim|nummer:leverandor"
+    },
+    {
+      "Maal": "OrdDt",
+      "Kilde": "IAPUDT",
+      "Transform": "date"
+    },
+    {
+      "Maal": "DelDt",
+      "Kilde": "IADWDT",
+      "Transform": "date"
+    },
+    {
+      "Maal": "Cur",
+      "Kilde": "IACUCD",
+      "Transform": "trim|lookup:valuta"
+    }
+  ],
+  "Merknad": "Krever at leverandørene er importert skarpt først. Statusgrensen 75 bør bekreftes hos kunden. SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net)."
+}

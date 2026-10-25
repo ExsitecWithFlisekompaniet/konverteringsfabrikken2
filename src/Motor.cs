@@ -1,0 +1,586 @@
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Data.SqlClient;
+using System.Diagnostics;
+using System.Globalization;
+using System.Linq;
+using System.Text;
+using System.Threading;
+
+namespace Konverteringsfabrikken
+{
+    public class StegResultat
+    {
+        public int Lest, Skrevet, Hoppet, Feil;
+        public TimeSpan Tid;
+        public bool Provekjoring;
+        public string FeilFil;
+        public override string ToString()
+        {
+            return string.Format("lest {0:N0}, skrevet {1:N0}, hoppet over {2:N0}, feil {3:N0} ({4:mm\\:ss}){5}",
+                Lest, Skrevet, Hoppet, Feil, Tid, Provekjoring ? " – PRØVEKJØRING, rullet tilbake" : "");
+        }
+    }
+
+    public class MaalKolonne
+    {
+        public string Navn, Type;
+        public int Lengde;          // tegn, -1 = max
+        public bool Nullbar, HarStandard, Identitet, Beregnet;
+        public Type NetType
+        {
+            get
+            {
+                switch (Type)
+                {
+                    case "int": return typeof(int);
+                    case "smallint": return typeof(short);
+                    case "tinyint": return typeof(byte);
+                    case "bigint": return typeof(long);
+                    case "bit": return typeof(bool);
+                    case "decimal": case "numeric": case "money": case "smallmoney": return typeof(decimal);
+                    case "float": return typeof(double);
+                    case "real": return typeof(float);
+                    case "date": case "datetime": case "datetime2": case "smalldatetime": return typeof(DateTime);
+                    case "uniqueidentifier": return typeof(Guid);
+                    case "binary": case "varbinary": case "image": return typeof(byte[]);
+                    default: return typeof(string);
+                }
+            }
+        }
+        public bool Skrivbar { get { return !Identitet && !Beregnet && Type != "timestamp" && Type != "rowversion"; } }
+    }
+
+    public class Motor
+    {
+        private readonly Innstillinger inn;
+        private readonly Transformasjoner tf;
+
+        public Motor(Innstillinger inn, Transformasjoner tf)
+        {
+            this.inn = inn;
+            this.tf = tf;
+        }
+
+        // ------------------------------------------------------------------ tilkoblinger
+
+        public SqlConnection M3() { var c = new SqlConnection(inn.M3Tilkobling()); c.Open(); return c; }
+        public SqlConnection Vb() { var c = new SqlConnection(inn.VbTilkobling()); c.Open(); return c; }
+
+        public string ByttTokens(string sql)
+        {
+            string skjema = string.IsNullOrWhiteSpace(inn.M3Skjema) ? "" : "[" + inn.M3Skjema.Trim() + "].";
+            return (sql ?? "").Replace("{M3}", skjema);
+        }
+
+        public SqlCommand M3Kommando(SqlConnection c, string sql)
+        {
+            var cmd = new SqlCommand(ByttTokens(sql), c);
+            cmd.CommandTimeout = inn.KommandoTimeoutSek;
+            LeggTilParametre(cmd);
+            return cmd;
+        }
+
+        private void LeggTilParametre(SqlCommand cmd)
+        {
+            string t = cmd.CommandText.ToUpperInvariant();
+            if (t.Contains("@CONO")) cmd.Parameters.Add("@CONO", SqlDbType.Int).Value = inn.Firma;
+            if (t.Contains("@DIVI")) cmd.Parameters.Add("@DIVI", SqlDbType.NVarChar, 3).Value = inn.Divisjon ?? "";
+            if (t.Contains("@FROMYEAR")) cmd.Parameters.Add("@FROMYEAR", SqlDbType.Int).Value = inn.FraAar;
+        }
+
+        public static string Sitér(string tabell)
+        {
+            return string.Join(".", tabell.Split('.').Select(d => "[" + d.Trim().Trim('[', ']') + "]"));
+        }
+
+        public List<string> TestTilkoblinger()
+        {
+            var r = new List<string>();
+            try
+            {
+                using (var c = M3())
+                using (var cmd = M3Kommando(c, "SELECT DB_NAME(), (SELECT COUNT(*) FROM {M3}OCUSMA WHERE OKCONO = @CONO)"))
+                using (var rd = cmd.ExecuteReader())
+                {
+                    rd.Read();
+                    r.Add(string.Format("OK  M3: database {0}, {1:N0} kunder i firma {2}", rd.GetString(0), rd.GetInt32(1), inn.Firma));
+                }
+            }
+            catch (Exception ex) { r.Add("FEIL M3: " + ex.Message); }
+            try
+            {
+                using (var c = Vb())
+                using (var cmd = new SqlCommand("SELECT DB_NAME(), @@VERSION", c))
+                using (var rd = cmd.ExecuteReader())
+                {
+                    rd.Read();
+                    r.Add(string.Format("OK  Visma Business: database {0}", rd.GetString(0)));
+                }
+            }
+            catch (Exception ex) { r.Add("FEIL Visma Business: " + ex.Message); }
+            return r;
+        }
+
+        // ------------------------------------------------------------------ skjema
+
+        public static Dictionary<string, MaalKolonne> LesSkjema(SqlConnection c, SqlTransaction tx, string tabell)
+        {
+            const string sql = @"SELECT c.name, t.name, c.max_length, c.is_nullable, c.is_identity, c.is_computed,
+                                   CASE WHEN c.default_object_id <> 0 THEN 1 ELSE 0 END
+                                 FROM sys.columns c JOIN sys.types t ON c.user_type_id = t.user_type_id
+                                 WHERE c.object_id = OBJECT_ID(@t) ORDER BY c.column_id";
+            var d = new Dictionary<string, MaalKolonne>(StringComparer.OrdinalIgnoreCase);
+            using (var cmd = new SqlCommand(sql, c, tx))
+            {
+                cmd.Parameters.AddWithValue("@t", Sitér(tabell));
+                using (var rd = cmd.ExecuteReader())
+                {
+                    while (rd.Read())
+                    {
+                        var k = new MaalKolonne
+                        {
+                            Navn = rd.GetString(0),
+                            Type = rd.GetString(1).ToLowerInvariant(),
+                            Lengde = rd.GetInt16(2),
+                            Nullbar = rd.GetBoolean(3),
+                            Identitet = rd.GetBoolean(4),
+                            Beregnet = rd.GetBoolean(5),
+                            HarStandard = rd.GetInt32(6) == 1
+                        };
+                        if (k.Lengde > 0 && (k.Type == "nvarchar" || k.Type == "nchar")) k.Lengde /= 2;
+                        d[k.Navn] = k;
+                    }
+                }
+            }
+            return d;
+        }
+
+        // ------------------------------------------------------------------ verdikonvertering
+
+        public static object TilMaal(object v, MaalKolonne k, out bool kuttet)
+        {
+            kuttet = false;
+            if (v == null || v == DBNull.Value)
+                return k.Nullbar ? (object)DBNull.Value : Standard(k);
+
+            var t = k.NetType;
+            if (t == typeof(string))
+            {
+                string s = v is string ? (string)v : Transformasjoner.Tekst(v);
+                if (k.Lengde > 0 && s.Length > k.Lengde) { s = s.Substring(0, k.Lengde); kuttet = true; }
+                return s;
+            }
+            if (t == typeof(int) || t == typeof(long) || t == typeof(short) || t == typeof(byte))
+            {
+                decimal d = Transformasjoner.Desimal(v);
+                if (d != decimal.Truncate(d)) throw new FormatException(string.Format("{0}: {1} er ikke et heltall", k.Navn, d));
+                return Convert.ChangeType(d, t, CultureInfo.InvariantCulture);
+            }
+            if (t == typeof(decimal)) return Transformasjoner.Desimal(v);
+            if (t == typeof(double)) return Convert.ToDouble(Transformasjoner.Desimal(v));
+            if (t == typeof(float)) return Convert.ToSingle(Transformasjoner.Desimal(v));
+            if (t == typeof(bool))
+            {
+                string s = Transformasjoner.Tekst(v).Trim().ToUpperInvariant();
+                return s == "1" || s == "TRUE" || s == "J" || s == "Y";
+            }
+            if (t == typeof(DateTime))
+            {
+                if (v is DateTime) return v;
+                int dato = Transformasjoner.Dato(v);
+                if (dato == 0) return k.Nullbar ? (object)DBNull.Value : Standard(k);
+                return new DateTime(dato / 10000, dato / 100 % 100, dato % 100);
+            }
+            return v;
+        }
+
+        public static object Standard(MaalKolonne k)
+        {
+            var t = k.NetType;
+            if (t == typeof(string)) return "";
+            if (t == typeof(bool)) return false;
+            if (t == typeof(DateTime)) return new DateTime(1900, 1, 1);
+            if (t == typeof(Guid)) return Guid.Empty;
+            if (t == typeof(byte[])) return new byte[0];
+            return Convert.ChangeType(0, t, CultureInfo.InvariantCulture);
+        }
+
+        // ------------------------------------------------------------------ kjøring
+
+        public StegResultat KjorSteg(StegDef s, bool provekjoring, CancellationToken ct, Action<int> fremdrift)
+        {
+            var res = new StegResultat { Provekjoring = provekjoring };
+            var klokke = Stopwatch.StartNew();
+            Logg.Info(string.Format("Starter «{0}» → {1}{2}", s.Knapp, s.MaalTabell, provekjoring ? " (prøvekjøring)" : ""));
+
+            using (var m3 = M3())
+            using (var vb = Vb())
+            using (var feilfil = new FeilFil(s.Id))
+            {
+                var tx = vb.BeginTransaction();
+                bool fullfort = false;
+                try
+                {
+                    var skjema = LesSkjema(vb, tx, s.MaalTabell);
+                    if (skjema.Count == 0) throw new InvalidOperationException("Måltabellen finnes ikke i Visma Business: " + s.MaalTabell);
+                    foreach (var k in s.Kolonner)
+                        if (!skjema.ContainsKey(k.Maal)) throw new InvalidOperationException(string.Format("Kolonnen {0} finnes ikke i {1}", k.Maal, s.MaalTabell));
+
+                    if (s.KunHvisTom)
+                    {
+                        using (var cmd = new SqlCommand("SELECT COUNT_BIG(*) FROM " + Sitér(s.MaalTabell), vb, tx))
+                        {
+                            cmd.CommandTimeout = inn.KommandoTimeoutSek;
+                            long antall = Convert.ToInt64(cmd.ExecuteScalar());
+                            if (antall > 0)
+                                throw new InvalidOperationException(string.Format("{0} har allerede {1:N0} rader. Steget kjøres bare mot en tom tabell, for å hindre dobbel import. Gjenopprett backup for å kjøre på nytt.", s.MaalTabell, antall));
+                        }
+                    }
+
+                    // Kolonner som skrives: de som er mappet + påkrevde uten standardverdi
+                    var mappet = new HashSet<string>(s.Kolonner.Select(k => k.Maal), StringComparer.OrdinalIgnoreCase);
+                    var skriv = skjema.Values.Where(k => k.Skrivbar && (mappet.Contains(k.Navn) || (!k.Nullbar && !k.HarStandard))).ToList();
+
+                    var batch = new DataTable();
+                    foreach (var k in skriv) batch.Columns.Add(k.Navn, k.NetType);
+
+                    // Eksisterende nøkler
+                    var eksisterende = new HashSet<string>();
+                    bool sjekkNokkel = s.Nokkel.Count > 0 && string.Equals(s.Modus, "hoppOverEksisterende", StringComparison.OrdinalIgnoreCase);
+                    if (s.Nokkel.Count > 0)
+                    {
+                        using (var cmd = new SqlCommand(string.Format("SELECT {0} FROM {1}",
+                            string.Join(",", s.Nokkel.Select(n => "[" + n + "]")), Sitér(s.MaalTabell)), vb, tx))
+                        {
+                            cmd.CommandTimeout = inn.KommandoTimeoutSek;
+                            using (var rd = cmd.ExecuteReader())
+                                while (rd.Read()) eksisterende.Add(Nokkel(rd, s.Nokkel.Count));
+                        }
+                        if (eksisterende.Count > 0)
+                            Logg.Info(string.Format("  {0:N0} rader finnes fra før i {1}", eksisterende.Count, s.MaalTabell));
+                    }
+
+                    // Sekvenser
+                    var sekvens = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+                    foreach (var k in s.Kolonner.Where(k => !string.IsNullOrEmpty(k.Sekvens)))
+                    {
+                        long start;
+                        if (k.Sekvens.Equals("max", StringComparison.OrdinalIgnoreCase))
+                        {
+                            using (var cmd = new SqlCommand(string.Format("SELECT ISNULL(MAX([{0}]),0)+1 FROM {1}", k.Maal, Sitér(s.MaalTabell)), vb, tx))
+                                start = Convert.ToInt64(cmd.ExecuteScalar());
+                        }
+                        else start = long.Parse(k.Sekvens, CultureInfo.InvariantCulture);
+                        sekvens[k.Maal] = start;
+                    }
+
+                    var opsjoner = SqlBulkCopyOptions.CheckConstraints | (inn.KjorTriggere ? SqlBulkCopyOptions.FireTriggers : SqlBulkCopyOptions.Default);
+                    using (var bulk = new SqlBulkCopy(vb, opsjoner, tx))
+                    {
+                        bulk.DestinationTableName = Sitér(s.MaalTabell);
+                        bulk.BulkCopyTimeout = inn.KommandoTimeoutSek;
+                        foreach (DataColumn dc in batch.Columns) bulk.ColumnMappings.Add(dc.ColumnName, dc.ColumnName);
+
+                        string sql = s.KildeSql + (string.IsNullOrWhiteSpace(s.Sortering) ? "" : " ORDER BY " + s.Sortering);
+                        using (var cmd = M3Kommando(m3, sql))
+                        using (var rd = cmd.ExecuteReader())
+                        {
+                            var ordinal = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+                            for (int i = 0; i < rd.FieldCount; i++) ordinal[rd.GetName(i)] = i;
+                            foreach (var k in s.Kolonner.Where(k => !string.IsNullOrEmpty(k.Kilde)))
+                                if (!ordinal.ContainsKey(k.Kilde))
+                                    throw new InvalidOperationException(string.Format("Kildekolonnen {0} finnes ikke i M3-spørringen", k.Kilde));
+
+                            var kuttetKolonner = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                            var verdier = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+                            while (rd.Read())
+                            {
+                                ct.ThrowIfCancellationRequested();
+                                res.Lest++;
+                                verdier.Clear();
+                                string nokkelTekst = "";
+                                try
+                                {
+                                    foreach (var k in s.Kolonner.Where(k => string.IsNullOrEmpty(k.Sekvens)))
+                                    {
+                                        object raa = k.Konstant != null ? (object)k.Konstant : rd.GetValue(ordinal[k.Kilde]);
+                                        object v = tf.Bruk(raa, k.Transform);
+                                        bool kuttet;
+                                        verdier[k.Maal] = TilMaal(v, skjema[k.Maal], out kuttet);
+                                        if (kuttet && kuttetKolonner.Add(k.Maal))
+                                            Logg.Advarsel(string.Format("  Tekst kuttet til {0} tegn i {1} (første gang: rad {2})", skjema[k.Maal].Lengde, k.Maal, res.Lest));
+                                    }
+                                    if (s.Nokkel.Count > 0)
+                                    {
+                                        nokkelTekst = string.Join("\u001f", s.Nokkel.Select(n => verdier.ContainsKey(n) ? Normaliser(verdier[n]) : ""));
+                                        if (sjekkNokkel && eksisterende.Contains(nokkelTekst)) { res.Hoppet++; continue; }
+                                    }
+                                    foreach (var k in s.Kolonner.Where(k => !string.IsNullOrEmpty(k.Sekvens)))
+                                    {
+                                        long n = sekvens[k.Maal]++;
+                                        bool kuttet;
+                                        verdier[k.Maal] = TilMaal(n, skjema[k.Maal], out kuttet);
+                                    }
+                                    var rad = batch.NewRow();
+                                    foreach (var k in skriv)
+                                    {
+                                        object v;
+                                        rad[k.Navn] = verdier.TryGetValue(k.Navn, out v) ? v : Standard(k);
+                                    }
+                                    batch.Rows.Add(rad);
+                                    if (s.Nokkel.Count > 0) eksisterende.Add(nokkelTekst);
+                                }
+                                catch (Exception ex)
+                                {
+                                    res.Feil++;
+                                    feilfil.Skriv(nokkelTekst.Replace("\u001f", "/"), ex.Message, RadTekst(rd));
+                                    if (s.StoppVedFeil) throw new InvalidOperationException("Stoppet ved første feil: " + ex.Message, ex);
+                                    continue;
+                                }
+
+                                if (batch.Rows.Count >= Math.Max(100, inn.Batchstorrelse))
+                                {
+                                    bulk.WriteToServer(batch);
+                                    res.Skrevet += batch.Rows.Count;
+                                    batch.Clear();
+                                    if (fremdrift != null) fremdrift(res.Lest);
+                                }
+                            }
+                        }
+                        if (batch.Rows.Count > 0)
+                        {
+                            bulk.WriteToServer(batch);
+                            res.Skrevet += batch.Rows.Count;
+                        }
+                    }
+
+                    if (provekjoring) { tx.Rollback(); tf.ForkastNummerkart(); }
+                    else { tx.Commit(); tf.LagreNummerkart(); }
+                    fullfort = true;
+                }
+                finally
+                {
+                    if (!fullfort)
+                    {
+                        try { tx.Rollback(); } catch { }
+                        tf.ForkastNummerkart();
+                        Logg.Feil(string.Format("  «{0}» ble rullet tilbake. Ingenting er lagret.", s.Knapp));
+                    }
+                }
+                res.Tid = klokke.Elapsed;
+                if (feilfil.Antall > 0) { res.FeilFil = feilfil.Sti; Logg.Advarsel("  Rader med feil: " + feilfil.Sti); }
+            }
+            if (fremdrift != null) fremdrift(res.Lest);
+            (res.Feil > 0 ? (Action<string>)Logg.Advarsel : Logg.Ok)(string.Format("«{0}»: {1}", s.Knapp, res));
+            return res;
+        }
+
+        private static string Normaliser(object v)
+        {
+            if (v == null || v == DBNull.Value) return "";
+            return Transformasjoner.Tekst(v).Trim().ToUpperInvariant();
+        }
+
+        private static string Nokkel(IDataRecord rd, int antall)
+        {
+            var deler = new string[antall];
+            for (int i = 0; i < antall; i++) deler[i] = Normaliser(rd.GetValue(i));
+            return string.Join("\u001f", deler);
+        }
+
+        private static string RadTekst(IDataRecord rd)
+        {
+            var sb = new StringBuilder();
+            for (int i = 0; i < rd.FieldCount; i++)
+            {
+                if (i > 0) sb.Append(" | ");
+                sb.Append(rd.GetName(i)).Append('=').Append(Transformasjoner.Tekst(rd.GetValue(i)).Trim());
+            }
+            return sb.ToString();
+        }
+
+        // ------------------------------------------------------------------ forhåndsvisning
+
+        public DataTable Forhandsvis(StegDef s, int antall)
+        {
+            var dt = new DataTable();
+            foreach (var k in s.Kolonner) if (!dt.Columns.Contains(k.Maal)) dt.Columns.Add(k.Maal, typeof(string));
+            dt.Columns.Add("_Feil", typeof(string));
+            dt.Columns.Add("_Kilde", typeof(string));
+
+            Dictionary<string, MaalKolonne> skjema;
+            using (var vb = Vb()) skjema = LesSkjema(vb, null, s.MaalTabell);
+
+            using (var m3 = M3())
+            using (var cmd = M3Kommando(m3, string.Format("SELECT TOP ({0}) * FROM ({1}) q", antall, s.KildeSql)))
+            using (var rd = cmd.ExecuteReader())
+            {
+                long rad = 0;
+                while (rd.Read())
+                {
+                    var r = dt.NewRow();
+                    var feil = new List<string>();
+                    foreach (var k in s.Kolonner)
+                    {
+                        try
+                        {
+                            object v;
+                            if (!string.IsNullOrEmpty(k.Sekvens)) v = "(sekvens)";
+                            else
+                            {
+                                object raa = k.Konstant != null ? (object)k.Konstant : rd[k.Kilde];
+                                v = tf.Bruk(raa, k.Transform);
+                                MaalKolonne mk;
+                                if (skjema.TryGetValue(k.Maal, out mk)) { bool kuttet; v = TilMaal(v, mk, out kuttet); if (kuttet) feil.Add(k.Maal + " kuttet"); }
+                                else feil.Add(k.Maal + " finnes ikke i VB");
+                            }
+                            r[k.Maal] = Transformasjoner.Tekst(v);
+                        }
+                        catch (Exception ex) { feil.Add(k.Maal + ": " + ex.Message); }
+                    }
+                    r["_Feil"] = string.Join("; ", feil);
+                    r["_Kilde"] = RadTekst(rd);
+                    dt.Rows.Add(r);
+                    rad++;
+                }
+            }
+            tf.ForkastNummerkart();
+            return dt;
+        }
+
+        // ------------------------------------------------------------------ validering
+
+        public int Valider(List<StegDef> steg)
+        {
+            int feil = 0;
+            using (var vb = Vb())
+            using (var m3 = M3())
+            {
+                foreach (var s in steg.Where(x => x.ErAktiv))
+                {
+                    var meld = new List<string>();
+                    var skjema = LesSkjema(vb, null, s.MaalTabell ?? "");
+                    if (skjema.Count == 0) meld.Add("måltabellen " + s.MaalTabell + " finnes ikke");
+                    else
+                    {
+                        foreach (var k in s.Kolonner.Where(k => !skjema.ContainsKey(k.Maal))) meld.Add("VB-kolonne mangler: " + k.Maal);
+                        foreach (var n in s.Nokkel.Where(n => !skjema.ContainsKey(n))) meld.Add("nøkkelkolonne mangler: " + n);
+                        var mappet = new HashSet<string>(s.Kolonner.Select(k => k.Maal), StringComparer.OrdinalIgnoreCase);
+                        var pakrevd = skjema.Values.Where(k => k.Skrivbar && !k.Nullbar && !k.HarStandard && !mappet.Contains(k.Navn)).Select(k => k.Navn).ToList();
+                        if (pakrevd.Count > 0)
+                            Logg.Info(string.Format("  {0}: {1} påkrevde kolonner uten mapping får 0/tom tekst ({2})", s.Knapp, pakrevd.Count, string.Join(", ", pakrevd.Take(12)) + (pakrevd.Count > 12 ? " …" : "")));
+                    }
+                    try
+                    {
+                        using (var cmd = M3Kommando(m3, "SELECT TOP 0 * FROM (" + s.KildeSql + ") q"))
+                        using (var rd = cmd.ExecuteReader())
+                        {
+                            var kol = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+                            for (int i = 0; i < rd.FieldCount; i++) kol.Add(rd.GetName(i));
+                            foreach (var k in s.Kolonner.Where(k => !string.IsNullOrEmpty(k.Kilde) && !kol.Contains(k.Kilde)))
+                                meld.Add("M3-kolonne mangler i spørringen: " + k.Kilde);
+                        }
+                    }
+                    catch (Exception ex) { meld.Add("M3-spørringen feiler: " + ex.Message); }
+
+                    foreach (var k in s.Kolonner.Where(k => !string.IsNullOrEmpty(k.Transform)))
+                    {
+                        foreach (var del in k.Transform.Split('|'))
+                        {
+                            string d = del.Trim();
+                            if (d.StartsWith("lookup", StringComparison.OrdinalIgnoreCase))
+                            {
+                                string navn = d.Substring(d.IndexOf(':') + 1);
+                                try { Transformasjoner.LesKodefil(System.IO.Path.Combine(Program.KodeMappe, navn + ".csv")); }
+                                catch (Exception ex) { meld.Add(ex.Message); }
+                            }
+                        }
+                    }
+
+                    if (meld.Count == 0) Logg.Ok(string.Format("{0} ({1}): mapping OK", s.Knapp, s.Fil));
+                    else
+                    {
+                        feil += meld.Count;
+                        foreach (var m in meld) Logg.Feil(string.Format("{0} ({1}): {2}", s.Knapp, s.Fil, m));
+                    }
+                }
+            }
+            return feil;
+        }
+
+        // ------------------------------------------------------------------ avstemming
+
+        public DataTable Avstem(AvstemmingFil def)
+        {
+            var dt = new DataTable();
+            dt.Columns.Add("Kontroll"); dt.Columns.Add("Nøkkel");
+            dt.Columns.Add("M3", typeof(decimal)); dt.Columns.Add("Visma Business", typeof(decimal));
+            dt.Columns.Add("Differanse", typeof(decimal)); dt.Columns.Add("Status");
+
+            using (var m3 = M3())
+            using (var vb = Vb())
+            {
+                foreach (var k in def.Kontroller)
+                {
+                    try
+                    {
+                        Dictionary<string, decimal> kilde, maal;
+                        using (var cmd = M3Kommando(m3, k.KildeSql)) kilde = LesNokkelVerdi(cmd);
+                        using (var cmd = new SqlCommand(k.MaalSql, vb)) { cmd.CommandTimeout = inn.KommandoTimeoutSek; LeggTilParametre(cmd); maal = LesNokkelVerdi(cmd); }
+                        foreach (var n in kilde.Keys.Union(maal.Keys).OrderBy(x => x))
+                        {
+                            decimal a = kilde.ContainsKey(n) ? kilde[n] : 0m, b = maal.ContainsKey(n) ? maal[n] : 0m;
+                            decimal diff = b - a;
+                            dt.Rows.Add(k.Navn, n, a, b, diff, Math.Abs(diff) <= k.Toleranse ? "OK" : "AVVIK");
+                        }
+                    }
+                    catch (Exception ex) { dt.Rows.Add(k.Navn, "", DBNull.Value, DBNull.Value, DBNull.Value, "FEIL: " + ex.Message); }
+                }
+            }
+            int avvik = dt.AsEnumerable().Count(r => (string)r["Status"] != "OK");
+            if (avvik == 0) Logg.Ok(string.Format("Avstemming: alle {0} kontrollpunkter stemmer", dt.Rows.Count));
+            else Logg.Advarsel(string.Format("Avstemming: {0} av {1} kontrollpunkter har avvik", avvik, dt.Rows.Count));
+            return dt;
+        }
+
+        /// <summary>Spørringen returnerer enten én verdi, eller to kolonner: nøkkel og verdi.</summary>
+        private static Dictionary<string, decimal> LesNokkelVerdi(SqlCommand cmd)
+        {
+            var d = new Dictionary<string, decimal>();
+            using (var rd = cmd.ExecuteReader())
+            {
+                while (rd.Read())
+                {
+                    if (rd.FieldCount == 1) d["(total)"] = Transformasjoner.Desimal(rd.GetValue(0));
+                    else
+                    {
+                        string n = Transformasjoner.Tekst(rd.GetValue(0)).Trim();
+                        decimal v = Transformasjoner.Desimal(rd.GetValue(1));
+                        d[n] = (d.ContainsKey(n) ? d[n] : 0m) + v;
+                    }
+                }
+            }
+            return d;
+        }
+
+        // ------------------------------------------------------------------ backup
+
+        public string TaBackup()
+        {
+            using (var vb = Vb())
+            {
+                string db = vb.Database;
+                string fil = System.IO.Path.Combine(inn.BackupMappe ?? "", string.Format("{0}_KF_{1:yyyyMMdd_HHmmss}.bak", db, DateTime.Now));
+                using (var cmd = new SqlCommand(string.Format("BACKUP DATABASE [{0}] TO DISK = @fil WITH COPY_ONLY, INIT, CHECKSUM", db.Replace("]", "]]")), vb))
+                {
+                    cmd.CommandTimeout = 0;
+                    cmd.Parameters.AddWithValue("@fil", fil);
+                    cmd.ExecuteNonQuery();
+                }
+                return fil;
+            }
+        }
+    }
+}

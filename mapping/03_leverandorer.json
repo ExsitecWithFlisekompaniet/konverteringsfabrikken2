@@ -1,0 +1,84 @@
+{
+  "Aktiv": true,
+  "Modus": "hoppOverEksisterende",
+  "StoppVedFeil": false,
+  "KunHvisTom": false,
+  "Id": "leverandorer",
+  "Rekkefolge": 30,
+  "Gruppe": "Kunder og leverandører",
+  "Knapp": "Importer leverandører",
+  "Beskrivelse": "Leverandører fra M3 CIDMAS, CIDVEN og CIDADR til Visma Business Actor med leverandørnummer.",
+  "KildeSql": "SELECT m.IDSUNO, m.IDSUNM, a.SAADR1, a.SAADR2, a.SAPONO, a.SATOWN, m.IDCSCD, m.IDPHNO, m.IDVRNO, v.IITEPY, v.IICUCD FROM {M3}CIDMAS m LEFT JOIN {M3}CIDVEN v ON v.IICONO = m.IDCONO AND v.IISUNO = m.IDSUNO OUTER APPLY (SELECT TOP 1 SAADR1, SAADR2, SAPONO, SATOWN FROM {M3}CIDADR x WHERE x.SACONO = m.IDCONO AND x.SASUNO = m.IDSUNO AND x.SAADTE = 1 ORDER BY x.SASTDT DESC) a WHERE m.IDCONO = @CONO",
+  "Sortering": "m.IDSUNO",
+  "MaalTabell": "Actor",
+  "Nokkel": [
+    "SupNo"
+  ],
+  "Kolonner": [
+    {
+      "Maal": "ActNo",
+      "Sekvens": "max"
+    },
+    {
+      "Maal": "SupNo",
+      "Kilde": "IDSUNO",
+      "Transform": "trim|nummer:leverandor"
+    },
+    {
+      "Maal": "Nm",
+      "Kilde": "IDSUNM",
+      "Transform": "trim"
+    },
+    {
+      "Maal": "Ad1",
+      "Kilde": "SAADR1",
+      "Transform": "trim"
+    },
+    {
+      "Maal": "Ad2",
+      "Kilde": "SAADR2",
+      "Transform": "trim"
+    },
+    {
+      "Maal": "PNo",
+      "Kilde": "SAPONO",
+      "Transform": "trim"
+    },
+    {
+      "Maal": "PArea",
+      "Kilde": "SATOWN",
+      "Transform": "trim"
+    },
+    {
+      "Maal": "Ctry",
+      "Kilde": "IDCSCD",
+      "Transform": "trim|lookup:land"
+    },
+    {
+      "Maal": "Phone",
+      "Kilde": "IDPHNO",
+      "Transform": "trim"
+    },
+    {
+      "Maal": "EUTaxNo",
+      "Kilde": "IDVRNO",
+      "Transform": "trim"
+    },
+    {
+      "Maal": "BsNo",
+      "Kilde": "IDVRNO",
+      "Transform": "siffer|left:9"
+    },
+    {
+      "Maal": "SPmtTrm",
+      "Kilde": "IITEPY",
+      "Transform": "trim|lookup:betalingsbetingelser"
+    },
+    {
+      "Maal": "Cur",
+      "Kilde": "IICUCD",
+      "Transform": "trim|lookup:valuta"
+    }
+  ],
+  "Merknad": "Leverandørnummer må ligge innenfor leverandørserien i Kontonr-serie (AcInt). Adressetype 1 (SAADTE) brukes. En aktør som er både kunde og leverandør blir to aktører. SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net)."
+}

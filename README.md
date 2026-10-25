@@ -1,0 +1,139 @@
+# Konverteringsfabrikken – Infor M3 til Visma Business
+
+Windows-program som kobler seg på M3-databasen (SQL Server) og en tom Visma Business-database. Det flytter én firmaklient med kontoplan, kunder, leverandører, lager, artikler, åpne ordre, full hovedbokshistorikk og reskontro. Hver del har sin egen knapp.
+
+> **Status:** Tabell- og kolonnenavnene i Visma Business er kontrollert mot Visma Business-dokumentasjonen på doc.visma.net, versjon 18.00 og 20.00. Det samme gjelder ordretypene: OrdTp 1 = Normalordre, og TrTp 1 = Salg og 6 = Innkjøp.
+>
+> Dette er fortsatt ikke kontrollert mot en ekte database:
+>
+> - **M3-kolonnenavnene og statusgrensene for åpne ordre.** Sjekk dem med **Valider mapping** og statusfordelingen hos kunden.
+> - **Kodeverdiene i `kodemapping\`**, som valuta-, land-, enhet-, mva- og betalingsnumre. Sammenlign med tabellene i kundens Visma Business-base.
+
+## Kom i gang
+
+1. Kopier hele mappen til migreringsserveren, for eksempel `C:\Exsitec\Konverteringsfabrikken`.
+2. Start `Konverteringsfabrikken.exe`. Programmet krever .NET Framework 4.8, som er standard på Windows Server. Vil du bygge selv, dobbeltklikker du `build.bat`. Det trengs verken Visual Studio eller internett.
+3. Dobbeltklikk `lag_snarvei.bat` for å få en snarvei med Exsitec-ikonet på skrivebordet. Kjør den på nytt hvis mappen flyttes.
+4. Fyll inn SQL-instansen, SQL-login (standard `sa`) og passord. M3- og Visma Business-databasen ligger på samme instans og bruker samme SQL Server-pålogging, så dette fylles inn én gang. Fyll deretter inn M3-databasen og Visma Business-databasen. Passordet vises skjult. Passordet lagres kryptert med Windows DPAPI for Windows-brukeren som er logget på. Det kan ikke leses av andre brukere eller på andre maskiner. Fyll også inn M3-skjema (vanligvis `MVXJDTA`), firma (CONO), divisjon (DIVI) og fra hvilket år hovedboken skal hentes. Trykk **Lagre innstillinger**.
+
+## Arbeidsflyt
+
+| # | Handling | Hvorfor |
+|---|---|---|
+| 1 | **Ta backup av VB-databasen** | Gir et tilbakefallspunkt. Backupen lagres på SQL-serveren i mappen fra `BackupMappe`. |
+| 2 | **Test tilkoblinger** | Sjekker begge databasene og teller kundene i valgt firma. |
+| 3 | **Valider mapping** | Sjekker at alle M3- og Visma Business-kolonner finnes, og at kodemapping-filene er på plass. |
+| 4 | **Forhåndsvis** på hvert steg | Viser de første 200 radene slik de blir i Visma Business, med feil markert. Ingenting skrives. |
+| 5 | Kjør stegene med **Prøvekjøring** på | Alt skrives og rulles så tilbake. Gir antall rader og feil uten å endre noe. |
+| 6 | Slå av prøvekjøring og kjør stegene i rekkefølge | Kunder og leverandører må kjøres skarpt før ordre og reskontro, så nummerkartene finnes. |
+| 7 | **Avstem M3 mot Visma Business** | Sammenligner antall og summer per år og per konto. Avvik markeres rødt. |
+| 8 | Regenerer saldoene i Visma Business | Transaksjonene skrives direkte i tabellene, så saldotabellene (AcBal, CustCurBal, SupCurBal) er tomme. Kjør **Regenerer regnskapssaldoer** (behandling 196, krever systemadministrator) fra første importerte år og periode, og **Regenerer lagersaldoer** (behandling 244). Avstem deretter saldobalansen per år i Visma Business. |
+
+Hvert steg kjøres i én databasetransaksjon. Feiler noe, eller trykker du **Stopp**, rulles hele steget tilbake. Rader med feil i enkeltverdier hoppes over og skrives til `logg\feil_<steg>_<tid>.csv`, med mindre steget har `"StoppVedFeil": true`.
+
+Hovedbok og reskontro har `"KunHvisTom": true`. De nekter å kjøre hvis måltabellen allerede har rader, så historikken ikke kan importeres to ganger. Grunndata og ordre hopper over rader som finnes fra før, så de kan kjøres flere ganger.
+
+## Arkivere en testet versjon på GitHub
+
+Knappen **Push til GitHub** ved siden av **Brukerveiledning (PDF)** sender programmet til GitHub-repoet `https://github.com/ExsitecWithFlisekompaniet/konverteringsfabrikken`.
+
+1. Programmet spør etter versjon (for eksempel `v1.1`, neste nummer foreslås) og en kort beskrivelse av hva som er endret og testet.
+2. Du må krysse av for at versjonen er testet før knappen kan trykkes.
+3. Programmet lagrer endringene som én commit, merker den med versjonen (git-tag) og sender begge til GitHub.
+
+Første gang gjøres programmappen til et Git-repo og kobles til GitHub. Git spør da etter navn og e-post, som blir stående som forfatter. GitHub åpner et påloggingsvindu, og innloggingen huskes av Windows etterpå. Programmet ser aldri passord eller token.
+
+Krav: Git for Windows må være installert (`https://git-scm.com/download/win`). Repoet på GitHub må finnes og være tomt første gang, altså uten README.
+
+Logg, `konfig\innstillinger.json`, nummerkart og exe-filen sendes aldri. De står i `.gitignore`, og programmet stopper i tillegg hvis noen av dem likevel er med.
+
+## Mapper
+
+| Mappe | Innhold |
+|---|---|
+| `konfig\innstillinger.json` | SQL-instans, M3- og VB-database, SQL-login og kryptert passord, firma, divisjon, fra-år, batchstørrelse, nummerserier |
+| `mapping\NN_*.json` | Ett steg per fil. Rekkefølgen styres av `Rekkefolge`. Knappene lages automatisk. |
+| `mapping\avstemming.json` | Avstemmingskontrollene |
+| `kodemapping\*.csv` | Oversettelse av koder, med M3-verdi og Visma Business-verdi skilt med semikolon, og nummerkart |
+| `ikon\` | Programikonet (`Konverteringsfabrikken.ico`), en PNG i 1024 px og `lag_ikon.py` som lager ikonet |
+| `logg\` | Logg per økt og feilfiler |
+| `src\` | Kildekode (C# 5, .NET Framework 4.8) |
+| `CLAUDE.md` | Utviklernotater: arkitektur, regler, fakta om Visma Business og M3, status og videre arbeid. Les denne før programmet endres. |
+| `tests\`, `docs\` | Enhetstester (`kjor_tester.bat`), Visma Business-skjema fra dokumentasjonen og kildene til brukerveiledningen |
+| `Utviklerveiledning.pdf` | Hvordan prosjektet videreutvikles på andre maskiner og av kollegaer, sammen med Claude |
+| `Brukerveiledning.pdf` | Brukerveiledning. Åpnes med knappen **Brukerveiledning (PDF)** i programmet. |
+
+## Mapping-format
+
+```json
+{
+  "Id": "kunder",
+  "Rekkefolge": 20,
+  "Gruppe": "Kunder og leverandører",
+  "Knapp": "Importer kunder",
+  "KildeSql": "SELECT OKCUNO, OKCUNM FROM {M3}OCUSMA WHERE OKCONO = @CONO",
+  "Sortering": "OKCUNO",
+  "MaalTabell": "Actor",
+  "Nokkel": ["CustNo"],
+  "Modus": "hoppOverEksisterende",
+  "Kolonner": [
+    { "Maal": "ActNo",  "Sekvens": "max" },
+    { "Maal": "CustNo", "Kilde": "OKCUNO", "Transform": "trim|nummer:kunde" },
+    { "Maal": "Nm",     "Kilde": "OKCUNM", "Transform": "trim" },
+    { "Maal": "OrdTp",  "Konstant": "1" }
+  ]
+}
+```
+
+- **`KildeSql`**: vanlig SQL mot M3. `{M3}` erstattes med skjemaet. `@CONO`, `@DIVI` og `@FROMYEAR` fylles inn fra innstillingene. Bruk `Sortering` i stedet for `ORDER BY`.
+- **`Modus`**: `hoppOverEksisterende` hopper over rader der `Nokkel` finnes i Visma Business. `insert` skriver alt.
+- **Påkrevde kolonner** i Visma Business som ikke er mappet, og som mangler standardverdi, får 0 eller tom tekst. Valideringen lister hvilke kolonner det gjelder.
+- **Tekst** som er lengre enn kolonnen, kuttes med en advarsel i loggen. Tall med desimaler til en heltallskolonne gir feil på raden.
+
+### Transformasjoner
+
+Transformasjoner kjedes med `|` og brukes fra venstre mot høyre.
+
+| Transform | Virkning |
+|---|---|
+| `trim`, `upper`, `lower` | Tekstbehandling |
+| `int`, `long`, `decimal` | Tall. Tom verdi blir 0. Desimaltall med komma godtas. |
+| `negate`, `abs` | Snu fortegn, eller absoluttverdi |
+| `date` | Kontrollerer tall på formen yyyymmdd. Både M3 og Visma Business lagrer datoer slik. 0 blir 0. |
+| `year`, `month` | År eller måned fra dato |
+| `left:N`, `right:N` | De første eller siste N tegnene |
+| `siffer` | Beholder bare sifrene, for eksempel NO987654321MVA → 987654321 |
+| `default:X`, `nullhvistom` | Erstatter tom verdi med X, eller med NULL |
+| `bool01` | J, Y, 1 eller true blir 1, ellers 0 |
+| `lookup:NAVN` | Slår opp i `kodemapping\NAVN.csv`. Raden `*` er standardverdi. Uten treff blir det feil på raden. |
+| `lookupellersamme:NAVN` | Som `lookup`, men beholder verdien hvis den ikke finnes i filen |
+| `nummer:SERIE` | Gjør M3-nøkler om til heltall. Se nummerserier under. |
+
+### Nummerserier
+
+M3-nøkler kan inneholde bokstaver, mens Visma Business bruker heltall. `nummer:kunde` beholder rene tall under seriens `Start`, og gir andre verdier nytt nummer fra `Start`. Kartet lagres i `kodemapping\nummerkart_kunde.csv` etter skarp kjøring. Ordre og reskontro bruker samme kart og får derfor samme kundenummer.
+
+Kunde- og leverandørnumre må ligge innenfor seriene i Visma Business-tabellen Kontonr-serie (AcInt). Ellers må kontotype oppgis ved bilagsføring. Sett `Start` for seriene `kunde` og `leverandor` inne i riktig intervall.
+
+Med `"BeholdTall": false` får alle verdier nytt nummer. Innkjøpsordre bruker dette for ikke å kollidere med kundeordre i samme tabell.
+
+Slett nummerkartfilene hvis Visma Business-databasen gjenopprettes fra backup og alt skal kjøres på nytt.
+
+## Viktige regler fra Visma Business-dokumentasjonen
+
+- **Hovedbok og reskontro:** AcTr, CustTr og SupTr har nøkkelen journalnr og linjenr (`JNo`, `EntNo`). Fabrikken lager `JNo` = (år % 100) × 10 000 000 + M3-journalnr, og `EntNo` = M3-journallinje. Samme M3-journal får dermed samme `JNo` i alle tre tabellene.
+- **Beløp:** `AcTr.AcAm` er bokført beløp eksklusiv mva, med debet positiv og kredit negativ. `EntAm` er registrert beløp. M3 fører mva på egne linjer, så begge settes til M3-beløpet. Regnskapsår (`AcYr`) settes fra valuteringsdato, som Visma Business selv gjør.
+- **Reskontro:** CustTr og SupTr har restbeløp (`RAm`, `RCurAm`) og status (`St`: 1 åpen, 2 delvis åpen, 4 utlignet). Restbeløpet per faktura beregnes fra summen av alle M3-linjer med samme kunde og fakturanummer. Det legges på fakturaens første linje.
+- **Ordrelinjer:** `NoInvoAb` («Antall») er det som gjenstår å levere, og `NoOrg` er opprinnelig antall.
+- **Priser:** Prod har ingen priskolonner. Salgspriser ligger i PrDcMat (pris- og rabattmatrisen), og kostpris i StcBal (`PhCstPr`).
+- **Valuta, land, enhet, mva og betalingsbetingelser:** Alle er heltall i Visma Business. Visma anbefaler ISO-numeriske koder for valuta og land, for eksempel NOK = 578 og NO = 578. Det må likevel sjekkes i kundens base.
+- **Kontrollkolonner:** Alle tabeller har kontrollkolonner for opprettet og endret, og låsestatus (`CreDt`, `ChDt`, `LckSt` og flere). De får 0 ved import.
+
+## Kjente begrensninger
+
+- **Priser og kostpris:** Prislister (PrDcMat) og kostpris (StcBal.PhCstPr) er ikke med.
+- **Utlikning i reskontro:** Utlikningen er tilnærmet. Linjer med samme fakturanummer regnes som én post. Kontroller de åpne postene mot M3.
+- **Aktører som er både kunde og leverandør:** De blir to aktører.
+- **Ordrerabatter og tekstlinjer:** Rabatter (M3 OBDIA1–6 → Dc1P) og tekstlinjer er ikke med.
+- **Hovedboken:** Dimensjon 2 og 3 i M3 legges i R1 og R2. Flere dimensjoner kan legges til på samme måte.
+- **Regnskapsperiode:** Periode settes lik måned. Har kunden avvikende regnskapsår eller periode 0/13, må `AcPr` justeres.

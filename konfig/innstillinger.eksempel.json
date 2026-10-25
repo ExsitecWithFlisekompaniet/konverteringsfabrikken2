@@ -1,0 +1,42 @@
+{
+  "SqlInstans": "localhost",
+  "M3Database": "M3BE",
+  "M3Skjema": "MVXJDTA",
+  "Firma": 100,
+  "Divisjon": "AAA",
+  "VbDatabase": "F0001",
+  "SqlLogin": "sa",
+  "SqlPassordKryptert": "",
+  "FraAar": 2015,
+  "Batchstorrelse": 5000,
+  "KommandoTimeoutSek": 3600,
+  "KjorTriggere": false,
+  "BackupMappe": "C:\\Exsitec\\Backup",
+  "Nummerserier": [
+    {
+      "Navn": "kunde",
+      "Start": 900000,
+      "BeholdTall": true
+    },
+    {
+      "Navn": "leverandor",
+      "Start": 900000,
+      "BeholdTall": true
+    },
+    {
+      "Navn": "lager",
+      "Start": 1,
+      "BeholdTall": false
+    },
+    {
+      "Navn": "kundeordre",
+      "Start": 9000000,
+      "BeholdTall": true
+    },
+    {
+      "Navn": "innkjop",
+      "Start": 9500000,
+      "BeholdTall": false
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "Aktiv": true,
+  "Modus": "hoppOverEksisterende",
+  "StoppVedFeil": false,
+  "KunHvisTom": false,
+  "Id": "artikler",
+  "Rekkefolge": 50,
+  "Gruppe": "Artikler og lager",
+  "Knapp": "Importer artikler",
+  "Beskrivelse": "Artikler fra M3 MITMAS til Visma Business Prod.",
+  "KildeSql": "SELECT MMITNO, MMITDS, MMUNMS, MMITGR, MMITTY, MMSTAT FROM {M3}MITMAS WHERE MMCONO = @CONO",
+  "Sortering": "MMITNO",
+  "MaalTabell": "Prod",
+  "Nokkel": [
+    "ProdNo"
+  ],
+  "Kolonner": [
+    {
+      "Maal": "ProdNo",
+      "Kilde": "MMITNO",
+      "Transform": "trim"
+    },
+    {
+      "Maal": "Descr",
+      "Kilde": "MMITDS",
+      "Transform": "trim"
+    },
+    {
+      "Maal": "StSaleUn",
+      "Kilde": "MMUNMS",
+      "Transform": "trim|lookup:enhet",
+      "Merknad": "Enhet er et heltall (Unit.Un)."
+    }
+  ],
+  "Merknad": "Prod har ingen priskolonner i Visma Business: salgspriser ligger i PrDcMat (pris- og rabattmatrise) og kostpris i StcBal (PhCstPr). Priser er derfor ikke med i dette steget. SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net)."
+}

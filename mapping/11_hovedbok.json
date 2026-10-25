@@ -1,0 +1,109 @@
+{
+  "Aktiv": true,
+  "Modus": "insert",
+  "StoppVedFeil": false,
+  "KunHvisTom": true,
+  "Id": "hovedbok",
+  "Rekkefolge": 110,
+  "Gruppe": "Regnskap – transaksjoner",
+  "Knapp": "Importer hovedbokstransaksjoner",
+  "Beskrivelse": "Alle hovedbokstransaksjoner fra M3 FGLEDG fra og med valgt år til Visma Business AcTr.",
+  "KildeSql": "SELECT (EGYEA4 % 100) * 10000000 + EGJRNO AS JNo, EGJSNO, EGYEA4, EGVONO, EGACDT, EGAIT1, EGAIT2, EGAIT3, EGACAM, EGCUAM, EGCUCD, EGVTXT, EGVTCD FROM {M3}FGLEDG WHERE EGCONO = @CONO AND EGDIVI = @DIVI AND EGYEA4 >= @FROMYEAR",
+  "Sortering": "EGYEA4, EGJRNO, EGJSNO",
+  "MaalTabell": "AcTr",
+  "Nokkel": [
+    "JNo",
+    "EntNo"
+  ],
+  "Kolonner": [
+    {
+      "Maal": "JNo",
+      "Kilde": "JNo",
+      "Transform": "int",
+      "Merknad": "Bilagsjournalnr (nøkkel): (år % 100) × 10 000 000 + M3-journalnr."
+    },
+    {
+      "Maal": "EntNo",
+      "Kilde": "EGJSNO",
+      "Transform": "int",
+      "Merknad": "Linjenr i journalen (nøkkel)."
+    },
+    {
+      "Maal": "AcNo",
+      "Kilde": "EGAIT1",
+      "Transform": "trim|lookupellersamme:konto|int"
+    },
+    {
+      "Maal": "VoNo",
+      "Kilde": "EGVONO",
+      "Transform": "int"
+    },
+    {
+      "Maal": "VoDt",
+      "Kilde": "EGACDT",
+      "Transform": "date"
+    },
+    {
+      "Maal": "ValDt",
+      "Kilde": "EGACDT",
+      "Transform": "date"
+    },
+    {
+      "Maal": "AcYr",
+      "Kilde": "EGACDT",
+      "Transform": "year",
+      "Merknad": "Regnskapsår settes fra valuteringsdato, som i Visma Business."
+    },
+    {
+      "Maal": "AcPr",
+      "Kilde": "EGACDT",
+      "Transform": "month",
+      "Merknad": "Periode = måned. Kontroller mot periodetabellen AcPr hvis kunden har avvikende regnskapsår."
+    },
+    {
+      "Maal": "AcAm",
+      "Kilde": "EGACAM",
+      "Transform": "decimal",
+      "Merknad": "Bokført beløp eksklusiv mva. Debet positiv, kredit negativ."
+    },
+    {
+      "Maal": "EntAm",
+      "Kilde": "EGACAM",
+      "Transform": "decimal",
+      "Merknad": "Registrert beløp. M3 har mva på egne linjer, så det settes likt bokført beløp."
+    },
+    {
+      "Maal": "CurAm",
+      "Kilde": "EGCUAM",
+      "Transform": "decimal"
+    },
+    {
+      "Maal": "Cur",
+      "Kilde": "EGCUCD",
+      "Transform": "trim|lookup:valuta"
+    },
+    {
+      "Maal": "Txt",
+      "Kilde": "EGVTXT",
+      "Transform": "trim"
+    },
+    {
+      "Maal": "TxCd",
+      "Kilde": "EGVTCD",
+      "Transform": "trim|lookup:mva"
+    },
+    {
+      "Maal": "R1",
+      "Kilde": "EGAIT2",
+      "Transform": "trim|lookupellersamme:dim2|int",
+      "Merknad": "M3 dimensjon 2 → Ansvarsenhet 1."
+    },
+    {
+      "Maal": "R2",
+      "Kilde": "EGAIT3",
+      "Transform": "trim|lookupellersamme:dim3|int",
+      "Merknad": "M3 dimensjon 3 → Ansvarsenhet 2."
+    }
+  ],
+  "Merknad": "Kjøres bare mot tom tabell. Etter import: kjør «Regenerer regnskapssaldoer» (behandling 196) i Visma Business fra første importerte år og periode, så saldotabellene (AcBal, CustCurBal, SupCurBal) bygges fra transaksjonene. Avstem saldobalansen per år etterpå. SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net)."
+}

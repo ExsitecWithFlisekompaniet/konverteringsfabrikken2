@@ -1,0 +1,70 @@
+{
+  "Aktiv": true,
+  "Modus": "hoppOverEksisterende",
+  "StoppVedFeil": false,
+  "KunHvisTom": false,
+  "Id": "innkjopsordrelinjer",
+  "Rekkefolge": 100,
+  "Gruppe": "Ordre",
+  "Knapp": "Importer innkjøpslinjer",
+  "Beskrivelse": "Åpne innkjøpslinjer fra M3 MPLINE til Visma Business OrdLn.",
+  "KildeSql": "SELECT l.IBPUNO, l.IBPNLI, l.IBITNO, l.IBPITD, h.IAWHLO, l.IBORQA, l.IBORQA - l.IBRVQA AS Restantall, l.IBPUPR, l.IBDWDT FROM {M3}MPLINE l JOIN {M3}MPHEAD h ON h.IACONO = l.IBCONO AND h.IAPUNO = l.IBPUNO WHERE l.IBCONO = @CONO AND h.IADIVI = @DIVI AND h.IAPUSL < '75' AND l.IBPUST < '75'",
+  "Sortering": "l.IBPUNO, l.IBPNLI",
+  "MaalTabell": "OrdLn",
+  "Nokkel": [
+    "OrdNo",
+    "LnNo"
+  ],
+  "Kolonner": [
+    {
+      "Maal": "OrdNo",
+      "Kilde": "IBPUNO",
+      "Transform": "trim|nummer:innkjop"
+    },
+    {
+      "Maal": "LnNo",
+      "Kilde": "IBPNLI",
+      "Transform": "int"
+    },
+    {
+      "Maal": "TrTp",
+      "Konstant": "6"
+    },
+    {
+      "Maal": "ProdNo",
+      "Kilde": "IBITNO",
+      "Transform": "trim"
+    },
+    {
+      "Maal": "Descr",
+      "Kilde": "IBPITD",
+      "Transform": "trim"
+    },
+    {
+      "Maal": "FrStc",
+      "Kilde": "IAWHLO",
+      "Transform": "trim|nummer:lager"
+    },
+    {
+      "Maal": "NoInvoAb",
+      "Kilde": "Restantall",
+      "Transform": "decimal"
+    },
+    {
+      "Maal": "NoOrg",
+      "Kilde": "IBORQA",
+      "Transform": "decimal"
+    },
+    {
+      "Maal": "Price",
+      "Kilde": "IBPUPR",
+      "Transform": "decimal"
+    },
+    {
+      "Maal": "DelDt",
+      "Kilde": "IBDWDT",
+      "Transform": "date"
+    }
+  ],
+  "Merknad": "SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net)."
+}

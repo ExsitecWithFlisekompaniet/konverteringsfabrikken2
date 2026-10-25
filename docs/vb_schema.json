@@ -1,0 +1,1514 @@
+{
+  "source": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/reference/ (Visma Business 18.00, nb-no)",
+  "general_notes": [
+    "Date fields (domain Dato) are stored as Heltall (integer). Time fields (domain Kl) are integer.",
+    "Amounts: domain Beløp = Desimal. Quantities: domain Mengde = Desimal. Prices: domain Pris = Desimal.",
+    "Fields marked 'Minnefelt: Ja' are computed in the program only and are NOT stored in the database (no SQL column)."
+  ],
+  "control_columns_common": {
+    "note": "Every table checked (Actor, Ac, AcTr, SupTr, Prod, StcBal, Ord, OrdLn) has the same 8 Kontrollkolonner. SQL names verified on Actor field pages; other tables list the same Norwegian names (SQL names assumed identical, verified only for Actor).",
+    "columns": [
+      {
+        "no_name": "Endret dato",
+        "sql": "ChDt",
+        "type": "Dato (Heltall)",
+        "field_no_actor": 4127,
+        "notes": "Date record last changed; read-only"
+      },
+      {
+        "no_name": "Endret kl",
+        "sql": "ChTm",
+        "type": "Kl (Heltall)",
+        "field_no_actor": 4128,
+        "notes": "Time record last changed; read-only"
+      },
+      {
+        "no_name": "Endret av bruker",
+        "sql": "ChUsr",
+        "type": "Brukernavn, Tekst(24)",
+        "field_no_actor": 4129,
+        "notes": "User who last changed record"
+      },
+      {
+        "no_name": "Opprettet dato",
+        "sql": "CreDt",
+        "type": "Dato (Heltall)",
+        "field_no_actor": 5038,
+        "notes": "Date created"
+      },
+      {
+        "no_name": "Oppr. kl",
+        "sql": "CreTm",
+        "type": "Kl (Heltall)",
+        "field_no_actor": 17489,
+        "notes": "Time created"
+      },
+      {
+        "no_name": "Opprettet av bruker",
+        "sql": "CreUsr",
+        "type": "Brukernavn, Tekst(24)",
+        "field_no_actor": 5039,
+        "notes": "User who created record"
+      },
+      {
+        "no_name": "Prosessnr",
+        "sql": "ChPrc",
+        "type": "Prosessnr (Heltall)",
+        "field_no_actor": 4131,
+        "notes": "Process no. (Aktiv bedriftsprosess / CompanyProcess) currently using/locking the row"
+      },
+      {
+        "no_name": "Redigeringsstatus",
+        "sql": "LckSt",
+        "type": "Redigeringsstatus (Heltall)",
+        "field_no_actor": 4130,
+        "notes": "0=Unchanged, 1=Inserted, 2=Changed, 3=Deleted; read-only"
+      },
+      {
+        "no_name": "Endret tidsstempel",
+        "sql": "ChTs",
+        "type": "Dato/kl. (DateTime)",
+        "notes": "Documented in 20.00. Date and time the row was last changed."
+      },
+      {
+        "no_name": "Opprettet tidsstempel",
+        "sql": "CreTs",
+        "type": "Dato/kl. (DateTime)",
+        "notes": "Documented in 20.00. Date and time the row was created, UTC."
+      }
+    ]
+  },
+  "tables": {
+    "Actor": {
+      "no_name": "Aktør",
+      "table_no": 152,
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/reference/r_c_associate.html",
+      "primary_key": [
+        "ActNo"
+      ],
+      "fields": [
+        {
+          "no_name": "Aktørnr",
+          "sql": "ActNo",
+          "type": "Heltall",
+          "notes": "Unique actor id (PK); cannot be changed once set; + suggests next free number"
+        },
+        {
+          "no_name": "Kundenr",
+          "sql": "CustNo",
+          "type": "Kundenr (Heltall)",
+          "notes": "Unique customer no.; should be in number range for account type 1 (customers) in Kontonr-serie (AcInt); cannot be changed; links to CustCurBal (Kundeposter sammendrag)"
+        },
+        {
+          "no_name": "Lev.nr",
+          "sql": "SupNo",
+          "type": "Lev.nr (Heltall)",
+          "notes": "Unique supplier no.; should be in range for account type 2 (suppliers) in Kontonr-serie; cannot be changed; links to SupCurBal"
+        },
+        {
+          "no_name": "Navn",
+          "sql": "Nm",
+          "type": "Tekst(80)",
+          "notes": ""
+        },
+        {
+          "no_name": "Adresselinje 1",
+          "sql": "Ad1",
+          "type": "Tekst(60)",
+          "notes": ""
+        },
+        {
+          "no_name": "Adresselinje 2",
+          "sql": "Ad2",
+          "type": "Tekst(60)",
+          "notes": ""
+        },
+        {
+          "no_name": "Postnr",
+          "sql": "PNo",
+          "type": "Tekst(40)",
+          "notes": ""
+        },
+        {
+          "no_name": "Poststed",
+          "sql": "PArea",
+          "type": "Tekst(60)",
+          "notes": "Auto-filled from Postadresse table"
+        },
+        {
+          "no_name": "Landnr",
+          "sql": "Ctry",
+          "type": "Landnr (Heltall)",
+          "notes": "FK -> Ctry.CtryNo; only needed if different from company default country"
+        },
+        {
+          "no_name": "Telefonnr",
+          "sql": "Phone",
+          "type": "Tekst(20)",
+          "notes": ""
+        },
+        {
+          "no_name": "E-postadresse",
+          "sql": "MailAd",
+          "type": "Tekst(60)",
+          "notes": ""
+        },
+        {
+          "no_name": "Org.nr",
+          "sql": "BsNo",
+          "type": "Tekst(24)",
+          "notes": "Organisation number (not VAT no.)"
+        },
+        {
+          "no_name": "Mva. reg.nr",
+          "sql": "EUTaxNo",
+          "type": "Tekst(24)",
+          "notes": "VAT registration no."
+        },
+        {
+          "no_name": "Betalingsbet. kunde",
+          "sql": "CPmtTrm",
+          "type": "Heltall",
+          "notes": "FK -> PmtTrm.PmtTrmNo; default from Bedriftsopplysninger if blank"
+        },
+        {
+          "no_name": "Betalingsbet. lev.",
+          "sql": "SPmtTrm",
+          "type": "Heltall",
+          "notes": "FK -> PmtTrm.PmtTrmNo"
+        },
+        {
+          "no_name": "Valutanr",
+          "sql": "Cur",
+          "type": "Valutanr (Heltall)",
+          "notes": "FK -> Cur.CurNo"
+        },
+        {
+          "no_name": "Avg.kode kunde",
+          "sql": "CVatNo",
+          "type": "Avg.kode (Heltall)",
+          "notes": "FK -> TxCd.TxCdNo"
+        },
+        {
+          "no_name": "Avg.kode lev.",
+          "sql": "SVatNo",
+          "type": "Avg.kode (Heltall)",
+          "notes": "FK -> TxCd.TxCdNo"
+        },
+        {
+          "no_name": "Hovedb.konto kunde",
+          "sql": "CustAcNo",
+          "type": "Kontonr (Heltall)",
+          "notes": "FK -> Ac.AcNo (receivables account); blank = Kundekonto from Bedriftsopplysninger"
+        },
+        {
+          "no_name": "Hovedb.konto lev.",
+          "sql": "SupAcNo",
+          "type": "Kontonr (Heltall)",
+          "notes": "FK -> Ac.AcNo (payables account); blank = from Kontonr-serie or Bedriftsopplysninger"
+        }
+      ],
+      "control_columns": [
+        "ChDt",
+        "ChTm",
+        "ChUsr",
+        "CreDt",
+        "CreTm",
+        "CreUsr",
+        "ChPrc",
+        "LckSt"
+      ]
+    },
+    "Ac": {
+      "no_name": "Hovedbokskonto",
+      "table_no": 65,
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/reference/r_c_generalledgeraccount.html",
+      "primary_key": [
+        "AcNo"
+      ],
+      "fields": [
+        {
+          "no_name": "Kontonr",
+          "sql": "AcNo",
+          "type": "Kontonr (Heltall)",
+          "notes": "Digits only, up to 9 digits; Norwegian standard 4 digits; cannot be changed; keep within Kontonr-serie"
+        },
+        {
+          "no_name": "Navn",
+          "sql": "Nm",
+          "type": "Tekst(80)",
+          "notes": ""
+        },
+        {
+          "no_name": "Kontoundertype",
+          "sql": "AcSubTp",
+          "type": "Heltall",
+          "notes": "1=Eiendeler, 2=Kostnader, 3=Egenkapital og gjeld, 4=Inntekter, 5=Ukjent, 6=Intern"
+        },
+        {
+          "no_name": "Resultatkonto",
+          "sql": "Res",
+          "type": "Boolsk",
+          "notes": "Checked = income statement (P&L) account; blank = balance sheet account"
+        },
+        {
+          "no_name": "Avg.kode",
+          "sql": "TxCd",
+          "type": "Avg.kode (Heltall)",
+          "notes": "Default tax code; FK -> TxCd.TxCdNo"
+        },
+        {
+          "no_name": "Saldobeh.",
+          "sql": "BalProc",
+          "type": "Heltall",
+          "notes": "Balance processing; flag 'Generer saldo i alle perioder' -> one AcBal row per month instead of per year when 'Generer rader i saldotabellene' runs"
+        }
+      ],
+      "control_columns": [
+        "ChDt",
+        "ChTm",
+        "ChUsr",
+        "CreDt",
+        "CreTm",
+        "CreUsr",
+        "ChPrc",
+        "LckSt"
+      ]
+    },
+    "AcTr": {
+      "no_name": "Hovedbokstransaksjon",
+      "table_no": 68,
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/reference/r_c_generalledgertransaction.html",
+      "primary_key": [
+        "JNo",
+        "EntNo"
+      ],
+      "fields": [
+        {
+          "no_name": "Bilagsjour.nr",
+          "sql": "JNo",
+          "type": "Journalnr (Heltall)",
+          "notes": "PK part 1. Same number assigned to cust/sup/GL/asset transactions created in one update (Oppdatering)"
+        },
+        {
+          "no_name": "Rev.nr",
+          "sql": "EntNo",
+          "type": "Heltall",
+          "notes": "PK part 2. Sequential from 1 per update across AcTr/CustTr/SupTr/asset tr., so not sequential within one table"
+        },
+        {
+          "no_name": "Kontonr",
+          "sql": "AcNo",
+          "type": "Kontonr (Heltall)",
+          "notes": "FK -> Ac.AcNo; read-only"
+        },
+        {
+          "no_name": "Bilagsnr",
+          "sql": "VoNo",
+          "type": "Bilagsnr (Heltall)",
+          "notes": "Voucher no."
+        },
+        {
+          "no_name": "Bilagsdato",
+          "sql": "VoDt",
+          "type": "Dato (Heltall)",
+          "notes": "From voucher line; if empty = value date"
+        },
+        {
+          "no_name": "Valuteringsdato",
+          "sql": "ValDt",
+          "type": "Dato (Heltall)",
+          "notes": ""
+        },
+        {
+          "no_name": "Registrert beløp",
+          "sql": "EntAm",
+          "type": "Beløp (Desimal)",
+          "notes": "Amount entered incl. VAT (excl. investment tax); debit +, credit -"
+        },
+        {
+          "no_name": "Bokført beløp",
+          "sql": "AcAm",
+          "type": "Beløp (Desimal)",
+          "notes": "Posted amount excl. VAT (base + investment tax); debit positive, credit negative; read-only"
+        },
+        {
+          "no_name": "Debet bokført beløp",
+          "sql": null,
+          "type": "Beløp (Desimal)",
+          "notes": "MINNEFELT (field 4643): not stored in DB; derived from AcAm (debit side). Use CASE WHEN AcAm>0"
+        },
+        {
+          "no_name": "Kredit bokført beløp",
+          "sql": null,
+          "type": "Beløp (Desimal)",
+          "notes": "MINNEFELT (field 4644): not stored in DB; derived from AcAm (credit side)"
+        },
+        {
+          "no_name": "Beløp i valuta",
+          "sql": "CurAm",
+          "type": "Beløp (Desimal)",
+          "notes": "Amount in foreign currency; sign reversed for credit account"
+        },
+        {
+          "no_name": "Valutanr",
+          "sql": "Cur",
+          "type": "Valutanr (Heltall)",
+          "notes": ""
+        },
+        {
+          "no_name": "Tekst",
+          "sql": "Txt",
+          "type": "Tekst(200)",
+          "notes": ""
+        },
+        {
+          "no_name": "Avg.kode",
+          "sql": "TxCd",
+          "type": "Avg.kode (Heltall)",
+          "notes": ""
+        },
+        {
+          "no_name": "Ansvarsenhet 1",
+          "sql": "R1",
+          "type": "Heltall",
+          "notes": "Can be changed after posting, but GL balances must then be regenerated"
+        },
+        {
+          "no_name": "Ansvarsenhet 2",
+          "sql": "R2",
+          "type": "Heltall",
+          "notes": ""
+        },
+        {
+          "no_name": "År",
+          "sql": "AcYr",
+          "type": "Heltall",
+          "notes": "Accounting year, set from value date (ValDt). FK (AcYr, AcPr) -> Regnskapsperiode (AcPr table)"
+        },
+        {
+          "no_name": "Periode",
+          "sql": "AcPr",
+          "type": "Heltall",
+          "notes": "Accounting period number within year the transaction was posted to; hidden by default; range not documented"
+        },
+        {
+          "no_name": "Bilagsart",
+          "sql": "VoTp",
+          "type": "Heltall",
+          "notes": "FK -> VoTp (Bilagsart) table"
+        },
+        {
+          "no_name": "Fakturanr",
+          "sql": "InvoNo",
+          "type": "Dok.nr (Tekst(40))",
+          "notes": "If blank and voucher type affects sales/purchases = voucher no. [20.00: Tekst(40); 18.00-data sa Tekst(20)]"
+        },
+        {
+          "no_name": "Kundenr",
+          "sql": "Cust",
+          "type": "Kundenr (Heltall)",
+          "notes": "NOTE: SQL name is Cust (not CustNo) in AcTr"
+        },
+        {
+          "no_name": "Lev.nr",
+          "sql": "Sup",
+          "type": "Lev.nr (Heltall)",
+          "notes": "NOTE: SQL name is Sup (not SupNo) in AcTr"
+        },
+        {
+          "no_name": "Motkonto",
+          "sql": "AgAcNo",
+          "type": "Kontonr (Heltall)",
+          "notes": "Offset account (customer/supplier/asset/GL)"
+        },
+        {
+          "no_name": "Trans.status",
+          "sql": "TransSt",
+          "type": "Heltall (bit flags)",
+          "notes": "Flags inherited from voucher line (overwritten VAT, collection, Temporary/Reversal, credit note, attested, remitted, ...). Numeric bit values NOT listed on page"
+        },
+        {
+          "no_name": "Saldo ikke oppdatert",
+          "sql": "BalUpd",
+          "type": "Boolsk/Heltall",
+          "notes": "Field 19697; hidden, read-only. Page gives no description. Presumably set when balance update is deferred ('Utsett oppdatering av regnskapssaldoer') until 'Oppdater regnskapssaldoer' runs (inference)"
+        },
+        {
+          "no_name": "Oppdatert linjenr",
+          "sql": "UpdLnNo",
+          "type": "Nr (Heltall)",
+          "notes": "Hidden, read-only. Reference to the voucher line the transaction came from when batches are updated (20.00 field 10957)."
+        }
+      ],
+      "control_columns": [
+        "ChDt",
+        "ChTm",
+        "ChUsr",
+        "CreDt",
+        "CreTm",
+        "CreUsr",
+        "ChPrc",
+        "LckSt"
+      ]
+    },
+    "CustTr": {
+      "no_name": "Kundetransaksjon",
+      "table_no": 54,
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/reference/r_c_customertransaction.html",
+      "primary_key": [
+        "JNo",
+        "EntNo"
+      ],
+      "fields": [
+        {
+          "no_name": "Bilagsjour.nr",
+          "sql": "JNo",
+          "type": "Heltall",
+          "notes": "PK part 1"
+        },
+        {
+          "no_name": "Rev.nr",
+          "sql": "EntNo",
+          "type": "Heltall",
+          "notes": "PK part 2"
+        },
+        {
+          "no_name": "Kundenr",
+          "sql": "CustNo",
+          "type": "Kundenr (Heltall)",
+          "notes": ""
+        },
+        {
+          "no_name": "Fakturanr",
+          "sql": "InvoNo",
+          "type": "Dok.nr (Tekst(40))",
+          "notes": "[20.00: Tekst(40); 18.00-data sa Tekst(20)]"
+        },
+        {
+          "no_name": "Bilagsnr",
+          "sql": "VoNo",
+          "type": "Heltall",
+          "notes": ""
+        },
+        {
+          "no_name": "Bilagsdato",
+          "sql": "VoDt",
+          "type": "Dato (Heltall)",
+          "notes": ""
+        },
+        {
+          "no_name": "Forfallsdato",
+          "sql": "DueDt",
+          "type": "Dato (Heltall)",
+          "notes": "From invoice line or computed from doc date + payment terms"
+        },
+        {
+          "no_name": "Beløp",
+          "sql": "Am",
+          "type": "Beløp (Desimal)",
+          "notes": "Domestic amount; sign inverted when posted to credit account (invoice +, payment -)"
+        },
+        {
+          "no_name": "Beløp i valuta",
+          "sql": "CurAm",
+          "type": "Beløp (Desimal)",
+          "notes": ""
+        },
+        {
+          "no_name": "Valutanr",
+          "sql": "Cur",
+          "type": "Valutanr (Heltall)",
+          "notes": ""
+        },
+        {
+          "no_name": "Tekst",
+          "sql": "Txt",
+          "type": "Tekst(200)",
+          "notes": ""
+        },
+        {
+          "no_name": "Restbeløp",
+          "sql": "RAm",
+          "type": "Beløp (Desimal)",
+          "notes": "Outstanding amount until fully matched; read-only"
+        },
+        {
+          "no_name": "Restbeløp i valuta",
+          "sql": "RCurAm",
+          "type": "Beløp (Desimal)",
+          "notes": ""
+        },
+        {
+          "no_name": "Oppgjortstatus",
+          "sql": "St",
+          "type": "Heltall",
+          "notes": "1=Fully open, 2=Partially open, 3=Settled late (awaiting interest), 4=Settled on time"
+        },
+        {
+          "no_name": "Motref.",
+          "sql": "AgRef",
+          "type": "Dok.nr (Tekst(40))",
+          "notes": "Counter-reference: invoice no. that a payment/credit note settles; after post-to-post matching shows matched open entry ref [20.00: Tekst(40); 18.00-data sa Tekst(20)]"
+        },
+        {
+          "no_name": "Betalt sist",
+          "sql": "PayedDt",
+          "type": "Dato (Heltall)",
+          "notes": "Posting date of latest matched payment"
+        },
+        {
+          "no_name": "År",
+          "sql": "AcYr",
+          "type": "Heltall",
+          "notes": "From value date"
+        },
+        {
+          "no_name": "Periode",
+          "sql": "AcPr",
+          "type": "Heltall",
+          "notes": ""
+        },
+        {
+          "no_name": "Hovedb.konto",
+          "sql": "GenAcNo",
+          "type": "Kontonr (Heltall)",
+          "notes": "GL account posted to"
+        },
+        {
+          "no_name": "Saldo ikke oppdatert",
+          "sql": "BalUpd",
+          "type": "Boolsk/Heltall",
+          "notes": "Field 19694, no description"
+        }
+      ],
+      "control_columns": [
+        "ChDt",
+        "ChTm",
+        "ChUsr",
+        "CreDt",
+        "CreTm",
+        "CreUsr",
+        "ChPrc",
+        "LckSt"
+      ],
+      "control_columns_note": "Norwegian names on CustTr control columns page not separately fetched; assumed same"
+    },
+    "SupTr": {
+      "no_name": "Leverandørtransaksjon",
+      "table_no": 61,
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/reference/r_c_suppliertransaction.html",
+      "primary_key": [
+        "JNo",
+        "EntNo"
+      ],
+      "fields": [
+        {
+          "no_name": "Bilagsjour.nr",
+          "sql": "JNo",
+          "type": "Heltall",
+          "notes": "PK part 1"
+        },
+        {
+          "no_name": "Rev.nr",
+          "sql": "EntNo",
+          "type": "Heltall",
+          "notes": "PK part 2"
+        },
+        {
+          "no_name": "Lev.nr",
+          "sql": "SupNo",
+          "type": "Lev.nr (Heltall)",
+          "notes": ""
+        },
+        {
+          "no_name": "Fakturanr",
+          "sql": "InvoNo",
+          "type": "Dok.nr (Tekst(40))",
+          "notes": "[20.00: Tekst(40); 18.00-data sa Tekst(20)]"
+        },
+        {
+          "no_name": "Bilagsnr",
+          "sql": "VoNo",
+          "type": "Heltall",
+          "notes": ""
+        },
+        {
+          "no_name": "Bilagsdato",
+          "sql": "VoDt",
+          "type": "Dato (Heltall)",
+          "notes": ""
+        },
+        {
+          "no_name": "Forfallsdato",
+          "sql": "DueDt",
+          "type": "Dato (Heltall)",
+          "notes": ""
+        },
+        {
+          "no_name": "Beløp",
+          "sql": "Am",
+          "type": "Beløp (Desimal)",
+          "notes": "Sign flipped when credit account (supplier invoice typically negative)"
+        },
+        {
+          "no_name": "Beløp i valuta",
+          "sql": "CurAm",
+          "type": "Beløp (Desimal)",
+          "notes": ""
+        },
+        {
+          "no_name": "Valutanr",
+          "sql": "Cur",
+          "type": "Heltall",
+          "notes": ""
+        },
+        {
+          "no_name": "Tekst",
+          "sql": "Txt",
+          "type": "Tekst(200)",
+          "notes": ""
+        },
+        {
+          "no_name": "Restbeløp",
+          "sql": "RAm",
+          "type": "Beløp (Desimal)",
+          "notes": ""
+        },
+        {
+          "no_name": "Restbeløp i valuta",
+          "sql": "RCurAm",
+          "type": "Beløp (Desimal)",
+          "notes": ""
+        },
+        {
+          "no_name": "Oppgjortstatus",
+          "sql": "St",
+          "type": "Heltall",
+          "notes": "1=Fully open, 2=Partially open, 3=Settled late, 4=Settled on time"
+        },
+        {
+          "no_name": "Motref.",
+          "sql": "AgRef",
+          "type": "Dok.nr (Tekst(40))",
+          "notes": "[20.00: Tekst(40); 18.00-data sa Tekst(20)]"
+        },
+        {
+          "no_name": "Betalt sist",
+          "sql": "PayedDt",
+          "type": "Dato (Heltall)",
+          "notes": ""
+        },
+        {
+          "no_name": "År",
+          "sql": "AcYr",
+          "type": "Heltall",
+          "notes": ""
+        },
+        {
+          "no_name": "Periode",
+          "sql": "AcPr",
+          "type": "Heltall",
+          "notes": ""
+        },
+        {
+          "no_name": "Hovedb.konto",
+          "sql": "GenAcNo",
+          "type": "Kontonr (Heltall)",
+          "notes": ""
+        },
+        {
+          "no_name": "Saldo ikke oppdatert",
+          "sql": "BalUpd",
+          "type": "Boolsk/Heltall",
+          "notes": "Field 19696"
+        }
+      ],
+      "control_columns": [
+        "ChDt",
+        "ChTm",
+        "ChUsr",
+        "CreDt",
+        "CreTm",
+        "CreUsr",
+        "ChPrc",
+        "LckSt"
+      ]
+    },
+    "Prod": {
+      "no_name": "Produkt",
+      "table_no": 114,
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/reference/r_c_product.html",
+      "primary_key": [
+        "ProdNo"
+      ],
+      "fields": [
+        {
+          "no_name": "Produktnr",
+          "sql": "ProdNo",
+          "type": "Produktnr, Tekst(40)",
+          "notes": "PK"
+        },
+        {
+          "no_name": "Beskrivelse",
+          "sql": "Descr",
+          "type": "Tekst(60)",
+          "notes": ""
+        },
+        {
+          "no_name": "Produkttype 1",
+          "sql": "ProdTp",
+          "type": "Heltall",
+          "notes": "User-defined product type grouping (texts in Tekst table, text type 19); no fixed values. Produkttype 2-4 also exist (SQL not fetched)"
+        },
+        {
+          "no_name": "Trans.type",
+          "sql": "TrTp",
+          "type": "Heltall",
+          "notes": "1=Salg, 2=Utleie, 3=Utlån, 4=Tap, 5=Vareforbruk, 6=Innkjøp, 7=Produksjon, 8=Lageroverførsel"
+        },
+        {
+          "no_name": "Stand. enhet",
+          "sql": "StSaleUn",
+          "type": "Enhet (Heltall)",
+          "notes": "Default sales unit; FK -> Unit.Un"
+        },
+        {
+          "no_name": "Gr. 1",
+          "sql": "Gr",
+          "type": "Heltall",
+          "notes": "Product grouping 1 (texts in Tekst, type 42). Gr. 2-12 exist"
+        },
+        {
+          "no_name": "Produktkateg. 1",
+          "sql": "PrCatNo",
+          "type": "Heltall",
+          "notes": "FK -> ProdCat (Produktkategori, table 239)"
+        },
+        {
+          "no_name": "Produktprisgr. 1",
+          "sql": "ProdPrGr",
+          "type": "Heltall",
+          "notes": "Used to look up price/discount matrix PrDcMat"
+        },
+        {
+          "no_name": "Normalt lager",
+          "sql": "NrmStc",
+          "type": "Lagernr (Heltall)",
+          "notes": "Default warehouse"
+        }
+      ],
+      "price_note": "Prod table has NO cost price or sales price columns (only Kostprispåslag %, Uts.prispåslag %, Prisenhet, Prisantall). Sales prices are in Pris- og rabattmatrise (PrDcMat, table 116); cost prices in StcBal (PhCstPr = avg cost, LastFIFO = last purchase price).",
+      "control_columns": [
+        "ChDt",
+        "ChTm",
+        "ChUsr",
+        "CreDt",
+        "CreTm",
+        "CreUsr",
+        "ChPrc",
+        "LckSt"
+      ]
+    },
+    "Stc": {
+      "no_name": "Lager",
+      "table_no": 121,
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/reference/r_c_warehouse.html",
+      "primary_key": [
+        "StcNo"
+      ],
+      "fields": [
+        {
+          "no_name": "Lagernr",
+          "sql": "StcNo",
+          "type": "Lagernr (Heltall)",
+          "notes": "Unique; cannot be changed; default warehouse set in Bedriftsopplysninger"
+        },
+        {
+          "no_name": "Navn",
+          "sql": "Nm",
+          "type": "Tekst(80)",
+          "notes": ""
+        }
+      ],
+      "control_columns": "Kontrollkolonner link exists (r_c_warehouse_controlcolumns.html); not fetched, assumed standard"
+    },
+    "StcBal": {
+      "no_name": "Lagersaldo",
+      "table_no": 123,
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/reference/r_c_stockbalance.html",
+      "primary_key": [
+        "ProdNo",
+        "StcNo"
+      ],
+      "fields": [
+        {
+          "no_name": "Produktnr",
+          "sql": "ProdNo",
+          "type": "Tekst(40)",
+          "notes": "PK part 1, FK -> Prod"
+        },
+        {
+          "no_name": "Lagernr",
+          "sql": "StcNo",
+          "type": "Heltall",
+          "notes": "PK part 2, FK -> Stc"
+        },
+        {
+          "no_name": "Realisert beholdning",
+          "sql": "Bal",
+          "type": "Mengde (Desimal)",
+          "notes": "Stock on hand after realised changes (the main stored stock quantity)"
+        },
+        {
+          "no_name": "Urealisert lagerøkn.",
+          "sql": "StcInc",
+          "type": "Mengde (Desimal)",
+          "notes": "Received but not yet invoice-received; moves to Bal at invoice receipt"
+        },
+        {
+          "no_name": "Fysisk beholdning",
+          "sql": null,
+          "type": "Mengde",
+          "notes": "MINNEFELT = Bal + StcInc"
+        },
+        {
+          "no_name": "I ordre",
+          "sql": "InO",
+          "type": "Mengde",
+          "notes": "Units on (sales) orders"
+        },
+        {
+          "no_name": "Kredit i ordre",
+          "sql": "CInO",
+          "type": "Mengde",
+          "notes": "Units withdrawn/credited on orders"
+        },
+        {
+          "no_name": "Netto i ordre",
+          "sql": null,
+          "type": "Mengde",
+          "notes": "MINNEFELT = InO - CInO"
+        },
+        {
+          "no_name": "I bestilling",
+          "sql": "InPurc",
+          "type": "Mengde",
+          "notes": "Units on orders with Trans.type 6 (purchase)"
+        },
+        {
+          "no_name": "Kredit i bestilling",
+          "sql": "CInPurc",
+          "type": "Mengde",
+          "notes": ""
+        },
+        {
+          "no_name": "Netto i bestilling",
+          "sql": null,
+          "type": "Mengde",
+          "notes": "MINNEFELT = InPurc - CInPurc"
+        },
+        {
+          "no_name": "Reservert mot lager",
+          "sql": "ShpRsv",
+          "type": "Mengde",
+          "notes": "Sum from Vareparti"
+        },
+        {
+          "no_name": "Reservert mot tilgang",
+          "sql": "ShpRsvIn",
+          "type": "Mengde",
+          "notes": ""
+        },
+        {
+          "no_name": "Reservert",
+          "sql": null,
+          "type": "Mengde",
+          "notes": "MINNEFELT = ShpRsv + ShpRsvIn"
+        },
+        {
+          "no_name": "Reserverbart",
+          "sql": null,
+          "type": "Mengde",
+          "notes": "MINNEFELT = Reserverbart mot lager + Reserverbart mot tilgang"
+        },
+        {
+          "no_name": "Klar for plukking",
+          "sql": "AvToPic",
+          "type": "Mengde",
+          "notes": ""
+        },
+        {
+          "no_name": "Tilgang",
+          "sql": null,
+          "type": "Mengde",
+          "notes": "MINNEFELT"
+        },
+        {
+          "no_name": "Avgang",
+          "sql": null,
+          "type": "Mengde",
+          "notes": "MINNEFELT"
+        },
+        {
+          "no_name": "Beh. inkl. endr.",
+          "sql": null,
+          "type": "Mengde",
+          "notes": "MINNEFELT = Fysisk beholdning + Netto beh.endr. (Tilgang - Avgang)"
+        },
+        {
+          "no_name": "På lager nå",
+          "sql": null,
+          "type": "Mengde",
+          "notes": "MINNEFELT; based on finished (ferdigmeldt) qty, requires company option"
+        },
+        {
+          "no_name": "Gj.snittlig kostpris",
+          "sql": "PhCstPr",
+          "type": "Pris (Desimal)",
+          "notes": "Weighted average cost of goods in stock"
+        },
+        {
+          "no_name": "Siste innkjøpspris",
+          "sql": "LastFIFO",
+          "type": "Pris (Desimal)",
+          "notes": "Price of last stock increase"
+        },
+        {
+          "no_name": "Fysisk lagerverdi",
+          "sql": "PhStcVal",
+          "type": "Beløp (Desimal)",
+          "notes": "Avg cost x physical stock"
+        },
+        {
+          "no_name": "Realisert lagerverdi",
+          "sql": "StcVal",
+          "type": "Beløp (Desimal)",
+          "notes": "Avg cost x realised stock"
+        },
+        {
+          "no_name": "Regenerert dato",
+          "sql": "RegenDt",
+          "type": "Dato (Heltall)",
+          "notes": "Last time row regenerated"
+        }
+      ],
+      "control_columns": [
+        "ChDt",
+        "ChTm",
+        "ChUsr",
+        "CreDt",
+        "CreTm",
+        "CreUsr",
+        "ChPrc",
+        "LckSt"
+      ]
+    },
+    "Ord": {
+      "no_name": "Ordre",
+      "table_no": 127,
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/reference/r_c_order.html",
+      "primary_key": [
+        "OrdNo"
+      ],
+      "fields": [
+        {
+          "no_name": "Ordrenr",
+          "sql": "OrdNo",
+          "type": "Heltall",
+          "notes": "PK; cannot be changed; links to OrdLn.OrdNo"
+        },
+        {
+          "no_name": "Ordretype",
+          "sql": "OrdTp",
+          "type": "Heltall",
+          "notes": "Processing type, NOT sales/purchase: 1=Normalordre, 2=Direkteordre, 3=Kontantordre, 4=Realisert-ordre, 5=Tilbud/Forespørsel, 6=Ubehandlet ordre, 7=Forhåndsordre, 8=Budsjettordre, 9=Kortbetalingsordre"
+        },
+        {
+          "no_name": "Trans.type",
+          "sql": "TrTp",
+          "type": "Heltall",
+          "notes": "Determines sales vs purchase: 1=Salg, 2=Utleie, 3=Utlån, 4=Tap, 5=Vareforbruk, 6=Innkjøp (purchase order), 7=Produksjon, 8=Lageroverførsel"
+        },
+        {
+          "no_name": "Kundenr",
+          "sql": "CustNo",
+          "type": "Heltall",
+          "notes": ""
+        },
+        {
+          "no_name": "Lev.nr",
+          "sql": "SupNo",
+          "type": "Heltall",
+          "notes": ""
+        },
+        {
+          "no_name": "Ordredato",
+          "sql": "OrdDt",
+          "type": "Dato (Heltall)",
+          "notes": ""
+        },
+        {
+          "no_name": "Ønsket lev.dato",
+          "sql": "DelDt",
+          "type": "Dato (Heltall)",
+          "notes": "Requested delivery date"
+        },
+        {
+          "no_name": "Bekreftet lev.dato",
+          "sql": "CfDelDt",
+          "type": "Dato (Heltall)",
+          "notes": "Confirmed delivery date"
+        },
+        {
+          "no_name": "Ordrenr hos k/l",
+          "sql": "CSOrdNo",
+          "type": "Tekst(40)",
+          "notes": "Customer's order ref (or supplier's order no. on purchase orders)"
+        },
+        {
+          "no_name": "Deres ref.",
+          "sql": "YrRef",
+          "type": "Tekst(60)",
+          "notes": "Your reference (contact person text)"
+        },
+        {
+          "no_name": "Valutanr",
+          "sql": "Cur",
+          "type": "Heltall",
+          "notes": ""
+        }
+      ],
+      "control_columns": [
+        "ChDt",
+        "ChTm",
+        "ChUsr",
+        "CreDt",
+        "CreTm",
+        "CreUsr",
+        "ChPrc",
+        "LckSt"
+      ]
+    },
+    "OrdLn": {
+      "no_name": "Ordrelinje",
+      "table_no": 128,
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/reference/r_c_orderline.html",
+      "primary_key": [
+        "OrdNo",
+        "LnNo"
+      ],
+      "fields": [
+        {
+          "no_name": "Ordrenr",
+          "sql": "OrdNo",
+          "type": "Heltall",
+          "notes": "PK part 1"
+        },
+        {
+          "no_name": "Linjenr",
+          "sql": "LnNo",
+          "type": "Heltall",
+          "notes": "PK part 2; sequential per registration"
+        },
+        {
+          "no_name": "Produktnr",
+          "sql": "ProdNo",
+          "type": "Tekst(40)",
+          "notes": ""
+        },
+        {
+          "no_name": "Beskrivelse",
+          "sql": "Descr",
+          "type": "Tekst(60)",
+          "notes": ""
+        },
+        {
+          "no_name": "Trans.type",
+          "sql": "TrTp",
+          "type": "Heltall",
+          "notes": "Same values as Ord.TrTp"
+        },
+        {
+          "no_name": "Lagernr",
+          "sql": "FrStc",
+          "type": "Lagernr (Heltall)",
+          "notes": "NOTE: SQL name FrStc"
+        },
+        {
+          "no_name": "Enhet",
+          "sql": "Un",
+          "type": "Heltall",
+          "notes": ""
+        },
+        {
+          "no_name": "Antall",
+          "sql": "NoInvoAb",
+          "type": "Mengde",
+          "notes": "Remaining (not yet finished) quantity; reduced when line is marked finished (ferdigmeldt)"
+        },
+        {
+          "no_name": "Opprinnelig antall",
+          "sql": "NoOrg",
+          "type": "Mengde",
+          "notes": "Original ordered qty, set on first save, not editable"
+        },
+        {
+          "no_name": "Ferdigmeldt",
+          "sql": "NoFin",
+          "type": "Mengde",
+          "notes": "Qty marked finished (delivered/received); sum from Reservasjon"
+        },
+        {
+          "no_name": "Fakt./real.",
+          "sql": "NoInvo",
+          "type": "Mengde",
+          "notes": "Qty of finished that has been invoiced/realised"
+        },
+        {
+          "no_name": "Plukket",
+          "sql": "NoPic",
+          "type": "Mengde",
+          "notes": "Qty picked"
+        },
+        {
+          "no_name": "Reservert mot lager",
+          "sql": "NoRsv",
+          "type": "Mengde",
+          "notes": ""
+        },
+        {
+          "no_name": "Rest",
+          "sql": null,
+          "type": "Mengde",
+          "notes": "MINNEFELT = same as Antall (remaining to finish)"
+        },
+        {
+          "no_name": "Totalt antall",
+          "sql": null,
+          "type": "Mengde",
+          "notes": "MINNEFELT = Antall + Ferdigmeldt (NoInvoAb + NoFin)"
+        },
+        {
+          "no_name": "Reservert",
+          "sql": null,
+          "type": "Mengde",
+          "notes": "MINNEFELT"
+        },
+        {
+          "no_name": "Pris (i valuta)",
+          "sql": "Price",
+          "type": "Pris (Desimal)",
+          "notes": "Price in order currency"
+        },
+        {
+          "no_name": "Kostpris",
+          "sql": "CCstPr",
+          "type": "Pris (Desimal)",
+          "notes": "Cost price in currency"
+        },
+        {
+          "no_name": "Rabatt %",
+          "sql": "Dc1P",
+          "type": "Desimal",
+          "notes": ""
+        },
+        {
+          "no_name": "Beløp (i valuta)",
+          "sql": "Am",
+          "type": "Beløp (Desimal)",
+          "notes": "Remaining line value = price x qty - discounts"
+        },
+        {
+          "no_name": "Fakt. beløp hittil (innenl.)",
+          "sql": "DInvoSF",
+          "type": "Beløp (Desimal)",
+          "notes": "Invoiced so far, domestic"
+        },
+        {
+          "no_name": "Ønsket lev.dato",
+          "sql": "DelDt",
+          "type": "Dato (Heltall)",
+          "notes": ""
+        },
+        {
+          "no_name": "Bekreftet lev.dato",
+          "sql": "CfDelDt",
+          "type": "Dato (Heltall)",
+          "notes": ""
+        }
+      ],
+      "control_columns": [
+        "ChDt",
+        "ChTm",
+        "ChUsr",
+        "CreDt",
+        "CreTm",
+        "CreUsr",
+        "ChPrc",
+        "LckSt"
+      ]
+    },
+    "Cur": {
+      "no_name": "Valuta",
+      "table_no": 31,
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/reference/r_c_currency.html",
+      "primary_key": [
+        "CurNo"
+      ],
+      "fields": [
+        {
+          "no_name": "Valutanr",
+          "sql": "CurNo",
+          "type": "Heltall",
+          "notes": "Unique; page recommends international numeric ISO codes; cannot be changed"
+        },
+        {
+          "no_name": "ISO-kode",
+          "sql": "ISO",
+          "type": "Tekst(3)",
+          "notes": "Not validated"
+        }
+      ]
+    },
+    "Ctry": {
+      "no_name": "Land",
+      "table_no": 29,
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/reference/r_c_country.html",
+      "primary_key": [
+        "CtryNo"
+      ],
+      "fields": [
+        {
+          "no_name": "Landnr",
+          "sql": "CtryNo",
+          "type": "Heltall",
+          "notes": "PK; recommended to use international numeric ISO codes (or international phone numbers); cannot be changed"
+        },
+        {
+          "no_name": "ISO-kode",
+          "sql": "ISO",
+          "type": "Tekst(3)",
+          "notes": "Used in payment processing"
+        }
+      ]
+    },
+    "PmtTrm": {
+      "no_name": "Betalingsbetingelse",
+      "table_no": 32,
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/reference/r_c_paymentterms.html",
+      "primary_key": [
+        "PmtTrmNo"
+      ],
+      "fields": [
+        {
+          "no_name": "Betalingsbet.",
+          "sql": "PmtTrmNo",
+          "type": "Heltall",
+          "notes": "PK"
+        },
+        {
+          "no_name": "Kredittdager",
+          "sql": "CrDy",
+          "type": "Heltall",
+          "notes": "Days until due; can combine with credit months"
+        }
+      ]
+    },
+    "Unit": {
+      "no_name": "Enhet",
+      "table_no": 173,
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/reference/r_c_unit.html",
+      "primary_key": [
+        "Un"
+      ],
+      "fields": [
+        {
+          "no_name": "Enhet",
+          "sql": "Un",
+          "type": "Heltall",
+          "notes": "PK"
+        }
+      ]
+    },
+    "TxCd": {
+      "no_name": "Avgiftskode",
+      "table_no": 33,
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/reference/r_c_taxcode.html",
+      "primary_key": [
+        "TxCdNo"
+      ],
+      "fields": [
+        {
+          "no_name": "Avg.kode",
+          "sql": "TxCdNo",
+          "type": "Heltall",
+          "notes": "PK"
+        }
+      ]
+    }
+  },
+  "related_tables_from_index": [
+    {
+      "no_name": "Pris- og rabattmatrise",
+      "sql": "PrDcMat",
+      "table_no": 116,
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/reference/r_c_priceanddiscountmatrix.html"
+    },
+    {
+      "no_name": "Hovedbokssaldo",
+      "sql": "AcBal",
+      "table_no": 69,
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/reference/r_c_generalledgerbalance.html"
+    },
+    {
+      "no_name": "Hovedbok periodesaldoer",
+      "sql": "AcBalV",
+      "table_no": 456,
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/reference/r_c_generalledgerperiodbalance.html"
+    },
+    {
+      "no_name": "Kundeposter sammendrag",
+      "sql": "CustCurBal",
+      "table_no": 452,
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/reference/r_c_customercurrentbalance.html"
+    },
+    {
+      "no_name": "Leverandørposter sammendrag",
+      "sql": "SupCurBal",
+      "table_no": 453,
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/reference/r_c_suppliercurrentbalance.html"
+    },
+    {
+      "no_name": "Regnskapsperiode",
+      "sql": "AcPr",
+      "table_no": 27,
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/reference/r_c_accountingperiod.html"
+    },
+    {
+      "no_name": "Kontonr-serie",
+      "sql": "AcInt",
+      "table_no": 136,
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/reference/r_c_accountnoseries.html"
+    },
+    {
+      "no_name": "Bilagsart",
+      "sql": "VoTp",
+      "table_no": 28,
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/reference/r_c_vouchertype.html"
+    },
+    {
+      "no_name": "Produktkategori",
+      "sql": "ProdCat",
+      "table_no": 239,
+      "url": null
+    }
+  ],
+  "processings": [
+    {
+      "name": "Oppdater regnskapssaldoer",
+      "no": 1369,
+      "table": "Bedriftsopplysninger",
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/task/t_p_companyinformation_updateaccountingbalances.html",
+      "summary": "Updates balance tables with transactions that were excluded because 'Utsett oppdatering av regnskapssaldoer' (Regnskapsbehandl. in Bedriftsopplysninger) is enabled. Likely clears BalUpd (inference; page does not name the field or tables)."
+    },
+    {
+      "name": "Regenerer regnskapssaldoer",
+      "no": 196,
+      "table": "Bedriftsopplysninger",
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/task/t_p_companyinformation_regenerateaccountbalances.html",
+      "summary": "Recalculates customer, supplier, general ledger and fixed asset balances from transactions. Options: choose ledgers, From year (empty = all), Period. System administrator only; faster as dbo."
+    },
+    {
+      "name": "Regenerer hovedbokssaldoer",
+      "no": 1107,
+      "table": "Hovedbokskonto",
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/task/t_p_generalledgeraccount_regenerategeneralledgeraccountbalances.html",
+      "summary": "Not fetched; regenerates GL balances for selected accounts."
+    },
+    {
+      "name": "Regenerer kunde- og leverandørsaldoer",
+      "no": 1106,
+      "table": "Aktør",
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/task/t_p_associate_regeneratecustomerandsupplierbalances.html",
+      "summary": "Not fetched; regenerates customer/supplier balances for selected actors."
+    },
+    {
+      "name": "Regenerer driftsmiddelsaldoer",
+      "no": 1108,
+      "table": "Driftsmiddel",
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/task/t_p_capitalasset_regeneratecapitalassetbalances.html",
+      "summary": "Not fetched"
+    },
+    {
+      "name": "Regenerer lagersaldoer",
+      "no": 244,
+      "table": "Lagersaldo",
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/task/t_p_stockbalance_regeneratestockbalance.html",
+      "summary": "Rebuilds Lagersaldo, Beholdningsendring and Vareparti from Produkttransaksjon, Ordrelinje and Reservasjon (options Les.../Gjenoppbygg...). Batches always overwritten. Requires Ordre/time + Innkjøp module flags on user."
+    },
+    {
+      "name": "Generer rader i saldotabellene",
+      "no": 795,
+      "table": "Regnskapsperiode",
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/task/t_p_accountingperiod_createaccountingbalancesforallperiods.html",
+      "summary": "Not fetched; creates balance rows (per month if Ac.BalProc 'Generer saldo i alle perioder')"
+    },
+    {
+      "name": "Regenerer år/periode på transaksjoner",
+      "no": 847,
+      "table": "Regnskapsperiode",
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/task/t_p_accountingperiod_setyearandperiodonupdatedtransactions.html",
+      "summary": "Not fetched; resets AcYr/AcPr on updated transactions"
+    },
+    {
+      "name": "Opprett lagersaldo",
+      "no": 221,
+      "table": "Produkt",
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/task/t_p_product_createstockbalance.html",
+      "summary": "Not fetched"
+    },
+    {
+      "name": "Oppdater bunt",
+      "no": 156,
+      "table": "Bunt",
+      "url": "https://doc.visma.net/userdoc/business/18.00/nb-no/products/business/auto/task/t_p_batch_updatebatch.html",
+      "summary": "Not fetched; posts voucher batch into AcTr/CustTr/SupTr"
+    }
+  ],
+  "rules": [
+    "AcTr, CustTr, SupTr primary key = (JNo, EntNo); JNo shared across ledgers for one update, EntNo sequential per update across all ledger tables.",
+    "AcTr.AcAm = posted amount excl. VAT, debit positive / credit negative. 'Debet/Kredit bokført beløp' are memory fields (not in DB): derive via CASE on sign of AcAm.",
+    "AcTr.EntAm = registered amount incl. VAT.",
+    "AcYr is set from value date (ValDt); (AcYr, AcPr) is FK to Regnskapsperiode (AcPr table).",
+    "Customer number in AcTr is column Cust, supplier is Sup; in CustTr/SupTr/Actor/Ord they are CustNo/SupNo.",
+    "Customer and supplier numbers should lie in the account number series for account type 1/2 in Kontonr-serie (AcInt) so they don't collide with GL account numbers.",
+    "Key numbers (CustNo, SupNo, ActNo, AcNo, StcNo, OrdNo, CtryNo, CurNo) cannot be changed once set.",
+    "Open/settled status on CustTr/SupTr: St 1=open, 2=partly open, 3=settled late, 4=settled on time; RAm/RCurAm = outstanding amount.",
+    "Order sales vs purchase is determined by TrTp (1=sales, 6=purchase, 7=production, 8=transfer), not by OrdTp. OrdTp is processing type (1 normal ... 5 quote, 8 budget, 9 card payment).",
+    "OrdLn.NoInvoAb ('Antall') is the REMAINING qty; NoFin = finished; NoInvo = invoiced/realised; NoOrg = original qty. Total = NoInvoAb + NoFin.",
+    "StcBal stored quantities: Bal (realised), StcInc (unrealised increase), InO/CInO, InPurc/CInPurc, ShpRsv/ShpRsvIn, AvToPic. Physical stock = Bal + StcInc (Fysisk beholdning is memory field).",
+    "Prod has no price columns; prices in PrDcMat, cost in StcBal.PhCstPr / LastFIFO.",
+    "Changing AcTr.R1 after posting requires regenerating GL balances.",
+    "Many fields marked 'Minnefelt' are UI-only; they have no SQL name and cannot be queried."
+  ],
+  "not_found": [
+    "Ac 'Kontotype' field: not on Hovedbokskonto page (closest: AcSubTp Kontoundertype, Res Resultatkonto). Account type 1/2 concept lives in Kontonr-serie.",
+    "AcTr 'Debet bokført beløp' / 'Kredit bokført beløp': no SQL name (memory fields).",
+    "AcTr/CustTr/SupTr BalUpd: no functional description on page; link to 'Oppdater regnskapssaldoer' is inference.",
+    "AcTr TransSt numeric bit values not listed.",
+    "Period range (e.g. 0/13) not documented on AcTr Periode page.",
+    "Domestic currency number for NOK: not stated (page only recommends ISO numeric codes, which would make NOK=578 - not confirmed).",
+    "Prod cost price / sales price columns: do not exist in Prod.",
+    "Prod Produkttype 2-4, Gr. 2-12 SQL names not fetched.",
+    "OrdLn 'Rest', 'Totalt antall', 'Reservert'; StcBal 'Fysisk beholdning', 'Reservert', 'Reserverbart', 'Netto i ordre', 'Netto i bestilling', 'Tilgang', 'Avgang', 'Beh. inkl. endr.', 'På lager nå': memory fields, no SQL name.",
+    "SQL names of control columns verified only on Actor pages; other tables show same Norwegian names.",
+    "Open customer/supplier entry tables (Åpen kundepost/leverandørpost) not located in index.",
+    "Names (Navn/Beskrivelse) SQL for Cur, Ctry, PmtTrm, Unit, TxCd not fetched."
+  ],
+  "verified_against_20_00": {
+    "date": "2026-10-24",
+    "source": "https://doc.visma.net/userdoc/business/20.00/nb-no/products/business/auto/reference/",
+    "summary": "All tables, table numbers, processing numbers and field SQL names unchanged from 18.00. Differences: InvoNo/AgRef length Tekst(40) in 20.00; AcTr UpdLnNo SQL name found; new control columns ChTs/CreTs (DateTime). Per-field results in docs/vb_20_kontroll.json."
+  }
+}

@@ -1,0 +1,573 @@
+using System;
+using System.Collections.Generic;
+using System.Data;
+using System.Drawing;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Threading;
+using System.Threading.Tasks;
+using System.Windows.Forms;
+
+namespace Konverteringsfabrikken
+{
+    public class HovedVindu : Form
+    {
+        private static readonly Color Lilla = Color.FromArgb(81, 18, 173);
+        private static readonly Color LysLilla = Color.FromArgb(239, 234, 254);
+
+        private Innstillinger inn;
+        private List<StegDef> steg = new List<StegDef>();
+        private AvstemmingFil avstemming = new AvstemmingFil();
+        private CancellationTokenSource avbryt;
+
+        private TextBox tbInstans, tbM3Db, tbVbDb, tbLogin, tbPassord, tbSkjema, tbDivi;
+        private NumericUpDown nuFirma, nuFraAar;
+        private CheckBox cbProve, cbTriggere;
+        private FlowLayoutPanel stegPanel;
+        private TextBox loggBoks;
+        private ToolStripStatusLabel statusTekst;
+        private Button btnStopp;
+        private SplitContainer delt;
+        private readonly List<Control> handlinger = new List<Control>();
+        private readonly Dictionary<string, Label> statusEtiketter = new Dictionary<string, Label>();
+        private readonly ToolTip tips = new ToolTip { AutoPopDelay = 20000 };
+
+        public HovedVindu()
+        {
+            Text = "Konverteringsfabrikken – Infor M3 til Visma Business";
+            Font = new Font("Segoe UI", 9f);
+            Size = new Size(1280, 860);
+            MinimumSize = new Size(1000, 640);
+            StartPosition = FormStartPosition.CenterScreen;
+            BackColor = Color.White;
+            try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch (Exception) { }
+
+            ByggVindu();
+            Logg.NyLinje += SkrivLogg;
+            inn = Innstillinger.Les(Program.KonfigFil);
+            VisInnstillinger();
+            LastMapping();
+            Logg.Info("Konverteringsfabrikken startet. Loggfil: " + Logg.Fil);
+            if (!string.IsNullOrEmpty(inn.PassordMelding)) Logg.Advarsel(inn.PassordMelding);
+        }
+
+        // ================================================================ oppbygging
+
+        private void ByggVindu()
+        {
+            var topp = new Panel { Dock = DockStyle.Top, Height = 58, BackColor = Lilla };
+            topp.Controls.Add(new Label { Text = "Konverteringsfabrikken", ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 17f), AutoSize = true, Location = new Point(16, 6) });
+            topp.Controls.Add(new Label { Text = "Infor M3  →  Visma Business   ·   regnskap, reskontro, lager og ordre", ForeColor = Color.FromArgb(216, 207, 255), AutoSize = true, Location = new Point(19, 36) });
+
+            var innstillinger = new GroupBox { Text = "Tilkobling og utvalg", Dock = DockStyle.Top, Height = 172, Padding = new Padding(10, 6, 10, 6) };
+            var tl = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 8, RowCount = 4 };
+            for (int i = 0; i < 8; i++) tl.ColumnStyles.Add(new ColumnStyle(i % 2 == 0 ? SizeType.AutoSize : SizeType.Percent, 25f));
+            for (int i = 0; i < 4; i++) tl.RowStyles.Add(new RowStyle(SizeType.Absolute, 32f));
+
+            tbInstans = new TextBox { Dock = DockStyle.Fill };
+            tbM3Db = new TextBox { Dock = DockStyle.Fill };
+            tbVbDb = new TextBox { Dock = DockStyle.Fill };
+            tbLogin = new TextBox { Dock = DockStyle.Fill };
+            tbPassord = new TextBox { Dock = DockStyle.Fill, UseSystemPasswordChar = true };
+            tbSkjema = new TextBox { Dock = DockStyle.Fill };
+            tbDivi = new TextBox { Dock = DockStyle.Fill, MaxLength = 3 };
+            nuFirma = new NumericUpDown { Dock = DockStyle.Fill, Maximum = 999, Minimum = 0 };
+            nuFraAar = new NumericUpDown { Dock = DockStyle.Fill, Minimum = 1990, Maximum = 2100, Value = 2015 };
+
+            tl.Controls.Add(Etikett("SQL-instans"), 0, 0); tl.Controls.Add(tbInstans, 1, 0);
+            tl.Controls.Add(Etikett("SQL-login"), 2, 0); tl.Controls.Add(tbLogin, 3, 0);
+            tl.Controls.Add(Etikett("Passord"), 4, 0); tl.Controls.Add(tbPassord, 5, 0);
+            var fellesTekst = new Label { Text = "Felles for M3 og Visma Business", AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(3, 8, 8, 0), ForeColor = Color.DimGray };
+            tl.Controls.Add(fellesTekst, 6, 0); tl.SetColumnSpan(fellesTekst, 2);
+            tl.Controls.Add(Etikett("M3-database"), 0, 1); tl.Controls.Add(tbM3Db, 1, 1);
+            tl.Controls.Add(Etikett("M3-skjema"), 2, 1); tl.Controls.Add(tbSkjema, 3, 1);
+            tl.Controls.Add(Etikett("VB-database"), 4, 1); tl.Controls.Add(tbVbDb, 5, 1);
+            tl.Controls.Add(Etikett("Firma (CONO)"), 0, 2); tl.Controls.Add(nuFirma, 1, 2);
+            tl.Controls.Add(Etikett("Divisjon (DIVI)"), 2, 2); tl.Controls.Add(tbDivi, 3, 2);
+            tl.Controls.Add(Etikett("Hovedbok fra år"), 4, 2); tl.Controls.Add(nuFraAar, 5, 2);
+            tips.SetToolTip(tbInstans, "SQL Server-instansen der både M3- og Visma Business-databasen ligger, f.eks. SERVER eller SERVER\\INSTANS");
+            tips.SetToolTip(tbVbDb, "Firmadatabasen i Visma Business, f.eks. F0001");
+            tips.SetToolTip(tbLogin, "SQL Server-login (SQL-pålogging). Brukes mot både M3 og Visma Business.");
+            tips.SetToolTip(tbPassord, "Lagres kryptert (Windows DPAPI) for innlogget Windows-bruker. Logger du på som en annen bruker, må passordet skrives inn på nytt.");
+
+            var knapper = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight, Margin = new Padding(0) };
+            knapper.Controls.Add(Liten("Test tilkoblinger", TestTilkoblinger));
+            knapper.Controls.Add(Liten("Lagre innstillinger", (s, e) => { LesInnstillinger(); inn.Lagre(Program.KonfigFil); Logg.Ok("Innstillinger lagret"); }));
+            knapper.Controls.Add(Liten("Valider mapping", Valider));
+            knapper.Controls.Add(Liten("Last mapping på nytt", (s, e) => LastMapping()));
+            knapper.Controls.Add(Liten("Ta backup av VB-databasen", TaBackup));
+            knapper.Controls.Add(Liten("Åpne mappe", (s, e) => System.Diagnostics.Process.Start(Program.Rot)));
+            tl.Controls.Add(knapper, 0, 3); tl.SetColumnSpan(knapper, 8);
+            innstillinger.Controls.Add(tl);
+
+            var valg = new FlowLayoutPanel { Dock = DockStyle.Top, Height = 40, BackColor = LysLilla, Padding = new Padding(12, 6, 0, 0), FlowDirection = FlowDirection.LeftToRight, WrapContents = false };
+            cbProve = new CheckBox { Text = "Prøvekjøring – alt rulles tilbake etter kjøring", Checked = true, AutoSize = true, Margin = new Padding(0, 5, 40, 0), Font = new Font("Segoe UI Semibold", 9f) };
+            cbTriggere = new CheckBox { Text = "Kjør databasetriggere i Visma Business under import", AutoSize = true, Margin = new Padding(0, 5, 40, 0) };
+            cbProve.CheckedChanged += (s, e) => { cbProve.ForeColor = cbProve.Checked ? Color.Black : Color.FromArgb(192, 0, 0); cbProve.Text = cbProve.Checked ? "Prøvekjøring – alt rulles tilbake etter kjøring" : "SKARP KJØRING – data lagres i Visma Business"; };
+            var veiledning = new Button { Text = "Brukerveiledning (PDF)", AutoSize = true, Height = 27, Margin = new Padding(0, 0, 0, 0), FlatStyle = FlatStyle.Flat, BackColor = Color.White, ForeColor = Lilla, Font = new Font("Segoe UI Semibold", 9f) };
+            veiledning.FlatAppearance.BorderColor = Lilla;
+            veiledning.Click += (s, e) => ApneVeiledning();
+            var github = new Button { Text = "Push til GitHub", AutoSize = true, Height = 27, Margin = new Padding(8, 0, 0, 0), FlatStyle = FlatStyle.Flat, BackColor = Lilla, ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 9f) };
+            github.FlatAppearance.BorderColor = Lilla;
+            github.Click += PushTilGitHub;
+            handlinger.Add(github);
+            tips.SetToolTip(github, "Arkiverer en testet versjon av programmet i GitHub-repoet: commit, versjonsmerke og push.\nLogg, innstillinger og nummerkart sendes aldri.");
+            valg.Controls.Add(cbProve); valg.Controls.Add(cbTriggere); valg.Controls.Add(veiledning); valg.Controls.Add(github);
+
+            delt = new SplitContainer { Dock = DockStyle.Fill, FixedPanel = FixedPanel.Panel1 };
+            delt.Panel1.Padding = new Padding(10, 8, 4, 8);
+
+            stegPanel = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true };
+            var bunn = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 52, FlowDirection = FlowDirection.LeftToRight, Padding = new Padding(0, 8, 0, 0) };
+            var kjorAlle = Stor("Kjør alle aktive steg", KjorAlle, 190);
+            var avstem = Stor("Avstem M3 mot Visma Business", Avstem, 230);
+            btnStopp = new Button { Text = "Stopp", Width = 90, Height = 36, Enabled = false, FlatStyle = FlatStyle.Flat };
+            btnStopp.Click += (s, e) => { if (avbryt != null) { avbryt.Cancel(); Logg.Advarsel("Stopp forespurt …"); } };
+            bunn.Controls.Add(kjorAlle); bunn.Controls.Add(avstem); bunn.Controls.Add(btnStopp);
+            delt.Panel1.Controls.Add(stegPanel);
+            delt.Panel1.Controls.Add(bunn);
+
+            loggBoks = new TextBox { Dock = DockStyle.Fill, Multiline = true, ReadOnly = true, ScrollBars = ScrollBars.Both, WordWrap = false, Font = new Font("Consolas", 9f), BackColor = Color.FromArgb(20, 18, 30), ForeColor = Color.FromArgb(230, 228, 240) };
+            delt.Panel2.Controls.Add(loggBoks);
+            delt.Panel2.Padding = new Padding(4, 8, 10, 8);
+
+            var status = new StatusStrip();
+            statusTekst = new ToolStripStatusLabel("Klar");
+            status.Items.Add(statusTekst);
+
+            Controls.Add(delt);
+            Controls.Add(valg);
+            Controls.Add(innstillinger);
+            Controls.Add(topp);
+            Controls.Add(status);
+        }
+
+        private void ApneVeiledning()
+        {
+            string fil = Path.Combine(Program.Rot, "Brukerveiledning.pdf");
+            if (!File.Exists(fil))
+            {
+                MessageBox.Show(this, "Finner ikke " + fil, "Brukerveiledning", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+            try { System.Diagnostics.Process.Start(fil); }
+            catch (Exception ex) { MessageBox.Show(this, "Kunne ikke åpne brukerveiledningen: " + ex.Message, "Brukerveiledning", MessageBoxButtons.OK, MessageBoxIcon.Warning); }
+        }
+
+        // ================================================================ GitHub
+
+        private async void PushTilGitHub(object sender, EventArgs e)
+        {
+            string git = GitArkiv.FinnGit();
+            if (git == null)
+            {
+                if (MessageBox.Show(this, "Git for Windows er ikke installert på denne maskinen. Det trengs for å sende programmet til GitHub.\n\nVil du åpne nedlastingssiden?",
+                    "Push til GitHub", MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes)
+                {
+                    try { System.Diagnostics.Process.Start(GitArkiv.NedlastingGit); } catch (Exception) { }
+                }
+                return;
+            }
+
+            var arkiv = new GitArkiv(Program.Rot, git, Logg.Info);
+            GitStatus status = null;
+            await Utfor("Leser Git-status", ct => { status = arkiv.LesStatus(); });
+            if (status == null) return;
+
+            using (var d = new PushDialog(status))
+            {
+                if (d.ShowDialog(this) != DialogResult.OK) return;
+                string versjon = d.Versjon, beskrivelse = d.Beskrivelse, url = d.RepoUrl, navn = d.Navn, epost = d.Epost;
+                bool ok = false;
+                await Utfor("Sender til GitHub", ct => { arkiv.Publiser(versjon, beskrivelse, url, navn, epost); ok = true; });
+                if (ok)
+                {
+                    string side = url.Trim().TrimEnd('/');
+                    if (side.EndsWith(".git", StringComparison.OrdinalIgnoreCase)) side = side.Substring(0, side.Length - 4);
+                    Logg.Ok(string.Format("{0} er arkivert på GitHub: {1}/releases/tag/{0}", versjon, side));
+                    MessageBox.Show(this, string.Format("{0} er sendt til GitHub.\n\n{1}", versjon, side), "Push til GitHub", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                }
+                else
+                    MessageBox.Show(this, "Sendingen til GitHub feilet. Se loggen for detaljer.", "Push til GitHub", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            }
+        }
+
+        private static Label Etikett(string t) { return new Label { Text = t, AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(3, 8, 8, 0) }; }
+
+        private Button Liten(string tekst, EventHandler klikk)
+        {
+            var b = new Button { Text = tekst, AutoSize = true, Height = 27, FlatStyle = FlatStyle.System };
+            b.Click += klikk;
+            handlinger.Add(b);
+            return b;
+        }
+
+        private Button Stor(string tekst, EventHandler klikk, int bredde)
+        {
+            var b = new Button { Text = tekst, Width = bredde, Height = 36, BackColor = Lilla, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI Semibold", 9.5f) };
+            b.FlatAppearance.BorderSize = 0;
+            b.Click += klikk;
+            handlinger.Add(b);
+            return b;
+        }
+
+        // ================================================================ innstillinger
+
+        private void VisInnstillinger()
+        {
+            tbInstans.Text = inn.SqlInstans; tbM3Db.Text = inn.M3Database; tbVbDb.Text = inn.VbDatabase;
+            tbLogin.Text = inn.SqlLogin; tbPassord.Text = inn.SqlPassord;
+            tbSkjema.Text = inn.M3Skjema; tbDivi.Text = inn.Divisjon;
+            nuFirma.Value = Math.Max(nuFirma.Minimum, Math.Min(nuFirma.Maximum, inn.Firma));
+            nuFraAar.Value = Math.Max(nuFraAar.Minimum, Math.Min(nuFraAar.Maximum, inn.FraAar));
+            cbTriggere.Checked = inn.KjorTriggere;
+        }
+
+        private void LesInnstillinger()
+        {
+            inn.SqlInstans = tbInstans.Text.Trim(); inn.M3Database = tbM3Db.Text.Trim(); inn.VbDatabase = tbVbDb.Text.Trim();
+            inn.SqlLogin = tbLogin.Text.Trim(); inn.SqlPassord = tbPassord.Text;
+            inn.M3Skjema = tbSkjema.Text.Trim();
+            inn.Divisjon = tbDivi.Text.Trim(); inn.Firma = (int)nuFirma.Value; inn.FraAar = (int)nuFraAar.Value;
+            inn.KjorTriggere = cbTriggere.Checked;
+        }
+
+        private Motor NyMotor()
+        {
+            LesInnstillinger();
+            return new Motor(inn, new Transformasjoner(Program.KodeMappe, inn));
+        }
+
+        // ================================================================ steg-knapper
+
+        private void LastMapping()
+        {
+            var feil = new List<string>();
+            steg = MappingLaster.LesSteg(Program.MappingMappe, feil);
+            avstemming = MappingLaster.LesAvstemming(Program.MappingMappe, feil);
+            foreach (var f in feil) Logg.Feil(f);
+
+            foreach (var c in stegPanel.Controls.OfType<Control>().ToList())
+            {
+                foreach (var b in c.Controls.OfType<Button>()) handlinger.Remove(b);
+                c.Dispose();
+            }
+            stegPanel.Controls.Clear();
+            statusEtiketter.Clear();
+
+            string gruppe = null;
+            foreach (var s in steg)
+            {
+                if (s.Gruppe != gruppe)
+                {
+                    gruppe = s.Gruppe;
+                    stegPanel.Controls.Add(new Label { Text = (gruppe ?? "Øvrig").ToUpperInvariant(), AutoSize = true, ForeColor = Lilla, Font = new Font("Segoe UI Semibold", 8.5f), Margin = new Padding(2, 12, 0, 2) });
+                }
+                var rad = new Panel { Width = 520, Height = 42, Margin = new Padding(0, 2, 0, 2) };
+                var b = new Button
+                {
+                    Text = s.Knapp, Width = 250, Height = 36, Location = new Point(0, 3), TextAlign = ContentAlignment.MiddleLeft,
+                    FlatStyle = FlatStyle.Flat, BackColor = s.ErAktiv ? LysLilla : Color.WhiteSmoke, ForeColor = s.ErAktiv ? Color.Black : Color.Gray,
+                    Font = new Font("Segoe UI Semibold", 9.5f), Padding = new Padding(8, 0, 0, 0)
+                };
+                b.FlatAppearance.BorderColor = Color.FromArgb(200, 190, 240);
+                var lokalt = s;
+                b.Click += async (o, e) => await KjorEtt(lokalt);
+                var vis = new Button { Text = "Forhåndsvis", Width = 88, Height = 36, Location = new Point(256, 3), FlatStyle = FlatStyle.Flat };
+                vis.FlatAppearance.BorderColor = Color.Gainsboro;
+                vis.Click += async (o, e) => await Forhandsvis(lokalt);
+                var st = new Label { Text = s.ErAktiv ? "–" : "deaktivert", AutoSize = false, Width = 170, Height = 36, Location = new Point(350, 3), TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.DimGray };
+                rad.Controls.Add(b); rad.Controls.Add(vis); rad.Controls.Add(st);
+                handlinger.Add(b); handlinger.Add(vis);
+                statusEtiketter[s.Id] = st;
+                tips.SetToolTip(b, string.Format("{0}\n\nMål: {1}\nFil: mapping\\{2}{3}", s.Beskrivelse, s.MaalTabell, s.Fil,
+                    string.IsNullOrEmpty(s.Merknad) ? "" : "\n\nMerk: " + s.Merknad));
+                stegPanel.Controls.Add(rad);
+            }
+            Logg.Info(string.Format("Lastet {0} steg og {1} avstemmingskontroller fra mapping-mappen", steg.Count, avstemming.Kontroller.Count));
+        }
+
+        // ================================================================ handlinger
+
+        private async Task Utfor(string beskrivelse, Action<CancellationToken> arbeid)
+        {
+            avbryt = new CancellationTokenSource();
+            foreach (var c in handlinger) c.Enabled = false;
+            btnStopp.Enabled = true;
+            statusTekst.Text = beskrivelse + " …";
+            Cursor = Cursors.AppStarting;
+            try
+            {
+                var token = avbryt.Token;
+                await Task.Run(() => arbeid(token));
+                statusTekst.Text = "Klar";
+            }
+            catch (OperationCanceledException) { Logg.Advarsel("Stoppet av bruker. Steget ble rullet tilbake."); statusTekst.Text = "Stoppet"; }
+            catch (Exception ex) { Logg.Feil(ex.Message); statusTekst.Text = "Feil – se logg"; }
+            finally
+            {
+                foreach (var c in handlinger) c.Enabled = true;
+                btnStopp.Enabled = false;
+                Cursor = Cursors.Default;
+            }
+        }
+
+        private bool BekreftSkarp(string hva)
+        {
+            if (cbProve.Checked) return true;
+            string db = tbVbDb.Text.Trim() + " på " + tbInstans.Text.Trim();
+            return MessageBox.Show(this, string.Format("{0} skrives til Visma Business-databasen «{1}».\n\nHar du tatt backup? Fortsette?", hva, db),
+                "Skarp kjøring", MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
+        }
+
+        private async Task KjorEtt(StegDef s)
+        {
+            if (!s.ErAktiv) { Logg.Advarsel(s.Knapp + " er deaktivert i " + s.Fil + " (\"Aktiv\": false)"); return; }
+            if (!BekreftSkarp("«" + s.Knapp + "»")) return;
+            var motor = NyMotor();
+            bool prove = cbProve.Checked;
+            await Utfor(s.Knapp, ct => KjorOgVis(motor, s, prove, ct));
+        }
+
+        private void KjorOgVis(Motor motor, StegDef s, bool prove, CancellationToken ct)
+        {
+            SettStatus(s.Id, "kjører …", Color.DarkOrange);
+            try
+            {
+                var r = motor.KjorSteg(s, prove, ct, n => BeginInvoke((Action)(() => statusTekst.Text = string.Format("{0}: {1:N0} rader lest", s.Knapp, n))));
+                SettStatus(s.Id, string.Format("{0}{1:N0} skrevet{2}", prove ? "Prøve: " : "", r.Skrevet, r.Feil > 0 ? string.Format(", {0:N0} feil", r.Feil) : ""),
+                    r.Feil > 0 ? Color.DarkOrange : (prove ? Color.SteelBlue : Color.ForestGreen));
+            }
+            catch (OperationCanceledException) { SettStatus(s.Id, "stoppet", Color.Firebrick); throw; }
+            catch (Exception ex) { SettStatus(s.Id, "feilet", Color.Firebrick); Logg.Feil(string.Format("«{0}»: {1}", s.Knapp, ex.Message)); throw; }
+        }
+
+        private async void KjorAlle(object sender, EventArgs e)
+        {
+            var aktive = steg.Where(s => s.ErAktiv).ToList();
+            if (!BekreftSkarp(string.Format("Alle {0} aktive steg", aktive.Count))) return;
+            var motor = NyMotor();
+            bool prove = cbProve.Checked;
+            await Utfor("Kjører alle steg", ct =>
+            {
+                if (prove) Logg.Info("Merk: i prøvekjøring rulles hvert steg tilbake, så steg som slår opp i tidligere steg kan melde feil.");
+                foreach (var s in aktive)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    KjorOgVis(motor, s, prove, ct);
+                }
+                Logg.Ok("Alle steg er kjørt.");
+            });
+        }
+
+        private void SettStatus(string id, string tekst, Color farge)
+        {
+            Label l;
+            if (!statusEtiketter.TryGetValue(id, out l)) return;
+            BeginInvoke((Action)(() => { l.Text = tekst; l.ForeColor = farge; }));
+        }
+
+        private async Task Forhandsvis(StegDef s)
+        {
+            var motor = NyMotor();
+            DataTable dt = null;
+            await Utfor("Forhåndsviser " + s.Knapp, ct => { dt = motor.Forhandsvis(s, 200); });
+            if (dt != null)
+            {
+                int feil = dt.AsEnumerable().Count(r => !string.IsNullOrEmpty(r.Field<string>("_Feil")));
+                new Tabellvindu(string.Format("Forhåndsvisning – {0} → {1}", s.Knapp, s.MaalTabell),
+                    string.Format("De første {0} radene fra M3, slik de blir i Visma Business. {1} rader har merknader i kolonnen _Feil. Ingenting er skrevet.", dt.Rows.Count, feil), dt).Show(this);
+            }
+        }
+
+        private async void TestTilkoblinger(object sender, EventArgs e)
+        {
+            var motor = NyMotor();
+            await Utfor("Tester tilkoblinger", ct => { foreach (var l in motor.TestTilkoblinger()) (l.StartsWith("OK") ? (Action<string>)Logg.Ok : Logg.Feil)(l); });
+        }
+
+        private async void Valider(object sender, EventArgs e)
+        {
+            var motor = NyMotor();
+            await Utfor("Validerer mapping", ct =>
+            {
+                Logg.Info("Validerer mapping mot M3 og Visma Business …");
+                int feil = motor.Valider(steg);
+                if (feil == 0) Logg.Ok("Alle steg er validert uten feil."); else Logg.Advarsel(string.Format("Validering fant {0} feil. Rett mapping-filene og trykk «Last mapping på nytt».", feil));
+            });
+        }
+
+        private async void Avstem(object sender, EventArgs e)
+        {
+            var motor = NyMotor();
+            DataTable dt = null;
+            await Utfor("Avstemmer", ct => { dt = motor.Avstem(avstemming); });
+            if (dt != null)
+                new Tabellvindu("Avstemming M3 mot Visma Business", "Differanse = Visma Business − M3. Kontrollene ligger i mapping\\avstemming.json.", dt).Show(this);
+        }
+
+        private async void TaBackup(object sender, EventArgs e)
+        {
+            var motor = NyMotor();
+            await Utfor("Tar backup", ct => { Logg.Info("Tar backup av Visma Business-databasen …"); Logg.Ok("Backup lagret på SQL-serveren: " + motor.TaBackup()); });
+        }
+
+        // ================================================================ logg
+
+        private void SkrivLogg(string linje)
+        {
+            if (IsDisposed) return;
+            if (InvokeRequired) { BeginInvoke((Action<string>)SkrivLogg, linje); return; }
+            loggBoks.AppendText(linje + Environment.NewLine);
+        }
+
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            delt.Panel1MinSize = 400;
+            delt.SplitterDistance = Math.Min(580, Math.Max(400, ClientSize.Width - 420));
+        }
+
+        protected override void OnFormClosed(FormClosedEventArgs e)
+        {
+            Logg.NyLinje -= SkrivLogg;
+            base.OnFormClosed(e);
+        }
+    }
+
+    /// <summary>Spør etter versjon, beskrivelse og GitHub-adresse før push. Krever at brukeren bekrefter at versjonen er testet.</summary>
+    public class PushDialog : Form
+    {
+        private readonly TextBox tbUrl, tbVersjon, tbBeskrivelse, tbNavn, tbEpost;
+        private readonly CheckBox cbTestet;
+        private readonly Button ok;
+        private readonly bool trengerBruker;
+
+        public string RepoUrl { get { return tbUrl.Text.Trim(); } }
+        public string Versjon { get { return tbVersjon.Text.Trim(); } }
+        public string Beskrivelse { get { return tbBeskrivelse.Text.Trim(); } }
+        public string Navn { get { return tbNavn.Text.Trim(); } }
+        public string Epost { get { return tbEpost.Text.Trim(); } }
+
+        public PushDialog(GitStatus status)
+        {
+            trengerBruker = !status.HarBruker;
+            Text = "Push til GitHub";
+            Font = new Font("Segoe UI", 9f);
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false; MinimizeBox = false;
+            StartPosition = FormStartPosition.CenterParent;
+            ClientSize = new Size(560, trengerBruker ? 372 : 314);
+
+            var tl = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, Padding = new Padding(12) };
+            tl.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            tl.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+
+            string info = !status.ErRepo
+                ? "Første gang: programmappen gjøres til et Git-repo og kobles til GitHub. Repoet på GitHub må finnes og være tomt."
+                : string.Format("Gren: {0}   ·   Siste versjon: {1}   ·   {2} endrede filer", status.Gren, status.SisteVersjon ?? "ingen", status.Endringer);
+            var lInfo = new Label { Text = info, AutoSize = true, MaximumSize = new Size(530, 0), ForeColor = Color.DimGray, Margin = new Padding(3, 0, 3, 10) };
+            tl.Controls.Add(lInfo, 0, 0); tl.SetColumnSpan(lInfo, 2);
+
+            tbUrl = new TextBox { Dock = DockStyle.Fill, Text = status.RepoUrl ?? GitArkiv.StandardRepo };
+            tbVersjon = new TextBox { Width = 100, Text = GitArkiv.NesteVersjon(status.SisteVersjon) };
+            tbBeskrivelse = new TextBox { Dock = DockStyle.Fill, Multiline = true, Height = 90, ScrollBars = ScrollBars.Vertical };
+            tbNavn = new TextBox { Dock = DockStyle.Fill, Text = Environment.UserName };
+            tbEpost = new TextBox { Dock = DockStyle.Fill };
+
+            int rad = 1;
+            Legg(tl, "GitHub-repo", tbUrl, rad++);
+            Legg(tl, "Versjon", tbVersjon, rad++);
+            Legg(tl, "Hva er endret og testet", tbBeskrivelse, rad++);
+            if (trengerBruker)
+            {
+                Legg(tl, "Ditt navn", tbNavn, rad++);
+                Legg(tl, "Din e-post", tbEpost, rad++);
+            }
+            cbTestet = new CheckBox { Text = "Denne versjonen er testet (enhetstester, Valider mapping og prøvekjøring)", AutoSize = true, Margin = new Padding(3, 10, 3, 3) };
+            tl.Controls.Add(cbTestet, 0, rad); tl.SetColumnSpan(cbTestet, 2); rad++;
+            var merk = new Label { Text = "Logg, innstillinger, nummerkart og exe-filen sendes ikke.", AutoSize = true, ForeColor = Color.DimGray };
+            tl.Controls.Add(merk, 0, rad); tl.SetColumnSpan(merk, 2); rad++;
+
+            var knapper = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 44, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(8) };
+            var avbryt = new Button { Text = "Avbryt", DialogResult = DialogResult.Cancel, Width = 90 };
+            ok = new Button { Text = "Push til GitHub", Width = 130, Enabled = false };
+            ok.Click += Godkjenn;
+            knapper.Controls.Add(avbryt); knapper.Controls.Add(ok);
+            CancelButton = avbryt;
+
+            EventHandler sjekk = (s, e) => ok.Enabled = cbTestet.Checked && Versjon.Length > 0 && Beskrivelse.Length > 0 && RepoUrl.Length > 0;
+            cbTestet.CheckedChanged += sjekk; tbVersjon.TextChanged += sjekk; tbBeskrivelse.TextChanged += sjekk; tbUrl.TextChanged += sjekk;
+
+            Controls.Add(tl);
+            Controls.Add(knapper);
+            ActiveControl = tbBeskrivelse;
+        }
+
+        private static void Legg(TableLayoutPanel tl, string tekst, Control c, int rad)
+        {
+            tl.Controls.Add(new Label { Text = tekst, AutoSize = true, Anchor = AnchorStyles.Left | AnchorStyles.Top, Margin = new Padding(3, 6, 10, 0) }, 0, rad);
+            tl.Controls.Add(c, 1, rad);
+        }
+
+        private void Godkjenn(object sender, EventArgs e)
+        {
+            string feil = GitArkiv.SjekkRepoUrl(RepoUrl);
+            if (feil == null && !GitArkiv.GyldigVersjon(Versjon)) feil = "Versjonen må ha formen v1.0 eller v1.0.1.";
+            if (feil == null && trengerBruker && (Navn.Length == 0 || Epost.IndexOf('@') < 1)) feil = "Fyll inn navn og en gyldig e-postadresse. De står som forfatter av versjonen på GitHub.";
+            if (feil != null) { MessageBox.Show(this, feil, Text, MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+            DialogResult = DialogResult.OK;
+        }
+    }
+
+    /// <summary>Viser en tabell (forhåndsvisning eller avstemming) med eksport til CSV.</summary>
+    public class Tabellvindu : Form
+    {
+        private readonly DataTable data;
+
+        public Tabellvindu(string tittel, string forklaring, DataTable data)
+        {
+            this.data = data;
+            Text = tittel;
+            Size = new Size(1150, 620);
+            StartPosition = FormStartPosition.CenterParent;
+            Font = new Font("Segoe UI", 9f);
+
+            var grid = new DataGridView
+            {
+                Dock = DockStyle.Fill, DataSource = data, ReadOnly = true, AllowUserToAddRows = false,
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.DisplayedCells, BackgroundColor = Color.White,
+                RowHeadersVisible = false
+            };
+            grid.CellFormatting += (s, e) =>
+            {
+                var navn = grid.Columns[e.ColumnIndex].Name;
+                if ((navn == "Status" || navn == "_Feil") && e.Value != null && e.Value.ToString() != "" && e.Value.ToString() != "OK")
+                    e.CellStyle.BackColor = Color.FromArgb(255, 228, 225);
+                else if (navn == "Status" && e.Value != null && e.Value.ToString() == "OK")
+                    e.CellStyle.BackColor = Color.FromArgb(226, 245, 226);
+            };
+            var topp = new Panel { Dock = DockStyle.Top, Height = 40 };
+            topp.Controls.Add(new Label { Text = forklaring, AutoSize = true, Location = new Point(10, 12) });
+            var eksport = new Button { Text = "Eksporter CSV", Dock = DockStyle.Right, Width = 120 };
+            eksport.Click += Eksporter;
+            topp.Controls.Add(eksport);
+            Controls.Add(grid);
+            Controls.Add(topp);
+        }
+
+        private void Eksporter(object sender, EventArgs e)
+        {
+            using (var d = new SaveFileDialog { Filter = "CSV (*.csv)|*.csv", FileName = "eksport.csv" })
+            {
+                if (d.ShowDialog(this) != DialogResult.OK) return;
+                var sb = new StringBuilder();
+                sb.AppendLine(string.Join(";", data.Columns.Cast<DataColumn>().Select(c => c.ColumnName)));
+                foreach (DataRow r in data.Rows)
+                    sb.AppendLine(string.Join(";", r.ItemArray.Select(v => "\"" + Transformasjoner.Tekst(v).Replace("\"", "\"\"") + "\"")));
+                File.WriteAllText(d.FileName, sb.ToString(), new UTF8Encoding(true));
+            }
+        }
+    }
+}

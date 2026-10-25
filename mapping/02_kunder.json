@@ -1,0 +1,87 @@
+{
+  "Aktiv": true,
+  "Modus": "hoppOverEksisterende",
+  "StoppVedFeil": false,
+  "KunHvisTom": false,
+  "Id": "kunder",
+  "Rekkefolge": 20,
+  "Gruppe": "Kunder og leverandører",
+  "Knapp": "Importer kunder",
+  "Beskrivelse": "Kunder fra M3 OCUSMA til Visma Business Actor med kundenummer.",
+  "KildeSql": "SELECT OKCUNO, OKCUNM, OKCUA1, OKCUA2, OKPONO, OKTOWN, OKCSCD, OKPHNO, OKVRNO, OKTEPY, OKCUCD, OKSTAT FROM {M3}OCUSMA WHERE OKCONO = @CONO",
+  "Sortering": "OKCUNO",
+  "MaalTabell": "Actor",
+  "Nokkel": [
+    "CustNo"
+  ],
+  "Kolonner": [
+    {
+      "Maal": "ActNo",
+      "Sekvens": "max",
+      "Merknad": "Aktørnr (nøkkel) tildeles fortløpende fra høyeste eksisterende."
+    },
+    {
+      "Maal": "CustNo",
+      "Kilde": "OKCUNO",
+      "Transform": "trim|nummer:kunde"
+    },
+    {
+      "Maal": "Nm",
+      "Kilde": "OKCUNM",
+      "Transform": "trim"
+    },
+    {
+      "Maal": "Ad1",
+      "Kilde": "OKCUA1",
+      "Transform": "trim"
+    },
+    {
+      "Maal": "Ad2",
+      "Kilde": "OKCUA2",
+      "Transform": "trim"
+    },
+    {
+      "Maal": "PNo",
+      "Kilde": "OKPONO",
+      "Transform": "trim"
+    },
+    {
+      "Maal": "PArea",
+      "Kilde": "OKTOWN",
+      "Transform": "trim"
+    },
+    {
+      "Maal": "Ctry",
+      "Kilde": "OKCSCD",
+      "Transform": "trim|lookup:land"
+    },
+    {
+      "Maal": "Phone",
+      "Kilde": "OKPHNO",
+      "Transform": "trim"
+    },
+    {
+      "Maal": "EUTaxNo",
+      "Kilde": "OKVRNO",
+      "Transform": "trim",
+      "Merknad": "Mva-registreringsnummer."
+    },
+    {
+      "Maal": "BsNo",
+      "Kilde": "OKVRNO",
+      "Transform": "siffer|left:9",
+      "Merknad": "Organisasjonsnummer = sifrene i M3-mva-nummeret."
+    },
+    {
+      "Maal": "CPmtTrm",
+      "Kilde": "OKTEPY",
+      "Transform": "trim|lookup:betalingsbetingelser"
+    },
+    {
+      "Maal": "Cur",
+      "Kilde": "OKCUCD",
+      "Transform": "trim|lookup:valuta"
+    }
+  ],
+  "Merknad": "Kundenummer må ligge innenfor kundeserien i Visma Business-tabellen Kontonr-serie (AcInt), ellers må kontotype oppgis ved bilagsføring. Sett startverdien for serien «kunde» i innstillinger.json inne i dette intervallet. Alle kunder tas med uansett status. E-post (MailAd) kan hentes fra M3 CEMAIL med en LEFT JOIN. SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net)."
+}

@@ -1,0 +1,287 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Data.SqlClient;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Web.Script.Serialization;
+
+namespace Konverteringsfabrikken
+{
+    /// <summary>Innstillinger fra konfig\innstillinger.json.</summary>
+    public class Innstillinger
+    {
+        /// <summary>SQL Server-instansen der både M3- og Visma Business-databasen ligger, for eksempel SERVER eller SERVER\INSTANS.</summary>
+        public string SqlInstans { get; set; }
+        public string M3Database { get; set; }
+        public string M3Skjema { get; set; }
+        public int Firma { get; set; }
+        public string Divisjon { get; set; }
+        public string VbDatabase { get; set; }
+        /// <summary>SQL-login som brukes mot både M3 og Visma Business. Standard er sa.</summary>
+        public string SqlLogin { get; set; }
+        /// <summary>Passordet kryptert med Windows DPAPI for innlogget Windows-bruker (base64). Aldri i klartekst på disk.</summary>
+        public string SqlPassordKryptert { get; set; }
+
+        /// <summary>Passordet i klartekst. Bare i minnet, lagres aldri som det er.</summary>
+        [ScriptIgnore]
+        public string SqlPassord { get; set; }
+        /// <summary>Melding hvis det lagrede passordet ikke kunne dekrypteres (annen Windows-bruker eller maskin).</summary>
+        [ScriptIgnore]
+        public string PassordMelding { get; set; }
+        public int FraAar { get; set; }
+        public int Batchstorrelse { get; set; }
+        public int KommandoTimeoutSek { get; set; }
+        /// <summary>Om databasetriggere i Visma Business skal kjøres ved import. Standard av (som ved masseinnlasting).</summary>
+        public bool KjorTriggere { get; set; }
+        public string BackupMappe { get; set; }
+        public List<NummerSerie> Nummerserier { get; set; }
+
+        public Innstillinger()
+        {
+            SqlInstans = ""; M3Database = ""; VbDatabase = ""; SqlLogin = "sa"; SqlPassord = "";
+            M3Skjema = "MVXJDTA";
+            Divisjon = "";
+            FraAar = 2015;
+            Batchstorrelse = 5000;
+            KommandoTimeoutSek = 3600;
+            KjorTriggere = false;
+            Nummerserier = new List<NummerSerie>();
+        }
+
+        public static Innstillinger Les(string fil)
+        {
+            if (!File.Exists(fil))
+            {
+                // Første start etter nedlasting fra Git: bruk eksempelfilen som mal
+                string eksempel = Path.Combine(Path.GetDirectoryName(fil) ?? "", "innstillinger.eksempel.json");
+                if (!File.Exists(eksempel)) return new Innstillinger();
+                fil = eksempel;
+            }
+            var js = new JavaScriptSerializer();
+            string tekst = File.ReadAllText(fil, Encoding.UTF8);
+            var inn = js.Deserialize<Innstillinger>(tekst);
+            inn.HentGamleTilkoblinger(js.Deserialize<Dictionary<string, object>>(tekst));
+            inn.SqlPassord = "";
+            if (!string.IsNullOrEmpty(inn.SqlPassordKryptert))
+            {
+                try { inn.SqlPassord = Dekrypter(inn.SqlPassordKryptert); }
+                catch (Exception) { inn.PassordMelding = "Det lagrede SQL-passordet kunne ikke leses. Det er lagret av en annen Windows-bruker eller på en annen maskin. Skriv inn passordet på nytt og lagre."; }
+            }
+            return inn;
+        }
+
+        public void Lagre(string fil)
+        {
+            SqlPassordKryptert = string.IsNullOrEmpty(SqlPassord) ? "" : Krypter(SqlPassord);
+            var js = new JavaScriptSerializer();
+            File.WriteAllText(fil, Json.Pen(js.Serialize(this)), Encoding.UTF8);
+        }
+
+        /// <summary>Tilkoblingsstreng til M3 med SQL-pålogging.</summary>
+        public string M3Tilkobling() { return Tilkobling(M3Database, "M3"); }
+
+        /// <summary>Tilkoblingsstreng til Visma Business med SQL-pålogging.</summary>
+        public string VbTilkobling() { return Tilkobling(VbDatabase, "Visma Business"); }
+
+        private string Tilkobling(string database, string hva)
+        {
+            if (string.IsNullOrWhiteSpace(SqlInstans)) throw new InvalidOperationException("SQL-instans er ikke fylt inn.");
+            if (string.IsNullOrWhiteSpace(database)) throw new InvalidOperationException("Database for " + hva + " er ikke fylt inn.");
+            if (string.IsNullOrWhiteSpace(SqlLogin)) throw new InvalidOperationException("SQL-login er ikke fylt inn.");
+            var b = new SqlConnectionStringBuilder();
+            b.DataSource = SqlInstans.Trim();
+            b.InitialCatalog = database.Trim();
+            b.IntegratedSecurity = false;
+            b.UserID = SqlLogin.Trim();
+            b.Password = SqlPassord ?? "";
+            b.ConnectTimeout = 30;
+            b.PersistSecurityInfo = false;
+            b.ApplicationName = "Konverteringsfabrikken";
+            return b.ConnectionString;
+        }
+
+        /// <summary>Eldre innstillingsfiler hadde hele tilkoblingsstrenger (M3Tilkobling, VbTilkobling) eller egne instanser (M3Instans, VbInstans).
+        /// Plukk ut instans og database derfra. Visma Business-instansen vinner hvis de er ulike.</summary>
+        private void HentGamleTilkoblinger(Dictionary<string, object> raa)
+        {
+            if (raa == null) return;
+            object v;
+            if (string.IsNullOrEmpty(M3Database) && raa.TryGetValue("M3Tilkobling", out v) && v != null) HentFra(v.ToString(), true);
+            if (string.IsNullOrEmpty(VbDatabase) && raa.TryGetValue("VbTilkobling", out v) && v != null) HentFra(v.ToString(), false);
+            if (string.IsNullOrEmpty(SqlInstans) && raa.TryGetValue("VbInstans", out v) && v != null) SqlInstans = v.ToString();
+            if (string.IsNullOrEmpty(SqlInstans) && raa.TryGetValue("M3Instans", out v) && v != null) SqlInstans = v.ToString();
+            if (string.IsNullOrWhiteSpace(SqlLogin)) SqlLogin = "sa";
+        }
+
+        private void HentFra(string tilkobling, bool m3)
+        {
+            SqlConnectionStringBuilder b;
+            try { b = new SqlConnectionStringBuilder(tilkobling); }
+            catch (Exception) { return; }
+            if (m3) M3Database = b.InitialCatalog; else VbDatabase = b.InitialCatalog;
+            if (!string.IsNullOrEmpty(b.DataSource) && (string.IsNullOrEmpty(SqlInstans) || !m3)) SqlInstans = b.DataSource;
+            if (!string.IsNullOrEmpty(b.UserID)) SqlLogin = b.UserID;
+        }
+
+        private static readonly byte[] Entropi = Encoding.UTF8.GetBytes("Konverteringsfabrikken/Exsitec");
+
+        public static string Krypter(string klartekst)
+        {
+            byte[] data = ProtectedData.Protect(Encoding.UTF8.GetBytes(klartekst), Entropi, DataProtectionScope.CurrentUser);
+            return Convert.ToBase64String(data);
+        }
+
+        public static string Dekrypter(string kryptert)
+        {
+            byte[] data = ProtectedData.Unprotect(Convert.FromBase64String(kryptert), Entropi, DataProtectionScope.CurrentUser);
+            return Encoding.UTF8.GetString(data);
+        }
+
+        public NummerSerie Serie(string serie)
+        {
+            var s = Nummerserier.FirstOrDefault(n => string.Equals(n.Navn, serie, StringComparison.OrdinalIgnoreCase));
+            return s ?? new NummerSerie { Navn = serie, Start = 900000 };
+        }
+    }
+
+    public class NummerSerie
+    {
+        public string Navn { get; set; }
+        public int Start { get; set; }
+        /// <summary>true = rene tall fra M3 under startverdien beholdes. false = alle får nytt nummer fra Start.</summary>
+        public bool? BeholdTall { get; set; }
+    }
+
+    /// <summary>Ett konverteringssteg = én knapp i fabrikken. Lastes fra mapping\*.json.</summary>
+    public class StegDef
+    {
+        public string Id { get; set; }
+        public int Rekkefolge { get; set; }
+        public string Gruppe { get; set; }
+        public string Knapp { get; set; }
+        public string Beskrivelse { get; set; }
+        public bool? Aktiv { get; set; }
+        public string KildeSql { get; set; }
+        public string Sortering { get; set; }
+        public string MaalTabell { get; set; }
+        public List<string> Nokkel { get; set; }
+        /// <summary>"insert" eller "hoppOverEksisterende".</summary>
+        public string Modus { get; set; }
+        public bool StoppVedFeil { get; set; }
+        /// <summary>Nekter å kjøre hvis måltabellen allerede har rader (vern mot dobbel import av historikk).</summary>
+        public bool KunHvisTom { get; set; }
+        public List<KolonneDef> Kolonner { get; set; }
+        public string Merknad { get; set; }
+        public string Fil { get; set; }
+
+        public StegDef()
+        {
+            Nokkel = new List<string>();
+            Kolonner = new List<KolonneDef>();
+            Modus = "hoppOverEksisterende";
+        }
+
+        public bool ErAktiv { get { return Aktiv != false; } }
+    }
+
+    public class KolonneDef
+    {
+        public string Maal { get; set; }
+        public string Kilde { get; set; }
+        public string Konstant { get; set; }
+        public string Transform { get; set; }
+        /// <summary>"max" = fortsett fra høyeste verdi i måltabellen, eller et tall.</summary>
+        public string Sekvens { get; set; }
+        public string Merknad { get; set; }
+    }
+
+    public class AvstemmingFil
+    {
+        public List<AvstemDef> Kontroller { get; set; }
+        public AvstemmingFil() { Kontroller = new List<AvstemDef>(); }
+    }
+
+    public class AvstemDef
+    {
+        public string Navn { get; set; }
+        public string KildeSql { get; set; }
+        public string MaalSql { get; set; }
+        public decimal Toleranse { get; set; }
+    }
+
+    public static class MappingLaster
+    {
+        public static List<StegDef> LesSteg(string mappe, List<string> feil)
+        {
+            var liste = new List<StegDef>();
+            if (!Directory.Exists(mappe)) { feil.Add("Finner ikke mappen " + mappe); return liste; }
+            var js = new JavaScriptSerializer();
+            js.MaxJsonLength = int.MaxValue;
+            foreach (var fil in Directory.GetFiles(mappe, "*.json").OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
+            {
+                string tekst = File.ReadAllText(fil, Encoding.UTF8);
+                if (tekst.Contains("\"Kontroller\"")) continue;
+                try
+                {
+                    var s = js.Deserialize<StegDef>(tekst);
+                    s.Fil = Path.GetFileName(fil);
+                    if (string.IsNullOrEmpty(s.Id)) s.Id = Path.GetFileNameWithoutExtension(fil);
+                    if (string.IsNullOrEmpty(s.Knapp)) s.Knapp = s.Id;
+                    liste.Add(s);
+                }
+                catch (Exception ex)
+                {
+                    feil.Add(string.Format("{0}: ugyldig JSON ({1})", Path.GetFileName(fil), ex.Message));
+                }
+            }
+            return liste.OrderBy(s => s.Rekkefolge).ThenBy(s => s.Fil).ToList();
+        }
+
+        public static AvstemmingFil LesAvstemming(string mappe, List<string> feil)
+        {
+            var resultat = new AvstemmingFil();
+            if (!Directory.Exists(mappe)) return resultat;
+            var js = new JavaScriptSerializer();
+            foreach (var fil in Directory.GetFiles(mappe, "*.json").OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
+            {
+                string tekst = File.ReadAllText(fil, Encoding.UTF8);
+                if (!tekst.Contains("\"Kontroller\"")) continue;
+                try { resultat.Kontroller.AddRange(js.Deserialize<AvstemmingFil>(tekst).Kontroller); }
+                catch (Exception ex) { feil.Add(string.Format("{0}: ugyldig JSON ({1})", Path.GetFileName(fil), ex.Message)); }
+            }
+            return resultat;
+        }
+    }
+
+    public static class Json
+    {
+        /// <summary>Enkel innrykk av JSON fra JavaScriptSerializer.</summary>
+        public static string Pen(string json)
+        {
+            var sb = new StringBuilder();
+            int nivaa = 0; bool iStreng = false;
+            for (int i = 0; i < json.Length; i++)
+            {
+                char c = json[i];
+                if (c == '"' && (i == 0 || json[i - 1] != '\\')) iStreng = !iStreng;
+                if (iStreng) { sb.Append(c); continue; }
+                switch (c)
+                {
+                    case '{': case '[':
+                        sb.Append(c); sb.AppendLine(); nivaa++; sb.Append(new string(' ', nivaa * 2)); break;
+                    case '}': case ']':
+                        sb.AppendLine(); nivaa--; sb.Append(new string(' ', nivaa * 2)); sb.Append(c); break;
+                    case ',':
+                        sb.Append(c); sb.AppendLine(); sb.Append(new string(' ', nivaa * 2)); break;
+                    case ':':
+                        sb.Append(": "); break;
+                    default:
+                        sb.Append(c); break;
+                }
+            }
+            return sb.ToString();
+        }
+    }
+}

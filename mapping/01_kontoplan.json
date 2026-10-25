@@ -1,0 +1,42 @@
+{
+  "Aktiv": true,
+  "Modus": "hoppOverEksisterende",
+  "StoppVedFeil": false,
+  "KunHvisTom": false,
+  "Id": "kontoplan",
+  "Rekkefolge": 10,
+  "Gruppe": "Regnskap – grunndata",
+  "Knapp": "Importer kontoplan",
+  "Beskrivelse": "Hovedbokskonti fra M3 FCHACC (dimensjon 1) til Visma Business Ac (Hovedbokskonto).",
+  "KildeSql": "SELECT EAAITM AS Konto, EATX40 AS Navn, CASE LEFT(LTRIM(EAAITM),1) WHEN '1' THEN 1 WHEN '2' THEN 3 WHEN '3' THEN 4 ELSE 2 END AS Kontoart, CASE WHEN LEFT(LTRIM(EAAITM),1) IN ('1','2') THEN 0 ELSE 1 END AS Resultatkonto FROM {M3}FCHACC WHERE EACONO = @CONO AND EADIVI = @DIVI AND EAAITP = 1",
+  "Sortering": "EAAITM",
+  "MaalTabell": "Ac",
+  "Nokkel": [
+    "AcNo"
+  ],
+  "Kolonner": [
+    {
+      "Maal": "AcNo",
+      "Kilde": "Konto",
+      "Transform": "trim|lookupellersamme:konto|int"
+    },
+    {
+      "Maal": "Nm",
+      "Kilde": "Navn",
+      "Transform": "trim"
+    },
+    {
+      "Maal": "AcSubTp",
+      "Kilde": "Kontoart",
+      "Transform": "int",
+      "Merknad": "1 Eiendeler, 2 Kostnader, 3 Egenkapital og gjeld, 4 Inntekter. Utledet fra første siffer etter NS 4102."
+    },
+    {
+      "Maal": "Res",
+      "Kilde": "Resultatkonto",
+      "Transform": "int",
+      "Merknad": "1 = resultatkonto (klasse 3–8), 0 = balansekonto."
+    }
+  ],
+  "Merknad": "Kontoart og resultatkonto er utledet fra kontonummeret etter norsk standard kontoplan; kontroller unntak. SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net)."
+}
