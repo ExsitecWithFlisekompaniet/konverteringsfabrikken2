@@ -36,6 +36,7 @@ Programmet er et Windows-program (WinForms) som migrerer én firmaklient fra Inf
 | `Motor.cs` | `KjorSteg` (lese, transformere, nøkkelsjekk, sekvenser, bulk-skriving, prøvekjøring = rollback), `Forhandsvis`, `Valider`, `Avstem`, `TaBackup`, `TestTilkoblinger`, typekonvertering (`TilMaal`) og skjemalesing fra `sys.columns` |
 | `HovedVindu.cs` | Hele grensesnittet, bygget i kode uten designer. `Tabellvindu` viser forhåndsvisning og avstemming. |
 | `GitHub.cs` | `GitArkiv`: finner git.exe, kjører git uten vindu, commit, versjonsmerke og push (knappen **Push til GitHub**). Stopper hvis logg, innstillinger, nummerkart eller exe er med. `PushDialog` ligger i `HovedVindu.cs`. |
+| `Versjon.cs` | Programmets versjonsnummer (`Versjon.Nummer`). Brukes i vinduet, exe-filens egenskaper, versjonsmerket på GitHub og brukerveiledningen. |
 | `Logg.cs` | Loggfil og hendelse til vinduet, og `FeilFil` som skriver CSV med rader som feilet |
 
 ### Viktige oppførsler i motoren
@@ -60,12 +61,14 @@ Programmet er et Windows-program (WinForms) som migrerer én firmaklient fra Inf
   - GitHub-arkivering: versjonsnummer, GitHub-adresse og filer som aldri skal sendes
 
   De krever ingen database. Oppdater forventede antall i testen når steg eller kolonner endres.
-- **Linux/mono:** Det fungerer også, og er slik programmet ble utviklet:
+- **Linux/mono:** Det fungerer også, men det **må** bygges mot referanseassemblyene for .NET Framework 4.8 (`/usr/lib/mono/4.8-api`). Bygges det mot Monos egen mscorlib, velger kompilatoren nyere overloads som `TrimEnd(char)` og `TrimEnd()`, som ikke finnes i .NET 4.8. Da krasjer programmet på Windows med `MissingMethodException` (skjedde 25.10.2026 i Push til GitHub).
   ```
-  mcs -langversion:5 -target:winexe -win32icon:ikon/Konverteringsfabrikken.ico -out:Konverteringsfabrikken.exe -r:System.Windows.Forms.dll -r:System.Drawing.dll -r:System.Data.dll -r:System.Data.DataSetExtensions.dll -r:System.Web.Extensions.dll -r:System.Core.dll -r:System.Security.dll src/*.cs
-  mcs -langversion:5 -main:Test -out:test.exe <samme -r> src/*.cs tests/Test.cs && mono test.exe .
+  A=/usr/lib/mono/4.8-api
+  R="-nostdlib -lib:$A -r:$A/mscorlib.dll -r:$A/System.dll -r:$A/System.Xml.dll -r:$A/System.Windows.Forms.dll -r:$A/System.Drawing.dll -r:$A/System.Data.dll -r:$A/System.Data.DataSetExtensions.dll -r:$A/System.Web.Extensions.dll -r:$A/System.Core.dll -r:$A/System.Security.dll"
+  mcs -langversion:5 -target:winexe -win32icon:ikon/Konverteringsfabrikken.ico -out:Konverteringsfabrikken.exe $R src/*.cs
+  mcs -langversion:5 -main:Test -out:test.exe $R src/*.cs tests/Test.cs && mono test.exe .
   ```
-  `-langversion:5` fanger opp syntaks som Windows-kompilatoren ikke forstår.
+  `-langversion:5` fanger opp syntaks som Windows-kompilatoren ikke forstår. Kontroller gjerne med `ikdasm Konverteringsfabrikken.exe | grep "TrimEnd(char)"`, som ikke skal gi treff.
 - **Det som ikke er testet:** Motoren er ikke kjørt mot ekte M3- eller Visma Business-databaser per versjon 1.0. Første reelle test er **Valider mapping**, deretter **Forhåndsvis** og **Prøvekjøring** mot et testfirma.
 
 ## Fakta om Visma Business (kilde: doc.visma.net, versjon 18.00, kontrollert mot 20.00)
@@ -110,10 +113,18 @@ Hele datagrunnlaget ligger i `docs\vb_schema.json`, med SQL-navn per felt, regle
   - kolonnenavnene i reskontro (`ESACAM`/`ESCUAM`, `ESJRNO`/`ESJSNO`)
   - statusgrensene for åpne ordre: kundeordre `< '77'`, innkjøp `< '75'`
 
+## Versjonsnummer – regel
+
+- **Ett sted:** `Versjon.Nummer` i `src\Versjon.cs`. Vises øverst i vinduet («versjon 1.0»), i vindustittelen og loggen, i exe-filens egenskaper, som tag på GitHub (`v1.0`) og på forsiden av brukerveiledningen (leses av `lag_veiledning.py`).
+- **Ved hver endring som legges ut:** øk desimalen med én (1.0 → 1.1 → 1.2 …), bygg exe-filen og brukerveiledningen på nytt.
+- **Hovedversjonen** (1 → 2) økes bare når Tom sier fra.
+- **Status etter versjonsnummeret:** «pushet til GitHub», «ikke pushet til GitHub» eller «endret etter push». Leses fra lokal Git uten nettverk: `git config kf.pushet` (settes etter vellykket push), at taggen finnes og peker på HEAD, og at arbeidskatalogen er ren.
+- **Versjon 1.0** er første versjon som sendes til GitHub (25.10.2026).
+
 ## GitHub-arkivering
 
 - **Repo:** `https://github.com/ExsitecWithFlisekompaniet/konverteringsfabrikken` (privat). Adressen er standardverdi i `GitArkiv.StandardRepo`. Selve koblingen ligger i Git (`remote.origin.url`), ikke i innstillingene.
-- **Knappen Push til GitHub:** `git init` første gang, `add -A`, commit og annotert tag med meldingen «vX.Y: beskrivelse», og push av gjeldende gren og taggen. Feiler pushen etter at taggen er laget, kan samme versjon sendes på nytt.
+- **Knappen Push til GitHub:** Versjonen i vinduet er `Versjon.Tag` og kan ikke endres der. `git init` første gang, `add -A`, commit og annotert tag med meldingen «vX.Y: beskrivelse», og push av gjeldende gren og taggen. Feiler pushen etter at taggen er laget, kan samme versjon sendes på nytt. Er koden endret etter en lokal tag som aldri kom til GitHub (sjekkes med `git ls-remote`), flyttes taggen. Finnes taggen på GitHub, stopper programmet og ber om høyere versjonsnummer.
 - **Innlogging:** Git Credential Manager i Git for Windows åpner GitHub-pålogging i nettleseren. Ingen token lagres av programmet, og adresser med `@` avvises.
 - **Mappe eid av annen bruker:** Ved «dubious ownership» legges akkurat programmappen til i `safe.directory` (global Git-konfig).
 - **Testet:** I Linux/mono mot et lokalt bare-repo (oktober 2026): første push, ny versjon, nytt forsøk og stopp når `logg\` ikke var ignorert. Ikke testet mot GitHub eller på Windows ennå.

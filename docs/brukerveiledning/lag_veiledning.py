@@ -12,6 +12,10 @@ from reportlab.platypus import (BaseDocTemplate, PageTemplate, Frame, Paragraph,
 HER = os.path.dirname(os.path.abspath(__file__))
 UT = sys.argv[1]
 
+# Versjonsnummeret leses fra programmet (src\\Versjon.cs), så veiledningen alltid har samme versjon som programmet
+import re as _re
+VERSJON = _re.search(r'Nummer\s*=\s*"([^"]+)"', open(os.path.join(HER, '..', '..', 'src', 'Versjon.cs'), encoding='utf-8').read()).group(1)
+
 G = '/usr/share/fonts/truetype/google-fonts/'
 C = '/usr/share/fonts/truetype/crosextra/'
 pdfmetrics.registerFont(TTFont('Poppins', G + 'Poppins-Regular.ttf'))
@@ -106,7 +110,7 @@ def forside(c, doc):
     c.setFillColor(colors.HexColor('#E9E4FF')); c.setFont('Poppins-Light', 12.5)
     c.drawString(MARG, H - 143 * mm, 'Migrering av firmaklient fra Infor M3 til Visma Business')
     y = 62 * mm
-    for etikett, verdi in [('VERSJON', '1.1'), ('DATO', '25.10.2026'), ('UTARBEIDET AV', 'Exsitec AS')]:
+    for etikett, verdi in [('VERSJON', VERSJON), ('DATO', '25.10.2026'), ('UTARBEIDET AV', 'Exsitec AS')]:
         c.setFillColor(colors.HexColor('#D8CFFF')); c.setFont('Poppins', 7.5); c.drawString(MARG, y, etikett)
         c.setFillColor(colors.white); c.setFont('Poppins', 9.5); c.drawString(MARG + c.stringWidth(etikett, 'Poppins', 7.5) + 6, y, verdi)
         y -= 6 * mm
@@ -126,7 +130,7 @@ def innside(c, doc):
     c.drawImage(os.path.join(HER, 'image68.png'), MARG, H - 17.5 * mm, W - 2 * MARG, 1.2)
     c.setStrokeColor(LINJE); c.setLineWidth(0.5); c.line(MARG, 15 * mm, W - MARG, 15 * mm)
     c.setFont('Poppins', 7.5); c.setFillColor(GRAA)
-    c.drawString(MARG, 10.5 * mm, 'Konverteringsfabrikken – brukerveiledning v1.1')
+    c.drawString(MARG, 10.5 * mm, 'Konverteringsfabrikken – brukerveiledning v' + VERSJON)
     c.drawRightString(W - MARG, 10.5 * mm, 'Side %d' % doc.page)
     c.restoreState()
 
@@ -201,17 +205,18 @@ s += [PageBreak()] + H1('4  Vinduet')
 img = Image(os.path.join(HER, 'vindu_merket.png'), width=W - 2 * MARG, height=(W - 2 * MARG) * 833 / 1272)
 s += [img, Spacer(1, 4 * mm)]
 s += tabell(['Nr', 'Del', 'Funksjon'], [
-    ['1', 'Tilkobling og utvalg', 'SQL-instans, SQL-login og passord (felles for M3 og Visma Business), M3-database og -skjema, VB-database, firma (CONO), divisjon (DIVI) og første år for hovedboken.'],
-    ['2', 'Verktøyknapper', 'Test tilkoblinger, Lagre innstillinger, Valider mapping, Last mapping på nytt, Ta backup av VB-databasen og Åpne mappe.'],
-    ['3', 'Prøvekjøring', 'Når den er krysset av, rulles alt tilbake etter kjøring. Uten kryss lagres data, og teksten blir rød.'],
-    ['4', 'Databasetriggere', 'Om triggerne i Visma Business-databasen skal kjøres under import. Standard er av.'],
-    ['5', 'Brukerveiledning (PDF)', 'Åpner dette dokumentet.'],
-    ['6', 'Push til GitHub', 'Arkiverer en testet versjon av programmet i GitHub-repoet. Se kapittel 12.'],
-    ['7', 'Stegknapper', 'Én knapp per del, gruppert og i rekkefølge. Hold musen over en knapp for å se beskrivelse og måltabell.'],
-    ['8', 'Forhåndsvis', 'Viser de første 200 radene slik de blir i Visma Business. Ingenting skrives.'],
-    ['9', 'Status', 'Resultatet av siste kjøring: antall skrevet og feil. Blått betyr prøvekjøring, grønt betyr lagret, oransje betyr feil og rødt betyr at steget feilet.'],
-    ['10', 'Kjør alle, Avstem og Stopp', 'Kjører alle aktive steg i rekkefølge, sammenligner M3 med Visma Business, eller stopper pågående kjøring.'],
-    ['11', 'Logg', 'Alt som skjer, med klokkeslett. Det samme skrives til en fil i mappen logg.'],
+    ['1', 'Versjon og GitHub-status', 'Programmets versjonsnummer, og om akkurat denne versjonen er pushet til GitHub: «pushet til GitHub», «ikke pushet til GitHub» eller «endret etter push».'],
+    ['2', 'Tilkobling og utvalg', 'SQL-instans, SQL-login og passord (felles for M3 og Visma Business), M3-database og -skjema, VB-database, firma (CONO), divisjon (DIVI) og første år for hovedboken.'],
+    ['3', 'Verktøyknapper', 'Test tilkoblinger, Lagre innstillinger, Valider mapping, Last mapping på nytt, Ta backup av VB-databasen og Åpne mappe.'],
+    ['4', 'Prøvekjøring', 'Når den er krysset av, rulles alt tilbake etter kjøring. Uten kryss lagres data, og teksten blir rød.'],
+    ['5', 'Databasetriggere', 'Om triggerne i Visma Business-databasen skal kjøres under import. Standard er av.'],
+    ['6', 'Brukerveiledning (PDF)', 'Åpner dette dokumentet.'],
+    ['7', 'Push til GitHub', 'Arkiverer en testet versjon av programmet i GitHub-repoet. Se kapittel 12.'],
+    ['8', 'Stegknapper', 'Én knapp per del, gruppert og i rekkefølge. Hold musen over en knapp for å se beskrivelse og måltabell.'],
+    ['9', 'Forhåndsvis', 'Viser de første 200 radene slik de blir i Visma Business. Ingenting skrives.'],
+    ['10', 'Status', 'Resultatet av siste kjøring: antall skrevet og feil. Blått betyr prøvekjøring, grønt betyr lagret, oransje betyr feil og rødt betyr at steget feilet.'],
+    ['11', 'Kjør alle, Avstem og Stopp', 'Kjører alle aktive steg i rekkefølge, sammenligner M3 med Visma Business, eller stopper pågående kjøring.'],
+    ['12', 'Logg', 'Alt som skjer, med klokkeslett. Det samme skrives til en fil i mappen logg.'],
 ], [6, 22, 72])
 
 s += H1('5  Innstillinger')
@@ -341,12 +346,13 @@ s += [H2('Slik gjør du det')]
 s += [liste([
     'Test versjonen: kjør enhetstestene (<font name="Mono" size="9">tests\\kjor_tester.bat</font>), <b>Valider mapping</b> og prøvekjøring mot et testfirma.',
     'Trykk <b>Push til GitHub</b>.',
-    'Kontroller versjonsnummeret. Programmet foreslår neste nummer, for eksempel v1.1 etter v1.0.',
+    'Kontroller at versjonsnummeret er det samme som øverst i vinduet, for eksempel v1.0.',
     'Skriv kort hva som er endret og hvordan det er testet.',
     'Kryss av for <b>Denne versjonen er testet</b>. Knappen i vinduet kan ikke trykkes før dette er gjort.',
     'Trykk <b>Push til GitHub</b> i vinduet. Loggen viser hvert steg, og til slutt en melding om at versjonen er sendt.',
 ], True)]
 s += [Image(os.path.join(HER, 'pushdialog.png'), width=92 * mm, height=92 * mm * 314 / 560), Spacer(1, 3 * mm)]
+s += [P('Versjonsnummeret i vinduet er programmets eget og kan ikke endres i vinduet. Det økes med én desimal for hver ny versjon som legges ut (1.0, 1.1, 1.2 …). Hovedversjonen (1 → 2) økes bare etter beslutning. Etter push viser toppen av vinduet <b>pushet til GitHub</b>. Endres koden etterpå, vises <b>endret etter push</b> til neste versjon er pushet.')]
 s += [H2('Første gang')]
 s += [liste([
     'Programmappen gjøres til et Git-repo og kobles til GitHub-adressen.',
@@ -371,7 +377,7 @@ s += tabell(['Melding eller symptom', 'Årsak', 'Tiltak'], [
     ['Git for Windows er ikke installert', 'Push til GitHub finner ikke git.exe', 'Installer Git for Windows og start programmet på nytt'],
     ['GitHub har endringer som ikke finnes her', 'Repoet på GitHub ble opprettet med README eller andre filer', 'Lag repoet på nytt uten filer, eller be utvikler hente endringene ned'],
     ['Fant ikke repoet på GitHub', 'Feil adresse, repoet er ikke opprettet, eller brukeren har ikke tilgang', 'Sjekk adressen og logg inn med riktig GitHub-bruker'],
-    ['Versjonen finnes allerede', 'Versjonsnummeret er brukt før', 'Velg et nytt versjonsnummer'],
+    ['Versjonen finnes allerede på GitHub', 'Versjonen er pushet før, og koden er endret etterpå', 'Øk versjonsnummeret (ny programversjon), bygg programmet og push på nytt'],
     ['Ugyldig dato', 'M3-datoen er ikke et gyldig yyyymmdd-tall', 'Se Kilderad i feilfilen og rett i M3, eller filtrer bort raden i KildeSql'],
 ], [27, 35, 38], fet_forste=True)
 

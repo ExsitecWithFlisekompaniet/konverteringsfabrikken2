@@ -16,6 +16,8 @@ namespace Konverteringsfabrikken
         public string Alt { get { return (Ut + "\n" + Feil).Trim(); } }
     }
 
+    public enum PushTilstand { Ukjent, IkkePushet, Pushet, EndretEtterPush }
+
     /// <summary>Det dialogen trenger å vite før push: om repoet finnes, adressen, siste versjon og om Git-brukeren er satt opp.</summary>
     public class GitStatus
     {
@@ -187,6 +189,18 @@ namespace Konverteringsfabrikken
             return s;
         }
 
+        /// <summary>Om versjonen er sendt til GitHub, og koden er den samme som ble sendt. Bruker bare lokal Git, ikke nettverk.</summary>
+        public PushTilstand LesPushTilstand(string versjon)
+        {
+            var topp = Kjor("rev-parse", "--show-toplevel");
+            if (!topp.Ok || !SammeMappe(topp.Ut, mappe)) return PushTilstand.IkkePushet;
+            if (Kjor("config", "kf.pushet").Ut != versjon) return PushTilstand.IkkePushet;
+            var tag = Kjor("rev-parse", "-q", "--verify", versjon + "^{commit}");
+            if (!tag.Ok) return PushTilstand.IkkePushet;
+            bool endret = Kjor("rev-parse", "HEAD").Ut != tag.Ut || Kjor("status", "--porcelain").Ut.Length > 0;
+            return endret ? PushTilstand.EndretEtterPush : PushTilstand.Pushet;
+        }
+
         private static bool SammeMappe(string a, string b)
         {
             Func<string, string> n = x => Path.GetFullPath(x.Replace('/', Path.DirectorySeparatorChar)).TrimEnd(Path.DirectorySeparatorChar).ToUpperInvariant();
@@ -237,14 +251,27 @@ namespace Konverteringsfabrikken
 
             if (tagFinnes)
             {
-                // Tillat nytt forsøk hvis forrige push feilet etter at versjonen ble merket lokalt
                 string tagCommit = Kjor("rev-parse", versjon + "^{commit}").Ut;
                 string head = Kjor("rev-parse", "HEAD").Ut;
-                if (tagCommit != head || status.Endringer > 0)
-                    throw new InvalidOperationException(string.Format("Versjonen {0} finnes allerede. Velg et nytt versjonsnummer.", versjon));
-                logg(string.Format("  {0} er allerede merket lokalt. Prøver å sende den på nytt.", versjon));
+                if (tagCommit == head && status.Endringer == 0)
+                {
+                    // Nytt forsøk: forrige push feilet etter at versjonen ble merket lokalt
+                    logg(string.Format("  {0} er allerede merket lokalt. Prøver å sende den på nytt.", versjon));
+                }
+                else
+                {
+                    // Versjonen er merket lokalt, men koden er endret etterpå. Er versjonen aldri kommet til GitHub,
+                    // flyttes merket til den nye koden. Finnes den på GitHub, må versjonsnummeret økes.
+                    logg("  git ls-remote --tags origin refs/tags/" + versjon);
+                    var fjern = Kjor("ls-remote", "--tags", "origin", "refs/tags/" + versjon);
+                    if (fjern.Ok && fjern.Ut.Length > 0)
+                        throw new InvalidOperationException(string.Format("Versjonen {0} finnes allerede på GitHub. Øk versjonsnummeret i src\\Versjon.cs og bygg programmet på nytt.", versjon));
+                    logg(string.Format("  {0} er aldri sendt til GitHub. Flytter versjonsmerket til den nye koden.", versjon));
+                    Maa("Fjerne lokalt versjonsmerke", "tag", "-d", versjon);
+                    tagFinnes = false;
+                }
             }
-            else
+            if (!tagFinnes)
             {
                 Maa("Legge til filer", "add", "-A");
                 var filer = Kjor("diff", "--cached", "--name-only").Ut
@@ -279,6 +306,7 @@ namespace Konverteringsfabrikken
             if (!push.Ok) throw new InvalidOperationException(ForklarPushFeil(push.Alt));
             var pushTag = Kjor("push", "origin", "refs/tags/" + versjon);
             if (!pushTag.Ok) throw new InvalidOperationException(ForklarPushFeil(pushTag.Alt));
+            Kjor("config", "kf.pushet", versjon);   // husker at denne versjonen er kommet til GitHub (vises i vinduet)
             logg(string.Format("  Grenen {0} og versjonen {1} er sendt", gren, versjon));
         }
 

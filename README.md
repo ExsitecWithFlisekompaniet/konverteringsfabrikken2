@@ -37,9 +37,11 @@ Hovedbok og reskontro har `"KunHvisTom": true`. De nekter å kjøre hvis måltab
 
 Knappen **Push til GitHub** ved siden av **Brukerveiledning (PDF)** sender programmet til GitHub-repoet `https://github.com/ExsitecWithFlisekompaniet/konverteringsfabrikken`.
 
-1. Programmet spør etter versjon (for eksempel `v1.1`, neste nummer foreslås) og en kort beskrivelse av hva som er endret og testet.
+1. Versjonen er programmets eget nummer, som vises øverst i vinduet (`src\Versjon.cs`). Programmet spør etter en kort beskrivelse av hva som er endret og testet.
 2. Du må krysse av for at versjonen er testet før knappen kan trykkes.
 3. Programmet lagrer endringene som én commit, merker den med versjonen (git-tag) og sender begge til GitHub.
+
+Etter versjonsnummeret øverst i vinduet står det om versjonen er pushet til GitHub. Versjonsnummeret økes med én desimal for hver versjon som legges ut (1.0 → 1.1), og hovedversjonen bare etter beslutning.
 
 Første gang gjøres programmappen til et Git-repo og kobles til GitHub. Git spør da etter navn og e-post, som blir stående som forfatter. GitHub åpner et påloggingsvindu, og innloggingen huskes av Windows etterpå. Programmet ser aldri passord eller token.
 

@@ -27,6 +27,7 @@ namespace Konverteringsfabrikken
         private FlowLayoutPanel stegPanel;
         private TextBox loggBoks;
         private ToolStripStatusLabel statusTekst;
+        private Label lblPush;
         private Button btnStopp;
         private SplitContainer delt;
         private readonly List<Control> handlinger = new List<Control>();
@@ -35,7 +36,7 @@ namespace Konverteringsfabrikken
 
         public HovedVindu()
         {
-            Text = "Konverteringsfabrikken – Infor M3 til Visma Business";
+            Text = "Konverteringsfabrikken " + Versjon.Nummer + " – Infor M3 til Visma Business";
             Font = new Font("Segoe UI", 9f);
             Size = new Size(1280, 860);
             MinimumSize = new Size(1000, 640);
@@ -48,8 +49,33 @@ namespace Konverteringsfabrikken
             inn = Innstillinger.Les(Program.KonfigFil);
             VisInnstillinger();
             LastMapping();
-            Logg.Info("Konverteringsfabrikken startet. Loggfil: " + Logg.Fil);
+            Logg.Info("Konverteringsfabrikken " + Versjon.Nummer + " startet. Loggfil: " + Logg.Fil);
             if (!string.IsNullOrEmpty(inn.PassordMelding)) Logg.Advarsel(inn.PassordMelding);
+            OppdaterPushStatus();
+        }
+
+        /// <summary>Viser etter versjonsnummeret om denne versjonen er sendt til GitHub. Leser bare lokal Git, så det går fort.</summary>
+        private async void OppdaterPushStatus()
+        {
+            var t = PushTilstand.Ukjent;
+            try
+            {
+                string git = GitArkiv.FinnGit();
+                t = git == null ? PushTilstand.IkkePushet : await Task.Run(() => new GitArkiv(Program.Rot, git, null).LesPushTilstand(Versjon.Tag));
+            }
+            catch (Exception) { }
+            if (IsDisposed) return;
+            switch (t)
+            {
+                case PushTilstand.Pushet:
+                    lblPush.Text = "·  pushet til GitHub"; lblPush.ForeColor = Color.FromArgb(170, 240, 190); break;
+                case PushTilstand.EndretEtterPush:
+                    lblPush.Text = "·  endret etter push – ikke på GitHub"; lblPush.ForeColor = Color.FromArgb(255, 205, 160); break;
+                case PushTilstand.IkkePushet:
+                    lblPush.Text = "·  ikke pushet til GitHub"; lblPush.ForeColor = Color.FromArgb(255, 205, 160); break;
+                default:
+                    lblPush.Text = ""; break;
+            }
         }
 
         // ================================================================ oppbygging
@@ -57,7 +83,12 @@ namespace Konverteringsfabrikken
         private void ByggVindu()
         {
             var topp = new Panel { Dock = DockStyle.Top, Height = 58, BackColor = Lilla };
-            topp.Controls.Add(new Label { Text = "Konverteringsfabrikken", ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 17f), AutoSize = true, Location = new Point(16, 6) });
+            var tittel = new Label { Text = "Konverteringsfabrikken", ForeColor = Color.White, Font = new Font("Segoe UI Semibold", 17f), AutoSize = true, Location = new Point(16, 6) };
+            topp.Controls.Add(tittel);
+            var versjon = new Label { Text = "versjon " + Versjon.Nummer, ForeColor = Color.FromArgb(216, 207, 255), Font = new Font("Segoe UI", 10f), AutoSize = true, Location = new Point(16 + tittel.PreferredWidth + 4, 15) };
+            topp.Controls.Add(versjon);
+            lblPush = new Label { Text = "", ForeColor = Color.FromArgb(216, 207, 255), Font = new Font("Segoe UI", 9f), AutoSize = true, Location = new Point(versjon.Right + 6, 16) };
+            topp.Controls.Add(lblPush);
             topp.Controls.Add(new Label { Text = "Infor M3  →  Visma Business   ·   regnskap, reskontro, lager og ordre", ForeColor = Color.FromArgb(216, 207, 255), AutoSize = true, Location = new Point(19, 36) });
 
             var innstillinger = new GroupBox { Text = "Tilkobling og utvalg", Dock = DockStyle.Top, Height = 172, Padding = new Padding(10, 6, 10, 6) };
@@ -190,6 +221,7 @@ namespace Konverteringsfabrikken
                 }
                 else
                     MessageBox.Show(this, "Sendingen til GitHub feilet. Se loggen for detaljer.", "Push til GitHub", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                OppdaterPushStatus();
             }
         }
 
@@ -443,6 +475,7 @@ namespace Konverteringsfabrikken
         private readonly CheckBox cbTestet;
         private readonly Button ok;
         private readonly bool trengerBruker;
+        private readonly ToolTip tips = new ToolTip();
 
         public string RepoUrl { get { return tbUrl.Text.Trim(); } }
         public string Versjon { get { return tbVersjon.Text.Trim(); } }
@@ -471,7 +504,7 @@ namespace Konverteringsfabrikken
             tl.Controls.Add(lInfo, 0, 0); tl.SetColumnSpan(lInfo, 2);
 
             tbUrl = new TextBox { Dock = DockStyle.Fill, Text = status.RepoUrl ?? GitArkiv.StandardRepo };
-            tbVersjon = new TextBox { Width = 100, Text = GitArkiv.NesteVersjon(status.SisteVersjon) };
+            tbVersjon = new TextBox { Width = 100, Text = Konverteringsfabrikken.Versjon.Tag, ReadOnly = true };
             tbBeskrivelse = new TextBox { Dock = DockStyle.Fill, Multiline = true, Height = 90, ScrollBars = ScrollBars.Vertical };
             tbNavn = new TextBox { Dock = DockStyle.Fill, Text = Environment.UserName };
             tbEpost = new TextBox { Dock = DockStyle.Fill };
@@ -479,6 +512,7 @@ namespace Konverteringsfabrikken
             int rad = 1;
             Legg(tl, "GitHub-repo", tbUrl, rad++);
             Legg(tl, "Versjon", tbVersjon, rad++);
+            tips.SetToolTip(tbVersjon, "Programmets versjonsnummer, slik det vises øverst i vinduet. Endres i src\\Versjon.cs.");
             Legg(tl, "Hva er endret og testet", tbBeskrivelse, rad++);
             if (trengerBruker)
             {
