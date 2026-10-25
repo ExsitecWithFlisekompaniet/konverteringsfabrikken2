@@ -108,7 +108,7 @@ def forside(c, doc):
     c.setFillColor(colors.white); c.setFont('Poppins-Light', 34)
     c.drawString(MARG, H - 133 * mm, 'Konverteringsfabrikken')
     c.setFillColor(colors.HexColor('#E9E4FF')); c.setFont('Poppins-Light', 12.5)
-    c.drawString(MARG, H - 143 * mm, 'Migrering av firmaklient fra Infor M3 til Visma Business')
+    c.drawString(MARG, H - 143 * mm, 'Migrering av firmaklient fra M3 til Visma Business')
     y = 62 * mm
     for etikett, verdi in [('VERSJON', VERSJON), ('DATO', '25.10.2026'), ('UTARBEIDET AV', 'Exsitec AS')]:
         c.setFillColor(colors.HexColor('#D8CFFF')); c.setFont('Poppins', 7.5); c.drawString(MARG, y, etikett)
@@ -135,7 +135,7 @@ def innside(c, doc):
     c.restoreState()
 
 doc = BaseDocTemplate(UT, pagesize=A4, title='Konverteringsfabrikken – brukerveiledning', author='Exsitec AS',
-                      subject='Migrering fra Infor M3 til Visma Business', leftMargin=MARG, rightMargin=MARG, topMargin=24 * mm, bottomMargin=22 * mm)
+                      subject='Migrering fra M3 til Visma Business', leftMargin=MARG, rightMargin=MARG, topMargin=24 * mm, bottomMargin=22 * mm)
 ramme = Frame(MARG, 22 * mm, W - 2 * MARG, H - 46 * mm, id='f', leftPadding=0, rightPadding=0, topPadding=0, bottomPadding=0)
 doc.addPageTemplates([PageTemplate('forside', frames=[Frame(0, 0, W, H)], onPage=forside),
                       PageTemplate('innhold', frames=[ramme], onPage=innside)])
@@ -151,7 +151,7 @@ s += [P('<font name="Poppins-Medium" color="#5112AD">%d</font>&nbsp;&nbsp;&nbsp;
 s += [Spacer(1, 6 * mm), boks('Viktig', 'Ta alltid backup av Visma Business-databasen før skarp kjøring, og kjør hele løpet i et testfirma før produksjon. Programmet skriver direkte i databasen.', ORANSJE, RODLYS)]
 
 s += [PageBreak()] + H1('1  Om Konverteringsfabrikken')
-s += [P('Konverteringsfabrikken flytter én firmaklient fra Infor M3 til en tom Visma Business-database. Programmet leser direkte fra M3-databasen på SQL Server og skriver direkte i Visma Business-tabellene. Hver del av migreringen har sin egen knapp, så du kan kjøre, kontrollere og gjenta del for del.', 'lead')]
+s += [P('Konverteringsfabrikken flytter én firmaklient fra M3 til en tom Visma Business-database. Programmet leser direkte fra M3-databasen på SQL Server og skriver direkte i Visma Business-tabellene. Hver del av migreringen har sin egen knapp, så du kan kjøre, kontrollere og gjenta del for del.', 'lead')]
 s += [H2('Hva som flyttes')]
 s += tabell(['Knapp', 'Fra M3', 'Til Visma Business', 'Merknad'], [
     ['Importer kontoplan', 'FCHACC', 'Ac (Hovedbokskonto)', 'Kontoart og resultatkonto utledes fra kontonummeret'],

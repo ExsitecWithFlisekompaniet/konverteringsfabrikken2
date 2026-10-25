@@ -1,4 +1,4 @@
-# Konverteringsfabrikken – Infor M3 til Visma Business
+# Konverteringsfabrikken – M3 til Visma Business
 
 Windows-program som kobler seg på M3-databasen (SQL Server) og en tom Visma Business-database. Det flytter én firmaklient med kontoplan, kunder, leverandører, lager, artikler, åpne ordre, full hovedbokshistorikk og reskontro. Hver del har sin egen knapp.
 

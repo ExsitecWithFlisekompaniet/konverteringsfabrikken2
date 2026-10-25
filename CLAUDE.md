@@ -4,7 +4,7 @@ Les denne filen først når du skal endre programmet. Den gjelder både for utvi
 
 ## Hva programmet gjør
 
-Programmet er et Windows-program (WinForms) som migrerer én firmaklient fra Infor M3 (SQL Server) til en tom Visma Business-firmadatabase.
+Programmet er et Windows-program (WinForms) som migrerer én firmaklient fra M3 (SQL Server) til en tom Visma Business-firmadatabase.
 
 - **Generell motor.** Motoren leser M3 med SQL og skriver til Visma Business med `SqlBulkCopy` inne i én transaksjon per steg.
 - **Alt fagspesifikt ligger i datafiler**, ikke i koden:
@@ -119,7 +119,9 @@ Hele datagrunnlaget ligger i `docs\vb_schema.json`, med SQL-navn per felt, regle
 - **Ved hver endring som legges ut:** øk desimalen med én (1.0 → 1.1 → 1.2 …), bygg exe-filen og brukerveiledningen på nytt.
 - **Hovedversjonen** (1 → 2) økes bare når Tom sier fra.
 - **Status etter versjonsnummeret:** «pushet til GitHub», «ikke pushet til GitHub» eller «endret etter push». Leses fra lokal Git uten nettverk: `git config kf.pushet` (settes etter vellykket push), at taggen finnes og peker på HEAD, og at arbeidskatalogen er ren.
-- **Versjon 1.0** er første versjon som sendes til GitHub (25.10.2026).
+- **Versjonshistorikk:**
+  - 1.0 (25.10.2026): første versjon sendt til GitHub, med knappen Push til GitHub, versjonsnummer og GitHub-status i vinduet.
+  - 1.1 (25.10.2026): «Infor» fjernet fra vindustittel, undertittel, snarvei, README og begge veiledningene.
 
 ## GitHub-arkivering
 

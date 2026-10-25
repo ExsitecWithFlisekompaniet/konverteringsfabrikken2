@@ -36,7 +36,7 @@ namespace Konverteringsfabrikken
 
         public HovedVindu()
         {
-            Text = "Konverteringsfabrikken " + Versjon.Nummer + " – Infor M3 til Visma Business";
+            Text = "Konverteringsfabrikken " + Versjon.Nummer + " – M3 til Visma Business";
             Font = new Font("Segoe UI", 9f);
             Size = new Size(1280, 860);
             MinimumSize = new Size(1000, 640);
@@ -89,7 +89,7 @@ namespace Konverteringsfabrikken
             topp.Controls.Add(versjon);
             lblPush = new Label { Text = "", ForeColor = Color.FromArgb(216, 207, 255), Font = new Font("Segoe UI", 9f), AutoSize = true, Location = new Point(versjon.Right + 6, 16) };
             topp.Controls.Add(lblPush);
-            topp.Controls.Add(new Label { Text = "Infor M3  →  Visma Business   ·   regnskap, reskontro, lager og ordre", ForeColor = Color.FromArgb(216, 207, 255), AutoSize = true, Location = new Point(19, 36) });
+            topp.Controls.Add(new Label { Text = "M3  →  Visma Business   ·   regnskap, reskontro, lager og ordre", ForeColor = Color.FromArgb(216, 207, 255), AutoSize = true, Location = new Point(19, 36) });
 
             var innstillinger = new GroupBox { Text = "Tilkobling og utvalg", Dock = DockStyle.Top, Height = 172, Padding = new Padding(10, 6, 10, 6) };
             var tl = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 8, RowCount = 4 };

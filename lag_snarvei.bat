@@ -11,7 +11,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "$s.TargetPath = Join-Path $m 'Konverteringsfabrikken.exe';" ^
   "$s.WorkingDirectory = $m;" ^
   "$s.IconLocation = (Join-Path $m 'ikon\Konverteringsfabrikken.ico') + ',0';" ^
-  "$s.Description = 'Konverteringsfabrikken - Infor M3 til Visma Business';" ^
+  "$s.Description = 'Konverteringsfabrikken - M3 til Visma Business';" ^
   "$s.Save();" ^
   "Write-Host ('Snarvei laget: ' + $lnk)"
 if errorlevel 1 (echo. & echo Kunne ikke lage snarveien. & pause & exit /b 1)

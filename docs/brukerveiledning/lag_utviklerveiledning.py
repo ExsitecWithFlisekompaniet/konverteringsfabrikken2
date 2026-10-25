@@ -117,7 +117,7 @@ s += [liste([
 ], True)]
 s += [H2('Prosjektinstruksjoner – lim inn')]
 s += [kode('''Du hjelper Exsitec med å videreutvikle Konverteringsfabrikken, et C#-program
-som migrerer en firmaklient fra Infor M3 til Visma Business.
+som migrerer en firmaklient fra M3 til Visma Business.
 Les alltid CLAUDE.md i prosjektkunnskapen før du svarer. Den beskriver
 arkitektur, regler og fakta om Visma Business og M3.
 Regler: C# 5 og .NET Framework 4.8, ingen NuGet-pakker, norsk tekst.
