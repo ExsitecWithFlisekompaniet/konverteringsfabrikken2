@@ -128,6 +128,7 @@ namespace Konverteringsfabrikken
             knapper.Controls.Add(Liten("Valider mapping", Valider));
             knapper.Controls.Add(Liten("Last mapping på nytt", (s, e) => LastMapping()));
             knapper.Controls.Add(Liten("Ta backup av VB-databasen", TaBackup));
+            knapper.Controls.Add(Liten("Gjenopprett VB-databasen", Gjenopprett));
             knapper.Controls.Add(Liten("Åpne mappe", (s, e) => System.Diagnostics.Process.Start(Program.Rot)));
             tl.Controls.Add(knapper, 0, 3); tl.SetColumnSpan(knapper, 8);
             innstillinger.Controls.Add(tl);
@@ -445,6 +446,53 @@ namespace Konverteringsfabrikken
             await Utfor("Tar backup", ct => { Logg.Info("Tar backup av Visma Business-databasen …"); Logg.Ok("Backup lagret på SQL-serveren: " + motor.TaBackup()); });
         }
 
+        private async void Gjenopprett(object sender, EventArgs e)
+        {
+            var motor = NyMotor();
+            string db = inn.VbDatabase;
+            if (string.IsNullOrWhiteSpace(db)) { Logg.Feil("VB-database er ikke fylt inn."); return; }
+
+            string mappe = null;
+            await Utfor("Finner backupmappen", ct => { mappe = motor.FinnBackupMappe(); });
+
+            string fil;
+            using (var d = new OpenFileDialog
+            {
+                Title = "Velg backup som skal gjenopprettes over " + db,
+                Filter = "SQL Server-backup (*.bak)|*.bak|Alle filer (*.*)|*.*",
+                CheckFileExists = Motor.ErLokalInstans(inn.SqlInstans),
+                RestoreDirectory = true
+            })
+            {
+                if (!string.IsNullOrEmpty(mappe) && Directory.Exists(mappe)) d.InitialDirectory = mappe;
+                if (d.ShowDialog(this) != DialogResult.OK) return;
+                fil = d.FileName;
+            }
+
+            BackupInfo info = null;
+            await Utfor("Leser backupfilen", ct => { info = motor.LesBackupInfo(fil); });
+            if (info == null) return;
+
+            bool backupForst;
+            using (var b = new GjenopprettDialog(db, inn.SqlInstans, info, Motor.ErLokalInstans(inn.SqlInstans)))
+            {
+                if (b.ShowDialog(this) != DialogResult.OK) { Logg.Info("Gjenoppretting avbrutt."); return; }
+                backupForst = b.BackupForst;
+            }
+
+            await Utfor("Gjenoppretter " + db, ct =>
+            {
+                if (backupForst)
+                {
+                    Logg.Info("Tar backup av nåværende database før gjenoppretting …");
+                    Logg.Ok("Backup lagret på SQL-serveren: " + motor.TaBackup());
+                }
+                Logg.Info(string.Format("Gjenoppretter {0} fra {1} (tatt {2:dd.MM.yyyy HH:mm:ss}) …", db, Path.GetFileName(info.Fil), info.Tatt));
+                motor.Gjenopprett(info);
+                Logg.Ok(string.Format("{0} er gjenopprettet fra {1}.", db, Path.GetFileName(info.Fil)));
+            });
+        }
+
         // ================================================================ logg
 
         private void SkrivLogg(string linje)
@@ -465,6 +513,76 @@ namespace Konverteringsfabrikken
         {
             Logg.NyLinje -= SkrivLogg;
             base.OnFormClosed(e);
+        }
+    }
+
+    /// <summary>Bekreftelse før gjenoppretting. Viser hva som overskrives og krever at databasenavnet skrives inn.</summary>
+    public class GjenopprettDialog : Form
+    {
+        private readonly CheckBox cbBackup;
+        public bool BackupForst { get { return cbBackup.Checked; } }
+
+        public GjenopprettDialog(string db, string instans, BackupInfo b, bool lokal)
+        {
+            Text = "Gjenopprett VB-databasen";
+            Font = new Font("Segoe UI", 9f);
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = false; MinimizeBox = false;
+            StartPosition = FormStartPosition.CenterParent;
+
+            var tl = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, Padding = new Padding(12) };
+            tl.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            tl.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f));
+            int rad = 0;
+            var advarsel = new Label
+            {
+                Text = string.Format("Databasen «{0}» på {1} overskrives med innholdet i backupen. Alle tilkoblinger mot databasen kobles fra, og arbeid som ikke er lagret i Visma Business går tapt.", db, instans),
+                AutoSize = true, MaximumSize = new Size(550, 0), ForeColor = Color.FromArgb(192, 0, 0), Font = new Font("Segoe UI Semibold", 9f), Margin = new Padding(3, 0, 3, 10)
+            };
+            tl.Controls.Add(advarsel, 0, rad); tl.SetColumnSpan(advarsel, 2); rad++;
+
+            Linje(tl, "Backupfil", b.Fil, rad++);
+            Linje(tl, "Tatt", b.Tatt.HasValue ? b.Tatt.Value.ToString("dd.MM.yyyy HH:mm:ss") : "ukjent", rad++);
+            Linje(tl, "Tatt av database", b.Database + (string.IsNullOrEmpty(b.Server) ? "" : " på " + b.Server), rad++);
+            Linje(tl, "Overskriver", db + " på " + instans, rad++);
+
+            var merknader = new List<string>();
+            if (!string.Equals(b.Database, db, StringComparison.OrdinalIgnoreCase))
+                merknader.Add(string.Format("Backupen er tatt av en annen database ({0}).", b.Database));
+            if (b.Antall > 1) merknader.Add(string.Format("Filen inneholder {0} backuper. Den første gjenopprettes.", b.Antall));
+            if (!lokal) merknader.Add("SQL Server kjører på en annen maskin. Stien til filen må finnes på SQL-serveren.");
+            if (merknader.Count > 0)
+            {
+                var m = new Label { Text = "Merk: " + string.Join(" ", merknader), AutoSize = true, MaximumSize = new Size(550, 0), ForeColor = Color.DarkOrange, Margin = new Padding(3, 8, 3, 0) };
+                tl.Controls.Add(m, 0, rad); tl.SetColumnSpan(m, 2); rad++;
+            }
+
+            cbBackup = new CheckBox { Text = "Ta backup av nåværende database først", Checked = true, AutoSize = true, Margin = new Padding(3, 12, 3, 3) };
+            tl.Controls.Add(cbBackup, 0, rad); tl.SetColumnSpan(cbBackup, 2); rad++;
+
+            var lBekreft = new Label { Text = string.Format("Skriv databasenavnet «{0}» for å bekrefte:", db), AutoSize = true, Margin = new Padding(3, 12, 3, 3) };
+            tl.Controls.Add(lBekreft, 0, rad); tl.SetColumnSpan(lBekreft, 2); rad++;
+            var tbBekreft = new TextBox { Width = 200 };
+            tl.Controls.Add(tbBekreft, 0, rad); tl.SetColumnSpan(tbBekreft, 2); rad++;
+
+            var knapper = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 44, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(8) };
+            var avbryt = new Button { Text = "Avbryt", DialogResult = DialogResult.Cancel, Width = 90 };
+            var ok = new Button { Text = "Gjenopprett", DialogResult = DialogResult.OK, Width = 110, Enabled = false, BackColor = Color.FromArgb(192, 0, 0), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
+            tbBekreft.TextChanged += (s, e) => ok.Enabled = string.Equals(tbBekreft.Text.Trim(), db, StringComparison.OrdinalIgnoreCase);
+            knapper.Controls.Add(avbryt); knapper.Controls.Add(ok);
+            CancelButton = avbryt;
+            AcceptButton = ok;
+
+            ClientSize = new Size(580, merknader.Count > 0 ? 375 : 335);
+            Controls.Add(tl);
+            Controls.Add(knapper);
+            ActiveControl = tbBekreft;
+        }
+
+        private static void Linje(TableLayoutPanel tl, string etikett, string verdi, int rad)
+        {
+            tl.Controls.Add(new Label { Text = etikett, AutoSize = true, ForeColor = Color.DimGray, Margin = new Padding(3, 3, 12, 3) }, 0, rad);
+            tl.Controls.Add(new Label { Text = verdi, AutoSize = true, MaximumSize = new Size(420, 0), Margin = new Padding(3) }, 1, rad);
         }
     }
 

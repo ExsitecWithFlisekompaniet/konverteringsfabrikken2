@@ -20,7 +20,7 @@ Windows-program som kobler seg på M3-databasen (SQL Server) og en tom Visma Bus
 
 | # | Handling | Hvorfor |
 |---|---|---|
-| 1 | **Ta backup av VB-databasen** | Gir et tilbakefallspunkt. Backupen lagres på SQL-serveren i mappen fra `BackupMappe`. |
+| 1 | **Ta backup av VB-databasen** | Gir et tilbakefallspunkt. Backupen skrives av SQL Server til mappen fra `BackupMappe` på SQL-serveren. Mappen opprettes hvis den mangler. Står `BackupMappe` tom, brukes SQL Servers standard backupmappe. |
 | 2 | **Test tilkoblinger** | Sjekker begge databasene og teller kundene i valgt firma. |
 | 3 | **Valider mapping** | Sjekker at alle M3- og Visma Business-kolonner finnes, og at kodemapping-filene er på plass. |
 | 4 | **Forhåndsvis** på hvert steg | Viser de første 200 radene slik de blir i Visma Business, med feil markert. Ingenting skrives. |
@@ -48,6 +48,10 @@ Første gang gjøres programmappen til et Git-repo og kobles til GitHub. Git sp�
 Krav: Git for Windows må være installert (`https://git-scm.com/download/win`). Repoet på GitHub må finnes og være tomt første gang, altså uten README.
 
 Logg, `konfig\innstillinger.json`, nummerkart og exe-filen sendes aldri. De står i `.gitignore`, og programmet stopper i tillegg hvis noen av dem likevel er med.
+
+## Gjenopprette VB-databasen
+
+Knappen **Gjenopprett VB-databasen** åpner et filvindu i backupmappen. Velg en `.bak`-fil, kontroller hva som overskrives, og bekreft ved å skrive databasenavnet. Som standard tas det backup av nåværende database først. Alle tilkoblinger mot databasen kobles fra (`SINGLE_USER WITH ROLLBACK IMMEDIATE`), og databasen overskrives (`RESTORE … WITH REPLACE`).
 
 ## Mapper
 

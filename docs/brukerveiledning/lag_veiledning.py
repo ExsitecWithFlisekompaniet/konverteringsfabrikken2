@@ -207,7 +207,7 @@ s += [img, Spacer(1, 4 * mm)]
 s += tabell(['Nr', 'Del', 'Funksjon'], [
     ['1', 'Versjon og GitHub-status', 'Programmets versjonsnummer, og om akkurat denne versjonen er pushet til GitHub: «pushet til GitHub», «ikke pushet til GitHub» eller «endret etter push».'],
     ['2', 'Tilkobling og utvalg', 'SQL-instans, SQL-login og passord (felles for M3 og Visma Business), M3-database og -skjema, VB-database, firma (CONO), divisjon (DIVI) og første år for hovedboken.'],
-    ['3', 'Verktøyknapper', 'Test tilkoblinger, Lagre innstillinger, Valider mapping, Last mapping på nytt, Ta backup av VB-databasen og Åpne mappe.'],
+    ['3', 'Verktøyknapper', 'Test tilkoblinger, Lagre innstillinger, Valider mapping, Last mapping på nytt, Ta backup av VB-databasen, Gjenopprett VB-databasen og Åpne mappe (åpner programmappen med logg, mapping og kodemapping).'],
     ['4', 'Prøvekjøring', 'Når den er krysset av, rulles alt tilbake etter kjøring. Uten kryss lagres data, og teksten blir rød.'],
     ['5', 'Databasetriggere', 'Om triggerne i Visma Business-databasen skal kjøres under import. Standard er av.'],
     ['6', 'Brukerveiledning (PDF)', 'Åpner dette dokumentet.'],
@@ -237,7 +237,7 @@ s += [H2('Innstillinger som bare finnes i filen')]
 s += tabell(['Innstilling', 'Forklaring'], [
     ['Batchstorrelse', 'Antall rader som skrives om gangen. Standard 5000.'],
     ['KommandoTimeoutSek', 'Hvor lenge en spørring får kjøre før den avbrytes. Standard 3600 sekunder. Øk den for svært store hovedbøker.'],
-    ['BackupMappe', 'Mappen på SQL-serveren der backup lagres.'],
+    ['BackupMappe', 'Mappen på SQL-serveren der backup lagres. Den opprettes automatisk hvis den mangler. La den stå tom for å bruke SQL Servers standard backupmappe.'],
     ['Nummerserier', 'Startnummer for nye kunde-, leverandør-, lager- og ordrenumre. Se kapittel 11.'],
 ], [28, 72])
 
@@ -265,6 +265,18 @@ s += [liste([
     '<b>Grunndata og ordre</b> hopper over rader som finnes fra før, for eksempel samme kundenummer. Du kan kjøre dem på nytt for å få med rader som feilet.',
     '<b>Hovedbok og reskontro</b> kjøres bare når måltabellen er tom. Det hindrer dobbel import av historikk. Må de kjøres på nytt, gjenoppretter du backup og sletter nummerkartene.',
 ])]
+
+s += [H2('Gjenopprette VB-databasen fra backup')]
+s += [P('Med <b>Gjenopprett VB-databasen</b> setter du Visma Business-databasen tilbake til en tidligere backup, for eksempel den tomme databasen før en skarp kjøring som må gjøres om.')]
+s += [liste([
+    'Trykk <b>Gjenopprett VB-databasen</b>. Et filvindu åpnes i backupmappen.',
+    'Velg backupfilen. Navnet viser database, dato og klokkeslett, for eksempel <font name="Mono" size="9">F0001_20261025___095756.bak</font>.',
+    'Kontroller i bekreftelsesvinduet når backupen er tatt, hvilken database den er tatt av, og hvilken database som overskrives.',
+    'La <b>Ta backup av nåværende database først</b> stå avkrysset hvis du vil kunne angre.',
+    'Skriv databasenavnet for å bekrefte, og trykk <b>Gjenopprett</b>.',
+], True)]
+s += [Image(os.path.join(HER, 'gjenopprett.png'), width=100 * mm, height=100 * mm * 335 / 580), Spacer(1, 3 * mm)]
+s += [boks('Overskriver databasen', 'Alle som er koblet til databasen, også brukere i Visma Business, kobles fra med en gang, og arbeid som ikke er lagret rulles tilbake. Hele databasen erstattes med innholdet i backupen. Avtal tidspunktet med kunden hvis databasen er i bruk.', ORANSJE, RODLYS)]
 
 s += [PageBreak()] + H1('8  Avstemming')
 s += [P('Trykk <b>Avstem M3 mot Visma Business</b>. Et vindu viser hvert kontrollpunkt med verdien i M3, verdien i Visma Business og differansen (Visma Business minus M3). Status er OK når differansen er innenfor toleransen, og AVVIK ellers. Trykk <b>Eksporter CSV</b> for å legge resultatet ved migreringsdokumentasjonen.')]
@@ -373,6 +385,8 @@ s += tabell(['Melding eller symptom', 'Årsak', 'Tiltak'], [
     ['… er ikke et heltall', 'Et desimaltall skal til en heltallskolonne', 'Sjekk mappingen. Bruk int bare for verdier uten desimaler.'],
     ['Tekst kuttet til N tegn', 'M3-teksten er lengre enn kolonnen i Visma Business', 'Bare en advarsel. Kontroller om det er akseptabelt.'],
     ['… har allerede N rader', 'Hovedbok eller reskontro er importert fra før', 'Gjenopprett backup og slett nummerkartene før ny kjøring'],
+    ['Backupen kunne ikke skrives til …', 'Backupmappen finnes ikke på SQL-serveren, eller SQL Server-tjenesten har ikke skrivetilgang', 'Velg en annen BackupMappe i innstillinger.json, eller la den stå tom for SQL Servers standardmappe'],
+    ['Backupen er tatt av en database med andre datafiler', 'Backupen kommer fra en annen database, og filene må flyttes ved gjenoppretting', 'Gjenopprett med SQL Server Management Studio og velg nye filplasseringer'],
     ['Tidsavbrudd', 'Svært store tabeller', 'Øk KommandoTimeoutSek i innstillinger.json'],
     ['Git for Windows er ikke installert', 'Push til GitHub finner ikke git.exe', 'Installer Git for Windows og start programmet på nytt'],
     ['GitHub har endringer som ikke finnes her', 'Repoet på GitHub ble opprettet med README eller andre filer', 'Lag repoet på nytt uten filer, eller be utvikler hente endringene ned'],
@@ -385,7 +399,7 @@ s += H1('14  Sjekkliste før go-live')
 s += [avkrysning([
     'Testmigrering er gjennomført i et testfirma og godkjent av kunden.',
     'Valider mapping melder ingen feil.',
-    'Det er tatt backup av den tomme produksjonsdatabasen.',
+    'Det er tatt backup av den tomme produksjonsdatabasen, og det er kjent hvordan den gjenopprettes med Gjenopprett VB-databasen.',
     'Alle steg er kjørt skarpt uten feil, eller feilfilene er gjennomgått og godkjent.',
     'Avstemmingen viser OK på alle kontrollpunkter, og er eksportert til CSV.',
     'Regnskapssaldoer og lagersaldoer er regenerert i Visma Business.',

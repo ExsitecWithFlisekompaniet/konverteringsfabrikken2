@@ -85,6 +85,9 @@ namespace Konverteringsfabrikken
         /// <summary>Tilkoblingsstreng til Visma Business med SQL-pålogging.</summary>
         public string VbTilkobling() { return Tilkobling(VbDatabase, "Visma Business"); }
 
+        /// <summary>Tilkobling til master på samme instans. Brukes ved gjenoppretting, der Visma Business-databasen ikke kan være i bruk.</summary>
+        public string MasterTilkobling() { return Tilkobling("master", "master"); }
+
         private string Tilkobling(string database, string hva)
         {
             if (string.IsNullOrWhiteSpace(SqlInstans)) throw new InvalidOperationException("SQL-instans er ikke fylt inn.");

@@ -47,6 +47,8 @@ Programmet er et Windows-program (WinForms) som migrerer én firmaklient fra M3 
   - `KunHvisTom` nekter å kjøre hvis måltabellen har rader. Det brukes for hovedbok og reskontro.
 - **Feil per rad:** Raden skrives til `logg\feil_*.csv`, og kjøringen fortsetter, med mindre steget har `StoppVedFeil`.
 - **Nummerkart:** Lagres bare ved skarp kjøring (`LagreNummerkart`), og forkastes ved prøvekjøring og feil.
+- **Backup:** Filnavn `<database>_<yyyyMMdd>___<HHmmss>.bak` (tre understreker mellom dato og klokkeslett, f.eks. `F0001_20261025___095756.bak`), ett nytt filnavn per backup. Skrives av SQL Server-tjenesten, så `BackupMappe` er en sti på SQL-serveren. `TaBackup` oppretter mappen med `xp_create_subdir` (krever sysadmin). Tom `BackupMappe` gir `SERVERPROPERTY('InstanceDefaultBackupPath')`, eller registerverdien BackupDirectory på eldre SQL Server.
+- **Gjenoppretting** (`Motor.Gjenopprett`): kjøres fra `master` (`Innstillinger.MasterTilkobling()`). `RESTORE HEADERONLY` leser filen først (database, tidspunkt, type, kontrollsum). Deretter `ALTER DATABASE … SET SINGLE_USER WITH ROLLBACK IMMEDIATE`, `RESTORE DATABASE … WITH REPLACE, RECOVERY` (+ `CHECKSUM` hvis backupen har det), og `SET MULTI_USER` i `finally`. `SqlConnection.ClearAllPools()` før og etter. Ikke støttet: `WITH MOVE` (backup fra database med andre datafiler) – da gis melding om å bruke Management Studio. Filvelgeren viser denne maskinens disk, så ved ekstern SQL-instans må stien finnes på SQL-serveren (`Motor.ErLokalInstans`). Nummerkartene røres ikke av gjenopprettingen. Brukerveiledningen sier at de slettes når alt skal kjøres på nytt.
 - **Triggere:** Kjøres ikke som standard. Det er bulk-standard, og innstillingen `KjorTriggere` overstyrer.
 
 ## Bygge og teste
@@ -116,12 +118,14 @@ Hele datagrunnlaget ligger i `docs\vb_schema.json`, med SQL-navn per felt, regle
 ## Versjonsnummer – regel
 
 - **Ett sted:** `Versjon.Nummer` i `src\Versjon.cs`. Vises øverst i vinduet («versjon 1.0»), i vindustittelen og loggen, i exe-filens egenskaper, som tag på GitHub (`v1.0`) og på forsiden av brukerveiledningen (leses av `lag_veiledning.py`).
-- **Ved hver endring som legges ut:** øk desimalen med én (1.0 → 1.1 → 1.2 …), bygg exe-filen og brukerveiledningen på nytt.
+- **Ved hver endring Tom ber om:** øk desimalen med én (1.1 → 1.2 → 1.3 …) med en gang, også når forrige versjon ikke er pushet. Bygg exe-filen og brukerveiledningen på nytt, og legg ny exe i programmappen. Legg en linje i versjonshistorikken under.
 - **Hovedversjonen** (1 → 2) økes bare når Tom sier fra.
 - **Status etter versjonsnummeret:** «pushet til GitHub», «ikke pushet til GitHub» eller «endret etter push». Leses fra lokal Git uten nettverk: `git config kf.pushet` (settes etter vellykket push), at taggen finnes og peker på HEAD, og at arbeidskatalogen er ren.
 - **Versjonshistorikk:**
   - 1.0 (25.10.2026): første versjon sendt til GitHub, med knappen Push til GitHub, versjonsnummer og GitHub-status i vinduet.
-  - 1.1 (25.10.2026): «Infor» fjernet fra vindustittel, undertittel, snarvei, README og begge veiledningene.
+  - 1.1 (25.10.2026): «Infor» fjernet fra vindustittel, undertittel, snarvei, README og begge veiledningene. Backup: mappen opprettes av SQL Server (`xp_create_subdir`), tom `BackupMappe` gir SQL Servers standardmappe, og bedre feilmelding ved «Operating system error». Tre understreker mellom dato og klokkeslett i backupfilnavnet.
+  - 1.2 (25.10.2026): «KF» fjernet fra backupfilnavnet (`F0001_20261025___095756.bak`).
+  - 1.3 (25.10.2026): Ny knapp **Gjenopprett VB-databasen**: velg .bak i backupmappen, bekreft med databasenavnet, valgfri backup først, kobler fra alle tilkoblinger og overskriver databasen.
 
 ## GitHub-arkivering
 

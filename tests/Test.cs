@@ -135,6 +135,16 @@ public static class Test
         Er(GitArkiv.ErForbudt("src/GitHub.cs"), false, "kildekode sendes");
         Er(GitArkiv.Siter("v1.0: Rettet \"avstemming\" i C:\\Mappe\\"), "\"v1.0: Rettet \\\"avstemming\\\" i C:\\Mappe\\\\\"", "argument med mellomrom og anførselstegn");
 
+        // Gjenoppretting: tilkobling til master og lokal/ekstern SQL-instans
+        var mt = new System.Data.SqlClient.SqlConnectionStringBuilder(new Innstillinger { SqlInstans = "localhost", VbDatabase = "F0001", SqlLogin = "sa", SqlPassord = "x" }.MasterTilkobling());
+        Er(mt.InitialCatalog + "|" + mt.DataSource, "master|localhost", "gjenoppretting kobler til master");
+        Er(Motor.ErLokalInstans("localhost"), true, "localhost er lokal");
+        Er(Motor.ErLokalInstans(".\\SQLEXPRESS"), true, "punktum med instans er lokal");
+        Er(Motor.ErLokalInstans("(local)"), true, "(local) er lokal");
+        Er(Motor.ErLokalInstans(Environment.MachineName + "\\INST"), true, "maskinnavnet er lokal");
+        Er(Motor.ErLokalInstans("SQLSRV01\\INST"), false, "annen server er ikke lokal");
+        Er(Motor.ErLokalInstans("tcp:10.0.0.5,1433"), false, "IP-adresse er ikke lokal");
+
         Console.WriteLine(feil == 0 ? "\nALLE TESTER OK" : "\n" + feil + " TESTER FEILET");
         return feil;
     }

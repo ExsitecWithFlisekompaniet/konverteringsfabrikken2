@@ -23,6 +23,14 @@ namespace Konverteringsfabrikken
         }
     }
 
+    public class BackupInfo
+    {
+        public string Fil, Database, Server;
+        public DateTime? Tatt;
+        public int Type, Antall;      // Type 1 = full databasebackup
+        public bool HarKontrollsum;
+    }
+
     public class MaalKolonne
     {
         public string Navn, Type;
@@ -567,20 +575,210 @@ namespace Konverteringsfabrikken
 
         // ------------------------------------------------------------------ backup
 
+        /// <summary>Tar backup av Visma Business-databasen. Backupen skrives av SQL Server selv, så mappen ligger på SQL-serveren
+        /// og må være skrivbar for SQL Server-tjenesten. Mappen opprettes av SQL Server hvis den mangler.
+        /// Uten BackupMappe brukes SQL Servers standard backupmappe.</summary>
         public string TaBackup()
         {
             using (var vb = Vb())
             {
                 string db = vb.Database;
-                string fil = System.IO.Path.Combine(inn.BackupMappe ?? "", string.Format("{0}_KF_{1:yyyyMMdd_HHmmss}.bak", db, DateTime.Now));
-                using (var cmd = new SqlCommand(string.Format("BACKUP DATABASE [{0}] TO DISK = @fil WITH COPY_ONLY, INIT, CHECKSUM", db.Replace("]", "]]")), vb))
+                string mappe = (inn.BackupMappe ?? "").Trim();
+                if (mappe.Length == 0)
                 {
-                    cmd.CommandTimeout = 0;
-                    cmd.Parameters.AddWithValue("@fil", fil);
-                    cmd.ExecuteNonQuery();
+                    mappe = StandardBackupMappe(vb);
+                    if (string.IsNullOrEmpty(mappe)) throw new InvalidOperationException("BackupMappe er ikke satt i innstillinger.json, og SQL Servers standard backupmappe ble ikke funnet.");
+                    Logg.Info("  Bruker SQL Servers standard backupmappe: " + mappe);
+                }
+                else
+                {
+                    // Opprettes av SQL Server-tjenesten selv, som da også får skrivetilgang. Krever sysadmin (f.eks. sa).
+                    try
+                    {
+                        using (var cmd = new SqlCommand("EXEC master.sys.xp_create_subdir @mappe", vb))
+                        {
+                            cmd.Parameters.Add("@mappe", SqlDbType.NVarChar, 4000).Value = mappe;
+                            cmd.ExecuteNonQuery();
+                        }
+                    }
+                    catch (SqlException ex)
+                    {
+                        Logg.Advarsel(string.Format("  Kunne ikke opprette backupmappen {0} på SQL-serveren: {1}", mappe, ex.Message));
+                    }
+                }
+
+                string fil = System.IO.Path.Combine(mappe, string.Format("{0}_{1:yyyyMMdd}___{1:HHmmss}.bak", db, DateTime.Now));
+                try
+                {
+                    using (var cmd = new SqlCommand(string.Format("BACKUP DATABASE [{0}] TO DISK = @fil WITH COPY_ONLY, INIT, CHECKSUM", db.Replace("]", "]]")), vb))
+                    {
+                        cmd.CommandTimeout = 0;
+                        cmd.Parameters.AddWithValue("@fil", fil);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+                catch (SqlException ex)
+                {
+                    if (ex.Number == 3201 || ex.Message.Contains("Operating system error"))
+                        throw new InvalidOperationException(string.Format(
+                            "Backupen kunne ikke skrives til {0}. Mappen ligger på SQL-serveren ({1}), ikke nødvendigvis på denne maskinen, og SQL Server-tjenesten må ha skrivetilgang til den. " +
+                            "Velg en annen BackupMappe i innstillinger.json, eller la den stå tom for å bruke SQL Servers standard backupmappe. SQL Server sa: {2}",
+                            mappe, inn.SqlInstans, ex.Message), ex);
+                    throw;
                 }
                 return fil;
             }
+        }
+
+        // ------------------------------------------------------------------ gjenoppretting
+
+        /// <summary>Mappen backupene ligger i: BackupMappe fra innstillingene, ellers SQL Servers standard backupmappe.</summary>
+        public string FinnBackupMappe()
+        {
+            string mappe = (inn.BackupMappe ?? "").Trim();
+            if (mappe.Length > 0) return mappe;
+            using (var c = new SqlConnection(inn.MasterTilkobling()))
+            {
+                c.Open();
+                return StandardBackupMappe(c);
+            }
+        }
+
+        /// <summary>Om SQL-instansen kjører på denne maskinen. Da er stiene i filvelgeren de samme som SQL Server ser.</summary>
+        public static bool ErLokalInstans(string instans)
+        {
+            string vert = (instans ?? "").Trim();
+            if (vert.StartsWith("tcp:", StringComparison.OrdinalIgnoreCase)) vert = vert.Substring(4);
+            int i = vert.IndexOfAny(new[] { '\\', ',' });
+            if (i >= 0) vert = vert.Substring(0, i);
+            vert = vert.Trim().ToLowerInvariant();
+            return vert == "" || vert == "." || vert == "(local)" || vert == "localhost" || vert == "127.0.0.1" || vert == "(localdb)"
+                || vert == Environment.MachineName.ToLowerInvariant();
+        }
+
+        /// <summary>Leser hodet i backupfilen (RESTORE HEADERONLY): hvilken database den er tatt av, når, og om den har kontrollsum.</summary>
+        public BackupInfo LesBackupInfo(string fil)
+        {
+            using (var c = new SqlConnection(inn.MasterTilkobling()))
+            {
+                c.Open();
+                using (var cmd = new SqlCommand("RESTORE HEADERONLY FROM DISK = @fil", c))
+                {
+                    cmd.CommandTimeout = inn.KommandoTimeoutSek;
+                    cmd.Parameters.AddWithValue("@fil", fil);
+                    using (var rd = cmd.ExecuteReader())
+                    {
+                        if (!rd.Read()) throw new InvalidOperationException("Fant ingen backup i filen " + fil);
+                        var b = new BackupInfo { Fil = fil };
+                        b.Database = Convert.ToString(rd["DatabaseName"]);
+                        b.Server = Convert.ToString(rd["ServerName"]);
+                        b.Tatt = rd["BackupFinishDate"] == DBNull.Value ? (DateTime?)null : Convert.ToDateTime(rd["BackupFinishDate"]);
+                        b.Type = Convert.ToInt32(rd["BackupType"]);
+                        b.HarKontrollsum = Convert.ToInt32(rd["HasBackupChecksums"]) == 1;
+                        b.Antall = 1;
+                        while (rd.Read()) b.Antall++;
+                        return b;
+                    }
+                }
+            }
+        }
+
+        /// <summary>Gjenoppretter Visma Business-databasen fra en backupfil og overskriver den som finnes.
+        /// Alle andre tilkoblinger mot databasen kobles fra (SINGLE_USER WITH ROLLBACK IMMEDIATE), og åpne transaksjoner rulles tilbake.
+        /// Kjøres fra master, så programmet selv ikke holder databasen.</summary>
+        public void Gjenopprett(BackupInfo b)
+        {
+            string db = (inn.VbDatabase ?? "").Trim();
+            if (db.Length == 0) throw new InvalidOperationException("VB-database er ikke fylt inn.");
+            if (b == null || string.IsNullOrEmpty(b.Fil)) throw new ArgumentException("Ingen backupfil er valgt.");
+            if (b.Type != 1) throw new InvalidOperationException("Filen inneholder ikke en full databasebackup, og kan ikke gjenopprettes alene.");
+            string q = "[" + db.Replace("]", "]]") + "]";
+
+            SqlConnection.ClearAllPools();   // programmets egne tilkoblinger i bassenget slippes
+            using (var c = new SqlConnection(inn.MasterTilkobling()))
+            {
+                c.Open();
+                bool finnes;
+                using (var cmd = new SqlCommand("SELECT COUNT(*) FROM sys.databases WHERE name = @db", c))
+                {
+                    cmd.Parameters.AddWithValue("@db", db);
+                    finnes = Convert.ToInt32(cmd.ExecuteScalar()) > 0;
+                }
+                bool enkeltbruker = false;
+                try
+                {
+                    if (finnes)
+                    {
+                        int aktive;
+                        using (var cmd = new SqlCommand("SELECT COUNT(*) FROM sys.dm_exec_sessions WHERE database_id = DB_ID(@db) AND session_id <> @@SPID", c))
+                        {
+                            cmd.Parameters.AddWithValue("@db", db);
+                            aktive = Convert.ToInt32(cmd.ExecuteScalar());
+                        }
+                        Logg.Info(string.Format("  Kobler fra {0} aktive tilkoblinger mot {1}", aktive, db));
+                        using (var cmd = new SqlCommand("ALTER DATABASE " + q + " SET SINGLE_USER WITH ROLLBACK IMMEDIATE", c))
+                        {
+                            cmd.CommandTimeout = inn.KommandoTimeoutSek;
+                            cmd.ExecuteNonQuery();
+                        }
+                        enkeltbruker = true;
+                    }
+                    Logg.Info(string.Format("  Gjenoppretter {0} fra {1} …", db, b.Fil));
+                    using (var cmd = new SqlCommand("RESTORE DATABASE " + q + " FROM DISK = @fil WITH REPLACE, RECOVERY" + (b.HarKontrollsum ? ", CHECKSUM" : ""), c))
+                    {
+                        cmd.CommandTimeout = 0;
+                        cmd.Parameters.AddWithValue("@fil", b.Fil);
+                        cmd.ExecuteNonQuery();
+                    }
+                }
+                catch (SqlException ex)
+                {
+                    if (ex.Message.Contains("MOVE"))
+                        throw new InvalidOperationException("Backupen er tatt av en database med andre datafiler, og kan ikke legges over " + db + " uten å flytte filene (WITH MOVE). Gjenopprett den med SQL Server Management Studio. SQL Server sa: " + ex.Message, ex);
+                    throw;
+                }
+                finally
+                {
+                    // Databasen åpnes for alle igjen, også om gjenopprettingen feilet
+                    if (enkeltbruker)
+                    {
+                        try
+                        {
+                            using (var cmd = new SqlCommand("IF DB_ID(@db) IS NOT NULL ALTER DATABASE " + q + " SET MULTI_USER", c))
+                            {
+                                cmd.Parameters.AddWithValue("@db", db);
+                                cmd.ExecuteNonQuery();
+                            }
+                        }
+                        catch (SqlException ex) { Logg.Advarsel("  Kunne ikke sette databasen tilbake til flerbruker: " + ex.Message); }
+                    }
+                }
+            }
+            SqlConnection.ClearAllPools();
+        }
+
+        /// <summary>SQL Servers standard backupmappe (som i Management Studio).</summary>
+        private static string StandardBackupMappe(SqlConnection c)
+        {
+            try
+            {
+                using (var cmd = new SqlCommand("SELECT CAST(SERVERPROPERTY('InstanceDefaultBackupPath') AS nvarchar(4000))", c))
+                {
+                    object v = cmd.ExecuteScalar();
+                    if (v != null && v != DBNull.Value && ((string)v).Trim().Length > 0) return ((string)v).Trim();
+                }
+            }
+            catch (SqlException) { }
+            try
+            {
+                using (var cmd = new SqlCommand("DECLARE @d nvarchar(4000); EXEC master.dbo.xp_instance_regread N'HKEY_LOCAL_MACHINE', N'Software\\Microsoft\\MSSQLServer\\MSSQLServer', N'BackupDirectory', @d OUTPUT; SELECT @d", c))
+                {
+                    object v = cmd.ExecuteScalar();
+                    if (v != null && v != DBNull.Value) return ((string)v).Trim();
+                }
+            }
+            catch (SqlException) { }
+            return null;
         }
     }
 }
