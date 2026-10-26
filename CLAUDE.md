@@ -38,6 +38,8 @@ Programmet er et Windows-program (WinForms) som migrerer én firmaklient fra M3 
 | `GitHub.cs` | `GitArkiv`: finner git.exe, kjører git uten vindu, commit, versjonsmerke og push (knappen **Push til GitHub**). Stopper hvis logg, innstillinger, nummerkart eller exe er med. `PushDialog` ligger i `HovedVindu.cs`. |
 | `Versjon.cs` | Programmets versjonsnummer (`Versjon.Nummer`). Brukes i vinduet, exe-filens egenskaper, versjonsmerket på GitHub og brukerveiledningen. |
 | `Sitater.cs` | Dagens sitat: leser `konfig\sitater.txt` (`sitat|hvem`), velger tilfeldig og aldri samme to ganger på rad (forrige huskes i `logg\sist_sitat.txt`). Sitatene hentes ikke fra BrainyQuote på nett: migreringsserveren har ofte ikke internett, og BrainyQuote har ikke noe åpent API for automatisk henting. Listen er håndplukket med godt dokumenterte sitater; legg til flere i filen. |
+| `TvSkjerm.cs` | Aktivitetsvinduet som 60-talls-TV. Tegner skapet selv (`OnPaint`) og legger loggens TextBox inne i skjermen. En `Timer` (70 ms) lager blafringen ved å endre bakgrunnsfargen. Teksten flyttes ikke og skifter ikke farge. `TekniskFeil` (samme fil) er bildet som legges over loggen hvert 30. sekund i 2,5 sekunder (`FeilHvert`, `FeilVarer`). |
+| `Tema.cs` | Retro-designet: farger, `RetroKnapp` (egentegnet knapp med stilene Vanlig, Hoved, Steg, StegAv, Fare), `RetroSkap` (lyslilla ramme med tittel, tegner i `OnPaintBackground` så gjennomsiktige barn arver den) og `RetroFelt` (mørk avrundet ramme rundt TextBox/NumericUpDown). |
 | `Logg.cs` | Loggfil og hendelse til vinduet, og `FeilFil` som skriver CSV med rader som feilet |
 
 ### Viktige oppførsler i motoren
@@ -138,6 +140,11 @@ Hele datagrunnlaget ligger i `docs\vb_schema.json`, med SQL-navn per felt, regle
   - 1.12 (25.10.2026): Dagens sitat høyrestilt mot høyre kant av vinduet.
   - 1.13 (25.10.2026): Aktivitetsvinduet har hvit bakgrunn og sort skrift.
   - 1.14 (25.10.2026): Aktivitetsvinduet har samme lyslilla bakgrunn som linjen med prøvekjøring og sitat (`LysLilla`), med sort skrift.
+  - 1.15 (25.10.2026): Aktivitetsvinduet tegnet som en TV fra 1960-tallet (`TvSkjerm.cs`): treskap, avrundet svart-hvitt-skjerm, knapper, høyttalergitter og bein. Bildet blafrer svakt i bakgrunnen (bare skjermens bakgrunn endres ±2 nyanser, sjeldne små blaff på +6; teksten står stille og beholder fargen, så den er lett å lese). Klikk på KANAL-knappen slår blafringen av og på.
+  - 1.16 (25.10.2026): TV-skapet har samme lyslilla farge som linjen over. Kraftigere blafring (±7 nyanser, hyppigere blaff på +12–22). Hvert 30. sekund blafrer et «Teknisk feil»-bilde inn i 2,5 sekunder (gråtonestriper, sirkel, snø; klikk fjerner det). KANAL-knappen slår alt av og på.
+  - 1.17 (25.10.2026): Hele vinduet i samme retro-design som TV-en (`Tema.cs`): knapper som TV-knappene (`RetroKnapp`), rammer som TV-skapet (`RetroSkap`), innskrivingsfelt som små mørke skjermer (`RetroFelt`). Gjelder også dialogene.
+  - 1.18 (25.10.2026): Hvit bakgrunn og sort tekst i aktivitetsvinduet og innskrivingsfeltene (`TvSkjerm.SkjermFarge`/`SkjermTekst`). Blafringen gjør skjermen mørkere og er kraftigere (0–15 nyanser hele tiden, blaff på 40–70).
+  - 1.19 (25.10.2026): Blafring og Teknisk feil er av når programmet starter. KANAL-knappen slår dem på og av.
 
 ## GitHub-arkivering
 

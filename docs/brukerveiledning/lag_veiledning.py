@@ -217,7 +217,7 @@ s += tabell(['Nr', 'Del', 'Funksjon'], [
     ['10', 'Forhåndsvis', 'Viser de første 200 radene slik de blir i Visma Business. Ingenting skrives.'],
     ['11', 'Status', 'Resultatet av siste kjøring: antall skrevet og feil. Blått betyr prøvekjøring, grønt betyr lagret, oransje betyr feil og rødt betyr at steget feilet.'],
     ['12', 'Kjør alle, Avstem og Stopp', 'Kjører alle aktive steg i rekkefølge, sammenligner M3 med Visma Business, eller stopper pågående kjøring.'],
-    ['13', 'Aktivitetsvinduet', 'Alt som skjer, med klokkeslett. Det samme skrives til en fil i mappen logg. Kopier feil og mangler herfra og lim dem inn til Claude når noe skal rettes.'],
+    ['13', 'Aktivitetsvinduet', 'Alt som skjer, med klokkeslett. Det samme skrives til en fil i mappen logg. Kopier feil og mangler herfra og lim dem inn til Claude når noe skal rettes. Vinduet ser ut som en TV fra 1960-tallet. Klikk på KANAL-knappen for å slå på blafring og et «Teknisk feil»-bilde omtrent hvert 30. sekund (klikk på bildet for å fjerne det), og klikk igjen for å slå det av. Det er av når programmet starter.'],
 ], [6, 22, 72])
 
 s += H1('5  Innstillinger')
@@ -278,7 +278,7 @@ s += [liste([
     'La <b>Ta backup av nåværende database først</b> stå avkrysset hvis du vil kunne angre.',
     'Skriv databasenavnet for å bekrefte, og trykk <b>Gjenopprett</b>.',
 ], True)]
-s += [Image(os.path.join(HER, 'gjenopprett.png'), width=100 * mm, height=100 * mm * 335 / 580), Spacer(1, 3 * mm)]
+s += [Image(os.path.join(HER, 'gjenopprett.png'), width=100 * mm, height=100 * mm * 345 / 580), Spacer(1, 3 * mm)]
 s += [boks('Overskriver databasen', 'Alle som er koblet til databasen, også brukere i Visma Business, kobles fra med en gang, og arbeid som ikke er lagret rulles tilbake. Hele databasen erstattes med innholdet i backupen. Avtal tidspunktet med kunden hvis databasen er i bruk.', ORANSJE, RODLYS)]
 
 s += [PageBreak()] + H1('8  Avstemming')
@@ -366,7 +366,7 @@ s += [liste([
     'Kryss av for <b>Denne versjonen er testet</b>. Knappen i vinduet kan ikke trykkes før dette er gjort.',
     'Trykk <b>Push til GitHub</b> i vinduet. Loggen viser hvert steg, og til slutt en melding om at versjonen er sendt.',
 ], True)]
-s += [Image(os.path.join(HER, 'pushdialog.png'), width=92 * mm, height=92 * mm * 314 / 560), Spacer(1, 3 * mm)]
+s += [Image(os.path.join(HER, 'pushdialog.png'), width=92 * mm, height=92 * mm * 336 / 560), Spacer(1, 3 * mm)]
 s += [P('Versjonsnummeret i vinduet er programmets eget og kan ikke endres i vinduet. Det økes med én desimal for hver ny versjon som legges ut (1.0, 1.1, 1.2 …). Hovedversjonen (1 → 2) økes bare etter beslutning. Etter push viser toppen av vinduet <b>pushet til GitHub</b>. Endres koden etterpå, vises <b>endret etter push</b> til neste versjon er pushet.')]
 s += [H2('Første gang')]
 s += [liste([
