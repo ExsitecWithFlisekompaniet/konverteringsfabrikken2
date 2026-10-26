@@ -66,5 +66,25 @@
       "Transform": "date"
     }
   ],
-  "Merknad": "SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net)."
+  "Merknad": "SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net).",
+  "Oversettelser": {
+    "sv": {
+      "Knapp": "Importera inköpsrader",
+      "Gruppe": "Order",
+      "Beskrivelse": "Öppna inköpsrader från M3 MPLINE till Visma Business OrdLn.",
+      "Merknad": "SQL-namn bekräftade i Visma Business 18.00- och 20.00-dokumentationen (doc.visma.net)."
+    },
+    "da": {
+      "Knapp": "Importér indkøbslinjer",
+      "Gruppe": "Ordrer",
+      "Beskrivelse": "Åbne indkøbslinjer fra M3 MPLINE til Visma Business OrdLn.",
+      "Merknad": "SQL-navne bekræftet i Visma Business 18.00- og 20.00-dokumentationen (doc.visma.net)."
+    },
+    "en": {
+      "Knapp": "Import purchase order lines",
+      "Gruppe": "Orders",
+      "Beskrivelse": "Open purchase order lines from M3 MPLINE to Visma Business OrdLn.",
+      "Merknad": "SQL names confirmed in the Visma Business 18.00 and 20.00 documentation (doc.visma.net)."
+    }
+  }
 }

@@ -38,5 +38,25 @@
       "Merknad": "1 = resultatkonto (klasse 3–8), 0 = balansekonto."
     }
   ],
-  "Merknad": "Kontoart og resultatkonto er utledet fra kontonummeret etter norsk standard kontoplan; kontroller unntak. SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net)."
+  "Merknad": "Kontoart og resultatkonto er utledet fra kontonummeret etter norsk standard kontoplan; kontroller unntak. SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net).",
+  "Oversettelser": {
+    "sv": {
+      "Knapp": "Importera kontoplan",
+      "Gruppe": "Redovisning – grunddata",
+      "Beskrivelse": "Huvudbokskonton från M3 FCHACC (dimension 1) till Visma Business Ac (huvudbokskonto).",
+      "Merknad": "Kontotyp och resultatkonto härleds från kontonumret enligt norsk standardkontoplan; kontrollera undantag. SQL-namn bekräftade i Visma Business 18.00- och 20.00-dokumentationen (doc.visma.net)."
+    },
+    "da": {
+      "Knapp": "Importér kontoplan",
+      "Gruppe": "Regnskab – stamdata",
+      "Beskrivelse": "Finanskonti fra M3 FCHACC (dimension 1) til Visma Business Ac (finanskonto).",
+      "Merknad": "Kontoart og resultatkonto er udledt af kontonummeret efter norsk standardkontoplan; kontrollér undtagelser. SQL-navne bekræftet i Visma Business 18.00- og 20.00-dokumentationen (doc.visma.net)."
+    },
+    "en": {
+      "Knapp": "Import chart of accounts",
+      "Gruppe": "Accounting – master data",
+      "Beskrivelse": "General ledger accounts from M3 FCHACC (dimension 1) to Visma Business Ac (general ledger account).",
+      "Merknad": "Account type and income statement flag are derived from the account number using the Norwegian standard chart of accounts; check exceptions. SQL names confirmed in the Visma Business 18.00 and 20.00 documentation (doc.visma.net)."
+    }
+  }
 }

@@ -7,7 +7,18 @@
       "MaalSql": "SELECT COUNT(*) FROM Actor WHERE CustNo <> 0",
       "Toleranse": 0,
       "Steg": "kunder",
-      "FilVerdi": "antall"
+      "FilVerdi": "antall",
+      "Oversettelser": {
+        "sv": {
+          "Navn": "Antal kunder"
+        },
+        "da": {
+          "Navn": "Antal kunder"
+        },
+        "en": {
+          "Navn": "Number of customers"
+        }
+      }
     },
     {
       "Navn": "Antall leverandører",
@@ -15,7 +26,18 @@
       "MaalSql": "SELECT COUNT(*) FROM Actor WHERE SupNo <> 0",
       "Toleranse": 0,
       "Steg": "leverandorer",
-      "FilVerdi": "antall"
+      "FilVerdi": "antall",
+      "Oversettelser": {
+        "sv": {
+          "Navn": "Antal leverantörer"
+        },
+        "da": {
+          "Navn": "Antal leverandører"
+        },
+        "en": {
+          "Navn": "Number of suppliers"
+        }
+      }
     },
     {
       "Navn": "Antall artikler",
@@ -23,7 +45,18 @@
       "MaalSql": "SELECT COUNT(*) FROM Prod",
       "Toleranse": 0,
       "Steg": "artikler",
-      "FilVerdi": "antall"
+      "FilVerdi": "antall",
+      "Oversettelser": {
+        "sv": {
+          "Navn": "Antal artiklar"
+        },
+        "da": {
+          "Navn": "Antal varer"
+        },
+        "en": {
+          "Navn": "Number of products"
+        }
+      }
     },
     {
       "Navn": "Lagerbeholdning, sum antall",
@@ -31,7 +64,18 @@
       "MaalSql": "SELECT SUM(Bal) FROM StcBal",
       "Toleranse": 0.001,
       "Steg": "lagerbeholdning",
-      "FilVerdi": "MBSTQT|decimal"
+      "FilVerdi": "MBSTQT|decimal",
+      "Oversettelser": {
+        "sv": {
+          "Navn": "Lagersaldo, summa antal"
+        },
+        "da": {
+          "Navn": "Lagerbeholdning, sum antal"
+        },
+        "en": {
+          "Navn": "Stock, total quantity"
+        }
+      }
     },
     {
       "Navn": "Hovedbok, antall posteringer per år",
@@ -40,7 +84,18 @@
       "Toleranse": 0,
       "Steg": "hovedbok",
       "FilVerdi": "antall",
-      "FilNokkel": "EGACDT|year"
+      "FilNokkel": "EGACDT|year",
+      "Oversettelser": {
+        "sv": {
+          "Navn": "Huvudbok, antal transaktioner per år"
+        },
+        "da": {
+          "Navn": "Finans, antal posteringer pr. år"
+        },
+        "en": {
+          "Navn": "General ledger, number of entries per year"
+        }
+      }
     },
     {
       "Navn": "Hovedbok, sum debet per år",
@@ -49,7 +104,18 @@
       "Toleranse": 0.01,
       "Steg": "hovedbok",
       "FilVerdi": "EGACAM|decimal|positiv",
-      "FilNokkel": "EGACDT|year"
+      "FilNokkel": "EGACDT|year",
+      "Oversettelser": {
+        "sv": {
+          "Navn": "Huvudbok, summa debet per år"
+        },
+        "da": {
+          "Navn": "Finans, sum debet pr. år"
+        },
+        "en": {
+          "Navn": "General ledger, total debit per year"
+        }
+      }
     },
     {
       "Navn": "Hovedbok, saldo per konto",
@@ -58,7 +124,18 @@
       "Toleranse": 0.01,
       "Steg": "hovedbok",
       "FilVerdi": "EGACAM|decimal",
-      "FilNokkel": "EGAIT1|trim|lookupellersamme:konto|int"
+      "FilNokkel": "EGAIT1|trim|lookupellersamme:konto|int",
+      "Oversettelser": {
+        "sv": {
+          "Navn": "Huvudbok, saldo per konto"
+        },
+        "da": {
+          "Navn": "Finans, saldo pr. konto"
+        },
+        "en": {
+          "Navn": "General ledger, balance per account"
+        }
+      }
     },
     {
       "Navn": "Kundereskontro, saldo",
@@ -66,7 +143,18 @@
       "MaalSql": "SELECT SUM(Am) FROM CustTr",
       "Toleranse": 0.01,
       "Steg": "kundereskontro",
-      "FilVerdi": "ESACAM|decimal"
+      "FilVerdi": "ESACAM|decimal",
+      "Oversettelser": {
+        "sv": {
+          "Navn": "Kundreskontra, saldo"
+        },
+        "da": {
+          "Navn": "Debitorer, saldo"
+        },
+        "en": {
+          "Navn": "Customer ledger, balance"
+        }
+      }
     },
     {
       "Navn": "Kundereskontro, åpne poster",
@@ -74,7 +162,18 @@
       "MaalSql": "SELECT SUM(RAm) FROM CustTr",
       "Toleranse": 0.01,
       "Steg": "kundereskontro",
-      "FilVerdi": "ESACAM|decimal"
+      "FilVerdi": "ESACAM|decimal",
+      "Oversettelser": {
+        "sv": {
+          "Navn": "Kundreskontra, öppna poster"
+        },
+        "da": {
+          "Navn": "Debitorer, åbne poster"
+        },
+        "en": {
+          "Navn": "Customer ledger, open items"
+        }
+      }
     },
     {
       "Navn": "Leverandørreskontro, saldo",
@@ -82,7 +181,18 @@
       "MaalSql": "SELECT SUM(Am) FROM SupTr",
       "Toleranse": 0.01,
       "Steg": "leverandorreskontro",
-      "FilVerdi": "EPACAM|decimal"
+      "FilVerdi": "EPACAM|decimal",
+      "Oversettelser": {
+        "sv": {
+          "Navn": "Leverantörsreskontra, saldo"
+        },
+        "da": {
+          "Navn": "Kreditorer, saldo"
+        },
+        "en": {
+          "Navn": "Supplier ledger, balance"
+        }
+      }
     },
     {
       "Navn": "Åpne kundeordrelinjer, restantall",
@@ -90,7 +200,18 @@
       "MaalSql": "SELECT SUM(NoInvoAb) FROM OrdLn WHERE TrTp = 1",
       "Toleranse": 0.001,
       "Steg": "kundeordrelinjer",
-      "FilVerdi": "Restantall|decimal"
+      "FilVerdi": "Restantall|decimal",
+      "Oversettelser": {
+        "sv": {
+          "Navn": "Öppna kundorderrader, restantal"
+        },
+        "da": {
+          "Navn": "Åbne kundeordrelinjer, restantal"
+        },
+        "en": {
+          "Navn": "Open sales order lines, remaining quantity"
+        }
+      }
     },
     {
       "Navn": "Åpne innkjøpslinjer, restantall",
@@ -98,7 +219,18 @@
       "MaalSql": "SELECT SUM(NoInvoAb) FROM OrdLn WHERE TrTp = 6",
       "Toleranse": 0.001,
       "Steg": "innkjopsordrelinjer",
-      "FilVerdi": "Restantall|decimal"
+      "FilVerdi": "Restantall|decimal",
+      "Oversettelser": {
+        "sv": {
+          "Navn": "Öppna inköpsrader, restantal"
+        },
+        "da": {
+          "Navn": "Åbne indkøbslinjer, restantal"
+        },
+        "en": {
+          "Navn": "Open purchase order lines, remaining quantity"
+        }
+      }
     }
   ]
 }

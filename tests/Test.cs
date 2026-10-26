@@ -180,6 +180,95 @@ public static class Test
         }
     }
 
+    /// <summary>Fire språk: alle tekster i koden finnes på norsk, svensk, dansk og engelsk med samme plassholdere,
+    /// mapping- og avstemmingstekstene er oversatt, språkvalget lagres, og det finnes én brukerveiledning per språk.</summary>
+    static void TestSprak(string rot, List<StegDef> steg)
+    {
+        var rx = new System.Text.RegularExpressions.Regex("\\bT\\(\\s*\"((?:[^\"\\\\]|\\\\.)*)\"", System.Text.RegularExpressions.RegexOptions.Singleline);
+        var mangler = new List<string>();
+        int brukt = 0;
+        foreach (var fil in Directory.GetFiles(Path.Combine(rot, "src"), "*.cs"))
+        {
+            if (Path.GetFileName(fil) == "SprakTekster.cs") continue;
+            // Kommentarlinjer tas bort, så eksempler som T("…") i dokumentasjonen ikke telles
+            string kode = string.Join("\n", File.ReadAllLines(fil).Where(l => !l.TrimStart().StartsWith("//")));
+            foreach (System.Text.RegularExpressions.Match m in rx.Matches(kode))
+            {
+                string nokkel = System.Text.RegularExpressions.Regex.Unescape(m.Groups[1].Value);
+                brukt++;
+                if (!Sprak.Finnes(nokkel)) mangler.Add(Path.GetFileName(fil) + ": " + nokkel);
+            }
+        }
+        foreach (var x in mangler.Distinct()) Console.WriteLine("   mangler oversettelse: " + x);
+        Er(brukt > 250 && mangler.Count == 0, true, "alle T(...)-tekster i koden er oversatt (" + brukt + " bruk)");
+
+        var plass = new System.Text.RegularExpressions.Regex("\\{(\\d+)");
+        Func<string, string> ph = t => string.Join(",", plass.Matches(t).Cast<System.Text.RegularExpressions.Match>().Select(m => m.Groups[1].Value).Distinct().OrderBy(v => v));
+        var gale = new List<string>();
+        foreach (var k in Sprak.AlleNokler)
+            for (int i = 1; i < 4; i++)
+            {
+                string t = Sprak.Hent(k, i);
+                if (string.IsNullOrWhiteSpace(t) || ph(t) != ph(k)) gale.Add(Sprak.Koder[i] + ": " + k);
+                try { string.Format(t, new object[10]); } catch (FormatException) { gale.Add(Sprak.Koder[i] + " (format): " + k); }
+            }
+        foreach (var g in gale) Console.WriteLine("   " + g);
+        Er(gale.Count, 0, "oversettelsene har samme plassholdere på alle språk");
+
+        Sprak.Sett("sv");
+        Er(Sprak.T("Test tilkoblinger") + "|" + Sprak.Kode + "|" + Sprak.Indeks, "Testa anslutningar|sv|1", "svensk");
+        Sprak.Sett("en");
+        Er(Sprak.T("{0:N0} skrevet", 1234), "1,234 written", "engelsk med engelsk tallformat");
+        Er(Sprak.T("finnes ikke i tabellen"), "finnes ikke i tabellen", "ukjent tekst vises på norsk");
+        Er(steg.First(s => s.Id == "kunder").KnappTekst, "Import customers", "stegnavn på engelsk");
+        var av = MappingLaster.LesAvstemming(Path.Combine(rot, "mapping"), new List<string>());
+        Er(av.Kontroller[0].NavnTekst, "Number of customers", "avstemmingsnavn på engelsk");
+        Sprak.Sett("xx");
+        Er(Sprak.Kode, "no", "ukjent språk gir norsk");
+        Er(steg.First(s => s.Id == "kunder").KnappTekst, "Importer kunder", "stegnavn på norsk");
+
+        var uten = new List<string>();
+        foreach (var s in steg)
+            foreach (var kode in new[] { "sv", "da", "en" })
+            {
+                Dictionary<string, string> d;
+                if (s.Oversettelser == null || !s.Oversettelser.TryGetValue(kode, out d)) { uten.Add(s.Fil + " " + kode); continue; }
+                foreach (var felt in new[] { "Knapp", "Gruppe", "Beskrivelse", "Merknad" })
+                {
+                    string t;
+                    bool norsk = !string.IsNullOrEmpty(felt == "Knapp" ? s.Knapp : felt == "Gruppe" ? s.Gruppe : felt == "Beskrivelse" ? s.Beskrivelse : s.Merknad);
+                    if (norsk && (!d.TryGetValue(felt, out t) || string.IsNullOrWhiteSpace(t))) uten.Add(s.Fil + " " + kode + " " + felt);
+                }
+            }
+        foreach (var k in av.Kontroller)
+            foreach (var kode in new[] { "sv", "da", "en" })
+            {
+                Dictionary<string, string> d; string t;
+                if (k.Oversettelser == null || !k.Oversettelser.TryGetValue(kode, out d) || !d.TryGetValue("Navn", out t) || string.IsNullOrWhiteSpace(t)) uten.Add("avstemming " + k.Navn + " " + kode);
+            }
+        foreach (var u in uten) Console.WriteLine("   mangler: " + u);
+        Er(uten.Count, 0, "mapping og avstemming er oversatt til sv, da og en");
+
+        string mappe = Path.Combine(Path.GetTempPath(), "kf_sprak_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(mappe);
+        try
+        {
+            string fil = Path.Combine(mappe, "innstillinger.json");
+            File.WriteAllText(fil, "{\"SqlInstans\":\"SRV\",\"Firma\":5}");
+            var inn = new Innstillinger { Sprak = "da" };
+            inn.LagreSprak(fil);
+            var lest = Innstillinger.Les(fil);
+            Er(lest.Sprak + "|" + lest.SqlInstans + "|" + lest.Firma, "da|SRV|5", "språkvalget lagres uten å endre resten");
+            Er(new Innstillinger().Sprak, "no", "norsk som standard");
+        }
+        finally { Directory.Delete(mappe, true); }
+
+        var pdf = Sprak.Koder.Select(k => Sprak.VeiledningFil(k)).ToList();
+        Er(string.Join(",", pdf), "Brukerveiledning.pdf,Brukerveiledning_sv.pdf,Brukerveiledning_da.pdf,Brukerveiledning_en.pdf", "filnavn for brukerveiledningene");
+        var finnesIkke = pdf.Where(f => !File.Exists(Path.Combine(rot, f))).ToList();
+        Er(finnesIkke.Count == 0 ? "alle" : string.Join(", ", finnesIkke), "alle", "brukerveiledning finnes på alle språk");
+    }
+
     public static int Main(string[] args)
     {
         string rot = args[0];
@@ -343,6 +432,16 @@ public static class Test
         Er(Motor.ErLokalInstans("tcp:10.0.0.5,1433"), false, "IP-adresse er ikke lokal");
 
         TestFilKilde(steg);
+        TestSprak(rot, steg);
+
+        // TV-lyden: en vanlig PCM-WAV som System.Media.SoundPlayer kan spille i sløyfe
+        string lydfil = TvSkjerm.LydFil;
+        Er(Path.GetFullPath(lydfil) == Path.GetFullPath(Path.Combine(rot, "lyd", "tv_lyd.wav")) && File.Exists(lydfil), true, "TV-lyden finnes i lyd\\tv_lyd.wav");
+        if (File.Exists(lydfil))
+        {
+            var b = File.ReadAllBytes(lydfil);
+            Er(System.Text.Encoding.ASCII.GetString(b, 0, 4) + System.Text.Encoding.ASCII.GetString(b, 8, 4) + "|" + BitConverter.ToInt16(b, 20) + "|" + (b.Length > 50000 && b.Length < 2000000), "RIFFWAVE|1|True", "TV-lyden er PCM-WAV av fornuftig størrelse");
+        }
 
         Console.WriteLine(feil == 0 ? "\nALLE TESTER OK" : "\n" + feil + " TESTER FEILET");
         return feil;

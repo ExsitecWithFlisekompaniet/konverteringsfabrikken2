@@ -19,8 +19,8 @@ namespace Konverteringsfabrikken
         public string FeilFil;
         public override string ToString()
         {
-            return string.Format("lest {0:N0}, skrevet {1:N0}, hoppet over {2:N0}, feil {3:N0} ({4:mm\\:ss}){5}",
-                Lest, Skrevet, Hoppet, Feil, Tid, Provekjoring ? " – PRØVEKJØRING, rullet tilbake" : "");
+            return Sprak.T("lest {0:N0}, skrevet {1:N0}, hoppet over {2:N0}, feil {3:N0} ({4:mm\\:ss})", Lest, Skrevet, Hoppet, Feil, Tid)
+                + (Provekjoring ? " – " + Sprak.T("PRØVEKJØRING, rullet tilbake") : "");
         }
     }
 
@@ -61,8 +61,17 @@ namespace Konverteringsfabrikken
         public bool Skrivbar { get { return !Identitet && !Beregnet && Type != "timestamp" && Type != "rowversion"; } }
     }
 
+    /// <summary>Resultatet av Test tilkoblinger for én database.</summary>
+    public class Tilkoblingstest
+    {
+        public bool Ok;
+        public string Tekst;
+    }
+
     public class Motor
     {
+        private static string T(string tekst, params object[] a) { return Sprak.T(tekst, a); }
+
         private readonly Innstillinger inn;
         private readonly Transformasjoner tf;
 
@@ -132,7 +141,7 @@ namespace Konverteringsfabrikken
                 {
                     string fil = inn.Kilde(s.Id).Fil;
                     k.FraFil = true;
-                    k.Navn = string.IsNullOrEmpty(fil) ? "(ingen fil valgt)" : System.IO.Path.GetFileName(fil);
+                    k.Navn = string.IsNullOrEmpty(fil) ? T("(ingen fil valgt)") : System.IO.Path.GetFileName(fil);
                     k.Leser = FilKilde.Apne(fil, topp);   // leses rad for rad, ikke inn i minnet
                 }
                 else
@@ -169,9 +178,9 @@ namespace Konverteringsfabrikken
             return string.Join(".", tabell.Split('.').Select(d => "[" + d.Trim().Trim('[', ']') + "]"));
         }
 
-        public List<string> TestTilkoblinger()
+        public List<Tilkoblingstest> TestTilkoblinger()
         {
-            var r = new List<string>();
+            var r = new List<Tilkoblingstest>();
             try
             {
                 using (var c = M3())
@@ -179,10 +188,10 @@ namespace Konverteringsfabrikken
                 using (var rd = cmd.ExecuteReader())
                 {
                     rd.Read();
-                    r.Add(string.Format("OK  M3: database {0}, {1:N0} kunder i firma {2}", rd.GetString(0), rd.GetInt32(1), inn.Firma));
+                    r.Add(new Tilkoblingstest { Ok = true, Tekst = T("M3: database {0}, {1:N0} kunder i firma {2}", rd.GetString(0), rd.GetInt32(1), inn.Firma) });
                 }
             }
-            catch (Exception ex) { r.Add("FEIL M3: " + ex.Message); }
+            catch (Exception ex) { r.Add(new Tilkoblingstest { Tekst = "M3: " + ex.Message }); }
             try
             {
                 using (var c = Vb())
@@ -190,10 +199,10 @@ namespace Konverteringsfabrikken
                 using (var rd = cmd.ExecuteReader())
                 {
                     rd.Read();
-                    r.Add(string.Format("OK  Visma Business: database {0}", rd.GetString(0)));
+                    r.Add(new Tilkoblingstest { Ok = true, Tekst = T("Visma Business: database {0}", rd.GetString(0)) });
                 }
             }
-            catch (Exception ex) { r.Add("FEIL Visma Business: " + ex.Message); }
+            catch (Exception ex) { r.Add(new Tilkoblingstest { Tekst = "Visma Business: " + ex.Message }); }
             return r;
         }
 
@@ -249,7 +258,7 @@ namespace Konverteringsfabrikken
             if (t == typeof(int) || t == typeof(long) || t == typeof(short) || t == typeof(byte))
             {
                 decimal d = Transformasjoner.Desimal(v);
-                if (d != decimal.Truncate(d)) throw new FormatException(string.Format("{0}: {1} er ikke et heltall", k.Navn, d));
+                if (d != decimal.Truncate(d)) throw new FormatException(Sprak.T("{0}: {1} er ikke et heltall", k.Navn, d));
                 return Convert.ChangeType(d, t, CultureInfo.InvariantCulture);
             }
             if (t == typeof(decimal)) return Transformasjoner.Desimal(v);
@@ -287,8 +296,8 @@ namespace Konverteringsfabrikken
         {
             var res = new StegResultat { Provekjoring = provekjoring };
             var klokke = Stopwatch.StartNew();
-            Logg.Info(string.Format("Starter «{0}» → {1}{2}{3}", s.Knapp, s.MaalTabell, provekjoring ? " (prøvekjøring)" : "",
-                FraFil(s) ? " fra fil " + inn.Kilde(s.Id).Fil : ""));
+            Logg.Info(T("Starter «{0}» → {1}", s.KnappTekst, s.MaalTabell) + (provekjoring ? " (" + T("prøvekjøring") + ")" : "")
+                + (FraFil(s) ? " " + T("fra fil {0}", inn.Kilde(s.Id).Fil) : ""));
 
             using (var vb = Vb())
             using (var feilfil = new FeilFil(s.Id))
@@ -298,9 +307,9 @@ namespace Konverteringsfabrikken
                 try
                 {
                     var skjema = LesSkjema(vb, tx, s.MaalTabell);
-                    if (skjema.Count == 0) throw new InvalidOperationException("Måltabellen finnes ikke i Visma Business: " + s.MaalTabell);
+                    if (skjema.Count == 0) throw new InvalidOperationException(T("Måltabellen finnes ikke i Visma Business: {0}", s.MaalTabell));
                     foreach (var k in s.Kolonner)
-                        if (!skjema.ContainsKey(k.Maal)) throw new InvalidOperationException(string.Format("Kolonnen {0} finnes ikke i {1}", k.Maal, s.MaalTabell));
+                        if (!skjema.ContainsKey(k.Maal)) throw new InvalidOperationException(T("Kolonnen {0} finnes ikke i {1}", k.Maal, s.MaalTabell));
 
                     if (s.KunHvisTom)
                     {
@@ -309,7 +318,7 @@ namespace Konverteringsfabrikken
                             cmd.CommandTimeout = inn.KommandoTimeoutSek;
                             long antall = Convert.ToInt64(cmd.ExecuteScalar());
                             if (antall > 0)
-                                throw new InvalidOperationException(string.Format("{0} har allerede {1:N0} rader. Steget kjøres bare mot en tom tabell, for å hindre dobbel import. Gjenopprett backup for å kjøre på nytt.", s.MaalTabell, antall));
+                                throw new InvalidOperationException(T("{0} har allerede {1:N0} rader. Steget kjøres bare mot en tom tabell, for å hindre dobbel import. Gjenopprett backup for å kjøre på nytt.", s.MaalTabell, antall));
                         }
                     }
 
@@ -333,7 +342,7 @@ namespace Konverteringsfabrikken
                                 while (rd.Read()) eksisterende.Add(Nokkel(rd, s.Nokkel.Count));
                         }
                         if (eksisterende.Count > 0)
-                            Logg.Info(string.Format("  {0:N0} rader finnes fra før i {1}", eksisterende.Count, s.MaalTabell));
+                            Logg.Info("  " + T("{0:N0} rader finnes fra før i {1}", eksisterende.Count, s.MaalTabell));
                     }
 
                     // Sekvenser
@@ -360,14 +369,14 @@ namespace Konverteringsfabrikken
                         using (var kilde = ApneKilde(s, 0))
                         {
                             var rd = kilde.Leser;
-                            if (kilde.FraFil) Logg.Info(string.Format("  Leser fra filen {0} rad for rad", kilde.Navn));
+                            if (kilde.FraFil) Logg.Info("  " + T("Leser fra filen {0} rad for rad", kilde.Navn));
                             var ordinal = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
                             for (int i = 0; i < rd.FieldCount; i++) ordinal[rd.GetName(i)] = i;
                             var mangler = ManglendeKolonner(s, rd);
                             if (mangler.Count > 0)
                                 throw new InvalidOperationException(kilde.FraFil
-                                    ? string.Format("Filen {0} mangler kolonnene {1}. Overskriftene i filen må hete som M3-kolonnene i mapping\\{2}.", kilde.Navn, string.Join(", ", mangler), s.Fil)
-                                    : string.Format("Kildekolonnen {0} finnes ikke i M3-spørringen", string.Join(", ", mangler)));
+                                    ? T("Filen {0} mangler kolonnene {1}. Overskriftene i filen må hete som M3-kolonnene i mapping\\{2}.", kilde.Navn, string.Join(", ", mangler), s.Fil)
+                                    : T("Kildekolonnen {0} finnes ikke i M3-spørringen", string.Join(", ", mangler)));
 
                             var kuttetKolonner = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                             var verdier = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
@@ -386,7 +395,7 @@ namespace Konverteringsfabrikken
                                         bool kuttet;
                                         verdier[k.Maal] = TilMaal(v, skjema[k.Maal], out kuttet);
                                         if (kuttet && kuttetKolonner.Add(k.Maal))
-                                            Logg.Advarsel(string.Format("  Tekst kuttet til {0} tegn i {1} (første gang: rad {2})", skjema[k.Maal].Lengde, k.Maal, res.Lest));
+                                            Logg.Advarsel("  " + T("Tekst kuttet til {0} tegn i {1} (første gang: rad {2})", skjema[k.Maal].Lengde, k.Maal, res.Lest));
                                     }
                                     if (s.Nokkel.Count > 0)
                                     {
@@ -412,7 +421,7 @@ namespace Konverteringsfabrikken
                                 {
                                     res.Feil++;
                                     feilfil.Skriv(nokkelTekst.Replace("\u001f", "/"), ex.Message, RadTekst(rd));
-                                    if (s.StoppVedFeil) throw new InvalidOperationException("Stoppet ved første feil: " + ex.Message, ex);
+                                    if (s.StoppVedFeil) throw new InvalidOperationException(T("Stoppet ved første feil: {0}", ex.Message), ex);
                                     continue;
                                 }
 
@@ -442,14 +451,14 @@ namespace Konverteringsfabrikken
                     {
                         try { tx.Rollback(); } catch { }
                         tf.ForkastNummerkart();
-                        Logg.Feil(string.Format("  «{0}» ble rullet tilbake. Ingenting er lagret.", s.Knapp));
+                        Logg.Feil("  " + T("«{0}» ble rullet tilbake. Ingenting er lagret.", s.KnappTekst));
                     }
                 }
                 res.Tid = klokke.Elapsed;
-                if (feilfil.Antall > 0) { res.FeilFil = feilfil.Sti; Logg.Advarsel("  Rader med feil: " + feilfil.Sti); }
+                if (feilfil.Antall > 0) { res.FeilFil = feilfil.Sti; Logg.Advarsel("  " + T("Rader med feil: {0}", feilfil.Sti)); }
             }
             if (fremdrift != null) fremdrift(res.Lest);
-            (res.Feil > 0 ? (Action<string>)Logg.Advarsel : Logg.Ok)(string.Format("«{0}»: {1}", s.Knapp, res));
+            (res.Feil > 0 ? (Action<string>)Logg.Advarsel : Logg.Ok)(string.Format("«{0}»: {1}", s.KnappTekst, res));
             return res;
         }
 
@@ -483,8 +492,9 @@ namespace Konverteringsfabrikken
         {
             var dt = new DataTable();
             foreach (var k in s.Kolonner) if (!dt.Columns.Contains(k.Maal)) dt.Columns.Add(k.Maal, typeof(string));
-            dt.Columns.Add("_Feil", typeof(string));
-            dt.Columns.Add("_Kilde", typeof(string));
+            dt.Columns.Add("_Feil", typeof(string)).Caption = T("_Feil");
+            dt.Columns["_Feil"].ExtendedProperties["Status"] = true;
+            dt.Columns.Add("_Kilde", typeof(string)).Caption = T("_Kilde");
 
             Dictionary<string, MaalKolonne> skjema;
             using (var vb = Vb()) skjema = LesSkjema(vb, null, s.MaalTabell);
@@ -502,14 +512,14 @@ namespace Konverteringsfabrikken
                         try
                         {
                             object v;
-                            if (!string.IsNullOrEmpty(k.Sekvens)) v = "(sekvens)";
+                            if (!string.IsNullOrEmpty(k.Sekvens)) v = T("(sekvens)");
                             else
                             {
                                 object raa = k.Konstant != null ? (object)k.Konstant : rd[k.Kilde];
                                 v = tf.Bruk(raa, k.Transform);
                                 MaalKolonne mk;
-                                if (skjema.TryGetValue(k.Maal, out mk)) { bool kuttet; v = TilMaal(v, mk, out kuttet); if (kuttet) feil.Add(k.Maal + " kuttet"); }
-                                else feil.Add(k.Maal + " finnes ikke i VB");
+                                if (skjema.TryGetValue(k.Maal, out mk)) { bool kuttet; v = TilMaal(v, mk, out kuttet); if (kuttet) feil.Add(T("{0} kuttet", k.Maal)); }
+                                else feil.Add(T("{0} finnes ikke i VB", k.Maal));
                             }
                             r[k.Maal] = Transformasjoner.Tekst(v);
                         }
@@ -539,15 +549,15 @@ namespace Konverteringsfabrikken
                 {
                     var meld = new List<string>();
                     var skjema = LesSkjema(vb, null, s.MaalTabell ?? "");
-                    if (skjema.Count == 0) meld.Add("måltabellen " + s.MaalTabell + " finnes ikke");
+                    if (skjema.Count == 0) meld.Add(T("måltabellen {0} finnes ikke", s.MaalTabell));
                     else
                     {
-                        foreach (var k in s.Kolonner.Where(k => !skjema.ContainsKey(k.Maal))) meld.Add("VB-kolonne mangler: " + k.Maal);
-                        foreach (var n in s.Nokkel.Where(n => !skjema.ContainsKey(n))) meld.Add("nøkkelkolonne mangler: " + n);
+                        foreach (var k in s.Kolonner.Where(k => !skjema.ContainsKey(k.Maal))) meld.Add(T("VB-kolonne mangler: {0}", k.Maal));
+                        foreach (var n in s.Nokkel.Where(n => !skjema.ContainsKey(n))) meld.Add(T("nøkkelkolonne mangler: {0}", n));
                         var mappet = new HashSet<string>(s.Kolonner.Select(k => k.Maal), StringComparer.OrdinalIgnoreCase);
                         var pakrevd = skjema.Values.Where(k => k.Skrivbar && !k.Nullbar && !k.HarStandard && !mappet.Contains(k.Navn)).Select(k => k.Navn).ToList();
                         if (pakrevd.Count > 0)
-                            Logg.Info(string.Format("  {0}: {1} påkrevde kolonner uten mapping får 0/tom tekst ({2})", s.Knapp, pakrevd.Count, string.Join(", ", pakrevd.Take(12)) + (pakrevd.Count > 12 ? " …" : "")));
+                            Logg.Info("  " + T("{0}: {1} påkrevde kolonner uten mapping får 0/tom tekst ({2})", s.KnappTekst, pakrevd.Count, string.Join(", ", pakrevd.Take(12)) + (pakrevd.Count > 12 ? " …" : "")));
                     }
                     bool fil = FraFil(s);
                     try
@@ -555,12 +565,12 @@ namespace Konverteringsfabrikken
                         // Bare overskriftene leses. M3-tilkoblingen åpnes bare for steg som leser fra M3.
                         using (var kilde = ApneKilde(s, -1))
                         {
-                            if (fil) Logg.Info(string.Format("  {0}: leser fra filen {1}", s.Knapp, inn.Kilde(s.Id).Fil));
+                            if (fil) Logg.Info("  " + T("{0}: leser fra filen {1}", s.KnappTekst, inn.Kilde(s.Id).Fil));
                             foreach (var m in ManglendeKolonner(s, kilde.Leser))
-                                meld.Add((fil ? "kolonne mangler i filen " + kilde.Navn + ": " : "M3-kolonne mangler i spørringen: ") + m);
+                                meld.Add(fil ? T("kolonne mangler i filen {0}: {1}", kilde.Navn, m) : T("M3-kolonne mangler i spørringen: {0}", m));
                         }
                     }
-                    catch (Exception ex) { meld.Add((fil ? "filen kan ikke leses: " : "M3-spørringen feiler: ") + ex.Message); }
+                    catch (Exception ex) { meld.Add(fil ? T("filen kan ikke leses: {0}", ex.Message) : T("M3-spørringen feiler: {0}", ex.Message)); }
 
                     foreach (var k in s.Kolonner.Where(k => !string.IsNullOrEmpty(k.Transform)))
                     {
@@ -576,11 +586,11 @@ namespace Konverteringsfabrikken
                         }
                     }
 
-                    if (meld.Count == 0) Logg.Ok(string.Format("{0} ({1}): mapping OK", s.Knapp, s.Fil));
+                    if (meld.Count == 0) Logg.Ok(T("{0} ({1}): mapping OK", s.KnappTekst, s.Fil));
                     else
                     {
                         feil += meld.Count;
-                        foreach (var m in meld) Logg.Feil(string.Format("{0} ({1}): {2}", s.Knapp, s.Fil, m));
+                        foreach (var m in meld) Logg.Feil(string.Format("{0} ({1}): {2}", s.KnappTekst, s.Fil, m));
                     }
                 }
             }
@@ -594,7 +604,7 @@ namespace Konverteringsfabrikken
             foreach (var k in avstemming.Kontroller.Where(x => !string.IsNullOrWhiteSpace(x.Steg) && inn.FraFil(x.Steg.Trim())))
             {
                 var meld = new List<string>();
-                if (string.IsNullOrWhiteSpace(k.FilVerdi)) meld.Add("steget «" + k.Steg + "» importeres fra fil, men kontrollen mangler FilVerdi i avstemming.json");
+                if (string.IsNullOrWhiteSpace(k.FilVerdi)) meld.Add(T("steget «{0}» importeres fra fil, men kontrollen mangler FilVerdi i avstemming.json", k.Steg));
                 else
                 {
                     try
@@ -608,14 +618,14 @@ namespace Konverteringsfabrikken
                                 DelFilUttrykk(uttrykk, out kol, out kjede);
                                 bool finnes = false;
                                 for (int i = 0; i < l.FieldCount; i++) if (string.Equals(l.GetName(i), kol, StringComparison.OrdinalIgnoreCase)) finnes = true;
-                                if (!finnes) meld.Add("kolonnen " + kol + " mangler i filen");
+                                if (!finnes) meld.Add(T("kolonnen {0} mangler i filen", kol));
                             }
                         }
                     }
-                    catch (Exception ex) { meld.Add("filen kan ikke leses: " + ex.Message); }
+                    catch (Exception ex) { meld.Add(T("filen kan ikke leses: {0}", ex.Message)); }
                 }
-                if (meld.Count == 0) Logg.Ok(string.Format("Avstemming «{0}»: avstemmes mot fil, OK", k.Navn));
-                foreach (var m in meld) { feil++; Logg.Feil(string.Format("Avstemming «{0}»: {1}", k.Navn, m)); }
+                if (meld.Count == 0) Logg.Ok(T("Avstemming «{0}»: avstemmes mot fil, OK", k.NavnTekst));
+                foreach (var m in meld) { feil++; Logg.Feil(T("Avstemming «{0}»: {1}", k.NavnTekst, m)); }
             }
             return feil;
         }
@@ -627,9 +637,14 @@ namespace Konverteringsfabrikken
         public DataTable Avstem(AvstemmingFil def)
         {
             var dt = new DataTable();
-            dt.Columns.Add("Kontroll"); dt.Columns.Add("Kilde"); dt.Columns.Add("Nøkkel");
-            dt.Columns.Add("M3 / fil", typeof(decimal)); dt.Columns.Add("Visma Business", typeof(decimal));
-            dt.Columns.Add("Differanse", typeof(decimal)); dt.Columns.Add("Status");
+            dt.Columns.Add("Kontroll").Caption = T("Kontroll");
+            dt.Columns.Add("Kilde").Caption = T("Kilde");
+            dt.Columns.Add("Nøkkel").Caption = T("Nøkkel");
+            dt.Columns.Add("M3 / fil", typeof(decimal)).Caption = T("M3 / fil");
+            dt.Columns.Add("Visma Business", typeof(decimal)).Caption = "Visma Business";
+            dt.Columns.Add("Differanse", typeof(decimal)).Caption = T("Differanse");
+            dt.Columns.Add("Status").Caption = T("Status");
+            dt.Columns["Status"].ExtendedProperties["Status"] = true;
 
             SqlConnection m3 = null;
             try
@@ -646,14 +661,14 @@ namespace Konverteringsfabrikken
                             if (fil)
                             {
                                 string sti = inn.Kilde(k.Steg.Trim()).Fil;
-                                kildeNavn = "fil: " + System.IO.Path.GetFileName(sti);
+                                kildeNavn = T("fil: {0}", System.IO.Path.GetFileName(sti));
                                 if (string.IsNullOrWhiteSpace(k.FilVerdi))
                                 {
-                                    dt.Rows.Add(k.Navn, kildeNavn, "", DBNull.Value, DBNull.Value, DBNull.Value,
-                                        "IKKE KONTROLLERT: steget «" + k.Steg + "» er importert fra fil, men kontrollen mangler FilVerdi i avstemming.json");
+                                    dt.Rows.Add(k.NavnTekst, kildeNavn, "", DBNull.Value, DBNull.Value, DBNull.Value,
+                                        T("IKKE KONTROLLERT: steget «{0}» er importert fra fil, men kontrollen mangler FilVerdi i avstemming.json", k.Steg));
                                     continue;
                                 }
-                                Logg.Info(string.Format("  {0}: avstemmes mot filen {1}", k.Navn, sti));
+                                Logg.Info("  " + T("{0}: avstemmes mot filen {1}", k.NavnTekst, sti));
                                 kilde = AvstemFil(k, sti, tf);
                             }
                             else
@@ -666,10 +681,10 @@ namespace Konverteringsfabrikken
                             {
                                 decimal a = kilde.ContainsKey(n) ? kilde[n] : 0m, b = maal.ContainsKey(n) ? maal[n] : 0m;
                                 decimal diff = b - a;
-                                dt.Rows.Add(k.Navn, kildeNavn, n, a, b, diff, Math.Abs(diff) <= k.Toleranse ? "OK" : "AVVIK");
+                                dt.Rows.Add(k.NavnTekst, kildeNavn, n == "(total)" ? T("(total)") : n, a, b, diff, Math.Abs(diff) <= k.Toleranse ? "OK" : T("AVVIK"));
                             }
                         }
-                        catch (Exception ex) { dt.Rows.Add(k.Navn, kildeNavn, "", DBNull.Value, DBNull.Value, DBNull.Value, "FEIL: " + ex.Message); }
+                        catch (Exception ex) { dt.Rows.Add(k.NavnTekst, kildeNavn, "", DBNull.Value, DBNull.Value, DBNull.Value, T("FEIL: {0}", ex.Message)); }
                     }
                 }
             }
@@ -680,9 +695,9 @@ namespace Konverteringsfabrikken
             }
             int avvik = dt.AsEnumerable().Count(r => (string)r["Status"] != "OK");
             int filer = dt.AsEnumerable().Select(r => (string)r["Kilde"]).Distinct().Count(x => x != "M3");
-            if (avvik == 0) Logg.Ok(string.Format("Avstemming: alle {0} kontrollpunkter stemmer", dt.Rows.Count));
-            else Logg.Advarsel(string.Format("Avstemming: {0} av {1} kontrollpunkter har avvik", avvik, dt.Rows.Count));
-            if (filer > 0) Logg.Info(string.Format("  {0} kontroller er avstemt mot fil i stedet for M3 (se kolonnen Kilde)", dt.AsEnumerable().Count(r => (string)r["Kilde"] != "M3")));
+            if (avvik == 0) Logg.Ok(T("Avstemming: alle {0} kontrollpunkter stemmer", dt.Rows.Count));
+            else Logg.Advarsel(T("Avstemming: {0} av {1} kontrollpunkter har avvik", avvik, dt.Rows.Count));
+            if (filer > 0) Logg.Info("  " + T("{0} kontroller er avstemt mot fil i stedet for M3 (se kolonnen Kilde)", dt.AsEnumerable().Count(r => (string)r["Kilde"] != "M3")));
             return dt;
         }
 
@@ -720,7 +735,7 @@ namespace Konverteringsfabrikken
                     }
                     catch (Exception ex)
                     {
-                        throw new InvalidDataException(string.Format("rad {0} i {1}: {2}", l.RadNr, System.IO.Path.GetFileName(fil), ex.Message), ex);
+                        throw new InvalidDataException(T("rad {0} i {1}: {2}", l.RadNr, System.IO.Path.GetFileName(fil), ex.Message), ex);
                     }
                 }
             }
@@ -762,8 +777,8 @@ namespace Konverteringsfabrikken
                 if (mappe.Length == 0)
                 {
                     mappe = StandardBackupMappe(vb);
-                    if (string.IsNullOrEmpty(mappe)) throw new InvalidOperationException("BackupMappe er ikke satt i innstillinger.json, og SQL Servers standard backupmappe ble ikke funnet.");
-                    Logg.Info("  Bruker SQL Servers standard backupmappe: " + mappe);
+                    if (string.IsNullOrEmpty(mappe)) throw new InvalidOperationException(T("BackupMappe er ikke satt i innstillinger.json, og SQL Servers standard backupmappe ble ikke funnet."));
+                    Logg.Info("  " + T("Bruker SQL Servers standard backupmappe: {0}", mappe));
                 }
                 else
                 {
@@ -778,7 +793,7 @@ namespace Konverteringsfabrikken
                     }
                     catch (SqlException ex)
                     {
-                        Logg.Advarsel(string.Format("  Kunne ikke opprette backupmappen {0} på SQL-serveren: {1}", mappe, ex.Message));
+                        Logg.Advarsel("  " + T("Kunne ikke opprette backupmappen {0} på SQL-serveren: {1}", mappe, ex.Message));
                     }
                 }
 
@@ -795,9 +810,8 @@ namespace Konverteringsfabrikken
                 catch (SqlException ex)
                 {
                     if (ex.Number == 3201 || ex.Message.Contains("Operating system error"))
-                        throw new InvalidOperationException(string.Format(
-                            "Backupen kunne ikke skrives til {0}. Mappen ligger på SQL-serveren ({1}), ikke nødvendigvis på denne maskinen, og SQL Server-tjenesten må ha skrivetilgang til den. " +
-                            "Velg en annen BackupMappe i innstillinger.json, eller la den stå tom for å bruke SQL Servers standard backupmappe. SQL Server sa: {2}",
+                        throw new InvalidOperationException(T(
+                            "Backupen kunne ikke skrives til {0}. Mappen ligger på SQL-serveren ({1}), ikke nødvendigvis på denne maskinen, og SQL Server-tjenesten må ha skrivetilgang til den. Velg en annen BackupMappe i innstillinger.json, eller la den stå tom for å bruke SQL Servers standard backupmappe. SQL Server sa: {2}",
                             mappe, inn.SqlInstans, ex.Message), ex);
                     throw;
                 }
@@ -843,7 +857,7 @@ namespace Konverteringsfabrikken
                     cmd.Parameters.AddWithValue("@fil", fil);
                     using (var rd = cmd.ExecuteReader())
                     {
-                        if (!rd.Read()) throw new InvalidOperationException("Fant ingen backup i filen " + fil);
+                        if (!rd.Read()) throw new InvalidOperationException(T("Fant ingen backup i filen {0}", fil));
                         var b = new BackupInfo { Fil = fil };
                         b.Database = Convert.ToString(rd["DatabaseName"]);
                         b.Server = Convert.ToString(rd["ServerName"]);
@@ -864,9 +878,9 @@ namespace Konverteringsfabrikken
         public void Gjenopprett(BackupInfo b)
         {
             string db = (inn.VbDatabase ?? "").Trim();
-            if (db.Length == 0) throw new InvalidOperationException("VB-database er ikke fylt inn.");
-            if (b == null || string.IsNullOrEmpty(b.Fil)) throw new ArgumentException("Ingen backupfil er valgt.");
-            if (b.Type != 1) throw new InvalidOperationException("Filen inneholder ikke en full databasebackup, og kan ikke gjenopprettes alene.");
+            if (db.Length == 0) throw new InvalidOperationException(T("VB-database er ikke fylt inn."));
+            if (b == null || string.IsNullOrEmpty(b.Fil)) throw new ArgumentException(T("Ingen backupfil er valgt."));
+            if (b.Type != 1) throw new InvalidOperationException(T("Filen inneholder ikke en full databasebackup, og kan ikke gjenopprettes alene."));
             string q = "[" + db.Replace("]", "]]") + "]";
 
             SqlConnection.ClearAllPools();   // programmets egne tilkoblinger i bassenget slippes
@@ -890,7 +904,7 @@ namespace Konverteringsfabrikken
                             cmd.Parameters.AddWithValue("@db", db);
                             aktive = Convert.ToInt32(cmd.ExecuteScalar());
                         }
-                        Logg.Info(string.Format("  Kobler fra {0} aktive tilkoblinger mot {1}", aktive, db));
+                        Logg.Info("  " + T("Kobler fra {0} aktive tilkoblinger mot {1}", aktive, db));
                         using (var cmd = new SqlCommand("ALTER DATABASE " + q + " SET SINGLE_USER WITH ROLLBACK IMMEDIATE", c))
                         {
                             cmd.CommandTimeout = inn.KommandoTimeoutSek;
@@ -898,7 +912,7 @@ namespace Konverteringsfabrikken
                         }
                         enkeltbruker = true;
                     }
-                    Logg.Info(string.Format("  Gjenoppretter {0} fra {1} …", db, b.Fil));
+                    Logg.Info("  " + T("Gjenoppretter {0} fra {1} …", db, b.Fil));
                     using (var cmd = new SqlCommand("RESTORE DATABASE " + q + " FROM DISK = @fil WITH REPLACE, RECOVERY" + (b.HarKontrollsum ? ", CHECKSUM" : ""), c))
                     {
                         cmd.CommandTimeout = 0;
@@ -909,7 +923,7 @@ namespace Konverteringsfabrikken
                 catch (SqlException ex)
                 {
                     if (ex.Message.Contains("MOVE"))
-                        throw new InvalidOperationException("Backupen er tatt av en database med andre datafiler, og kan ikke legges over " + db + " uten å flytte filene (WITH MOVE). Gjenopprett den med SQL Server Management Studio. SQL Server sa: " + ex.Message, ex);
+                        throw new InvalidOperationException(T("Backupen er tatt av en database med andre datafiler, og kan ikke legges over {0} uten å flytte filene (WITH MOVE). Gjenopprett den med SQL Server Management Studio. SQL Server sa: {1}", db, ex.Message), ex);
                     throw;
                 }
                 finally
@@ -925,7 +939,7 @@ namespace Konverteringsfabrikken
                                 cmd.ExecuteNonQuery();
                             }
                         }
-                        catch (SqlException ex) { Logg.Advarsel("  Kunne ikke sette databasen tilbake til flerbruker: " + ex.Message); }
+                        catch (SqlException ex) { Logg.Advarsel("  " + T("Kunne ikke sette databasen tilbake til flerbruker: {0}", ex.Message)); }
                     }
                 }
             }

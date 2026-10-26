@@ -61,5 +61,25 @@
       "Transform": "trim|lookup:valuta"
     }
   ],
-  "Merknad": "Krever at kundene er importert skarpt først. Statusgrensen 77 bør bekreftes med statusfordelingen hos kunden. SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net)."
+  "Merknad": "Krever at kundene er importert skarpt først. Statusgrensen 77 bør bekreftes med statusfordelingen hos kunden. SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net).",
+  "Oversettelser": {
+    "sv": {
+      "Knapp": "Importera kundorder (huvud)",
+      "Gruppe": "Order",
+      "Beskrivelse": "Öppna kundorder från M3 OOHEAD (lägsta status under 77) till Visma Business Ord.",
+      "Merknad": "Kräver att kunderna har importerats skarpt först. Statusgränsen 77 bör bekräftas med statusfördelningen hos kunden. SQL-namn bekräftade i Visma Business 18.00- och 20.00-dokumentationen (doc.visma.net)."
+    },
+    "da": {
+      "Knapp": "Importér kundeordrer (hoved)",
+      "Gruppe": "Ordrer",
+      "Beskrivelse": "Åbne kundeordrer fra M3 OOHEAD (laveste status under 77) til Visma Business Ord.",
+      "Merknad": "Kræver, at kunderne er importeret skarpt først. Statusgrænsen 77 bør bekræftes med statusfordelingen hos kunden. SQL-navne bekræftet i Visma Business 18.00- og 20.00-dokumentationen (doc.visma.net)."
+    },
+    "en": {
+      "Knapp": "Import sales orders (header)",
+      "Gruppe": "Orders",
+      "Beskrivelse": "Open sales orders from M3 OOHEAD (lowest status below 77) to Visma Business Ord.",
+      "Merknad": "Requires the customers to be imported live first. The status limit 77 should be confirmed against the customer's status distribution. SQL names confirmed in the Visma Business 18.00 and 20.00 documentation (doc.visma.net)."
+    }
+  }
 }

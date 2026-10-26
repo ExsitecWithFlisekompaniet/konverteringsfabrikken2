@@ -87,7 +87,7 @@ namespace Konverteringsfabrikken
                 case "lookupellersamme": return Slaa(arg, v, true);
                 case "nummer": return Kart(arg).Nummer(Tekst(v).Trim());
                 default:
-                    throw new ArgumentException("Ukjent transformasjon: " + navn);
+                    throw new ArgumentException(Sprak.T("Ukjent transformasjon: {0}", navn));
             }
         }
 
@@ -100,10 +100,10 @@ namespace Konverteringsfabrikken
             if (s == "" || s == "0") return 0;
             long n;
             if (!long.TryParse(s.Split(new[] { '.', ',' })[0], NumberStyles.Integer, CultureInfo.InvariantCulture, out n))
-                throw new FormatException("Ugyldig dato: " + s);
-            if (n < 19000101 || n > 29991231) throw new FormatException("Ugyldig dato: " + s);
+                throw new FormatException(Sprak.T("Ugyldig dato: {0}", s));
+            if (n < 19000101 || n > 29991231) throw new FormatException(Sprak.T("Ugyldig dato: {0}", s));
             int mnd = (int)(n / 100 % 100), dag = (int)(n % 100);
-            if (mnd < 1 || mnd > 12 || dag < 1 || dag > 31) throw new FormatException("Ugyldig dato: " + s);
+            if (mnd < 1 || mnd > 12 || dag < 1 || dag > 31) throw new FormatException(Sprak.T("Ugyldig dato: {0}", s));
             return (int)n;
         }
 
@@ -128,7 +128,7 @@ namespace Konverteringsfabrikken
 
         private object Slaa(string navn, object v, bool sammeHvisMangler)
         {
-            if (string.IsNullOrEmpty(navn)) throw new ArgumentException("lookup mangler navn");
+            if (string.IsNullOrEmpty(navn)) throw new ArgumentException(Sprak.T("lookup mangler navn"));
             Dictionary<string, string> tabell;
             if (!oppslag.TryGetValue(navn, out tabell))
             {
@@ -140,14 +140,14 @@ namespace Konverteringsfabrikken
             if (tabell.TryGetValue(nokkel, out ut)) return ut;
             if (sammeHvisMangler) return nokkel;
             if (tabell.TryGetValue("*", out ut)) return ut;
-            throw new KeyNotFoundException(string.Format("Verdien '{0}' finnes ikke i kodemapping {1}.csv", nokkel, navn));
+            throw new KeyNotFoundException(Sprak.T("Verdien '{0}' finnes ikke i kodemapping {1}.csv", nokkel, navn));
         }
 
         /// <summary>CSV med semikolon: M3;VB. Første linje er overskrift. Linjer som starter med # ignoreres.</summary>
         public static Dictionary<string, string> LesKodefil(string fil)
         {
             var d = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-            if (!File.Exists(fil)) throw new FileNotFoundException("Finner ikke kodemapping " + fil);
+            if (!File.Exists(fil)) throw new FileNotFoundException(Sprak.T("Finner ikke kodemapping {0}", fil));
             bool forste = true;
             foreach (var linje in File.ReadAllLines(fil, Encoding.UTF8))
             {

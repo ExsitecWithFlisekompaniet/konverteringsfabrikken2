@@ -8,7 +8,8 @@ namespace Konverteringsfabrikken
     /// <summary>Aktivitetsvinduet tegnet som et TV-apparat fra 1960-tallet: skap i samme lyslilla farge som linjen over,
     /// avrundet svart-hvitt-skjerm, kanal- og volumknapp, høyttalergitter og små bein. Loggen (en TextBox) ligger inne i skjermen.
     /// Bildet blafrer, og omtrent hvert 30. sekund blafrer det inn et «Teknisk feil»-bilde i noen sekunder.
-    /// Blafring og Teknisk feil er av når programmet starter. Klikk på KANAL-knappen for å slå dem på og av.</summary>
+    /// Blafring og Teknisk feil er av når programmet starter. Klikk på DON'T TURN-knappen for å slå dem på og av.
+    /// Mens bildet blafrer, spilles lyd\tv_lyd.wav (brum, sus og knitring) om og om igjen. Mangler filen, eller kan den ikke spilles, er det bare stille.</summary>
     public class TvSkjerm : Control
     {
         // Hvit skjerm med sort tekst. Blafringen gjør skjermen mørkere i rykk.
@@ -31,8 +32,15 @@ namespace Konverteringsfabrikken
         private readonly Random tilfeldig = new Random();
         private Color skjermNaa = SkjermFarge;
         private int blaff, forrigeLys = int.MinValue;
-        private bool blafrer = false;   // av ved oppstart, slås på med KANAL-knappen
+        private bool blafrer = false;   // av ved oppstart, slås på med DON'T TURN-knappen
         private DateTime nesteFeil = DateTime.Now + FeilHvert, feilSlutt;
+        private System.Media.SoundPlayer lyd;
+
+        /// <summary>Teksten under knappen som slår blafring og lyd av og på. Den samme på alle språk (Toms ønske, versjon 1.26).</summary>
+        public const string KnappTekst = "DON'T TURN";
+
+        /// <summary>Lydfilen som spilles mens bildet blafrer.</summary>
+        public static string LydFil { get { return System.IO.Path.Combine(Program.Rot ?? AppDomain.CurrentDomain.BaseDirectory, "lyd", "tv_lyd.wav"); } }
 
         public TvSkjerm(Control innhold)
         {
@@ -47,13 +55,14 @@ namespace Konverteringsfabrikken
             blafreTimer.Start();
         }
 
-        /// <summary>Om bildet blafrer og viser Teknisk feil innimellom. Slås av og på med klikk på KANAL-knappen.</summary>
+        /// <summary>Om bildet blafrer og viser Teknisk feil innimellom. Slås av og på med klikk på DON'T TURN-knappen.</summary>
         public bool Blafrer
         {
             get { return blafrer; }
             set
             {
                 blafrer = value;
+                Lyd(value);
                 if (!value)
                 {
                     VisFeil(false);
@@ -62,6 +71,22 @@ namespace Konverteringsfabrikken
                 else nesteFeil = DateTime.Now + FeilHvert;
                 Invalidate();
             }
+        }
+
+        /// <summary>Starter lyden i sløyfe eller stopper den. Feil ved avspilling (ingen lydenhet, manglende fil) ignoreres.</summary>
+        private void Lyd(bool spill)
+        {
+            try
+            {
+                if (spill)
+                {
+                    if (!System.IO.File.Exists(LydFil)) return;
+                    if (lyd == null) { lyd = new System.Media.SoundPlayer(LydFil); lyd.Load(); }
+                    lyd.PlayLooping();
+                }
+                else if (lyd != null) lyd.Stop();
+            }
+            catch (Exception) { }
         }
 
         private static Color Lysere(Color c, int d)
@@ -118,7 +143,11 @@ namespace Konverteringsfabrikken
 
         protected override void Dispose(bool disposing)
         {
-            if (disposing) { blafreTimer.Stop(); blafreTimer.Dispose(); }
+            if (disposing)
+            {
+                blafreTimer.Stop(); blafreTimer.Dispose();
+                if (lyd != null) { try { lyd.Stop(); } catch (Exception) { } lyd.Dispose(); lyd = null; }
+            }
             base.Dispose(disposing);
         }
 
@@ -207,13 +236,12 @@ namespace Konverteringsfabrikken
                 g.DrawString(merke, f, b, skjerm.X + (skjerm.Width - str.Width) / 2, skjerm.Bottom + 12);
             }
 
-            // Kontrollpanel: kanal- og volumknapp og høyttalergitter
+            // Kontrollpanel: DON'T TURN-knappen og høyttalergitter (volumknappen ble fjernet i 1.27)
             int px = skjerm.Right + 6 + (Panel - 6) / 2;
-            Knapp(g, px, skap.Y + 56, "KANAL", blafrer ? 40 : -40);
-            Knapp(g, px, skap.Y + 136, "VOLUM", -60);
+            Knapp(g, px, skap.Y + 56, KnappTekst, blafrer ? 40 : -40);
             using (var gitter = new Pen(SkapKant, 2f))
             {
-                for (int y = skap.Y + 190; y < skap.Bottom - 24; y += 7)
+                for (int y = skap.Y + 110; y < skap.Bottom - 24; y += 7)
                     g.DrawLine(gitter, px - 28, y, px + 28, y);
             }
         }
@@ -275,7 +303,7 @@ namespace Konverteringsfabrikken
             using (var stor = new Font("Segoe UI", Math.Max(12f, Math.Min(30f, w / 16f)), FontStyle.Bold))
             using (var liten = new Font("Segoe UI", Math.Max(8f, Math.Min(13f, w / 40f))))
             {
-                string t1 = "TEKNISK FEIL", t2 = "Vi beklager. Sendingen fortsetter straks.";
+                string t1 = Sprak.T("TEKNISK FEIL"), t2 = Sprak.T("Vi beklager. Sendingen fortsetter straks.");
                 var s1 = g.MeasureString(t1, stor); var s2 = g.MeasureString(t2, liten);
                 float fw = Math.Max(s1.Width, s2.Width) + 40, fh = s1.Height + s2.Height + 24;
                 var felt = new RectangleF((w - fw) / 2, (h - fh) / 2 + rull, fw, fh);

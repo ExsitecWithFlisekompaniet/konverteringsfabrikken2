@@ -32,5 +32,25 @@
       "Merknad": "Enhet er et heltall (Unit.Un)."
     }
   ],
-  "Merknad": "Prod har ingen priskolonner i Visma Business: salgspriser ligger i PrDcMat (pris- og rabattmatrise) og kostpris i StcBal (PhCstPr). Priser er derfor ikke med i dette steget. SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net)."
+  "Merknad": "Prod har ingen priskolonner i Visma Business: salgspriser ligger i PrDcMat (pris- og rabattmatrise) og kostpris i StcBal (PhCstPr). Priser er derfor ikke med i dette steget. SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net).",
+  "Oversettelser": {
+    "sv": {
+      "Knapp": "Importera artiklar",
+      "Gruppe": "Artiklar och lager",
+      "Beskrivelse": "Artiklar från M3 MITMAS till Visma Business Prod.",
+      "Merknad": "Prod har inga priskolumner i Visma Business: försäljningspriser ligger i PrDcMat (pris- och rabattmatris) och självkostnad i StcBal (PhCstPr). Priser ingår därför inte i detta steg. SQL-namn bekräftade i Visma Business 18.00- och 20.00-dokumentationen (doc.visma.net)."
+    },
+    "da": {
+      "Knapp": "Importér varer",
+      "Gruppe": "Varer og lager",
+      "Beskrivelse": "Varer fra M3 MITMAS til Visma Business Prod.",
+      "Merknad": "Prod har ingen priskolonner i Visma Business: salgspriser ligger i PrDcMat (pris- og rabatmatrix) og kostpris i StcBal (PhCstPr). Priser er derfor ikke med i dette trin. SQL-navne bekræftet i Visma Business 18.00- og 20.00-dokumentationen (doc.visma.net)."
+    },
+    "en": {
+      "Knapp": "Import products",
+      "Gruppe": "Products and inventory",
+      "Beskrivelse": "Products from M3 MITMAS to Visma Business Prod.",
+      "Merknad": "Prod has no price columns in Visma Business: sales prices are in PrDcMat (price and discount matrix) and cost price in StcBal (PhCstPr). Prices are therefore not part of this step. SQL names confirmed in the Visma Business 18.00 and 20.00 documentation (doc.visma.net)."
+    }
+  }
 }

@@ -98,9 +98,9 @@ namespace Konverteringsfabrikken
         /// <summary>Godtar https://github.com/eier/repo(.git). Adresser med brukernavn, passord eller token godtas ikke.</summary>
         public static string SjekkRepoUrl(string url)
         {
-            if (string.IsNullOrWhiteSpace(url)) return "Adressen til GitHub-repoet er tom.";
+            if (string.IsNullOrWhiteSpace(url)) return Sprak.T("Adressen til GitHub-repoet er tom.");
             url = url.Trim();
-            if (url.Contains("@")) return "Adressen skal ikke inneholde brukernavn, passord eller token. Innloggingen skjer i nettleseren første gang.";
+            if (url.Contains("@")) return Sprak.T("Adressen skal ikke inneholde brukernavn, passord eller token. Innloggingen skjer i nettleseren første gang.");
             if (!Regex.IsMatch(url, @"^https://github\.com/[A-Za-z0-9-]+/[A-Za-z0-9._-]+?(\.git)?/?$"))
                 return "Adressen må ha formen https://github.com/eier/repo";
             return null;
@@ -157,7 +157,7 @@ namespace Konverteringsfabrikken
         {
             logg("  git " + string.Join(" ", args));
             var r = Kjor(args);
-            if (!r.Ok) throw new InvalidOperationException(hva + " feilet: " + r.Alt);
+            if (!r.Ok) throw new InvalidOperationException(Sprak.T("{0} feilet: {1}", hva, r.Alt));
             return r;
         }
 
@@ -169,7 +169,7 @@ namespace Konverteringsfabrikken
             {
                 // Mappen eies av en annen Windows-bruker (f.eks. administrator). Godkjenn akkurat denne mappen.
                 string sti = mappe.TrimEnd('\\', '/').Replace('\\', '/');
-                logg("  Godkjenner mappen for Git (safe.directory): " + sti);
+                logg("  " + Sprak.T("Godkjenner mappen for Git (safe.directory): {0}", sti));
                 Kjor("config", "--global", "--add", "safe.directory", sti);
                 topp = Kjor("rev-parse", "--show-toplevel");
             }
@@ -212,38 +212,38 @@ namespace Konverteringsfabrikken
         public void Publiser(string versjon, string beskrivelse, string repoUrl, string navn, string epost)
         {
             versjon = (versjon ?? "").Trim();
-            if (!GyldigVersjon(versjon)) throw new ArgumentException("Versjonen må ha formen v1.0 eller v1.0.1.");
+            if (!GyldigVersjon(versjon)) throw new ArgumentException(Sprak.T("Versjonen må ha formen v1.0 eller v1.0.1."));
             string urlFeil = SjekkRepoUrl(repoUrl);
             if (urlFeil != null) throw new ArgumentException(urlFeil);
             repoUrl = repoUrl.Trim();
-            if (string.IsNullOrWhiteSpace(beskrivelse)) throw new ArgumentException("Skriv en kort beskrivelse av hva som er endret og testet.");
+            if (string.IsNullOrWhiteSpace(beskrivelse)) throw new ArgumentException(Sprak.T("Skriv en kort beskrivelse av hva som er endret og testet."));
 
-            logg(string.Format("Arkiverer {0} på GitHub ({1}) …", versjon, repoUrl));
+            logg(Sprak.T("Arkiverer {0} på GitHub ({1}) …", versjon, repoUrl));
             var status = LesStatus();
 
             if (!status.ErRepo)
             {
-                logg("  Oppretter Git-repo i programmappen");
-                Maa("Opprette repo", "init");
-                Maa("Sette hovedgren", "symbolic-ref", "HEAD", "refs/heads/main");
+                logg("  " + Sprak.T("Oppretter Git-repo i programmappen"));
+                Maa(Sprak.T("Opprette repo"), "init");
+                Maa(Sprak.T("Sette hovedgren"), "symbolic-ref", "HEAD", "refs/heads/main");
                 status = LesStatus();
             }
             if (!File.Exists(Path.Combine(mappe, ".gitignore")))
-                throw new InvalidOperationException(".gitignore mangler i programmappen. Den holder logg, innstillinger og nummerkart utenfor GitHub. Legg den tilbake før du pusher.");
+                throw new InvalidOperationException(Sprak.T(".gitignore mangler i programmappen. Den holder logg, innstillinger og nummerkart utenfor GitHub. Legg den tilbake før du pusher."));
 
             if (!status.HarBruker)
             {
                 if (string.IsNullOrWhiteSpace(navn) || string.IsNullOrWhiteSpace(epost))
-                    throw new ArgumentException("Fyll inn navn og e-post. De står som forfatter av versjonen på GitHub.");
-                Maa("Sette navn", "config", "user.name", navn.Trim());
-                Maa("Sette e-post", "config", "user.email", epost.Trim());
+                    throw new ArgumentException(Sprak.T("Fyll inn navn og e-post. De står som forfatter av versjonen på GitHub."));
+                Maa(Sprak.T("Sette navn"), "config", "user.name", navn.Trim());
+                Maa(Sprak.T("Sette e-post"), "config", "user.email", epost.Trim());
             }
 
-            if (status.RepoUrl == null) Maa("Koble til GitHub", "remote", "add", "origin", repoUrl);
+            if (status.RepoUrl == null) Maa(Sprak.T("Koble til GitHub"), "remote", "add", "origin", repoUrl);
             else if (!string.Equals(status.RepoUrl.TrimEnd('/'), repoUrl.TrimEnd('/'), StringComparison.OrdinalIgnoreCase))
             {
-                logg(string.Format("  Bytter GitHub-adresse fra {0}", status.RepoUrl));
-                Maa("Bytte GitHub-adresse", "remote", "set-url", "origin", repoUrl);
+                logg("  " + Sprak.T("Bytter GitHub-adresse fra {0}", status.RepoUrl));
+                Maa(Sprak.T("Bytte GitHub-adresse"), "remote", "set-url", "origin", repoUrl);
             }
 
             string gren = string.IsNullOrEmpty(status.Gren) || status.Gren == "HEAD" ? "main" : status.Gren;
@@ -256,7 +256,7 @@ namespace Konverteringsfabrikken
                 if (tagCommit == head && status.Endringer == 0)
                 {
                     // Nytt forsøk: forrige push feilet etter at versjonen ble merket lokalt
-                    logg(string.Format("  {0} er allerede merket lokalt. Prøver å sende den på nytt.", versjon));
+                    logg("  " + Sprak.T("{0} er allerede merket lokalt. Prøver å sende den på nytt.", versjon));
                 }
                 else
                 {
@@ -265,23 +265,23 @@ namespace Konverteringsfabrikken
                     logg("  git ls-remote --tags origin refs/tags/" + versjon);
                     var fjern = Kjor("ls-remote", "--tags", "origin", "refs/tags/" + versjon);
                     if (fjern.Ok && fjern.Ut.Length > 0)
-                        throw new InvalidOperationException(string.Format("Versjonen {0} finnes allerede på GitHub. Øk versjonsnummeret i src\\Versjon.cs og bygg programmet på nytt.", versjon));
-                    logg(string.Format("  {0} er aldri sendt til GitHub. Flytter versjonsmerket til den nye koden.", versjon));
-                    Maa("Fjerne lokalt versjonsmerke", "tag", "-d", versjon);
+                        throw new InvalidOperationException(Sprak.T("Versjonen {0} finnes allerede på GitHub. Øk versjonsnummeret i src\\Versjon.cs og bygg programmet på nytt.", versjon));
+                    logg("  " + Sprak.T("{0} er aldri sendt til GitHub. Flytter versjonsmerket til den nye koden.", versjon));
+                    Maa(Sprak.T("Fjerne lokalt versjonsmerke"), "tag", "-d", versjon);
                     tagFinnes = false;
                 }
             }
             if (!tagFinnes)
             {
-                Maa("Legge til filer", "add", "-A");
+                Maa(Sprak.T("Legge til filer"), "add", "-A");
                 var filer = Kjor("diff", "--cached", "--name-only").Ut
                     .Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries).Select(f => f.Trim()).ToList();
                 var forbudte = filer.Where(ErForbudt).ToList();
                 if (forbudte.Count > 0)
                 {
                     Kjor("reset", "-q");
-                    throw new InvalidOperationException("Stoppet: disse filene skal ikke til GitHub (kan inneholde kundedata eller servernavn): "
-                        + string.Join(", ", forbudte.Take(10)) + (forbudte.Count > 10 ? " …" : "") + ". Sjekk .gitignore.");
+                    throw new InvalidOperationException(Sprak.T("Stoppet: disse filene skal ikke til GitHub (kan inneholde kundedata eller servernavn): {0}. Sjekk .gitignore.",
+                        string.Join(", ", forbudte.Take(10)) + (forbudte.Count > 10 ? " …" : "")));
                 }
 
                 string melding = versjon + ": " + beskrivelse.Trim();
@@ -292,34 +292,34 @@ namespace Konverteringsfabrikken
                     bool harCommit = Kjor("rev-parse", "-q", "--verify", "HEAD").Ok;
                     if (filer.Count > 0 || !harCommit)
                     {
-                        logg(string.Format("  {0} filer endret", filer.Count));
+                        logg("  " + Sprak.T("{0} filer endret", filer.Count));
                         Maa("Commit", "commit", "-q", "-F", fil);
                     }
-                    else logg("  Ingen filer er endret siden forrige versjon. Merker den samme koden med ny versjon.");
+                    else logg("  " + Sprak.T("Ingen filer er endret siden forrige versjon. Merker den samme koden med ny versjon."));
                     Maa("Versjonsmerke", "tag", "-a", versjon, "-F", fil);
                 }
                 finally { try { File.Delete(fil); } catch (Exception) { } }
             }
 
-            logg("  Sender til GitHub. Første gang åpnes et påloggingsvindu fra GitHub – logg inn der.");
+            logg("  " + Sprak.T("Sender til GitHub. Første gang åpnes et påloggingsvindu fra GitHub – logg inn der."));
             var push = Kjor("push", "-u", "origin", gren);
             if (!push.Ok) throw new InvalidOperationException(ForklarPushFeil(push.Alt));
             var pushTag = Kjor("push", "origin", "refs/tags/" + versjon);
             if (!pushTag.Ok) throw new InvalidOperationException(ForklarPushFeil(pushTag.Alt));
             Kjor("config", "kf.pushet", versjon);   // husker at denne versjonen er kommet til GitHub (vises i vinduet)
-            logg(string.Format("  Grenen {0} og versjonen {1} er sendt", gren, versjon));
+            logg("  " + Sprak.T("Grenen {0} og versjonen {1} er sendt", gren, versjon));
         }
 
         public static string ForklarPushFeil(string git)
         {
             string g = git ?? "";
             if (g.Contains("fetch first") || g.Contains("non-fast-forward") || g.Contains("rejected"))
-                return "GitHub har endringer som ikke finnes her (for eksempel en README laget på GitHub). Repoet på GitHub må være tomt første gang, eller endringene må hentes ned først. Git sa: " + g;
+                return Sprak.T("GitHub har endringer som ikke finnes her (for eksempel en README laget på GitHub). Repoet på GitHub må være tomt første gang, eller endringene må hentes ned først. Git sa: {0}", g);
             if (g.Contains("Repository not found") || g.Contains("not found"))
-                return "Fant ikke repoet på GitHub. Sjekk adressen, at repoet er opprettet, og at du er logget inn med en bruker som har tilgang. Git sa: " + g;
+                return Sprak.T("Fant ikke repoet på GitHub. Sjekk adressen, at repoet er opprettet, og at du er logget inn med en bruker som har tilgang. Git sa: {0}", g);
             if (g.Contains("Authentication failed") || g.Contains("could not read Username") || g.Contains("403"))
-                return "Innloggingen mot GitHub feilet eller ble avbrutt. Trykk knappen på nytt og logg inn i vinduet som åpnes. Git sa: " + g;
-            return "Push til GitHub feilet: " + g;
+                return Sprak.T("Innloggingen mot GitHub feilet eller ble avbrutt. Trykk knappen på nytt og logg inn i vinduet som åpnes. Git sa: {0}", g);
+            return Sprak.T("Push til GitHub feilet: {0}", g);
         }
     }
 }

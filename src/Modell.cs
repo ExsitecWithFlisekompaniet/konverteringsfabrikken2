@@ -27,9 +27,11 @@ namespace Konverteringsfabrikken
         /// <summary>Passordet i klartekst. Bare i minnet, lagres aldri som det er.</summary>
         [ScriptIgnore]
         public string SqlPassord { get; set; }
-        /// <summary>Melding hvis det lagrede passordet ikke kunne dekrypteres (annen Windows-bruker eller maskin).</summary>
+        /// <summary>true hvis det lagrede passordet ikke kunne dekrypteres (annen Windows-bruker eller maskin).</summary>
         [ScriptIgnore]
-        public string PassordMelding { get; set; }
+        public bool PassordUlesbart { get; set; }
+        /// <summary>Språket programmet sist ble brukt med: no, sv, da eller en.</summary>
+        public string Sprak { get; set; }
         public int FraAar { get; set; }
         public int Batchstorrelse { get; set; }
         public int KommandoTimeoutSek { get; set; }
@@ -43,6 +45,7 @@ namespace Konverteringsfabrikken
         public Innstillinger()
         {
             StegKilder = new List<StegKilde>();
+            Sprak = "no";
             SqlInstans = ""; M3Database = ""; VbDatabase = ""; SqlLogin = "sa"; SqlPassord = "";
             M3Skjema = "MVXJDTA";
             Divisjon = "";
@@ -70,7 +73,7 @@ namespace Konverteringsfabrikken
             if (!string.IsNullOrEmpty(inn.SqlPassordKryptert))
             {
                 try { inn.SqlPassord = Dekrypter(inn.SqlPassordKryptert); }
-                catch (Exception) { inn.PassordMelding = "Det lagrede SQL-passordet kunne ikke leses. Det er lagret av en annen Windows-bruker eller på en annen maskin. Skriv inn passordet på nytt og lagre."; }
+                catch (Exception) { inn.PassordUlesbart = true; }
             }
             return inn;
         }
@@ -93,9 +96,9 @@ namespace Konverteringsfabrikken
 
         private string Tilkobling(string database, string hva)
         {
-            if (string.IsNullOrWhiteSpace(SqlInstans)) throw new InvalidOperationException("SQL-instans er ikke fylt inn.");
-            if (string.IsNullOrWhiteSpace(database)) throw new InvalidOperationException("Database for " + hva + " er ikke fylt inn.");
-            if (string.IsNullOrWhiteSpace(SqlLogin)) throw new InvalidOperationException("SQL-login er ikke fylt inn.");
+            if (string.IsNullOrWhiteSpace(SqlInstans)) throw new InvalidOperationException(Konverteringsfabrikken.Sprak.T("SQL-instans er ikke fylt inn."));
+            if (string.IsNullOrWhiteSpace(database)) throw new InvalidOperationException(Konverteringsfabrikken.Sprak.T("Database for {0} er ikke fylt inn.", hva));
+            if (string.IsNullOrWhiteSpace(SqlLogin)) throw new InvalidOperationException(Konverteringsfabrikken.Sprak.T("SQL-login er ikke fylt inn."));
             var b = new SqlConnectionStringBuilder();
             b.DataSource = SqlInstans.Trim();
             b.InitialCatalog = database.Trim();
@@ -176,11 +179,19 @@ namespace Konverteringsfabrikken
         /// i vinduet uten at «Lagre innstillinger» er trykket. Finnes ikke filen, lagres alle innstillingene.</summary>
         public void LagreStegKilder(string fil)
         {
+            LagreDel(fil, "StegKilder", (StegKilder ?? new List<StegKilde>())
+                .Select(k => new Dictionary<string, object> { { "Steg", k.Steg }, { "BrukSql", k.BrukSql }, { "Fil", k.Fil ?? "" } }).ToList());
+        }
+
+        /// <summary>Lagrer bare språkvalget i innstillingsfilen, på samme måte som <see cref="LagreStegKilder"/>.</summary>
+        public void LagreSprak(string fil) { LagreDel(fil, "Sprak", Sprak ?? "no"); }
+
+        private void LagreDel(string fil, string nokkel, object verdi)
+        {
             if (!File.Exists(fil)) { Lagre(fil); return; }
             var js = new JavaScriptSerializer();
             var raa = js.Deserialize<Dictionary<string, object>>(File.ReadAllText(fil, Encoding.UTF8)) ?? new Dictionary<string, object>();
-            raa["StegKilder"] = (StegKilder ?? new List<StegKilde>())
-                .Select(k => new Dictionary<string, object> { { "Steg", k.Steg }, { "BrukSql", k.BrukSql }, { "Fil", k.Fil ?? "" } }).ToList();
+            raa[nokkel] = verdi;
             File.WriteAllText(fil, Json.Pen(js.Serialize(raa)), Encoding.UTF8);
         }
     }
@@ -223,6 +234,13 @@ namespace Konverteringsfabrikken
         public List<KolonneDef> Kolonner { get; set; }
         public string Merknad { get; set; }
         public string Fil { get; set; }
+        /// <summary>Oversettelser per språkkode (sv, da, en) av Knapp, Gruppe, Beskrivelse og Merknad. Mangler en, vises den norske teksten.</summary>
+        public Dictionary<string, Dictionary<string, string>> Oversettelser { get; set; }
+
+        public string KnappTekst { get { return Konverteringsfabrikken.Sprak.Velg(Knapp, Oversettelser, "Knapp"); } }
+        public string GruppeTekst { get { return Konverteringsfabrikken.Sprak.Velg(Gruppe, Oversettelser, "Gruppe"); } }
+        public string BeskrivelseTekst { get { return Konverteringsfabrikken.Sprak.Velg(Beskrivelse, Oversettelser, "Beskrivelse"); } }
+        public string MerknadTekst { get { return Konverteringsfabrikken.Sprak.Velg(Merknad, Oversettelser, "Merknad"); } }
 
         public StegDef()
         {
@@ -265,6 +283,9 @@ namespace Konverteringsfabrikken
         public string FilVerdi { get; set; }
         /// <summary>Valgfri nøkkel fra filen, som andre kolonne i KildeSql: en kolonne med transformasjoner, for eksempel "EGACDT|year". Tom = én total.</summary>
         public string FilNokkel { get; set; }
+        /// <summary>Oversettelser per språkkode (sv, da, en) av Navn.</summary>
+        public Dictionary<string, Dictionary<string, string>> Oversettelser { get; set; }
+        public string NavnTekst { get { return Konverteringsfabrikken.Sprak.Velg(Navn, Oversettelser, "Navn"); } }
     }
 
     public static class MappingLaster
@@ -272,7 +293,7 @@ namespace Konverteringsfabrikken
         public static List<StegDef> LesSteg(string mappe, List<string> feil)
         {
             var liste = new List<StegDef>();
-            if (!Directory.Exists(mappe)) { feil.Add("Finner ikke mappen " + mappe); return liste; }
+            if (!Directory.Exists(mappe)) { feil.Add(Konverteringsfabrikken.Sprak.T("Finner ikke mappen {0}", mappe)); return liste; }
             var js = new JavaScriptSerializer();
             js.MaxJsonLength = int.MaxValue;
             foreach (var fil in Directory.GetFiles(mappe, "*.json").OrderBy(f => f, StringComparer.OrdinalIgnoreCase))
@@ -289,7 +310,7 @@ namespace Konverteringsfabrikken
                 }
                 catch (Exception ex)
                 {
-                    feil.Add(string.Format("{0}: ugyldig JSON ({1})", Path.GetFileName(fil), ex.Message));
+                    feil.Add(Konverteringsfabrikken.Sprak.T("{0}: ugyldig JSON ({1})", Path.GetFileName(fil), ex.Message));
                 }
             }
             return liste.OrderBy(s => s.Rekkefolge).ThenBy(s => s.Fil).ToList();
@@ -308,7 +329,7 @@ namespace Konverteringsfabrikken
             else
             {
                 int i = tekst.IndexOf('{');
-                if (i < 0) throw new InvalidOperationException(Path.GetFileName(fil) + " er ikke en gyldig mapping-fil.");
+                if (i < 0) throw new InvalidOperationException(Konverteringsfabrikken.Sprak.T("{0} er ikke en gyldig mapping-fil.", Path.GetFileName(fil)));
                 string linjeskift = tekst.Contains("\r\n") ? "\r\n" : "\n";
                 ny = tekst.Substring(0, i + 1) + linjeskift + "  \"Aktiv\": " + verdi + "," + tekst.Substring(i + 1);
             }
@@ -325,7 +346,7 @@ namespace Konverteringsfabrikken
                 string tekst = File.ReadAllText(fil, Encoding.UTF8);
                 if (!tekst.Contains("\"Kontroller\"")) continue;
                 try { resultat.Kontroller.AddRange(js.Deserialize<AvstemmingFil>(tekst).Kontroller); }
-                catch (Exception ex) { feil.Add(string.Format("{0}: ugyldig JSON ({1})", Path.GetFileName(fil), ex.Message)); }
+                catch (Exception ex) { feil.Add(Konverteringsfabrikken.Sprak.T("{0}: ugyldig JSON ({1})", Path.GetFileName(fil), ex.Message)); }
             }
             return resultat;
         }

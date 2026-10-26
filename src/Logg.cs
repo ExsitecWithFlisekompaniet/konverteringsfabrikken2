@@ -18,14 +18,14 @@ namespace Konverteringsfabrikken
             Fil = Path.Combine(mappe, "KF_" + DateTime.Now.ToString("yyyyMMdd_HHmmss") + ".log");
         }
 
-        public static void Info(string tekst) { Skriv("INFO ", tekst); }
-        public static void Advarsel(string tekst) { Skriv("ADVAR", tekst); }
-        public static void Feil(string tekst) { Skriv("FEIL ", tekst); }
-        public static void Ok(string tekst) { Skriv("OK   ", tekst); }
+        public static void Info(string tekst) { Skriv(Sprak.T("INFO"), tekst); }
+        public static void Advarsel(string tekst) { Skriv(Sprak.T("ADVAR"), tekst); }
+        public static void Feil(string tekst) { Skriv(Sprak.T("FEIL"), tekst); }
+        public static void Ok(string tekst) { Skriv("OK", tekst); }
 
         private static void Skriv(string niva, string tekst)
         {
-            string linje = string.Format("{0:HH:mm:ss} {1} {2}", DateTime.Now, niva, tekst);
+            string linje = string.Format("{0:HH:mm:ss} {1,-5} {2}", DateTime.Now, niva, tekst);
             lock (laas)
             {
                 if (Fil != null) File.AppendAllText(Fil, linje + Environment.NewLine, Encoding.UTF8);
@@ -53,7 +53,7 @@ namespace Konverteringsfabrikken
             if (w == null)
             {
                 w = new StreamWriter(sti, false, new UTF8Encoding(true));
-                w.WriteLine("Nokkel;Feil;Kilderad");
+                w.WriteLine(Sprak.T("Nokkel;Feil;Kilderad"));
             }
             Antall++;
             w.WriteLine("{0};{1};{2}", Rens(nokkel), Rens(melding), Rens(rad));

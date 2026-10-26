@@ -52,5 +52,25 @@
       "Transform": "trim|lookup:valuta"
     }
   ],
-  "Merknad": "Krever at leverandørene er importert skarpt først. Statusgrensen 75 bør bekreftes hos kunden. SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net)."
+  "Merknad": "Krever at leverandørene er importert skarpt først. Statusgrensen 75 bør bekreftes hos kunden. SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net).",
+  "Oversettelser": {
+    "sv": {
+      "Knapp": "Importera inköpsorder (huvud)",
+      "Gruppe": "Order",
+      "Beskrivelse": "Öppna inköpsorder från M3 MPHEAD (lägsta status under 75) till Visma Business Ord.",
+      "Merknad": "Kräver att leverantörerna har importerats skarpt först. Statusgränsen 75 bör bekräftas hos kunden. SQL-namn bekräftade i Visma Business 18.00- och 20.00-dokumentationen (doc.visma.net)."
+    },
+    "da": {
+      "Knapp": "Importér indkøbsordrer (hoved)",
+      "Gruppe": "Ordrer",
+      "Beskrivelse": "Åbne indkøbsordrer fra M3 MPHEAD (laveste status under 75) til Visma Business Ord.",
+      "Merknad": "Kræver, at leverandørerne er importeret skarpt først. Statusgrænsen 75 bør bekræftes hos kunden. SQL-navne bekræftet i Visma Business 18.00- og 20.00-dokumentationen (doc.visma.net)."
+    },
+    "en": {
+      "Knapp": "Import purchase orders (header)",
+      "Gruppe": "Orders",
+      "Beskrivelse": "Open purchase orders from M3 MPHEAD (lowest status below 75) to Visma Business Ord.",
+      "Merknad": "Requires the suppliers to be imported live first. The status limit 75 should be confirmed with the customer. SQL names confirmed in the Visma Business 18.00 and 20.00 documentation (doc.visma.net)."
+    }
+  }
 }

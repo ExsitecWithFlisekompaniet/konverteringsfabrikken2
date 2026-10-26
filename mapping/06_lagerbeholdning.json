@@ -33,5 +33,25 @@
       "Merknad": "Bal = realisert lagerbeholdning."
     }
   ],
-  "Merknad": "Kjør «Importer lagre» skarpt først. Kostpris (PhCstPr) og lagerverdi er ikke med. Kjør «Regenerer lagersaldoer» i Visma Business etterpå, og avstem lagerverdi mot hovedbok. SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net)."
+  "Merknad": "Kjør «Importer lagre» skarpt først. Kostpris (PhCstPr) og lagerverdi er ikke med. Kjør «Regenerer lagersaldoer» i Visma Business etterpå, og avstem lagerverdi mot hovedbok. SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net).",
+  "Oversettelser": {
+    "sv": {
+      "Knapp": "Importera lagersaldo",
+      "Gruppe": "Artiklar och lager",
+      "Beskrivelse": "Fysiskt saldo per artikel och lager från M3 MITBAL till Visma Business StcBal.",
+      "Merknad": "Kör ”Importera lager” skarpt först. Självkostnad (PhCstPr) och lagervärde ingår inte. Kör ”Regenerera lagersaldon” i Visma Business efteråt och stäm av lagervärdet mot huvudboken. SQL-namn bekräftade i Visma Business 18.00- och 20.00-dokumentationen (doc.visma.net)."
+    },
+    "da": {
+      "Knapp": "Importér lagerbeholdning",
+      "Gruppe": "Varer og lager",
+      "Beskrivelse": "Fysisk beholdning pr. vare og lager fra M3 MITBAL til Visma Business StcBal.",
+      "Merknad": "Kør »Importér lagre« skarpt først. Kostpris (PhCstPr) og lagerværdi er ikke med. Kør »Regenerer lagersaldi« i Visma Business bagefter, og afstem lagerværdien mod finans. SQL-navne bekræftet i Visma Business 18.00- og 20.00-dokumentationen (doc.visma.net)."
+    },
+    "en": {
+      "Knapp": "Import stock balances",
+      "Gruppe": "Products and inventory",
+      "Beskrivelse": "Physical stock per product and warehouse from M3 MITBAL to Visma Business StcBal.",
+      "Merknad": "Run “Import warehouses” live first. Cost price (PhCstPr) and stock value are not included. Run “Regenerate stock balances” in Visma Business afterwards and reconcile the stock value with the general ledger. SQL names confirmed in the Visma Business 18.00 and 20.00 documentation (doc.visma.net)."
+    }
+  }
 }

@@ -20,15 +20,16 @@ namespace Konverteringsfabrikken
     /// </summary>
     public static class FilKilde
     {
-        public const string Filter = "CSV eller Excel (*.csv;*.txt;*.xlsx)|*.csv;*.txt;*.xlsx|CSV (*.csv;*.txt)|*.csv;*.txt|Excel (*.xlsx)|*.xlsx|Alle filer (*.*)|*.*";
+        /// <summary>Filteret i filvelgeren, på valgt språk.</summary>
+        public static string Filter() { return Sprak.T("CSV eller Excel (*.csv;*.txt;*.xlsx)|*.csv;*.txt;*.xlsx|CSV (*.csv;*.txt)|*.csv;*.txt|Excel (*.xlsx)|*.xlsx|Alle filer (*.*)|*.*"); }
 
         /// <summary>Åpner filen for lesing rad for rad. maksRader = 0 leser alt, &gt; 0 bare så mange datarader, og -1 bare overskriftene.</summary>
         public static FilLeser Apne(string fil, int maksRader)
         {
-            if (string.IsNullOrWhiteSpace(fil)) throw new InvalidOperationException("Ingen fil er valgt.");
-            if (!File.Exists(fil)) throw new FileNotFoundException("Finner ikke filen " + fil + ". Kryss av for SQL og fjern krysset igjen for å velge filen på nytt.", fil);
+            if (string.IsNullOrWhiteSpace(fil)) throw new InvalidOperationException(Sprak.T("Ingen fil er valgt."));
+            if (!File.Exists(fil)) throw new FileNotFoundException(Sprak.T("Finner ikke filen {0}. Kryss av for SQL og fjern krysset igjen for å velge filen på nytt.", fil), fil);
             string ending = Path.GetExtension(fil).ToLowerInvariant();
-            if (ending == ".xls") throw new NotSupportedException("Det gamle Excel-formatet .xls støttes ikke. Lagre filen som .xlsx eller CSV.");
+            if (ending == ".xls") throw new NotSupportedException(Sprak.T("Det gamle Excel-formatet .xls støttes ikke. Lagre filen som .xlsx eller CSV."));
             try
             {
                 FilLeser l = ending == ".xlsx" || ending == ".xlsm" ? (FilLeser)new ExcelLeser(fil) : new CsvLeser(fil);
@@ -38,7 +39,7 @@ namespace Konverteringsfabrikken
             catch (IOException ex)
             {
                 if (ex is FileNotFoundException) throw;
-                throw new IOException("Kunne ikke lese " + Path.GetFileName(fil) + ". Er den åpen i Excel? " + ex.Message, ex);
+                throw new IOException(Sprak.T("Kunne ikke lese {0}. Er den åpen i Excel? {1}", Path.GetFileName(fil), ex.Message), ex);
             }
         }
 
@@ -143,7 +144,7 @@ namespace Konverteringsfabrikken
             while (true)
             {
                 rad.Clear();
-                if (!LesRad(rad)) throw new InvalidDataException(Path.GetFileName(Fil) + " er tom. Første rad skal være overskrifter med M3-kolonnenavnene.");
+                if (!LesRad(rad)) throw new InvalidDataException(Sprak.T("{0} er tom. Første rad skal være overskrifter med M3-kolonnenavnene.", Path.GetFileName(Fil)));
                 if (rad.Any(v => !string.IsNullOrWhiteSpace(v))) break;
             }
             while (rad.Count > 0 && string.IsNullOrWhiteSpace(rad[rad.Count - 1])) rad.RemoveAt(rad.Count - 1);
@@ -154,7 +155,7 @@ namespace Konverteringsfabrikken
                 string n = (rad[i] ?? "").Trim().Trim('﻿');
                 if (n.Length == 0) n = "Kolonne" + (i + 1);
                 if (indeks.ContainsKey(n))
-                    throw new InvalidDataException(string.Format("Kolonnen «{0}» finnes to ganger i overskriftsraden i {1}.", n, Path.GetFileName(Fil)));
+                    throw new InvalidDataException(Sprak.T("Kolonnen «{0}» finnes to ganger i overskriftsraden i {1}.", n, Path.GetFileName(Fil)));
                 navn[i] = n;
                 indeks[n] = i;
             }
@@ -170,7 +171,7 @@ namespace Konverteringsfabrikken
                 if (rad.All(t => string.IsNullOrWhiteSpace(t))) continue;   // tomme rader hoppes over
                 for (int i = navn.Length; i < rad.Count; i++)
                     if (!string.IsNullOrWhiteSpace(rad[i]))
-                        throw new InvalidDataException(string.Format("Rad {0} i {1} har flere kolonner ({2}) enn overskriftsraden ({3}).", RadNr, Path.GetFileName(Fil), rad.Count, navn.Length));
+                        throw new InvalidDataException(Sprak.T("Rad {0} i {1} har flere kolonner ({2}) enn overskriftsraden ({3}).", RadNr, Path.GetFileName(Fil), rad.Count, navn.Length));
                 var v = new string[navn.Length];
                 for (int i = 0; i < v.Length; i++) v[i] = i < rad.Count ? (rad[i] ?? "") : "";
                 verdier = v;
@@ -204,14 +205,14 @@ namespace Konverteringsfabrikken
         {
             int i;
             if (indeks.TryGetValue(name, out i)) return i;
-            throw new IndexOutOfRangeException("Kolonnen " + name + " finnes ikke i " + Path.GetFileName(Fil) + ".");
+            throw new IndexOutOfRangeException(Sprak.T("Kolonnen {0} finnes ikke i {1}.", name, Path.GetFileName(Fil)));
         }
         public string GetDataTypeName(int i) { return "nvarchar"; }
         public Type GetFieldType(int i) { return typeof(string); }
 
         private string Verdi(int i)
         {
-            if (verdier == null) throw new InvalidOperationException("Ingen rad er lest.");
+            if (verdier == null) throw new InvalidOperationException(Sprak.T("Ingen rad er lest."));
             return verdier[i];
         }
         public object GetValue(int i) { return Verdi(i); }
@@ -317,7 +318,7 @@ namespace Konverteringsfabrikken
                 int c = kilde.Read();
                 if (c < 0)
                 {
-                    if (iSitat) throw new InvalidDataException(string.Format("{0}: anførselstegn som ikke er lukket, fra rad {1}.", Path.GetFileName(Fil), start));
+                    if (iSitat) throw new InvalidDataException(Sprak.T("{0}: anførselstegn som ikke er lukket, fra rad {1}.", Path.GetFileName(Fil), start));
                     if (!harTegn) return false;
                     rad.Add(varSitert ? sb.ToString() : sb.ToString().Trim());
                     return true;
@@ -405,11 +406,11 @@ namespace Konverteringsfabrikken
             try
             {
                 try { zip = new ZipArchive(strom, ZipArchiveMode.Read); }
-                catch (InvalidDataException) { throw new InvalidDataException(Path.GetFileName(fil) + " er ikke en gyldig .xlsx-fil."); }
+                catch (InvalidDataException) { throw new InvalidDataException(Sprak.T("{0} er ikke en gyldig .xlsx-fil.", Path.GetFileName(fil))); }
                 string ark = FinnForsteArk(zip);
                 delte = LesDelteTekster(zip);
                 var oppforing = zip.GetEntry(ark);
-                if (oppforing == null) throw new InvalidDataException("Finner ikke arket " + ark + " i " + Path.GetFileName(fil) + ".");
+                if (oppforing == null) throw new InvalidDataException(Sprak.T("Finner ikke arket {0} i {1}.", ark, Path.GetFileName(fil)));
                 arkStrom = oppforing.Open();
                 x = XmlReader.Create(arkStrom, new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, IgnoreWhitespace = true });
                 LesOverskrifter();
@@ -510,11 +511,11 @@ namespace Konverteringsfabrikken
         private static string FinnForsteArk(ZipArchive zip)
         {
             var wb = LesXml(zip, "xl/workbook.xml");
-            if (wb == null) throw new InvalidDataException("Filen mangler xl/workbook.xml og er ikke en gyldig .xlsx-fil.");
+            if (wb == null) throw new InvalidDataException(Sprak.T("Filen mangler xl/workbook.xml og er ikke en gyldig .xlsx-fil."));
             var ns = new XmlNamespaceManager(wb.NameTable);
             ns.AddNamespace("m", NsHoved);
             var ark = wb.SelectSingleNode("//m:sheets/m:sheet", ns) as XmlElement;
-            if (ark == null) throw new InvalidDataException("Excel-filen har ingen ark.");
+            if (ark == null) throw new InvalidDataException(Sprak.T("Excel-filen har ingen ark."));
             string rid = ark.GetAttribute("id", NsRel);
             var rels = LesXml(zip, "xl/_rels/workbook.xml.rels");
             if (rels != null && rid.Length > 0)

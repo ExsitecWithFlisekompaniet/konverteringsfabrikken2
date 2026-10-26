@@ -1,0 +1,349 @@
+"""The user guide in English. Translated from innhold_no.py: when the Norwegian text changes, change this file to match."""
+from veiledning_felles import *
+
+# Texts on the cover, at the top and at the bottom of each page
+RAMME = {
+    'omslag': 'U S E R   G U I D E',
+    'undertittel': 'Migrating a company from M3 to Visma Business',
+    'versjon': 'VERSION', 'dato': 'DATE', 'av': 'PREPARED BY',
+    'topp': 'User guide',
+    'bunn': 'Konverteringsfabrikken – user guide v%s',
+    'side': 'Page %d',
+    'tittel': 'Konverteringsfabrikken – user guide',
+    'emne': 'Migration from M3 to Visma Business',
+}
+
+
+def innhold():
+    s = []
+    s += [P('Contents', 'h1'), Linje(), Spacer(1, 4 * mm)]
+    kap = ['About Konverteringsfabrikken', 'Before you start', 'Installing and starting', 'The window', 'Settings',
+           'Workflow step by step', 'Trial run and live run', 'Reconciliation', 'After the import in Visma Business',
+           'Log and error files', 'Customising the mapping', 'Archiving a tested version on GitHub', 'Troubleshooting', 'Checklist before go-live']
+    s += [P('<font name="Poppins-Medium" color="#5112AD">%d</font>&nbsp;&nbsp;&nbsp;%s' % (i + 1, k), 'lead') for i, k in enumerate(kap)]
+    s += [Spacer(1, 6 * mm), boks('Important', 'Always back up the Visma Business database before a live run, and run the whole process in a test company before production. The program writes directly to the database.', ORANSJE, RODLYS)]
+
+    s += [PageBreak()] + H1('1  About Konverteringsfabrikken')
+    s += [P('Konverteringsfabrikken moves one company from M3 to an empty Visma Business database. The program reads directly from the M3 database on SQL Server and writes directly to the Visma Business tables. Each part of the migration has its own button, so you can run, check and repeat one part at a time.', 'lead')]
+    s += [H2('What is moved')]
+    s += tabell(['Button', 'From M3', 'To Visma Business', 'Note'], [
+        ['Import chart of accounts', 'FCHACC', 'Ac (General ledger account)', 'Account type and income statement flag are derived from the account number'],
+        ['Import customers', 'OCUSMA', 'Actor (customer no.)', 'All customers, regardless of status'],
+        ['Import suppliers', 'CIDMAS, CIDVEN, CIDADR', 'Actor (supplier no.)', 'Address type 1'],
+        ['Import warehouses', 'MITWHL', 'Stc (Warehouse)', 'Warehouse codes get warehouse numbers 1, 2, 3 …'],
+        ['Import products', 'MITMAS', 'Prod', 'Without prices'],
+        ['Import stock balances', 'MITBAL', 'StcBal', 'Physical stock per warehouse'],
+        ['Import sales orders (header)', 'OOHEAD', 'Ord (TrTp 1 Sales)', 'Open orders'],
+        ['Import sales order lines', 'OOLINE', 'OrdLn', 'Remaining quantity in “Antall”'],
+        ['Import purchase orders (header)', 'MPHEAD', 'Ord (TrTp 6 Purchase)', 'Open purchases, own number series'],
+        ['Import purchase order lines', 'MPLINE', 'OrdLn', 'Remaining quantity in “Antall”'],
+        ['Import general ledger transactions', 'FGLEDG', 'AcTr', 'Full history from the selected year'],
+        ['Import customer ledger', 'FSLEDG', 'CustTr', 'With remaining amount and status'],
+        ['Import supplier ledger', 'FPLEDG', 'SupTr', 'With remaining amount and status'],
+    ], [30, 20, 22, 30])
+    s += [H2('What is not moved')]
+    s += [liste(['Prices and cost prices. Sales prices are in the Visma Business table PrDcMat, and the cost price is in StcBal.',
+                 'Discounts and text lines on orders.',
+                 'Exact matching in the ledgers. Lines with the same customer or supplier and invoice number count as one item.',
+                 'Users, permissions, forms, documents and integrations.'])]
+
+    s += H1('2  Before you start')
+    s += [P('This must be in place before the first run:')]
+    s += [avkrysning([
+        '<b>Server:</b> Windows with .NET Framework 4.8 (standard on Windows Server 2016 and later).',
+        '<b>Database access:</b> Read access to the M3 database, and write access to the Visma Business company database. Taking a backup requires the backup permission.',
+        '<b>Empty company database:</b> The company has been created in Visma Business, and the database has no transactions.',
+        '<b>Basic setup in Visma Business:</b> Currencies, countries, units, tax codes, payment terms and accounting periods are set up.',
+        '<b>Kontonr-serie (AcInt):</b> The ranges for customers and suppliers are set, and the number series in the settings are within them.',
+        '<b>Code mapping:</b> The files in the <i>kodemapping</i> folder are filled in, so M3 codes are translated to the numbers in Visma Business.',
+        '<b>Backup:</b> There is a backup of the empty Visma Business database.',
+        '<b>Decisions:</b> You have agreed with the customer which division to use, and from which year to take the general ledger.',
+    ])]
+
+    s += [PageBreak()] + H1('3  Installing and starting')
+    s += [liste(['Unzip the zip file to a folder on the migration server, for example <font name="Mono" size="9">C:\\Exsitec\\Konverteringsfabrikken</font>.',
+                 'Start <b>Konverteringsfabrikken.exe</b>.',
+                 'If the program does not start, build it yourself: double-click <b>build.bat</b>. It uses the compiler that comes with Windows, and needs neither Visual Studio nor internet access.'], True)]
+    s += [H2('The folders')]
+    s += tabell(['Folder or file', 'Contents'], [
+        ['konfig\\innstillinger.json', 'SQL instance, databases, SQL login and encrypted password, company, division, from year, batch size, timeout and number series'],
+        ['mapping\\', 'One file per step (button), and avstemming.json with the checks'],
+        ['kodemapping\\', 'Code translation (M3;Visma Business) and the number maps created during runs'],
+        ['logg\\', 'A log for each session, and CSV files with rows that failed'],
+        ['src\\', 'Source code'],
+        ['Brukerveiledning.pdf, Brukerveiledning_sv.pdf, _da.pdf, _en.pdf', 'This document in Norwegian, Swedish, Danish and English. The User guide (PDF) button in the program opens it in the selected language.'],
+    ], [32, 68])
+
+    s += [PageBreak()] + H1('4  The window')
+    s += [bilde('vindu_merket'), Spacer(1, 4 * mm)]
+    s += tabell(['No.', 'Part', 'Function'], [
+        ['1', 'Version and GitHub status', 'The program\'s version number, and whether this exact version has been pushed to GitHub: “pushed to GitHub”, “not pushed to GitHub” or “changed after push”.'],
+        ['2', 'Connection and selection', 'SQL instance, SQL login and password (shared by M3 and Visma Business), M3 database and schema, VB database, company (CONO), division (DIVI) and first year for the general ledger.'],
+        ['3', 'Toolbar buttons', 'Test connections, Save settings, Validate mapping, Reload mapping, Back up the VB database, Restore the VB database and Open folder (opens the program folder with the log, mapping and code mapping).'],
+        ['4', 'Trial run', 'When ticked, everything is rolled back after the run. When unticked, data is saved, and the text turns red.'],
+        ['5', 'Database triggers', 'Whether the triggers in the Visma Business database run during the import. Off by default.'],
+        ['6', 'User guide (PDF)', 'Opens this document in the selected language.'],
+        ['7', 'Push to GitHub', 'Archives a tested version of the program in the GitHub repository. See chapter 12.'],
+        ['8', 'Quote of the day', 'A new quote from a well-known person each time the program starts. The quotes are in konfig\\sitater.txt, and you can add your own.'],
+        ['9', 'Step buttons', 'One button per part, grouped and in order. The checkbox on the far left turns the step on and off: only ticked steps run with Run all active steps. Hold the mouse over a button to see its description, target table and source.'],
+        ['10', 'Preview', 'Shows the first 200 rows as they will be in Visma Business. Nothing is written.'],
+        ['11', 'Status', 'The result of the last run: number written and errors. Blue means trial run, green means saved, orange means errors and red means the step failed.'],
+        ['12', 'Run all, Reconcile and Stop', 'Runs all active steps in order, compares M3 with Visma Business, or stops the current run.'],
+        ['13', 'Activity window', 'Everything that happens, with the time. The same is written to a file in the logg folder. Copy errors and gaps from here and paste them to Claude when something needs fixing. The window looks like a TV from the 1960s. Click the DON\'T TURN knob to turn on flicker and a “Technical fault” picture about every 30 seconds (click the picture to remove it), and click again to turn it off. It is off when the program starts. While the picture flickers, the TV plays a quiet loop of hum, hiss and crackle (the file lyd\\tv_lyd.wav, made for the program and free to use). The sound stops when the flicker is turned off.'],
+        ['14', 'Language', 'Chooses the language for the whole program: Norwegian, Swedish, Danish or English. See below.'],
+        ['15', 'File/SQL', 'When ticked, the step reads data from M3 with SQL. When unticked, it reads data from a CSV or Excel file. See chapter 6.'],
+    ], [6, 22, 72])
+    s += [H2('Choosing the language')]
+    s += [P('Choose the language at the top right of the window: <b>Norsk</b>, <b>Svenska</b>, <b>Dansk</b> or <b>English</b>. The whole program changes language at once: buttons, fields, tooltips, dialogs, messages, the activity window and error messages. The names of the steps and the reconciliation checks change too.')]
+    s += [liste([
+        'What you have filled in, the trial run choice and the status of the steps are kept when you change language.',
+        'Lines already in the activity window stay in the language they were written in. New lines come in the new language.',
+        'The language is saved in <font name="Mono" size="9">konfig\\innstillinger.json</font>, and the program starts in the language that was selected last.',
+        'The <b>User guide (PDF)</b> button opens the user guide in the selected language.',
+    ])]
+
+    s += H1('5  Settings')
+    s += [P('Fill in the fields at the top of the window and click <b>Save settings</b>. The settings are saved in <font name="Mono" size="9">konfig\\innstillinger.json</font>.')]
+    s += tabell(['Field', 'Explanation', 'Example'], [
+        ['SQL instance', 'The SQL Server instance holding both the M3 and the Visma Business database', 'localhost or SERVER\\INSTANCE'],
+        ['SQL login', 'SQL Server login used for both databases', 'sa'],
+        ['Password', 'The password for the SQL login. It is hidden, and stored encrypted for the signed-in Windows user.', '–'],
+        ['M3 database', 'The database with the M3 tables', 'M3BE'],
+        ['VB database', 'The empty company database in Visma Business', 'F0001'],
+        ['M3 schema', 'The schema the M3 tables are in', 'MVXJDTA'],
+        ['Company (CONO)', 'M3 company number', '100'],
+        ['Division (DIVI)', 'M3 division for accounting and orders', 'AAA'],
+        ['General ledger from year', 'First year read for the general ledger and the customer and supplier ledgers', '2015'],
+    ], [24, 40, 36])
+    s += [boks('Password', 'The password is stored encrypted with Windows (DPAPI) and can only be read by the same Windows user on the same computer. If you sign in as another user, you must enter the password again.')]
+    s += [H2('Settings that are only in the file')]
+    s += tabell(['Setting', 'Explanation'], [
+        ['Batchstorrelse', 'Number of rows written at a time. Default 5000.'],
+        ['KommandoTimeoutSek', 'How long a query may run before it is stopped. Default 3600 seconds. Increase it for very large general ledgers.'],
+        ['BackupMappe', 'The folder on the SQL server where backups are saved. It is created automatically if it is missing. Leave it empty to use SQL Server\'s default backup folder.'],
+        ['Nummerserier', 'Start numbers for new customer, supplier, warehouse and order numbers. See chapter 11.'],
+        ['StegKilder', 'Whether each step reads from M3 or from a file, and which file. Set with the File/SQL checkbox in the window. See chapter 6.'],
+        ['Sprak', 'The language the program uses: no, sv, da or en. Set with the language choice at the top right of the window.'],
+    ], [28, 72])
+
+    s += [PageBreak()] + H1('6  Workflow step by step')
+    s += [P('Follow this order. Do the whole process in a test company first, and repeat it in production when the test is approved.', 'lead')]
+    s += [liste([
+        '<b>Back up the VB database.</b> This gives you a point to go back to.',
+        '<b>Test connections.</b> The log should show OK for both M3 and Visma Business, and the number of customers in the company.',
+        '<b>Validate mapping.</b> The program checks that all tables and columns exist in both databases, and that the code mapping files are in place. Fix everything reported as ERROR, and click <b>Reload mapping</b>.',
+        '<b>Preview</b> each step. Look through the _Error column and check that the values look right.',
+        '<b>Trial run</b> each step with Trial run ticked. You get the number of rows and errors without anything being saved.',
+        '<b>Run live in order.</b> Untick Trial run and run the steps from top to bottom, or use <b>Run all active steps</b>. Confirm when the program asks.',
+        '<b>Reconcile M3 with Visma Business.</b> All check points should show OK. See chapter 8.',
+        '<b>Regenerate balances in Visma Business.</b> See chapter 9.',
+        '<b>Check in Visma Business.</b> Check the trial balance per year, open items, orders and stock, and get the customer to approve.',
+    ], True)]
+    s += [H2('Choosing which steps to run')]
+    s += [P('There is a checkbox in front of each step button. Untick steps that should not be included for this customer, for example purchase orders. The step turns grey and is skipped in <b>Run all active steps</b>. The choice is saved in the mapping file for the step and remembered next time.')]
+    s += [H2('Reading data from a file instead of M3')]
+    s += [P('The <b>File/SQL</b> checkbox in front of each step button chooses where the step reads data from. When ticked (default), M3 is read with SQL. When unticked, a CSV or Excel file is read, for example an extract the customer has made, or a file corrected by hand.')]
+    s += [liste([
+        'Untick <b>File/SQL</b>. A file window opens.',
+        'Choose the file (.csv, .txt or .xlsx). The previous file for the step is already selected.',
+        'The status field on the right shows the file name. The choice and the file are saved in <font name="Mono" size="9">konfig\\innstillinger.json</font> and remembered next time.',
+        'Tick it again to go back to M3. The file is remembered, so it is suggested if you untick it again. This is also how you change to another file.',
+    ], True)]
+    s += tabell(['File requirements', 'Explanation'], [
+        ['Headers', 'The first row is headers, and they must be named like the M3 columns in the mapping file for the step (for example OKCUNO, OKCUNM). Upper and lower case do not matter. Extra columns are ignored.'],
+        ['CSV', 'Semicolon, comma or tab, detected automatically. Text with separators or line breaks is put in quotation marks. UTF-8 or ANSI (Windows-1252), as Excel saves it.'],
+        ['Excel', 'Only .xlsx. The first sheet is read. Formulas give the value last calculated in Excel. Save the old .xls format as .xlsx.'],
+        ['Values', 'Read as text and go through the same transformations and code mappings as data from M3. Dates must be numbers in the form yyyymmdd, as in M3.'],
+        ['Large files', 'The file is read row by row, so even very large extracts, for example the whole general ledger, can be imported. Excel has a limit of just over 1 million rows per sheet; use CSV for larger extracts.'],
+        ['Reconciliation', 'Reconcile M3 with Visma Business compares with the file for steps imported from a file. See chapter 8.'],
+        ['Selection', 'The whole file is imported. The filter in KildeSql (company, division, year, status) does not apply, and the rows are read in the order of the file.'],
+    ], [22, 78])
+    s += [boks('Close the file in Excel', 'If the file is open in Excel, it may be locked. Save and close it before you preview or run the step. Preview, Validate mapping and trial run work the same way as with M3.')]
+    s += [boks('The order matters', 'Customers and suppliers must be run live before orders and the customer and supplier ledgers. Warehouses must be run live before stock balances and order lines. This is because later steps use the number maps created in the first steps.')]
+
+    s += H1('7  Trial run and live run')
+    s += [liste([
+        '<b>One transaction per step.</b> Each step runs in one database transaction. If something fails, or you click <b>Stop</b>, the whole step is rolled back and nothing is saved.',
+        '<b>Trial run</b> writes everything and rolls back at the end. The number maps are not saved.',
+        '<b>Live run</b> asks you to confirm and shows which database is written to.',
+        '<b>Rows with errors</b> are skipped and written to a CSV file in the logg folder. The rest of the step is saved. The status shows the number of errors in orange.',
+        '<b>Master data and orders</b> skip rows that already exist, for example the same customer number. You can run them again to include rows that failed.',
+        '<b>General ledger and customer and supplier ledgers</b> only run when the target table is empty. This prevents a double import of history. If they must be run again, restore the backup and delete the number maps.',
+    ])]
+
+    s += [H2('Restoring the VB database from a backup')]
+    s += [P('With <b>Restore the VB database</b> you set the Visma Business database back to an earlier backup, for example the empty database before a live run that must be redone.')]
+    s += [liste([
+        'Click <b>Restore the VB database</b>. A file window opens in the backup folder.',
+        'Choose the backup file. The name shows the database, date and time, for example <font name="Mono" size="9">F0001_20261025___095756.bak</font>.',
+        'In the confirmation window, check when the backup was taken, which database it was taken from, and which database will be overwritten.',
+        'Leave <b>Back up the current database first</b> ticked if you want to be able to undo.',
+        'Type the database name to confirm, and click <b>Restore</b>.',
+    ], True)]
+    s += [bilde('gjenopprett', 100 * mm), Spacer(1, 3 * mm)]
+    s += [boks('Overwrites the database', 'Everyone connected to the database, including users in Visma Business, is disconnected at once, and unsaved work is rolled back. The whole database is replaced with the contents of the backup. Agree on the time with the customer if the database is in use.', ORANSJE, RODLYS)]
+
+    s += [PageBreak()] + H1('8  Reconciliation')
+    s += [P('Click <b>Reconcile M3 with Visma Business</b>. A window shows each check point with the source (M3 or file), the value in the source, the value in Visma Business and the difference (Visma Business minus the source). The status is OK when the difference is within the tolerance, and DIFFERENCE otherwise. Click <b>Export CSV</b> to attach the result to the migration documentation.')]
+    s += tabell(['Check', 'What is compared'], [
+        ['Number of customers, suppliers and products', 'Number in M3 against number in Visma Business'],
+        ['Stock balances', 'Total quantity in stock'],
+        ['General ledger per year', 'Number of postings and total debit per financial year'],
+        ['General ledger per account', 'Balance per account for the whole imported period'],
+        ['Customer ledger and supplier ledger', 'Balance, and total open items for customers'],
+        ['Open order lines', 'Total remaining quantity for sales orders and purchases'],
+    ], [38, 62])
+    s += [H2('Reconciliation against a file')]
+    s += [P('If a step was imported from a file (File/SQL unticked), the checks for that step are reconciled against the file instead of M3. The <b>Source</b> column shows “M3” or the file name. The program totals the file in the same way as the query in M3, for example the number of rows, total amount per year or balance per account. Which column in the file is used is set in <font name="Mono" size="9">mapping\\avstemming.json</font> (Steg, FilVerdi and FilNokkel).')]
+    s += [P('If it says <b>NOT CHECKED</b>, the step was imported from a file, but the check does not know which column in the file to total. Add FilVerdi for the check. <b>Validate mapping</b> also checks that the columns used by the reconciliation exist in the file.')]
+    s += [boks('Auditor', 'The reconciliation, the log file and any error files are the evidence that the migration is complete and correct. Keep them together with the customer\'s approval.')]
+
+    s += H1('9  After the import in Visma Business')
+    s += [P('Konverteringsfabrikken writes the transactions directly to the tables. The balance tables in Visma Business (AcBal, CustCurBal and SupCurBal) are therefore not built automatically. Do this in Visma Business:')]
+    s += [liste([
+        'Run <b>Regenerate accounting balances</b> (process 196) from the first imported year and period. The process requires a system administrator.',
+        'Run <b>Regenerate stock balances</b> (process 244).',
+        'Print the trial balance per year, and compare it with M3.',
+        'Check open items in the customer and supplier ledgers against M3 at the cut-over date.',
+        'Spot-check some orders and products together with the customer.',
+    ], True)]
+
+    s += [PageBreak()] + H1('10  Log and error files')
+    s += [P('Each session gets a log file in the <i>logg</i> folder named KF_date_time.log. Rows that fail are written to feil_step_date_time.csv. The files open in Excel and have these columns (the headers are in the language that was selected):')]
+    s += tabell(['Column', 'Contents'], [
+        ['Key', 'The key of the row in Visma Business, for example the customer number'],
+        ['Error', 'What was wrong, for example a code missing from the code mapping'],
+        ['Source row', 'All the values from the M3 row'],
+    ], [20, 80])
+    s += [P('Fix the cause, either in the code mapping or in M3. Then run the step again. For master data and orders, rows that are already saved are skipped.')]
+
+    s += H1('11  Customising the mapping')
+    s += [P('Each step is a JSON file in the <i>mapping</i> folder. The buttons are created automatically from the files. After a change, click <b>Reload mapping</b> and <b>Validate mapping</b>.')]
+    s += [kode('''{
+  "Id": "kunder",  "Rekkefolge": 20,  "Gruppe": "Kunder og leverandører",
+  "Knapp": "Importer kunder",
+  "KildeSql": "SELECT OKCUNO, OKCUNM FROM {M3}OCUSMA WHERE OKCONO = @CONO",
+  "MaalTabell": "Actor",  "Nokkel": ["CustNo"],
+  "Kolonner": [
+    { "Maal": "ActNo",  "Sekvens": "max" },
+    { "Maal": "CustNo", "Kilde": "OKCUNO", "Transform": "trim|nummer:kunde" },
+    { "Maal": "Nm",     "Kilde": "OKCUNM", "Transform": "trim" }
+  ]
+}''')]
+    s += tabell(['Field', 'Meaning'], [
+        ['KildeSql', 'SQL against M3. {M3} is replaced with the schema. @CONO, @DIVI and @FROMYEAR are filled in from the settings.'],
+        ['MaalTabell, Nokkel', 'The table in Visma Business, and the columns that identify a row'],
+        ['Modus', 'hoppOverEksisterende (default) or insert'],
+        ['KunHvisTom', 'true = the step only runs against an empty table'],
+        ['Aktiv', 'false = the button is grey and skipped in Run all. Easiest to set with the checkbox in front of the step in the window.'],
+        ['Oversettelser', 'Knapp, Gruppe, Beskrivelse and Merknad in Swedish, Danish and English (sv, da, en). If a translation is missing, the Norwegian text is shown. New steps must have all four languages.'],
+        ['Kolonner', 'Maal (VB column), and either Kilde (M3 column), Konstant or Sekvens ("max" = continue from the highest). Transform is optional.'],
+    ], [24, 76])
+    s += [CondPageBreak(70 * mm), H2('Transformations')]
+    s += tabell(['Transform', 'Effect'], [
+        ['trim, upper, lower', 'Text handling'],
+        ['int, long, decimal', 'Converts to a number. An empty value becomes 0.'],
+        ['date, year, month', 'Date as the number yyyymmdd, or the year or month from such a date'],
+        ['negate, abs, positiv', 'Reverses the sign, gives the absolute value, or turns negative numbers into 0 (used for total debit)'],
+        ['left:N, right:N, siffer', 'The first or last N characters, or only the digits'],
+        ['default:X, nullhvistom', 'Replaces an empty value with X, or with NULL'],
+        ['lookup:NAVN', 'Looks up in kodemapping\\NAVN.csv. The row * is the default value. With no match, the row gets an error.'],
+        ['lookupellersamme:NAVN', 'Like lookup, but keeps the value if it is not in the file'],
+        ['nummer:SERIE', 'Turns M3 keys with letters into whole numbers via a number map'],
+    ], [28, 72])
+    s += [H2('Code mapping and number series')]
+    s += [P('The code mapping files are CSV files with two columns separated by a semicolon: the M3 value and the Visma Business value. The first line is a header, and lines starting with # are comments.')]
+    s += [P('The number series translate M3 keys into whole numbers. Plain numbers below the start value of the series are kept. Other values get a new number from the start value. The map is saved in <font name="Mono" size="9">kodemapping\\nummerkart_SERIE.csv</font> after a live run, so orders and ledger entries get the same number as the customer. Delete the number maps if you restore the Visma Business database from a backup.')]
+
+    s += [PageBreak()] + H1('12  Archiving a tested version on GitHub')
+    s += [P('When a version of the program has been tested, it is archived in the GitHub repository with the <b>Push to GitHub</b> button. Every approved version is then kept with its version number and description, and can be retrieved later.', 'lead')]
+    s += [H2('Before the first time')]
+    s += [avkrysning([
+        '<b>Git for Windows</b> is installed on the migration server (git-scm.com/download/win). The default choices in the installation are correct. If Git is missing, the program offers to open the download page.',
+        '<b>The repository exists on GitHub:</b> <font name="Mono" size="9">github.com/ExsitecWithFlisekompaniet/konverteringsfabrikken</font>, created as Private and completely empty, that is without a README, .gitignore or licence.',
+        '<b>You have access</b> to the repository with a GitHub user.',
+    ])]
+    s += [H2('How to do it')]
+    s += [liste([
+        'Test the version: run the unit tests (<font name="Mono" size="9">tests\\kjor_tester.bat</font>), <b>Validate mapping</b> and a trial run against a test company.',
+        'Click <b>Push to GitHub</b>.',
+        'Check that the version number is the same as at the top of the window, for example v1.0.',
+        'Write briefly what was changed and how it was tested.',
+        'Tick <b>This version has been tested</b>. The button in the window cannot be clicked until you have done this.',
+        'Click <b>Push to GitHub</b> in the window. The log shows each step, and finally a message that the version has been sent.',
+    ], True)]
+    s += [bilde('pushdialog', 92 * mm), Spacer(1, 3 * mm)]
+    s += [P('The version number in the window is the program\'s own and cannot be changed in the window. It goes up by one decimal for each new version released (1.0, 1.1, 1.2 …). The main version (1 → 2) is only increased after a decision. After a push, the top of the window shows <b>pushed to GitHub</b>. If the code is changed afterwards, it shows <b>changed after push</b> until the next version is pushed.')]
+    s += [H2('The first time')]
+    s += [liste([
+        'The program folder is made into a Git repository and connected to the GitHub address.',
+        'The window also asks for your name and e-mail. They are shown as the author of the version on GitHub.',
+        'GitHub opens a sign-in window. Sign in with the GitHub user. Windows remembers the sign-in, so you do not have to do this next time.',
+    ])]
+    s += [boks('Customer data', 'Log files, error files, innstillinger.json (with server names and the encrypted password), number maps and the exe file are never sent to GitHub. They are excluded in the .gitignore file, and the program also stops if any of them are included anyway.', ORANSJE, RODLYS)]
+    s += [P('Each version becomes one commit with a version tag on GitHub. Under <i>Tags</i> on the repository page you can see all archived versions. The program never sees the GitHub password. The sign-in is handled by Git Credential Manager, which comes with Git for Windows.')]
+
+    s += [CondPageBreak(90 * mm), H2('Giving a colleague access and cloning the program')]
+    s += [P('If a colleague is to use or develop the program, give them access to the repository on GitHub, and the colleague fetches (clones) it to their own computer. Do not hand over your own program folder: it contains logs and settings, and the Git setup in the folder has your name and e-mail as the author.')]
+    s += [P('<b>Give access</b> (done by you on github.com):')]
+    s += [liste([
+        'Open the repository <font name="Mono" size="9">github.com/ExsitecWithFlisekompaniet/konverteringsfabrikken</font> and choose <b>Settings</b>.',
+        'Choose <b>Collaborators and teams</b> (or <b>Collaborators</b>) and <b>Add people</b>. Search for the colleague\'s GitHub user name or e-mail.',
+        'Choose a role: <b>Read</b> if the colleague will only use the program (can clone, but not push), or <b>Write</b> if the colleague will develop it further and push new versions.',
+        'The colleague gets an e-mail with the invitation and must accept it before cloning works.',
+    ], True)]
+    s += [P('<b>Clone</b> (done by the colleague on their computer):')]
+    s += [liste([
+        'Install Git for Windows (git-scm.com/download/win).',
+        'Open the command prompt and run the command below. The first time, a sign-in window opens: sign in with <b>your own</b> GitHub user.',
+    ], True)]
+    s += [kode('git clone https://github.com/ExsitecWithFlisekompaniet/konverteringsfabrikken.git C:\\Exsitec\\Konverteringsfabrikken')]
+    s += [liste([
+        'Double-click <font name="Mono" size="9">build.bat</font> in the folder to create <font name="Mono" size="9">Konverteringsfabrikken.exe</font>. The exe file is not on GitHub.',
+        'Double-click <font name="Mono" size="9">lag_snarvei.bat</font> to get a shortcut on the desktop.',
+        'Start the program and fill in your own settings. The first time, the example settings are used, because innstillinger.json is not included.',
+    ], True, start=3)]
+    s += [P('Logs, settings, number maps and the GitHub sign-in are not included. The first time the colleague clicks <b>Push to GitHub</b>, the program asks for the colleague\'s name and e-mail, so new versions get the right author.')]
+    s += [boks('Getting new versions', 'When a new version has been pushed, the colleague fetches it with <font name="Mono" size="9">git pull</font> in the program folder and runs <font name="Mono" size="9">build.bat</font> again. Close the program first, or the exe file cannot be replaced.')]
+
+    s += [PageBreak()] + H1('13  Troubleshooting')
+    s += tabell(['Message or symptom', 'Cause', 'Action'], [
+        ['The connection fails', 'Wrong instance, database name, SQL login or password, or SQL Server authentication is not turned on', 'Test the same login in SQL Server Management Studio. SQL Server must allow SQL Server authentication (mixed mode).'],
+        ['The saved SQL password could not be read', 'The password was saved by another Windows user or on another computer', 'Enter the password and click Save settings'],
+        ['The target table does not exist', 'Wrong table name in the mapping, or wrong database', 'Check the table name and that the connection goes to the company database'],
+        ['The column … does not exist in …', 'The mapping uses a column name that does not exist in Visma Business', 'Fix Maal in the mapping file'],
+        ['The source column … is not in the M3 query', 'Kilde is not in the SELECT, or the M3 column has another name', 'Fix KildeSql or Kilde'],
+        ['The value … is not in code mapping …', 'The M3 code is missing from the CSV file', 'Add the code to the file and run the step again'],
+        ['… is not a whole number', 'A decimal number is going to a whole-number column', 'Check the mapping. Only use int for values without decimals.'],
+        ['Text truncated to N characters', 'The M3 text is longer than the column in Visma Business', 'Only a warning. Check whether it is acceptable.'],
+        ['… already has N rows', 'The general ledger or a customer or supplier ledger has already been imported', 'Restore the backup and delete the number maps before running again'],
+        ['The backup could not be written to …', 'The backup folder does not exist on the SQL server, or the SQL Server service has no write access', 'Choose another BackupMappe in innstillinger.json, or leave it empty for SQL Server\'s default folder'],
+        ['The backup was taken from a database with other data files', 'The backup comes from another database, and the files must be moved when restoring', 'Restore with SQL Server Management Studio and choose new file locations'],
+        ['Timeout', 'Very large tables', 'Increase KommandoTimeoutSek in innstillinger.json'],
+        ['Git for Windows is not installed', 'Push to GitHub cannot find git.exe', 'Install Git for Windows and restart the program'],
+        ['GitHub has changes that are not here', 'The repository on GitHub was created with a README or other files', 'Create the repository again without files, or ask a developer to fetch the changes'],
+        ['The repository was not found on GitHub', 'Wrong address, the repository has not been created, or the user has no access', 'Check the address and sign in with the right GitHub user'],
+        ['git clone: Repository not found', 'The colleague has no access, or has not accepted the invitation', 'Give access under Settings on GitHub, and ask the colleague to accept the invitation in the e-mail'],
+        ['The version … already exists on GitHub', 'The version was pushed before, and the code has changed since', 'Increase the version number (new program version), build the program and push again'],
+        ['The file … is missing the columns …', 'The headers in the file are not named like the M3 columns in the mapping', 'Give the columns in the file the same names as Kilde in the mapping file'],
+        ['Cannot find the file …', 'The file was moved or deleted after it was chosen', 'Tick File/SQL and untick it again to choose the file again'],
+        ['Row N in … has more columns than the header row', 'The row has one separator too many, often a semicolon in a text without quotation marks', 'Fix the row in the file, or put the text in quotation marks. The step has been rolled back.'],
+        ['Could not read … Is it open in Excel?', 'The file is locked by another program', 'Save and close the file in Excel and try again'],
+        ['Invalid date', 'The M3 date is not a valid yyyymmdd number', 'See Source row in the error file and fix it in M3, or filter out the row in KildeSql'],
+    ], [27, 35, 38], fet_forste=True)
+
+    s += H1('14  Checklist before go-live')
+    s += [avkrysning([
+        'A test migration has been done in a test company and approved by the customer.',
+        'Validate mapping reports no errors.',
+        'A backup has been taken of the empty production database, and you know how to restore it with Restore the VB database.',
+        'All steps have been run live without errors, or the error files have been reviewed and approved.',
+        'The reconciliation shows OK for all check points, and has been exported to CSV.',
+        'Accounting balances and stock balances have been regenerated in Visma Business.',
+        'The trial balance per year and the open items match M3.',
+        'The log file, error files and reconciliation are archived in the project.',
+        'The program version used is archived on GitHub with Push to GitHub.',
+        'The customer has approved the migration in writing.',
+    ])]
+
+    return s

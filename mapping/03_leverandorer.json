@@ -80,5 +80,25 @@
       "Transform": "trim|lookup:valuta"
     }
   ],
-  "Merknad": "Leverandørnummer må ligge innenfor leverandørserien i Kontonr-serie (AcInt). Adressetype 1 (SAADTE) brukes. En aktør som er både kunde og leverandør blir to aktører. SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net)."
+  "Merknad": "Leverandørnummer må ligge innenfor leverandørserien i Kontonr-serie (AcInt). Adressetype 1 (SAADTE) brukes. En aktør som er både kunde og leverandør blir to aktører. SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net).",
+  "Oversettelser": {
+    "sv": {
+      "Knapp": "Importera leverantörer",
+      "Gruppe": "Kunder och leverantörer",
+      "Beskrivelse": "Leverantörer från M3 CIDMAS, CIDVEN och CIDADR till Visma Business Actor med leverantörsnummer.",
+      "Merknad": "Leverantörsnumret måste ligga inom leverantörsserien i Kontonr-serie (AcInt). Adresstyp 1 (SAADTE) används. En aktör som är både kund och leverantör blir två aktörer. SQL-namn bekräftade i Visma Business 18.00- och 20.00-dokumentationen (doc.visma.net)."
+    },
+    "da": {
+      "Knapp": "Importér leverandører",
+      "Gruppe": "Kunder og leverandører",
+      "Beskrivelse": "Leverandører fra M3 CIDMAS, CIDVEN og CIDADR til Visma Business Actor med leverandørnummer.",
+      "Merknad": "Leverandørnummeret skal ligge inden for leverandørserien i Kontonr-serie (AcInt). Adressetype 1 (SAADTE) bruges. En aktør, der er både kunde og leverandør, bliver to aktører. SQL-navne bekræftet i Visma Business 18.00- og 20.00-dokumentationen (doc.visma.net)."
+    },
+    "en": {
+      "Knapp": "Import suppliers",
+      "Gruppe": "Customers and suppliers",
+      "Beskrivelse": "Suppliers from M3 CIDMAS, CIDVEN and CIDADR to Visma Business Actor with supplier number.",
+      "Merknad": "The supplier number must be within the supplier series in Kontonr-serie (AcInt). Address type 1 (SAADTE) is used. An actor that is both customer and supplier becomes two actors. SQL names confirmed in the Visma Business 18.00 and 20.00 documentation (doc.visma.net)."
+    }
+  }
 }

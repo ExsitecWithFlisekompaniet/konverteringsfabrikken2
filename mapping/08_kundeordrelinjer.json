@@ -68,5 +68,25 @@
       "Transform": "date"
     }
   ],
-  "Merknad": "Rabatter (M3 OBDIA1–6 → Dc1P) og tekstlinjer er ikke med. SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net)."
+  "Merknad": "Rabatter (M3 OBDIA1–6 → Dc1P) og tekstlinjer er ikke med. SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net).",
+  "Oversettelser": {
+    "sv": {
+      "Knapp": "Importera kundorderrader",
+      "Gruppe": "Order",
+      "Beskrivelse": "Öppna orderrader från M3 OOLINE till Visma Business OrdLn.",
+      "Merknad": "Rabatter (M3 OBDIA1–6 → Dc1P) och textrader ingår inte. SQL-namn bekräftade i Visma Business 18.00- och 20.00-dokumentationen (doc.visma.net)."
+    },
+    "da": {
+      "Knapp": "Importér kundeordrelinjer",
+      "Gruppe": "Ordrer",
+      "Beskrivelse": "Åbne ordrelinjer fra M3 OOLINE til Visma Business OrdLn.",
+      "Merknad": "Rabatter (M3 OBDIA1–6 → Dc1P) og tekstlinjer er ikke med. SQL-navne bekræftet i Visma Business 18.00- og 20.00-dokumentationen (doc.visma.net)."
+    },
+    "en": {
+      "Knapp": "Import sales order lines",
+      "Gruppe": "Orders",
+      "Beskrivelse": "Open order lines from M3 OOLINE to Visma Business OrdLn.",
+      "Merknad": "Discounts (M3 OBDIA1–6 → Dc1P) and text lines are not included. SQL names confirmed in the Visma Business 18.00 and 20.00 documentation (doc.visma.net)."
+    }
+  }
 }

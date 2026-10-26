@@ -26,5 +26,25 @@
       "Transform": "trim"
     }
   ],
-  "Merknad": "M3-lagerkoder får lagernummer 1, 2, 3 … via kodemapping\\nummerkart_lager.csv. SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net)."
+  "Merknad": "M3-lagerkoder får lagernummer 1, 2, 3 … via kodemapping\\nummerkart_lager.csv. SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net).",
+  "Oversettelser": {
+    "sv": {
+      "Knapp": "Importera lager",
+      "Gruppe": "Artiklar och lager",
+      "Beskrivelse": "Lagerställen från M3 MITWHL till Visma Business Stc (lager).",
+      "Merknad": "M3-lagerkoder får lagernummer 1, 2, 3 … via kodemapping\\nummerkart_lager.csv. SQL-namn bekräftade i Visma Business 18.00- och 20.00-dokumentationen (doc.visma.net)."
+    },
+    "da": {
+      "Knapp": "Importér lagre",
+      "Gruppe": "Varer og lager",
+      "Beskrivelse": "Lagersteder fra M3 MITWHL til Visma Business Stc (lager).",
+      "Merknad": "M3-lagerkoder får lagernummer 1, 2, 3 … via kodemapping\\nummerkart_lager.csv. SQL-navne bekræftet i Visma Business 18.00- og 20.00-dokumentationen (doc.visma.net)."
+    },
+    "en": {
+      "Knapp": "Import warehouses",
+      "Gruppe": "Products and inventory",
+      "Beskrivelse": "Warehouses from M3 MITWHL to Visma Business Stc (warehouse).",
+      "Merknad": "M3 warehouse codes get warehouse numbers 1, 2, 3 … via kodemapping\\nummerkart_lager.csv. SQL names confirmed in the Visma Business 18.00 and 20.00 documentation (doc.visma.net)."
+    }
+  }
 }

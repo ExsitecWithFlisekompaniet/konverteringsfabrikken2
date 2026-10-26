@@ -83,5 +83,25 @@
       "Transform": "trim|lookup:valuta"
     }
   ],
-  "Merknad": "Kundenummer må ligge innenfor kundeserien i Visma Business-tabellen Kontonr-serie (AcInt), ellers må kontotype oppgis ved bilagsføring. Sett startverdien for serien «kunde» i innstillinger.json inne i dette intervallet. Alle kunder tas med uansett status. E-post (MailAd) kan hentes fra M3 CEMAIL med en LEFT JOIN. SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net)."
+  "Merknad": "Kundenummer må ligge innenfor kundeserien i Visma Business-tabellen Kontonr-serie (AcInt), ellers må kontotype oppgis ved bilagsføring. Sett startverdien for serien «kunde» i innstillinger.json inne i dette intervallet. Alle kunder tas med uansett status. E-post (MailAd) kan hentes fra M3 CEMAIL med en LEFT JOIN. SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net).",
+  "Oversettelser": {
+    "sv": {
+      "Knapp": "Importera kunder",
+      "Gruppe": "Kunder och leverantörer",
+      "Beskrivelse": "Kunder från M3 OCUSMA till Visma Business Actor med kundnummer.",
+      "Merknad": "Kundnumret måste ligga inom kundserien i Visma Business-tabellen Kontonr-serie (AcInt), annars måste kontotyp anges vid verifikationsregistrering. Sätt startvärdet för serien ”kunde” i innstillinger.json inom detta intervall. Alla kunder tas med oavsett status. E-post (MailAd) kan hämtas från M3 CEMAIL med en LEFT JOIN. SQL-namn bekräftade i Visma Business 18.00- och 20.00-dokumentationen (doc.visma.net)."
+    },
+    "da": {
+      "Knapp": "Importér kunder",
+      "Gruppe": "Kunder og leverandører",
+      "Beskrivelse": "Kunder fra M3 OCUSMA til Visma Business Actor med kundenummer.",
+      "Merknad": "Kundenummeret skal ligge inden for kundeserien i Visma Business-tabellen Kontonr-serie (AcInt), ellers skal kontotype angives ved bilagsføring. Sæt startværdien for serien »kunde« i innstillinger.json inden for dette interval. Alle kunder tages med uanset status. E-mail (MailAd) kan hentes fra M3 CEMAIL med en LEFT JOIN. SQL-navne bekræftet i Visma Business 18.00- og 20.00-dokumentationen (doc.visma.net)."
+    },
+    "en": {
+      "Knapp": "Import customers",
+      "Gruppe": "Customers and suppliers",
+      "Beskrivelse": "Customers from M3 OCUSMA to Visma Business Actor with customer number.",
+      "Merknad": "The customer number must be within the customer series in the Visma Business table Kontonr-serie (AcInt), otherwise the account type must be given when posting vouchers. Set the start value of the series “kunde” in innstillinger.json within this range. All customers are included regardless of status. E-mail (MailAd) can be read from M3 CEMAIL with a LEFT JOIN. SQL names confirmed in the Visma Business 18.00 and 20.00 documentation (doc.visma.net)."
+    }
+  }
 }

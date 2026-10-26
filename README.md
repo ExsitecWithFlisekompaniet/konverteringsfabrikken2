@@ -16,6 +16,12 @@ Windows-program som kobler seg på M3-databasen (SQL Server) og en tom Visma Bus
 3. Dobbeltklikk `lag_snarvei.bat` for å få en snarvei med Exsitec-ikonet på skrivebordet. Kjør den på nytt hvis mappen flyttes.
 4. Fyll inn SQL-instansen, SQL-login (standard `sa`) og passord. M3- og Visma Business-databasen ligger på samme instans og bruker samme SQL Server-pålogging, så dette fylles inn én gang. Fyll deretter inn M3-databasen og Visma Business-databasen. Passordet vises skjult. Passordet lagres kryptert med Windows DPAPI for Windows-brukeren som er logget på. Det kan ikke leses av andre brukere eller på andre maskiner. Fyll også inn M3-skjema (vanligvis `MVXJDTA`), firma (CONO), divisjon (DIVI) og fra hvilket år hovedboken skal hentes. Trykk **Lagre innstillinger**.
 
+## Språk
+
+Programmet finnes på **norsk, svensk, dansk og engelsk**. Velg språk i nedtrekkslisten øverst til høyre på den lilla linjen. Hele programmet bytter språk med en gang: menyer, knapper, verktøytips, dialoger, meldinger, aktivitetsvinduet, loggfilen og feilmeldinger, og navnene på stegene og avstemmingskontrollene. Det du har fylt inn, beholdes. Valget lagres i `konfig\innstillinger.json` (`Sprak`), og programmet starter med språket som var valgt sist.
+
+For utviklere: all tekst går gjennom `Sprak.T("norsk tekst")`, og oversettelsene ligger i `src\SprakTekster.cs`. Mapping-filene har `Oversettelser` for `sv`, `da` og `en`. Brukerveiledningene lages fra `docs\brukerveiledning\innhold_<språk>.py`. Alle språk skal oppdateres ved hver ny versjon; testene stopper hvis en tekst mangler. Se `CLAUDE.md`.
+
 ## Arbeidsflyt
 
 | # | Handling | Hvorfor |
@@ -70,6 +76,20 @@ Krav: Git for Windows må være installert (`https://git-scm.com/download/win`).
 
 Logg, `konfig\innstillinger.json`, nummerkart og exe-filen sendes aldri. De står i `.gitignore`, og programmet stopper i tillegg hvis noen av dem likevel er med.
 
+### Gi en kollega tilgang
+
+Gi ikke bort din egen programmappe: den har logger, innstillinger og din Git-kobling med ditt navn og din e-post. Gjør heller slik:
+
+1. **Gi tilgang:** På GitHub åpner du repoet, velger **Settings** og **Collaborators and teams** (eller **Collaborators**), og **Add people**. Velg **Read** for bare bruk, eller **Write** for å pushe nye versjoner. Kollegaen godtar invitasjonen i e-posten.
+2. **Klone:** Kollegaen installerer Git for Windows og kjører
+   ```
+   git clone https://github.com/ExsitecWithFlisekompaniet/konverteringsfabrikken.git C:\Exsitec\Konverteringsfabrikken
+   ```
+   og logger inn med sin egen GitHub-bruker.
+3. **Bygge:** Kollegaen kjører `build.bat` (exe-filen ligger ikke på GitHub) og `lag_snarvei.bat`, og fyller inn egne innstillinger.
+
+Nye versjoner hentes med `git pull` i mappen, og deretter `build.bat` på nytt.
+
 ## Gjenopprette VB-databasen
 
 Knappen **Gjenopprett VB-databasen** åpner et filvindu i backupmappen. Velg en `.bak`-fil, kontroller hva som overskrives, og bekreft ved å skrive databasenavnet. Som standard tas det backup av nåværende database først. Alle tilkoblinger mot databasen kobles fra (`SINGLE_USER WITH ROLLBACK IMMEDIATE`), og databasen overskrives (`RESTORE … WITH REPLACE`).
@@ -88,7 +108,7 @@ Knappen **Gjenopprett VB-databasen** åpner et filvindu i backupmappen. Velg en 
 | `CLAUDE.md` | Utviklernotater: arkitektur, regler, fakta om Visma Business og M3, status og videre arbeid. Les denne før programmet endres. |
 | `tests\`, `docs\` | Enhetstester (`kjor_tester.bat`), Visma Business-skjema fra dokumentasjonen og kildene til brukerveiledningen |
 | `Utviklerveiledning.pdf` | Hvordan prosjektet videreutvikles på andre maskiner og av kollegaer, sammen med Claude |
-| `Brukerveiledning.pdf` | Brukerveiledning. Åpnes med knappen **Brukerveiledning (PDF)** i programmet. |
+| `Brukerveiledning.pdf`, `Brukerveiledning_sv.pdf`, `_da.pdf`, `_en.pdf` | Brukerveiledningen på norsk, svensk, dansk og engelsk. Knappen **Brukerveiledning (PDF)** åpner den på valgt språk. |
 
 ## Mapping-format
 

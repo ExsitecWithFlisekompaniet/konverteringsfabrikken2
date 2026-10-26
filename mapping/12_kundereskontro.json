@@ -99,5 +99,25 @@
       "Merknad": "1 åpen, 2 delvis åpen, 4 utlignet."
     }
   ],
-  "Merknad": "Utlikning er tilnærmet: alle linjer med samme kunde og fakturanummer regnes som én post. Restbeløpet legges på første linje og de øvrige markeres utlignet. Kontroller åpne poster mot M3 før go-live. Kjør «Regenerer regnskapssaldoer» etterpå. SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net). M3-kolonnene sjekkes med «Valider mapping»."
+  "Merknad": "Utlikning er tilnærmet: alle linjer med samme kunde og fakturanummer regnes som én post. Restbeløpet legges på første linje og de øvrige markeres utlignet. Kontroller åpne poster mot M3 før go-live. Kjør «Regenerer regnskapssaldoer» etterpå. SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net). M3-kolonnene sjekkes med «Valider mapping».",
+  "Oversettelser": {
+    "sv": {
+      "Knapp": "Importera kundreskontra",
+      "Gruppe": "Redovisning – transaktioner",
+      "Beskrivelse": "Alla kundtransaktioner från M3 FSLEDG från och med valt år till Visma Business CustTr.",
+      "Merknad": "Avstämningen av poster är ungefärlig: alla rader med samma kund och fakturanummer räknas som en post. Restbeloppet läggs på första raden och övriga markeras som avräknade. Kontrollera öppna poster mot M3 före driftstart. Kör ”Regenerera redovisningssaldon” efteråt. SQL-namn bekräftade i Visma Business 18.00- och 20.00-dokumentationen (doc.visma.net). M3-kolumnerna kontrolleras med ”Validera mappning”."
+    },
+    "da": {
+      "Knapp": "Importér debitorposter",
+      "Gruppe": "Regnskab – posteringer",
+      "Beskrivelse": "Alle debitorposteringer fra M3 FSLEDG fra og med valgt år til Visma Business CustTr.",
+      "Merknad": "Udligningen er tilnærmet: alle linjer med samme kunde og fakturanummer regnes som én post. Restbeløbet lægges på første linje, og de øvrige markeres som udlignet. Kontrollér åbne poster mod M3 før go-live. Kør »Regenerer regnskabssaldi« bagefter. SQL-navne bekræftet i Visma Business 18.00- og 20.00-dokumentationen (doc.visma.net). M3-kolonnerne kontrolleres med »Valider mapping«."
+    },
+    "en": {
+      "Knapp": "Import customer ledger",
+      "Gruppe": "Accounting – transactions",
+      "Beskrivelse": "All customer transactions from M3 FSLEDG from the selected year to Visma Business CustTr.",
+      "Merknad": "Matching is approximate: all lines with the same customer and invoice number count as one item. The remaining amount is put on the first line and the others are marked as settled. Check open items against M3 before go-live. Run “Regenerate accounting balances” afterwards. SQL names confirmed in the Visma Business 18.00 and 20.00 documentation (doc.visma.net). The M3 columns are checked with “Validate mapping”."
+    }
+  }
 }

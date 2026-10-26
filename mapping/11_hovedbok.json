@@ -105,5 +105,25 @@
       "Merknad": "M3 dimensjon 3 → Ansvarsenhet 2."
     }
   ],
-  "Merknad": "Kjøres bare mot tom tabell. Etter import: kjør «Regenerer regnskapssaldoer» (behandling 196) i Visma Business fra første importerte år og periode, så saldotabellene (AcBal, CustCurBal, SupCurBal) bygges fra transaksjonene. Avstem saldobalansen per år etterpå. SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net)."
+  "Merknad": "Kjøres bare mot tom tabell. Etter import: kjør «Regenerer regnskapssaldoer» (behandling 196) i Visma Business fra første importerte år og periode, så saldotabellene (AcBal, CustCurBal, SupCurBal) bygges fra transaksjonene. Avstem saldobalansen per år etterpå. SQL-navn bekreftet i Visma Business 18.00- og 20.00-dokumentasjonen (doc.visma.net).",
+  "Oversettelser": {
+    "sv": {
+      "Knapp": "Importera huvudbokstransaktioner",
+      "Gruppe": "Redovisning – transaktioner",
+      "Beskrivelse": "Alla huvudbokstransaktioner från M3 FGLEDG från och med valt år till Visma Business AcTr.",
+      "Merknad": "Körs bara mot tom tabell. Efter importen: kör ”Regenerera redovisningssaldon” (bearbetning 196) i Visma Business från första importerade år och period, så att saldotabellerna (AcBal, CustCurBal, SupCurBal) byggs från transaktionerna. Stäm av råbalansen per år efteråt. SQL-namn bekräftade i Visma Business 18.00- och 20.00-dokumentationen (doc.visma.net)."
+    },
+    "da": {
+      "Knapp": "Importér finansposteringer",
+      "Gruppe": "Regnskab – posteringer",
+      "Beskrivelse": "Alle finansposteringer fra M3 FGLEDG fra og med valgt år til Visma Business AcTr.",
+      "Merknad": "Køres kun mod tom tabel. Efter import: kør »Regenerer regnskabssaldi« (behandling 196) i Visma Business fra første importerede år og periode, så saldotabellerne (AcBal, CustCurBal, SupCurBal) bygges fra posteringerne. Afstem saldobalancen pr. år bagefter. SQL-navne bekræftet i Visma Business 18.00- og 20.00-dokumentationen (doc.visma.net)."
+    },
+    "en": {
+      "Knapp": "Import general ledger transactions",
+      "Gruppe": "Accounting – transactions",
+      "Beskrivelse": "All general ledger transactions from M3 FGLEDG from the selected year to Visma Business AcTr.",
+      "Merknad": "Only runs against an empty table. After the import: run “Regenerate accounting balances” (process 196) in Visma Business from the first imported year and period, so the balance tables (AcBal, CustCurBal, SupCurBal) are built from the transactions. Reconcile the trial balance per year afterwards. SQL names confirmed in the Visma Business 18.00 and 20.00 documentation (doc.visma.net)."
+    }
+  }
 }
