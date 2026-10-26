@@ -19,6 +19,167 @@ public static class Test
         catch (Exception ex) { Console.WriteLine("OK   {0}: {1}", hva, ex.Message); }
     }
 
+    /// <summary>Import fra fil i stedet for M3: CSV, Excel, valget Fil/SQL i innstillingene og kilden motoren åpner.</summary>
+    static void TestFilKilde(List<StegDef> steg)
+    {
+        string mappe = Path.Combine(Path.GetTempPath(), "kf_fil_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(mappe);
+        try
+        {
+            // CSV: semikolon, anførselstegn, linjeskift i felt, tomme rader, BOM
+            string csv = Path.Combine(mappe, "kunder.csv");
+            File.WriteAllText(csv, "OKCUNO;OKCUNM;OKCUA1\r\n10023;\"Exsitec; AS\";\"Linje 1\nLinje 2\"\r\n\r\nK-77 ; Ørsta Bil ;\"Sier \"\"hei\"\"\"\r\n", new System.Text.UTF8Encoding(true));
+            var dt = FilKilde.Les(csv, 0);
+            Er(dt.Columns.Count + "|" + dt.Rows.Count, "3|2", "CSV kolonner og rader");
+            Er(dt.Rows[0]["OKCUNM"], "Exsitec; AS", "CSV semikolon i anførselstegn");
+            Er(dt.Rows[0]["OKCUA1"], "Linje 1\nLinje 2", "CSV linjeskift i felt");
+            Er(dt.Rows[1]["OKCUNO"] + "|" + dt.Rows[1]["OKCUNM"], "K-77|Ørsta Bil", "CSV trim og UTF-8 med BOM");
+            Er(dt.Rows[1]["OKCUA1"], "Sier \"hei\"", "CSV doble anførselstegn");
+            Er(FilKilde.Les(csv, 1).Rows.Count, 1, "CSV maks rader");
+            Er(FilKilde.FinnSkilletegn("A,B,C\n1;2,3"), ',', "skilletegn komma");
+            Er(FilKilde.FinnSkilletegn("A\tB\tC"), '\t', "skilletegn tabulator");
+            File.WriteAllBytes(csv, System.Text.Encoding.GetEncoding(1252).GetBytes("OKCUNO,OKCUNM\n1,Bærum\n"));
+            Er(FilKilde.Les(csv, 0).Rows[0]["OKCUNM"], "Bærum", "CSV i ANSI (Windows-1252) med komma");
+            File.WriteAllText(csv, "A;A\n1;2\n");
+            Kaster(() => FilKilde.Les(csv, 0), "dobbel kolonne i overskrift kaster");
+            File.WriteAllText(csv, "A;B\n1;\"2\n");
+            Kaster(() => FilKilde.Les(csv, 0), "anførselstegn som ikke lukkes kaster");
+            Kaster(() => FilKilde.Les(Path.Combine(mappe, "finnesikke.csv"), 0), "manglende fil kaster");
+
+            // Rad for rad: tomme linjer før overskriften, radnummer i feilmelding, bare overskrifter, og stor fil uten å fylle minnet
+            File.WriteAllText(csv, "\r\n\r\nA;B\r\n1;2\r\n\"3\r\nx\";4\r\n5;6;7\r\n");
+            using (var l = FilKilde.Apne(csv, 0))
+            {
+                Er(l.FieldCount + "|" + l.GetName(1), "2|B", "overskrift etter tomme linjer");
+                l.Read(); l.Read();
+                Er(l.GetString(0) + "|" + l.RadNr, "3\r\nx|5", "radnummer for rad med linjeskift");
+                try { l.Read(); Er("kastet ikke", "kastet", "for mange kolonner kaster"); }
+                catch (InvalidDataException ex) { Er(ex.Message.Contains("Rad 7"), true, "radnummer i feilmelding: " + ex.Message); }
+            }
+            using (var l = FilKilde.Apne(csv, -1)) Er(l.FieldCount + "|" + l.Read(), "2|False", "bare overskrifter");
+            string stor = Path.Combine(mappe, "stor.csv");
+            using (var w = new StreamWriter(stor, false, new System.Text.UTF8Encoding(false)))
+            {
+                w.WriteLine("EGJRNO;EGJSNO;EGACAM;EGVTXT");
+                for (int n = 0; n < 400000; n++) w.WriteLine("{0};{1};{2}.50;\"Bilag {0}; tekst med æøå\"", n / 10, n % 10, n);
+            }
+            GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
+            long for_ = GC.GetTotalMemory(true), antall = 0;
+            string siste = null;
+            using (var l = FilKilde.Apne(stor, 0))
+            {
+                while (l.Read()) { antall++; siste = l.GetString(3); }
+            }
+            Er(siste, "Bilag 39999; tekst med æøå", "siste rad i stor fil");
+            Er(antall, 400000L, "alle rader i stor fil (" + new FileInfo(stor).Length / 1048576 + " MB)");
+            GC.Collect();
+            Er(GC.GetTotalMemory(true) - for_ < 20L * 1048576, true, "minnet er ikke fylt opp etter stor fil");
+
+            // Excel: delte tekster, tall, innebygd tekst, tom celle midt i raden og ark med annet navn
+            string xlsx = Path.Combine(mappe, "kunder.xlsx");
+            LagXlsx(xlsx);
+            var x = FilKilde.Les(xlsx, 0);
+            Er(string.Join(",", x.Columns.Cast<System.Data.DataColumn>().Select(c => c.ColumnName)), "OKCUNO,OKCUNM,OKCUA1,OKTEPY", "Excel overskrifter");
+            Er(x.Rows.Count, 2, "Excel rader (tom rad hoppet over)");
+            Er(x.Rows[0]["OKCUNO"] + "|" + x.Rows[0]["OKCUNM"] + "|" + x.Rows[0]["OKCUA1"] + "|" + x.Rows[0]["OKTEPY"], "10023|Exsitec AS||30", "Excel rad 1 med tom celle");
+            Er(x.Rows[1]["OKCUNO"] + "|" + x.Rows[1]["OKCUNM"] + "|" + x.Rows[1]["OKCUA1"], "00042|Rik tekst|Inline", "Excel tekst med ledende null, rik tekst og inline");
+            Er(x.Rows[1]["OKTEPY"], "0.3", "Excel flyttall rundes");
+            Er(FilKilde.Tall("20261025"), "20261025", "Excel heltall beholdes");
+            Er(FilKilde.Tall("1.5E-3"), "0.0015", "Excel eksponent");
+            Er(FilKilde.KolonneIndeks("AB12"), 27, "kolonnebokstaver");
+            File.WriteAllText(Path.Combine(mappe, "ikke.xlsx"), "tull");
+            Kaster(() => FilKilde.Les(Path.Combine(mappe, "ikke.xlsx"), 0), "ugyldig xlsx kaster");
+
+            // Valget Fil/SQL: SQL er standard, filen huskes, og bare StegKilder endres i innstillingsfilen
+            var inn = new Innstillinger { SqlInstans = "SRV", VbDatabase = "F0001" };
+            Er(inn.FraFil("kunder"), false, "SQL er standard");
+            inn.SettKilde("kunder", false, xlsx);
+            Er(inn.FraFil("kunder") && inn.Kilde("KUNDER").Fil == xlsx, true, "fil valgt for steget");
+            inn.SettKilde("kunder", true, null);
+            Er(!inn.FraFil("kunder") && inn.Kilde("kunder").Fil == xlsx, true, "SQL igjen, filen huskes");
+            string innFil = Path.Combine(mappe, "innstillinger.json");
+            File.WriteAllText(innFil, "{\"SqlInstans\":\"ANNEN\",\"Firma\":7,\"SqlPassordKryptert\":\"\"}");
+            inn.SettKilde("kunder", false, xlsx);
+            inn.LagreStegKilder(innFil);
+            var lest = Innstillinger.Les(innFil);
+            Er(lest.SqlInstans + "|" + lest.Firma, "ANNEN|7", "andre innstillinger urørt");
+            Er(lest.FraFil("kunder") && lest.Kilde("kunder").Fil == xlsx && !lest.FraFil("artikler"), true, "kilde lest fra innstillingene");
+            Er(new Innstillinger().StegKilder.Count, 0, "ingen kilder som standard");
+
+            // Motoren åpner filen i stedet for M3 (ingen database trengs)
+            var kunder = steg.First(s => s.Id == "kunder");
+            var motor = new Motor(lest, new Transformasjoner(Path.Combine(Program.Rot, "kodemapping"), lest));
+            using (var k = motor.ApneKilde(kunder, 0))
+            {
+                Er(k.FraFil, true, "kilden er fil");
+                var mangler = Motor.ManglendeKolonner(kunder, k.Leser);
+                Er(mangler.Contains("OKCUNO") || mangler.Contains("OKCUNM"), false, "kolonner i filen gjenkjennes");
+                Er(mangler.Contains("OKVRNO"), true, "manglende kolonne meldes");
+                int n = 0; while (k.Leser.Read()) n++;
+                Er(n, 2, "leser alle radene fra fil");
+            }
+            // Avstemming mot fil: hver kontroll peker på et steg, og kolonnene den bruker er kildekolonner i stegets mapping
+            var av = MappingLaster.LesAvstemming(Path.Combine(Program.Rot, "mapping"), new List<string>());
+            var galt = new List<string>();
+            foreach (var kt in av.Kontroller)
+            {
+                var st = steg.FirstOrDefault(sd => string.Equals(sd.Id, kt.Steg, StringComparison.OrdinalIgnoreCase));
+                if (st == null) { galt.Add(kt.Navn + ": ukjent steg " + kt.Steg); continue; }
+                if (string.IsNullOrWhiteSpace(kt.FilVerdi)) { galt.Add(kt.Navn + ": mangler FilVerdi"); continue; }
+                foreach (var u in new[] { kt.FilVerdi, kt.FilNokkel })
+                {
+                    if (string.IsNullOrWhiteSpace(u) || u == "antall") continue;
+                    string kol, kjede;
+                    Motor.DelFilUttrykk(u, out kol, out kjede);
+                    if (!st.Kolonner.Any(c => string.Equals(c.Kilde, kol, StringComparison.OrdinalIgnoreCase))) galt.Add(kt.Navn + ": " + kol + " er ikke en kildekolonne i " + st.Fil);
+                }
+            }
+            foreach (var g in galt) Console.WriteLine("   " + g);
+            Er(galt.Count, 0, "avstemmingskontroller har steg og filkolonner");
+            Er(new Transformasjoner(mappe, lest).Bruk("-12,5", "decimal|positiv") + "|" + new Transformasjoner(mappe, lest).Bruk("7", "positiv"), "0|7", "positiv");
+
+            string hb = Path.Combine(mappe, "hovedbok.csv");
+            File.WriteAllText(hb, "EGACDT;EGAIT1;EGACAM\n20230115;3000;-100\n20230115;1500;100,50\n20240301;3000;-25\n20240301; 1500 ;25\n");
+            var tfa = new Transformasjoner(Path.Combine(Program.Rot, "kodemapping"), lest);
+            var perAar = Motor.AvstemFil(new AvstemDef { FilVerdi = "antall", FilNokkel = "EGACDT|year" }, hb, tfa);
+            Er(perAar["2023"] + "|" + perAar["2024"], "2|2", "avstem fil: antall per år");
+            var debet = Motor.AvstemFil(new AvstemDef { FilVerdi = "EGACAM|decimal|positiv", FilNokkel = "EGACDT|year" }, hb, tfa);
+            Er(debet["2023"] + "|" + debet["2024"], "100.50|25", "avstem fil: sum debet per år");
+            var konto = Motor.AvstemFil(new AvstemDef { FilVerdi = "EGACAM|decimal", FilNokkel = "EGAIT1|trim|lookupellersamme:konto|int" }, hb, tfa);
+            Er(konto.ContainsKey("1500") && konto["1500"] == 125.50m && konto["3000"] == -125m, true, "avstem fil: saldo per konto");
+            Er(Motor.AvstemFil(new AvstemDef { FilVerdi = "EGACAM|decimal" }, hb, tfa)["(total)"], 0.50m, "avstem fil: total");
+            Kaster(() => Motor.AvstemFil(new AvstemDef { FilVerdi = "FINNESIKKE|decimal" }, hb, tfa), "avstem fil: ukjent kolonne kaster");
+            File.AppendAllText(hb, "20240301;3000;abc\n");
+            Kaster(() => Motor.AvstemFil(new AvstemDef { FilVerdi = "EGACAM|decimal" }, hb, tfa), "avstem fil: ugyldig tall gir radnummer");
+
+            using (var k = motor.ApneKilde(kunder, -1))
+                Er(k.Leser.FieldCount + "|" + k.Leser.Read(), "4|False", "validering leser bare overskrifter");
+        }
+        finally { Directory.Delete(mappe, true); }
+    }
+
+    static void LagXlsx(string fil)
+    {
+        using (var strom = new FileStream(fil, FileMode.Create))
+        using (var z = new System.IO.Compression.ZipArchive(strom, System.IO.Compression.ZipArchiveMode.Create))
+        {
+            Action<string, string> skriv = (navn, innhold) =>
+            {
+                using (var w = new StreamWriter(z.CreateEntry(navn).Open(), new System.Text.UTF8Encoding(false))) w.Write(innhold);
+            };
+            skriv("[Content_Types].xml", "<?xml version=\"1.0\"?><Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"/>");
+            skriv("xl/workbook.xml", "<?xml version=\"1.0\"?><workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><sheets><sheet name=\"Kunder\" sheetId=\"1\" r:id=\"rId7\"/></sheets></workbook>");
+            skriv("xl/_rels/workbook.xml.rels", "<?xml version=\"1.0\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId7\" Type=\"x\" Target=\"worksheets/kundeark.xml\"/></Relationships>");
+            skriv("xl/sharedStrings.xml", "<?xml version=\"1.0\"?><sst xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><si><t>OKCUNO</t></si><si><t>OKCUNM</t></si><si><t>OKCUA1</t></si><si><t>OKTEPY</t></si><si><t>Exsitec AS</t></si><si><r><t>Rik </t></r><r><t>tekst</t></r><rPh><t>X</t></rPh></si><si><t>00042</t></si></sst>");
+            skriv("xl/worksheets/kundeark.xml", "<?xml version=\"1.0\"?><worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetData>" +
+                "<row r=\"1\"><c r=\"A1\" t=\"s\"><v>0</v></c><c r=\"B1\" t=\"s\"><v>1</v></c><c r=\"C1\" t=\"s\"><v>2</v></c><c r=\"D1\" t=\"s\"><v>3</v></c></row>" +
+                "<row r=\"2\"><c r=\"A2\"><v>10023</v></c><c r=\"B2\" t=\"s\"><v>4</v></c><c r=\"D2\"><f>10*3</f><v>30</v></c></row>" +
+                "<row r=\"3\"><c r=\"A3\" s=\"1\"/></row>" +
+                "<row r=\"4\"><c r=\"A4\" t=\"s\"><v>6</v></c><c r=\"B4\" t=\"s\"><v>5</v></c><c r=\"C4\" t=\"inlineStr\"><is><t>Inline</t></is></c><c r=\"D4\"><v>0.30000000000000004</v></c></row>" +
+                "</sheetData></worksheet>");
+        }
+    }
+
     public static int Main(string[] args)
     {
         string rot = args[0];
@@ -36,7 +197,8 @@ public static class Test
         Er(steg.Count, 13, "antall steg");
         Er(steg[0].Id, "kontoplan", "første steg");
         Er(steg.Last().Id, "leverandorreskontro", "siste steg");
-        Er(steg.All(s => s.ErAktiv), true, "alle aktive");
+        // Aktiv/deaktivert er brukerens valg i vinduet, så testen krever ikke at alle steg er aktive
+        Er(steg.All(s => s.Aktiv.HasValue), true, "alle steg har Aktiv");
         Er(steg.First(s => s.Id == "hovedbok").KunHvisTom, true, "hovedbok KunHvisTom");
         Er(steg.First(s => s.Id == "kunder").Kolonner.Count, 13, "kunder kolonner");
         Er(av.Kontroller.Count, 12, "avstemmingskontroller");
@@ -147,8 +309,8 @@ public static class Test
             var f2 = new List<string>();
             var lest = MappingLaster.LesSteg(tmpMap, f2);
             Er(lest.Count == 1 && !lest[0].ErAktiv && f2.Count == 0, true, "steg deaktivert i fil");
-            MappingLaster.SettAktiv(kopi, true);
-            Er(File.ReadAllText(kopi), File.ReadAllText(kilde), "aktivert igjen gir identisk fil");
+            MappingLaster.SettAktiv(kopi, steg[0].ErAktiv);
+            Er(File.ReadAllText(kopi), File.ReadAllText(kilde), "tilbakestilt gir identisk fil");
             File.WriteAllText(kopi, "{\n  \"Id\": \"x\",\n  \"Knapp\": \"X\"\n}");
             MappingLaster.SettAktiv(kopi, false);
             Er(MappingLaster.LesSteg(tmpMap, f2)[0].ErAktiv, false, "Aktiv legges til når den mangler");
@@ -179,6 +341,8 @@ public static class Test
         Er(Motor.ErLokalInstans(Environment.MachineName + "\\INST"), true, "maskinnavnet er lokal");
         Er(Motor.ErLokalInstans("SQLSRV01\\INST"), false, "annen server er ikke lokal");
         Er(Motor.ErLokalInstans("tcp:10.0.0.5,1433"), false, "IP-adresse er ikke lokal");
+
+        TestFilKilde(steg);
 
         Console.WriteLine(feil == 0 ? "\nALLE TESTER OK" : "\n" + feil + " TESTER FEILET");
         return feil;

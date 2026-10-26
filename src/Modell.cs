@@ -37,9 +37,12 @@ namespace Konverteringsfabrikken
         public bool KjorTriggere { get; set; }
         public string BackupMappe { get; set; }
         public List<NummerSerie> Nummerserier { get; set; }
+        /// <summary>Kilde per importsteg: SQL mot M3 (standard) eller fil, og sist valgte fil. Settes med avkrysningsboksen Fil/SQL.</summary>
+        public List<StegKilde> StegKilder { get; set; }
 
         public Innstillinger()
         {
+            StegKilder = new List<StegKilde>();
             SqlInstans = ""; M3Database = ""; VbDatabase = ""; SqlLogin = "sa"; SqlPassord = "";
             M3Skjema = "MVXJDTA";
             Divisjon = "";
@@ -147,6 +150,48 @@ namespace Konverteringsfabrikken
             var s = Nummerserier.FirstOrDefault(n => string.Equals(n.Navn, serie, StringComparison.OrdinalIgnoreCase));
             return s ?? new NummerSerie { Navn = serie, Start = 900000 };
         }
+
+        /// <summary>Kilden for et steg. Steg uten oppføring leses fra M3 med SQL.</summary>
+        public StegKilde Kilde(string stegId)
+        {
+            if (StegKilder == null) StegKilder = new List<StegKilde>();
+            var k = StegKilder.FirstOrDefault(x => string.Equals(x.Steg, stegId, StringComparison.OrdinalIgnoreCase));
+            return k ?? new StegKilde { Steg = stegId, BrukSql = true, Fil = "" };
+        }
+
+        /// <summary>Om steget skal leses fra fil i stedet for fra M3.</summary>
+        public bool FraFil(string stegId) { return !Kilde(stegId).BrukSql; }
+
+        /// <summary>Setter kilden for et steg. Filen huskes også når SQL velges, så den foreslås neste gang.</summary>
+        public void SettKilde(string stegId, bool brukSql, string fil)
+        {
+            if (StegKilder == null) StegKilder = new List<StegKilde>();
+            var k = StegKilder.FirstOrDefault(x => string.Equals(x.Steg, stegId, StringComparison.OrdinalIgnoreCase));
+            if (k == null) { k = new StegKilde { Steg = stegId, Fil = "" }; StegKilder.Add(k); }
+            k.BrukSql = brukSql;
+            if (fil != null) k.Fil = fil;
+        }
+
+        /// <summary>Lagrer bare StegKilder i innstillingsfilen. Resten av filen beholdes som den er, også felt som er endret
+        /// i vinduet uten at «Lagre innstillinger» er trykket. Finnes ikke filen, lagres alle innstillingene.</summary>
+        public void LagreStegKilder(string fil)
+        {
+            if (!File.Exists(fil)) { Lagre(fil); return; }
+            var js = new JavaScriptSerializer();
+            var raa = js.Deserialize<Dictionary<string, object>>(File.ReadAllText(fil, Encoding.UTF8)) ?? new Dictionary<string, object>();
+            raa["StegKilder"] = (StegKilder ?? new List<StegKilde>())
+                .Select(k => new Dictionary<string, object> { { "Steg", k.Steg }, { "BrukSql", k.BrukSql }, { "Fil", k.Fil ?? "" } }).ToList();
+            File.WriteAllText(fil, Json.Pen(js.Serialize(raa)), Encoding.UTF8);
+        }
+    }
+
+    /// <summary>Hvor et importsteg henter data fra. BrukSql = true: M3 med KildeSql. false: filen i Fil (CSV eller Excel).</summary>
+    public class StegKilde
+    {
+        public string Steg { get; set; }
+        public bool BrukSql { get; set; }
+        public string Fil { get; set; }
+        public StegKilde() { BrukSql = true; Fil = ""; }
     }
 
     public class NummerSerie
@@ -212,6 +257,14 @@ namespace Konverteringsfabrikken
         public string KildeSql { get; set; }
         public string MaalSql { get; set; }
         public decimal Toleranse { get; set; }
+
+        /// <summary>Id-en til importsteget kontrollen gjelder (for eksempel "hovedbok"). Er steget importert fra fil,
+        /// avstemmes Visma Business mot filen i stedet for mot M3.</summary>
+        public string Steg { get; set; }
+        /// <summary>Hva som summeres fra filen: "antall" (antall rader) eller en kolonne med valgfrie transformasjoner, for eksempel "EGACAM|decimal".</summary>
+        public string FilVerdi { get; set; }
+        /// <summary>Valgfri nøkkel fra filen, som andre kolonne i KildeSql: en kolonne med transformasjoner, for eksempel "EGACDT|year". Tom = én total.</summary>
+        public string FilNokkel { get; set; }
     }
 
     public static class MappingLaster

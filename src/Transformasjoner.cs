@@ -22,7 +22,7 @@ namespace Konverteringsfabrikken
 
         public static readonly string[] Kjente = {
             "trim", "upper", "lower", "int", "long", "decimal", "negate", "abs", "date", "year", "month",
-            "left:N", "right:N", "default:X", "nullhvistom", "siffer", "lookup:NAVN", "lookupellersamme:NAVN", "nummer:SERIE", "bool01"
+            "left:N", "right:N", "default:X", "nullhvistom", "siffer", "lookup:NAVN", "lookupellersamme:NAVN", "nummer:SERIE", "bool01", "positiv"
         };
 
         public Transformasjoner(string kodeMappe, Innstillinger inn)
@@ -61,6 +61,7 @@ namespace Konverteringsfabrikken
                 case "decimal": return v == null || Tekst(v).Trim() == "" ? 0m : Desimal(v);
                 case "negate": return -Desimal(v);
                 case "abs": return Math.Abs(Desimal(v));
+                case "positiv": { decimal d = Desimal(v); return d > 0 ? d : 0m; }   // negative tall blir 0 (debet)
                 case "date": return Dato(v);
                 case "year": return Dato(v) / 10000;
                 case "month": return (Dato(v) / 100) % 100;

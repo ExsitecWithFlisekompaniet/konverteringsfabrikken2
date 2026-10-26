@@ -4,6 +4,7 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Diagnostics;
 using System.Globalization;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -96,6 +97,71 @@ namespace Konverteringsfabrikken
             if (t.Contains("@CONO")) cmd.Parameters.Add("@CONO", SqlDbType.Int).Value = inn.Firma;
             if (t.Contains("@DIVI")) cmd.Parameters.Add("@DIVI", SqlDbType.NVarChar, 3).Value = inn.Divisjon ?? "";
             if (t.Contains("@FROMYEAR")) cmd.Parameters.Add("@FROMYEAR", SqlDbType.Int).Value = inn.FraAar;
+        }
+
+        // ------------------------------------------------------------------ kilde: M3 eller fil
+
+        /// <summary>Radene et steg leser, enten fra M3 med SQL eller fra en CSV- eller Excel-fil (valget Fil/SQL per steg).</summary>
+        public class Kildedata : IDisposable
+        {
+            public IDataReader Leser;
+            public bool FraFil;
+            /// <summary>For loggen: «M3» eller filnavnet.</summary>
+            public string Navn;
+            internal SqlConnection Tilkobling;
+            internal SqlCommand Kommando;
+
+            public void Dispose()
+            {
+                if (Leser != null) Leser.Dispose();
+                if (Kommando != null) Kommando.Dispose();
+                if (Tilkobling != null) Tilkobling.Dispose();
+            }
+        }
+
+        public bool FraFil(StegDef s) { return inn.FraFil(s.Id); }
+
+        /// <summary>Åpner kilden for steget. topp &gt; 0 leser bare de første radene (forhåndsvisning), og topp = -1 bare overskriftene (validering).
+        /// Fra M3 brukes KildeSql med sortering. Fra fil leses alle kolonnene i filen i filens rekkefølge; filteret og sorteringen i KildeSql gjelder ikke.</summary>
+        public Kildedata ApneKilde(StegDef s, int topp)
+        {
+            var k = new Kildedata();
+            try
+            {
+                if (FraFil(s))
+                {
+                    string fil = inn.Kilde(s.Id).Fil;
+                    k.FraFil = true;
+                    k.Navn = string.IsNullOrEmpty(fil) ? "(ingen fil valgt)" : System.IO.Path.GetFileName(fil);
+                    k.Leser = FilKilde.Apne(fil, topp);   // leses rad for rad, ikke inn i minnet
+                }
+                else
+                {
+                    k.Navn = "M3";
+                    string sql;
+                    if (topp < 0) sql = "SELECT TOP 0 * FROM (" + s.KildeSql + ") q";
+                    else if (topp > 0) sql = string.Format("SELECT TOP ({0}) * FROM ({1}) q", topp, s.KildeSql);
+                    else sql = s.KildeSql + (string.IsNullOrWhiteSpace(s.Sortering) ? "" : " ORDER BY " + s.Sortering);
+                    k.Tilkobling = M3();
+                    k.Kommando = M3Kommando(k.Tilkobling, sql);
+                    k.Leser = k.Kommando.ExecuteReader();
+                }
+                return k;
+            }
+            catch
+            {
+                k.Dispose();
+                throw;
+            }
+        }
+
+        /// <summary>Kildekolonner i mappingen som ikke finnes i kilden. Navnene sammenlignes uten hensyn til store og små bokstaver.</summary>
+        public static List<string> ManglendeKolonner(StegDef s, IDataRecord rd)
+        {
+            var kol = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            for (int i = 0; i < rd.FieldCount; i++) kol.Add(rd.GetName(i));
+            return s.Kolonner.Where(k => !string.IsNullOrEmpty(k.Kilde) && k.Konstant == null && !kol.Contains(k.Kilde))
+                .Select(k => k.Kilde).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
         }
 
         public static string Sitér(string tabell)
@@ -221,9 +287,9 @@ namespace Konverteringsfabrikken
         {
             var res = new StegResultat { Provekjoring = provekjoring };
             var klokke = Stopwatch.StartNew();
-            Logg.Info(string.Format("Starter «{0}» → {1}{2}", s.Knapp, s.MaalTabell, provekjoring ? " (prøvekjøring)" : ""));
+            Logg.Info(string.Format("Starter «{0}» → {1}{2}{3}", s.Knapp, s.MaalTabell, provekjoring ? " (prøvekjøring)" : "",
+                FraFil(s) ? " fra fil " + inn.Kilde(s.Id).Fil : ""));
 
-            using (var m3 = M3())
             using (var vb = Vb())
             using (var feilfil = new FeilFil(s.Id))
             {
@@ -291,15 +357,17 @@ namespace Konverteringsfabrikken
                         bulk.BulkCopyTimeout = inn.KommandoTimeoutSek;
                         foreach (DataColumn dc in batch.Columns) bulk.ColumnMappings.Add(dc.ColumnName, dc.ColumnName);
 
-                        string sql = s.KildeSql + (string.IsNullOrWhiteSpace(s.Sortering) ? "" : " ORDER BY " + s.Sortering);
-                        using (var cmd = M3Kommando(m3, sql))
-                        using (var rd = cmd.ExecuteReader())
+                        using (var kilde = ApneKilde(s, 0))
                         {
+                            var rd = kilde.Leser;
+                            if (kilde.FraFil) Logg.Info(string.Format("  Leser fra filen {0} rad for rad", kilde.Navn));
                             var ordinal = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
                             for (int i = 0; i < rd.FieldCount; i++) ordinal[rd.GetName(i)] = i;
-                            foreach (var k in s.Kolonner.Where(k => !string.IsNullOrEmpty(k.Kilde)))
-                                if (!ordinal.ContainsKey(k.Kilde))
-                                    throw new InvalidOperationException(string.Format("Kildekolonnen {0} finnes ikke i M3-spørringen", k.Kilde));
+                            var mangler = ManglendeKolonner(s, rd);
+                            if (mangler.Count > 0)
+                                throw new InvalidOperationException(kilde.FraFil
+                                    ? string.Format("Filen {0} mangler kolonnene {1}. Overskriftene i filen må hete som M3-kolonnene i mapping\\{2}.", kilde.Navn, string.Join(", ", mangler), s.Fil)
+                                    : string.Format("Kildekolonnen {0} finnes ikke i M3-spørringen", string.Join(", ", mangler)));
 
                             var kuttetKolonner = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                             var verdier = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
@@ -421,10 +489,9 @@ namespace Konverteringsfabrikken
             Dictionary<string, MaalKolonne> skjema;
             using (var vb = Vb()) skjema = LesSkjema(vb, null, s.MaalTabell);
 
-            using (var m3 = M3())
-            using (var cmd = M3Kommando(m3, string.Format("SELECT TOP ({0}) * FROM ({1}) q", antall, s.KildeSql)))
-            using (var rd = cmd.ExecuteReader())
+            using (var kilde = ApneKilde(s, antall))
             {
+                var rd = kilde.Leser;
                 long rad = 0;
                 while (rd.Read())
                 {
@@ -460,11 +527,13 @@ namespace Konverteringsfabrikken
 
         // ------------------------------------------------------------------ validering
 
-        public int Valider(List<StegDef> steg)
+        public int Valider(List<StegDef> steg) { return Valider(steg, null); }
+
+        /// <summary>Validerer stegene, og avstemmingskontroller som skal avstemmes mot fil (FilVerdi/FilNokkel finnes i filen).</summary>
+        public int Valider(List<StegDef> steg, AvstemmingFil avstemming)
         {
             int feil = 0;
             using (var vb = Vb())
-            using (var m3 = M3())
             {
                 foreach (var s in steg.Where(x => x.ErAktiv))
                 {
@@ -480,18 +549,18 @@ namespace Konverteringsfabrikken
                         if (pakrevd.Count > 0)
                             Logg.Info(string.Format("  {0}: {1} påkrevde kolonner uten mapping får 0/tom tekst ({2})", s.Knapp, pakrevd.Count, string.Join(", ", pakrevd.Take(12)) + (pakrevd.Count > 12 ? " …" : "")));
                     }
+                    bool fil = FraFil(s);
                     try
                     {
-                        using (var cmd = M3Kommando(m3, "SELECT TOP 0 * FROM (" + s.KildeSql + ") q"))
-                        using (var rd = cmd.ExecuteReader())
+                        // Bare overskriftene leses. M3-tilkoblingen åpnes bare for steg som leser fra M3.
+                        using (var kilde = ApneKilde(s, -1))
                         {
-                            var kol = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-                            for (int i = 0; i < rd.FieldCount; i++) kol.Add(rd.GetName(i));
-                            foreach (var k in s.Kolonner.Where(k => !string.IsNullOrEmpty(k.Kilde) && !kol.Contains(k.Kilde)))
-                                meld.Add("M3-kolonne mangler i spørringen: " + k.Kilde);
+                            if (fil) Logg.Info(string.Format("  {0}: leser fra filen {1}", s.Knapp, inn.Kilde(s.Id).Fil));
+                            foreach (var m in ManglendeKolonner(s, kilde.Leser))
+                                meld.Add((fil ? "kolonne mangler i filen " + kilde.Navn + ": " : "M3-kolonne mangler i spørringen: ") + m);
                         }
                     }
-                    catch (Exception ex) { meld.Add("M3-spørringen feiler: " + ex.Message); }
+                    catch (Exception ex) { meld.Add((fil ? "filen kan ikke leses: " : "M3-spørringen feiler: ") + ex.Message); }
 
                     foreach (var k in s.Kolonner.Where(k => !string.IsNullOrEmpty(k.Transform)))
                     {
@@ -515,42 +584,148 @@ namespace Konverteringsfabrikken
                     }
                 }
             }
+            if (avstemming != null) feil += ValiderAvstemmingMotFil(avstemming);
+            return feil;
+        }
+
+        private int ValiderAvstemmingMotFil(AvstemmingFil avstemming)
+        {
+            int feil = 0;
+            foreach (var k in avstemming.Kontroller.Where(x => !string.IsNullOrWhiteSpace(x.Steg) && inn.FraFil(x.Steg.Trim())))
+            {
+                var meld = new List<string>();
+                if (string.IsNullOrWhiteSpace(k.FilVerdi)) meld.Add("steget «" + k.Steg + "» importeres fra fil, men kontrollen mangler FilVerdi i avstemming.json");
+                else
+                {
+                    try
+                    {
+                        using (var l = FilKilde.Apne(inn.Kilde(k.Steg.Trim()).Fil, -1))
+                        {
+                            foreach (var uttrykk in new[] { k.FilVerdi, k.FilNokkel })
+                            {
+                                if (string.IsNullOrWhiteSpace(uttrykk) || string.Equals(uttrykk.Trim(), "antall", StringComparison.OrdinalIgnoreCase)) continue;
+                                string kol, kjede;
+                                DelFilUttrykk(uttrykk, out kol, out kjede);
+                                bool finnes = false;
+                                for (int i = 0; i < l.FieldCount; i++) if (string.Equals(l.GetName(i), kol, StringComparison.OrdinalIgnoreCase)) finnes = true;
+                                if (!finnes) meld.Add("kolonnen " + kol + " mangler i filen");
+                            }
+                        }
+                    }
+                    catch (Exception ex) { meld.Add("filen kan ikke leses: " + ex.Message); }
+                }
+                if (meld.Count == 0) Logg.Ok(string.Format("Avstemming «{0}»: avstemmes mot fil, OK", k.Navn));
+                foreach (var m in meld) { feil++; Logg.Feil(string.Format("Avstemming «{0}»: {1}", k.Navn, m)); }
+            }
             return feil;
         }
 
         // ------------------------------------------------------------------ avstemming
 
+        /// <summary>Avstemmer hver kontroll. Kilden er M3 (KildeSql), eller filen hvis kontrollens steg er importert fra fil (FilVerdi/FilNokkel).
+        /// Differanse = Visma Business − kilden.</summary>
         public DataTable Avstem(AvstemmingFil def)
         {
             var dt = new DataTable();
-            dt.Columns.Add("Kontroll"); dt.Columns.Add("Nøkkel");
-            dt.Columns.Add("M3", typeof(decimal)); dt.Columns.Add("Visma Business", typeof(decimal));
+            dt.Columns.Add("Kontroll"); dt.Columns.Add("Kilde"); dt.Columns.Add("Nøkkel");
+            dt.Columns.Add("M3 / fil", typeof(decimal)); dt.Columns.Add("Visma Business", typeof(decimal));
             dt.Columns.Add("Differanse", typeof(decimal)); dt.Columns.Add("Status");
 
-            using (var m3 = M3())
-            using (var vb = Vb())
+            SqlConnection m3 = null;
+            try
             {
-                foreach (var k in def.Kontroller)
+                using (var vb = Vb())
+                {
+                    foreach (var k in def.Kontroller)
+                    {
+                        bool fil = !string.IsNullOrWhiteSpace(k.Steg) && inn.FraFil(k.Steg.Trim());
+                        string kildeNavn = "M3";
+                        try
+                        {
+                            Dictionary<string, decimal> kilde, maal;
+                            if (fil)
+                            {
+                                string sti = inn.Kilde(k.Steg.Trim()).Fil;
+                                kildeNavn = "fil: " + System.IO.Path.GetFileName(sti);
+                                if (string.IsNullOrWhiteSpace(k.FilVerdi))
+                                {
+                                    dt.Rows.Add(k.Navn, kildeNavn, "", DBNull.Value, DBNull.Value, DBNull.Value,
+                                        "IKKE KONTROLLERT: steget «" + k.Steg + "» er importert fra fil, men kontrollen mangler FilVerdi i avstemming.json");
+                                    continue;
+                                }
+                                Logg.Info(string.Format("  {0}: avstemmes mot filen {1}", k.Navn, sti));
+                                kilde = AvstemFil(k, sti, tf);
+                            }
+                            else
+                            {
+                                if (m3 == null) m3 = M3();
+                                using (var cmd = M3Kommando(m3, k.KildeSql)) kilde = LesNokkelVerdi(cmd);
+                            }
+                            using (var cmd = new SqlCommand(k.MaalSql, vb)) { cmd.CommandTimeout = inn.KommandoTimeoutSek; LeggTilParametre(cmd); maal = LesNokkelVerdi(cmd); }
+                            foreach (var n in kilde.Keys.Union(maal.Keys).OrderBy(x => x))
+                            {
+                                decimal a = kilde.ContainsKey(n) ? kilde[n] : 0m, b = maal.ContainsKey(n) ? maal[n] : 0m;
+                                decimal diff = b - a;
+                                dt.Rows.Add(k.Navn, kildeNavn, n, a, b, diff, Math.Abs(diff) <= k.Toleranse ? "OK" : "AVVIK");
+                            }
+                        }
+                        catch (Exception ex) { dt.Rows.Add(k.Navn, kildeNavn, "", DBNull.Value, DBNull.Value, DBNull.Value, "FEIL: " + ex.Message); }
+                    }
+                }
+            }
+            finally
+            {
+                if (m3 != null) m3.Dispose();
+                tf.ForkastNummerkart();   // nummer:-transformasjoner i FilNokkel skal ikke lagre noe
+            }
+            int avvik = dt.AsEnumerable().Count(r => (string)r["Status"] != "OK");
+            int filer = dt.AsEnumerable().Select(r => (string)r["Kilde"]).Distinct().Count(x => x != "M3");
+            if (avvik == 0) Logg.Ok(string.Format("Avstemming: alle {0} kontrollpunkter stemmer", dt.Rows.Count));
+            else Logg.Advarsel(string.Format("Avstemming: {0} av {1} kontrollpunkter har avvik", avvik, dt.Rows.Count));
+            if (filer > 0) Logg.Info(string.Format("  {0} kontroller er avstemt mot fil i stedet for M3 (se kolonnen Kilde)", dt.AsEnumerable().Count(r => (string)r["Kilde"] != "M3")));
+            return dt;
+        }
+
+        /// <summary>Deler "KOLONNE|transform|transform" i kolonnen og transformasjonskjeden.</summary>
+        public static void DelFilUttrykk(string uttrykk, out string kolonne, out string kjede)
+        {
+            string u = (uttrykk ?? "").Trim();
+            int i = u.IndexOf('|');
+            kolonne = (i < 0 ? u : u.Substring(0, i)).Trim();
+            kjede = i < 0 ? "" : u.Substring(i + 1);
+        }
+
+        /// <summary>Summerer filen slik KildeSql gjør i M3: FilVerdi ("antall" eller kolonne med transformasjoner) per FilNokkel, eller én total.
+        /// Filen leses rad for rad. Nøkler sammenlignes som tekst, slik Visma Business-spørringen gir dem.</summary>
+        public static Dictionary<string, decimal> AvstemFil(AvstemDef k, string fil, Transformasjoner tf)
+        {
+            var d = new Dictionary<string, decimal>();
+            bool antall = string.Equals((k.FilVerdi ?? "").Trim(), "antall", StringComparison.OrdinalIgnoreCase);
+            string vKol = null, vKjede = null, nKol = null, nKjede = null;
+            if (!antall) DelFilUttrykk(k.FilVerdi, out vKol, out vKjede);
+            bool medNokkel = !string.IsNullOrWhiteSpace(k.FilNokkel);
+            if (medNokkel) DelFilUttrykk(k.FilNokkel, out nKol, out nKjede);
+            using (var l = FilKilde.Apne(fil, 0))
+            {
+                int vi = antall ? -1 : l.GetOrdinal(vKol);
+                int ni = medNokkel ? l.GetOrdinal(nKol) : -1;
+                while (l.Read())
                 {
                     try
                     {
-                        Dictionary<string, decimal> kilde, maal;
-                        using (var cmd = M3Kommando(m3, k.KildeSql)) kilde = LesNokkelVerdi(cmd);
-                        using (var cmd = new SqlCommand(k.MaalSql, vb)) { cmd.CommandTimeout = inn.KommandoTimeoutSek; LeggTilParametre(cmd); maal = LesNokkelVerdi(cmd); }
-                        foreach (var n in kilde.Keys.Union(maal.Keys).OrderBy(x => x))
-                        {
-                            decimal a = kilde.ContainsKey(n) ? kilde[n] : 0m, b = maal.ContainsKey(n) ? maal[n] : 0m;
-                            decimal diff = b - a;
-                            dt.Rows.Add(k.Navn, n, a, b, diff, Math.Abs(diff) <= k.Toleranse ? "OK" : "AVVIK");
-                        }
+                        string n = medNokkel ? Transformasjoner.Tekst(tf.Bruk(l.GetValue(ni), nKjede)).Trim() : "(total)";
+                        decimal v = antall ? 1m : Transformasjoner.Desimal(tf.Bruk(l.GetValue(vi), vKjede));
+                        decimal f;
+                        d[n] = (d.TryGetValue(n, out f) ? f : 0m) + v;
                     }
-                    catch (Exception ex) { dt.Rows.Add(k.Navn, "", DBNull.Value, DBNull.Value, DBNull.Value, "FEIL: " + ex.Message); }
+                    catch (Exception ex)
+                    {
+                        throw new InvalidDataException(string.Format("rad {0} i {1}: {2}", l.RadNr, System.IO.Path.GetFileName(fil), ex.Message), ex);
+                    }
                 }
             }
-            int avvik = dt.AsEnumerable().Count(r => (string)r["Status"] != "OK");
-            if (avvik == 0) Logg.Ok(string.Format("Avstemming: alle {0} kontrollpunkter stemmer", dt.Rows.Count));
-            else Logg.Advarsel(string.Format("Avstemming: {0} av {1} kontrollpunkter har avvik", avvik, dt.Rows.Count));
-            return dt;
+            if (!medNokkel && !d.ContainsKey("(total)")) d["(total)"] = 0m;
+            return d;
         }
 
         /// <summary>Spørringen returnerer enten én verdi, eller to kolonner: nøkkel og verdi.</summary>

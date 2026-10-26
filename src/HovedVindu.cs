@@ -327,37 +327,119 @@ namespace Konverteringsfabrikken
                     gruppe = s.Gruppe;
                     stegPanel.Controls.Add(new Label { Text = (gruppe ?? "Øvrig").ToUpperInvariant(), AutoSize = true, ForeColor = Lilla, Font = new Font("Segoe UI Semibold", 8.5f), Margin = new Padding(2, 12, 0, 2) });
                 }
-                var rad = new Panel { Width = 544, Height = 42, Margin = new Padding(0, 2, 0, 2) };
-                var aktiv = new CheckBox { Checked = s.ErAktiv, AutoSize = true, Location = new Point(2, 13) };
+                var rad = new Panel { Width = 620, Height = 42, Margin = new Padding(0, 2, 0, 2) };
+                // Begge avkrysningsboksene har samme høyde som stegknappen og ruten midtstilt, så de står på linje med hverandre og knappen
+                var aktiv = new CheckBox { Checked = s.ErAktiv, AutoSize = false, Size = new Size(20, 38), Location = new Point(2, 2), CheckAlign = ContentAlignment.MiddleLeft };
+                var kilde = new CheckBox { Text = "Fil/SQL", Checked = !inn.FraFil(s.Id), AutoSize = false, Size = new Size(70, 38), Location = new Point(24, 2), CheckAlign = ContentAlignment.MiddleLeft, TextAlign = ContentAlignment.MiddleLeft };
                 var b = new RetroKnapp(KnappStil.Steg)
                 {
-                    Text = s.Knapp, Width = 250, Height = 38, Location = new Point(24, 2), TextAlign = ContentAlignment.MiddleLeft,
+                    Text = s.Knapp, Width = 250, Height = 38, Location = new Point(96, 2), TextAlign = ContentAlignment.MiddleLeft,
                     Font = new Font("Segoe UI Semibold", 9.5f), Padding = new Padding(10, 0, 0, 0)
                 };
                 var lokalt = s;
                 b.Click += async (o, e) => await KjorEtt(lokalt);
-                var vis = new RetroKnapp(KnappStil.Vanlig) { Text = "Forhåndsvis", Width = 92, Height = 38, Location = new Point(280, 2) };
+                var vis = new RetroKnapp(KnappStil.Vanlig) { Text = "Forhåndsvis", Width = 92, Height = 38, Location = new Point(352, 2) };
                 vis.Click += async (o, e) => await Forhandsvis(lokalt);
-                var st = new Label { Text = s.ErAktiv ? "–" : "deaktivert", AutoSize = false, Width = 170, Height = 36, Location = new Point(378, 3), TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.DimGray };
-                VisAktiv(b, st, s.ErAktiv);
+                var st = new Label { Text = "–", AutoSize = false, Width = 170, Height = 36, Location = new Point(450, 3), TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.DimGray, AutoEllipsis = true };
+                st.Text = HvileTekst(s);
+                VisAktiv(s, b, st, s.ErAktiv);
                 aktiv.CheckedChanged += (o, e) => SettAktiv(lokalt, aktiv, b, st);
+                kilde.CheckedChanged += (o, e) => SettKilde(lokalt, kilde, b, st);
                 tips.SetToolTip(aktiv, "Kryss av for at steget skal være med i «Kjør alle aktive steg». Lagres i mapping\\" + s.Fil + ".");
-                rad.Controls.Add(aktiv); rad.Controls.Add(b); rad.Controls.Add(vis); rad.Controls.Add(st);
-                handlinger.Add(aktiv); handlinger.Add(b); handlinger.Add(vis);
+                VisKilde(lokalt, kilde, b);
+                rad.Controls.Add(aktiv); rad.Controls.Add(kilde); rad.Controls.Add(b); rad.Controls.Add(vis); rad.Controls.Add(st);
+                handlinger.Add(aktiv); handlinger.Add(kilde); handlinger.Add(b); handlinger.Add(vis);
                 statusEtiketter[s.Id] = st;
-                tips.SetToolTip(b, string.Format("{0}\n\nMål: {1}\nFil: mapping\\{2}{3}", s.Beskrivelse, s.MaalTabell, s.Fil,
-                    string.IsNullOrEmpty(s.Merknad) ? "" : "\n\nMerk: " + s.Merknad));
                 stegPanel.Controls.Add(rad);
             }
             Logg.Info(string.Format("Lastet {0} steg og {1} avstemmingskontroller fra mapping-mappen", steg.Count, avstemming.Kontroller.Count));
         }
 
-        private static void VisAktiv(Button b, Label st, bool aktiv)
+        private void VisAktiv(StegDef s, Button b, Label st, bool aktiv)
         {
             var rk = b as RetroKnapp;
             if (rk != null) rk.Stil = aktiv ? KnappStil.Steg : KnappStil.StegAv;
             if (!aktiv) { st.Text = "deaktivert"; st.ForeColor = Color.DimGray; }
-            else if (st.Text == "deaktivert") st.Text = "–";
+            else if (st.Text == "deaktivert") st.Text = HvileTekst(s);
+        }
+
+        /// <summary>Teksten i statusfeltet før steget er kjørt: deaktivert, filnavnet når steget leser fra fil, ellers en strek.</summary>
+        private string HvileTekst(StegDef s)
+        {
+            if (!s.ErAktiv) return "deaktivert";
+            if (inn.FraFil(s.Id))
+            {
+                string fil = inn.Kilde(s.Id).Fil;
+                return "fil: " + (string.IsNullOrEmpty(fil) ? "ikke valgt" : Path.GetFileName(fil));
+            }
+            return "–";
+        }
+
+        /// <summary>Verktøytips på knappen og avkrysningsboksen Fil/SQL viser hvor steget henter data fra.</summary>
+        private void VisKilde(StegDef s, CheckBox kilde, Button b)
+        {
+            bool fil = inn.FraFil(s.Id);
+            string sti = inn.Kilde(s.Id).Fil;
+            string hvor = fil ? "Kilde: fil " + (string.IsNullOrEmpty(sti) ? "(ikke valgt)" : sti) : "Kilde: M3 (SQL)";
+            tips.SetToolTip(kilde, "Fil/SQL: avkrysset henter steget data fra M3 med SQL. Uten kryss hentes data fra en CSV- eller Excel-fil,\n" +
+                "der overskriftene heter som M3-kolonnene i mappingen. Valget og filen huskes i konfig\\innstillinger.json.\n\n" + hvor);
+            tips.SetToolTip(b, string.Format("{0}\n\nMål: {1}\nFil: mapping\\{2}\n{3}{4}", s.Beskrivelse, s.MaalTabell, s.Fil, hvor,
+                string.IsNullOrEmpty(s.Merknad) ? "" : "\n\nMerk: " + s.Merknad));
+        }
+
+        private bool settKildeIGang;
+
+        /// <summary>Avkrysset: SQL mot M3. Uten kryss: spør etter fil (forrige fil foreslås) og husk valget i innstillinger.json.
+        /// Avbrytes filvalget, står steget fortsatt på SQL.</summary>
+        private void SettKilde(StegDef s, CheckBox cb, Button b, Label st)
+        {
+            if (settKildeIGang) return;
+            var forrige = inn.Kilde(s.Id);
+            string fil = forrige.Fil ?? "";
+            if (!cb.Checked)
+            {
+                using (var d = new OpenFileDialog
+                {
+                    Title = "Velg fil for «" + s.Knapp + "» (overskrifter som M3-kolonnene)",
+                    Filter = FilKilde.Filter,
+                    CheckFileExists = true,
+                    RestoreDirectory = true
+                })
+                {
+                    try
+                    {
+                        if (fil.Length > 0)
+                        {
+                            string mappe = Path.GetDirectoryName(fil);
+                            if (!string.IsNullOrEmpty(mappe) && Directory.Exists(mappe)) d.InitialDirectory = mappe;
+                            d.FileName = Path.GetFileName(fil);
+                        }
+                    }
+                    catch (ArgumentException) { }
+                    if (d.ShowDialog(this) != DialogResult.OK)
+                    {
+                        settKildeIGang = true;
+                        cb.Checked = true;
+                        settKildeIGang = false;
+                        Logg.Info(string.Format("«{0}»: ingen fil valgt, steget henter fortsatt fra M3.", s.Knapp));
+                        return;
+                    }
+                    fil = d.FileName;
+                }
+            }
+            try
+            {
+                inn.SettKilde(s.Id, cb.Checked, fil);
+                inn.LagreStegKilder(Program.KonfigFil);
+                if (cb.Checked) Logg.Info(string.Format("«{0}» henter fra M3 med SQL (lagret i konfig\\innstillinger.json)", s.Knapp));
+                else Logg.Info(string.Format("«{0}» henter fra filen {1} (lagret i konfig\\innstillinger.json)", s.Knapp, fil));
+            }
+            catch (Exception ex)
+            {
+                Logg.Feil(string.Format("Kunne ikke lagre kilden for «{0}» i innstillinger.json: {1}", s.Knapp, ex.Message));
+            }
+            if (s.ErAktiv) { st.Text = HvileTekst(s); st.ForeColor = Color.DimGray; }
+            VisKilde(s, cb, b);
         }
 
         /// <summary>Slår steget av eller på og lagrer det i mapping-filen ("Aktiv").</summary>
@@ -368,7 +450,7 @@ namespace Konverteringsfabrikken
             {
                 MappingLaster.SettAktiv(Path.Combine(Program.MappingMappe, s.Fil), cb.Checked);
                 s.Aktiv = cb.Checked;
-                VisAktiv(b, st, cb.Checked);
+                VisAktiv(s, b, st, cb.Checked);
                 Logg.Info(string.Format("«{0}» er {1} (lagret i mapping\\{2})", s.Knapp, cb.Checked ? "aktivert" : "deaktivert", s.Fil));
             }
             catch (Exception ex)
@@ -467,8 +549,9 @@ namespace Konverteringsfabrikken
             if (dt != null)
             {
                 int feil = dt.AsEnumerable().Count(r => !string.IsNullOrEmpty(r.Field<string>("_Feil")));
+                string fra = inn.FraFil(s.Id) ? "filen " + Path.GetFileName(inn.Kilde(s.Id).Fil) : "M3";
                 new Tabellvindu(string.Format("Forhåndsvisning – {0} → {1}", s.Knapp, s.MaalTabell),
-                    string.Format("De første {0} radene fra M3, slik de blir i Visma Business. {1} rader har merknader i kolonnen _Feil. Ingenting er skrevet.", dt.Rows.Count, feil), dt).Show(this);
+                    string.Format("De første {0} radene fra {2}, slik de blir i Visma Business. {1} rader har merknader i kolonnen _Feil. Ingenting er skrevet.", dt.Rows.Count, feil, fra), dt).Show(this);
             }
         }
 
@@ -484,7 +567,7 @@ namespace Konverteringsfabrikken
             await Utfor("Validerer mapping", ct =>
             {
                 Logg.Info("Validerer mapping mot M3 og Visma Business …");
-                int feil = motor.Valider(steg);
+                int feil = motor.Valider(steg, avstemming);
                 if (feil == 0) Logg.Ok("Alle steg er validert uten feil."); else Logg.Advarsel(string.Format("Validering fant {0} feil. Rett mapping-filene og trykk «Last mapping på nytt».", feil));
             });
         }
@@ -495,7 +578,7 @@ namespace Konverteringsfabrikken
             DataTable dt = null;
             await Utfor("Avstemmer", ct => { dt = motor.Avstem(avstemming); });
             if (dt != null)
-                new Tabellvindu("Avstemming M3 mot Visma Business", "Differanse = Visma Business − M3. Kontrollene ligger i mapping\\avstemming.json.", dt).Show(this);
+                new Tabellvindu("Avstemming M3 mot Visma Business", "Differanse = Visma Business − kilden. Kilden er M3, eller filen når steget er importert fra fil (kolonnen Kilde). Kontrollene ligger i mapping\\avstemming.json.", dt).Show(this);
         }
 
         private async void TaBackup(object sender, EventArgs e)
@@ -565,7 +648,7 @@ namespace Konverteringsfabrikken
             base.OnShown(e);
             MidtstillValgLinje();
             delt.Panel1MinSize = 400;
-            delt.SplitterDistance = Math.Min(600, Math.Max(400, ClientSize.Width - 420));
+            delt.SplitterDistance = Math.Min(680, Math.Max(400, ClientSize.Width - 420));
         }
 
         protected override void OnFormClosed(FormClosedEventArgs e)

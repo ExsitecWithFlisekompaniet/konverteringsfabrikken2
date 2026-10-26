@@ -26,12 +26,33 @@ Windows-program som kobler seg på M3-databasen (SQL Server) og en tom Visma Bus
 | 4 | **Forhåndsvis** på hvert steg | Viser de første 200 radene slik de blir i Visma Business, med feil markert. Ingenting skrives. |
 | 5 | Kjør stegene med **Prøvekjøring** på | Alt skrives og rulles så tilbake. Gir antall rader og feil uten å endre noe. |
 | 6 | Slå av prøvekjøring og kjør stegene i rekkefølge | Kunder og leverandører må kjøres skarpt før ordre og reskontro, så nummerkartene finnes. |
-| 7 | **Avstem M3 mot Visma Business** | Sammenligner antall og summer per år og per konto. Avvik markeres rødt. |
+| 7 | **Avstem M3 mot Visma Business** | Sammenligner antall og summer per år og per konto. Avvik markeres rødt. Steg som er importert fra fil, avstemmes mot filen. |
 | 8 | Regenerer saldoene i Visma Business | Transaksjonene skrives direkte i tabellene, så saldotabellene (AcBal, CustCurBal, SupCurBal) er tomme. Kjør **Regenerer regnskapssaldoer** (behandling 196, krever systemadministrator) fra første importerte år og periode, og **Regenerer lagersaldoer** (behandling 244). Avstem deretter saldobalansen per år i Visma Business. |
 
 Hvert steg kjøres i én databasetransaksjon. Feiler noe, eller trykker du **Stopp**, rulles hele steget tilbake. Rader med feil i enkeltverdier hoppes over og skrives til `logg\feil_<steg>_<tid>.csv`, med mindre steget har `"StoppVedFeil": true`.
 
 Hovedbok og reskontro har `"KunHvisTom": true`. De nekter å kjøre hvis måltabellen allerede har rader, så historikken ikke kan importeres to ganger. Grunndata og ordre hopper over rader som finnes fra før, så de kan kjøres flere ganger.
+
+## Hente data fra fil i stedet for M3
+
+Foran hver stegknapp står to avkrysningsbokser. Den første slår steget av og på. Den andre, **Fil/SQL**, velger hvor steget henter data fra:
+
+- **Avkrysset (standard):** M3 med `KildeSql` fra mapping-filen.
+- **Uten kryss:** en CSV- eller Excel-fil. Når krysset fjernes, åpnes et filvindu med forrige fil for steget valgt. Avbryter du, står steget fortsatt på M3. Statusfeltet viser filnavnet.
+
+Valget og filen lagres i `konfig\innstillinger.json` (`StegKilder`) og huskes. Filen huskes også når du krysser av for SQL igjen.
+
+Krav til filen:
+
+- **Overskrifter:** Første rad er overskrifter som heter som M3-kolonnene i mappingen (`OKCUNO`, `OKCUNM` …). Mapping, transformasjoner og kodemapping brukes uendret.
+- **CSV:** Semikolon, komma eller tabulator oppdages automatisk. UTF-8 eller ANSI.
+- **Excel:** `.xlsx`, første ark. Det gamle `.xls`-formatet støttes ikke.
+- **Store filer:** Filen leses rad for rad, så også svært store uttrekk (for eksempel hele hovedboken som CSV) går fint uten å fylle minnet.
+- **Utvalg:** Hele filen importeres i filens rekkefølge. Filteret i `KildeSql` (firma, divisjon, år, status) og `Sortering` gjelder ikke.
+
+**Avstemming:** For steg som er importert fra fil, avstemmes Visma Business mot filen i stedet for M3. Hver kontroll i `mapping\avstemming.json` har `Steg` (importsteget), `FilVerdi` (`antall` eller en kolonne med transformasjoner, for eksempel `EGACAM|decimal|positiv`) og eventuelt `FilNokkel` (for eksempel `EGACDT|year`), som tilsvarer `KildeSql` mot M3. Resultatvinduet viser kilden i kolonnen **Kilde**. Mangler en kontroll `FilVerdi` når steget er importert fra fil, står det **IKKE KONTROLLERT**.
+
+**Forhåndsvis**, **Valider mapping** og prøvekjøring virker som for M3. Valideringen sjekker at filen finnes og har alle kolonnene.
 
 ## Arkivere en testet versjon på GitHub
 
@@ -57,7 +78,7 @@ Knappen **Gjenopprett VB-databasen** åpner et filvindu i backupmappen. Velg en 
 
 | Mappe | Innhold |
 |---|---|
-| `konfig\innstillinger.json` | SQL-instans, M3- og VB-database, SQL-login og kryptert passord, firma, divisjon, fra-år, batchstørrelse, nummerserier |
+| `konfig\innstillinger.json` | SQL-instans, M3- og VB-database, SQL-login og kryptert passord, firma, divisjon, fra-år, batchstørrelse, nummerserier, og kilde (M3 eller fil) per steg |
 | `mapping\NN_*.json` | Ett steg per fil. Rekkefølgen styres av `Rekkefolge`. Knappene lages automatisk. |
 | `mapping\avstemming.json` | Avstemmingskontrollene |
 | `kodemapping\*.csv` | Oversettelse av koder, med M3-verdi og Visma Business-verdi skilt med semikolon, og nummerkart |
@@ -105,7 +126,7 @@ Transformasjoner kjedes med `|` og brukes fra venstre mot høyre.
 |---|---|
 | `trim`, `upper`, `lower` | Tekstbehandling |
 | `int`, `long`, `decimal` | Tall. Tom verdi blir 0. Desimaltall med komma godtas. |
-| `negate`, `abs` | Snu fortegn, eller absoluttverdi |
+| `negate`, `abs`, `positiv` | Snu fortegn, absoluttverdi, eller negative tall blir 0 (sum debet) |
 | `date` | Kontrollerer tall på formen yyyymmdd. Både M3 og Visma Business lagrer datoer slik. 0 blir 0. |
 | `year`, `month` | År eller måned fra dato |
 | `left:N`, `right:N` | De første eller siste N tegnene |

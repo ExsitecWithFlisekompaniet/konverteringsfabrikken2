@@ -6,12 +6,12 @@ Les denne filen først når du skal endre programmet. Den gjelder både for utvi
 
 Programmet er et Windows-program (WinForms) som migrerer én firmaklient fra M3 (SQL Server) til en tom Visma Business-firmadatabase.
 
-- **Generell motor.** Motoren leser M3 med SQL og skriver til Visma Business med `SqlBulkCopy` inne i én transaksjon per steg.
+- **Generell motor.** Motoren leser M3 med SQL og skriver til Visma Business med `SqlBulkCopy` inne i én transaksjon per steg. Hvert steg kan i stedet lese fra en CSV- eller Excel-fil (avkrysningsboksen **Fil/SQL**).
 - **Alt fagspesifikt ligger i datafiler**, ikke i koden:
   - `mapping\*.json` har ett steg per fil, og hver fil blir én knapp.
   - `mapping\avstemming.json` har avstemmingskontrollene.
   - `kodemapping\*.csv` har kodeoversetting, og nummerkartene som lages under kjøring.
-  - `konfig\innstillinger.json` har tilkoblinger og nummerserier.
+  - `konfig\innstillinger.json` har tilkoblinger, nummerserier og kilde per steg (`StegKilder`).
 - **Hvor du endrer.** Nye felt og nye tabeller endres nesten alltid i mapping-filene, ikke i C#.
 
 ## Tekniske rammer – må holdes
@@ -23,6 +23,7 @@ Programmet er et Windows-program (WinForms) som migrerer én firmaklient fra M3 
   - `System.Data.SqlClient` til databasene.
   - `JavaScriptSerializer` (System.Web.Extensions) til JSON.
   - `ProtectedData` (System.Security) til å kryptere SQL-passordet.
+  - `ZipArchive` (System.IO.Compression) og `XmlReader` (System.Xml) til å lese .xlsx. Ikke OLE DB/ACE eller Excel Interop: de er ofte ikke installert på migreringsserveren.
 - **Pålogging:** M3 og Visma Business ligger på samme SQL Server-instans (`SqlInstans`) og bruker SQL Server-pålogging med én felles login (`SqlLogin`, standard `sa`). Tilkoblingsstrengene bygges i `Innstillinger.M3Tilkobling()` og `VbTilkobling()` fra instansen og `M3Database`/`VbDatabase`. Passordet lagres som `SqlPassordKryptert`, kryptert med DPAPI (CurrentUser). Klarteksten (`SqlPassord`) finnes bare i minnet og skal aldri logges eller lagres. Eldre filer med `M3Tilkobling`/`VbTilkobling` eller `M3Instans`/`VbInstans` leses inn automatisk.
 - **Språk:** Norsk i brukergrensesnittet, loggen og navnene i koden. Unngå æøå i `build.bat`.
 
@@ -31,9 +32,10 @@ Programmet er et Windows-program (WinForms) som migrerer én firmaklient fra M3 
 | Fil | Innhold |
 |---|---|
 | `Program.cs` | Oppstart, og stier til `konfig`, `mapping`, `kodemapping` og `logg` (alle relativt til exe-filen) |
-| `Modell.cs` | `Innstillinger`, `NummerSerie`, `StegDef`, `KolonneDef`, `AvstemDef` og `MappingLaster`. Egenskapsnavnene er JSON-nøklene. |
+| `Modell.cs` | `Innstillinger` (med `StegKilder`/`StegKilde` og `LagreStegKilder`, som bare skriver om den nøkkelen i filen), `NummerSerie`, `StegDef`, `KolonneDef`, `AvstemDef` og `MappingLaster`. Egenskapsnavnene er JSON-nøklene. |
 | `Transformasjoner.cs` | Transform-kjeden (`trim|lookup:x|int` osv.), oppslag i kodemapping og `Nummerkart` (M3-nøkkel → heltall, lagres i CSV) |
-| `Motor.cs` | `KjorSteg` (lese, transformere, nøkkelsjekk, sekvenser, bulk-skriving, prøvekjøring = rollback), `Forhandsvis`, `Valider`, `Avstem`, `TaBackup`, `TestTilkoblinger`, typekonvertering (`TilMaal`) og skjemalesing fra `sys.columns` |
+| `FilKilde.cs` | Leser CSV og .xlsx **rad for rad**. `FilKilde.Apne` gir en `FilLeser` (egen `IDataReader`, alle kolonner tekst): `CsvLeser` (skilletegn `;` `,` eller tab finnes fra overskriftsraden, anførselstegn og linjeskift i felt, tegnsett: BOM, ellers UTF-8 hvis hele filen er gyldig UTF-8 – sjekket i biter – ellers Windows-1252) og `ExcelLeser` (første ark med `XmlReader` rett fra zip, bare delte tekster i minnet, flyttall rundet til 15 sifre). Første rad som ikke er tom er overskrifter. `FilKilde.Les` (til `DataTable`) brukes bare av testene. |
+| `Motor.cs` | `ApneKilde` (M3 med SQL eller fil, gir en `IDataReader`), `KjorSteg` (lese, transformere, nøkkelsjekk, sekvenser, bulk-skriving, prøvekjøring = rollback), `Forhandsvis`, `Valider`, `Avstem`, `TaBackup`, `TestTilkoblinger`, typekonvertering (`TilMaal`) og skjemalesing fra `sys.columns` |
 | `HovedVindu.cs` | Hele grensesnittet, bygget i kode uten designer. `Tabellvindu` viser forhåndsvisning og avstemming. |
 | `GitHub.cs` | `GitArkiv`: finner git.exe, kjører git uten vindu, commit, versjonsmerke og push (knappen **Push til GitHub**). Stopper hvis logg, innstillinger, nummerkart eller exe er med. `PushDialog` ligger i `HovedVindu.cs`. |
 | `Versjon.cs` | Programmets versjonsnummer (`Versjon.Nummer`). Brukes i vinduet, exe-filens egenskaper, versjonsmerket på GitHub og brukerveiledningen. |
@@ -52,6 +54,9 @@ Programmet er et Windows-program (WinForms) som migrerer én firmaklient fra M3 
 - **Nummerkart:** Lagres bare ved skarp kjøring (`LagreNummerkart`), og forkastes ved prøvekjøring og feil.
 - **Backup:** Filnavn `<database>_<yyyyMMdd>___<HHmmss>.bak` (tre understreker mellom dato og klokkeslett, f.eks. `F0001_20261025___095756.bak`), ett nytt filnavn per backup. Skrives av SQL Server-tjenesten, så `BackupMappe` er en sti på SQL-serveren. `TaBackup` oppretter mappen med `xp_create_subdir` (krever sysadmin). Tom `BackupMappe` gir `SERVERPROPERTY('InstanceDefaultBackupPath')`, eller registerverdien BackupDirectory på eldre SQL Server.
 - **Gjenoppretting** (`Motor.Gjenopprett`): kjøres fra `master` (`Innstillinger.MasterTilkobling()`). `RESTORE HEADERONLY` leser filen først (database, tidspunkt, type, kontrollsum). Deretter `ALTER DATABASE … SET SINGLE_USER WITH ROLLBACK IMMEDIATE`, `RESTORE DATABASE … WITH REPLACE, RECOVERY` (+ `CHECKSUM` hvis backupen har det), og `SET MULTI_USER` i `finally`. `SqlConnection.ClearAllPools()` før og etter. Ikke støttet: `WITH MOVE` (backup fra database med andre datafiler) – da gis melding om å bruke Management Studio. Filvelgeren viser denne maskinens disk, så ved ekstern SQL-instans må stien finnes på SQL-serveren (`Motor.ErLokalInstans`). Nummerkartene røres ikke av gjenopprettingen. Brukerveiledningen sier at de slettes når alt skal kjøres på nytt.
+- **Kilde Fil/SQL:** `Motor.ApneKilde(steg, topp)` åpner M3 (`KildeSql` + `Sortering`) eller filen fra `inn.Kilde(steg.Id)`. `topp` > 0 = forhåndsvisning, -1 = bare overskrifter (validering). Fra fil: alle rader i filens rekkefølge, uten filteret i `KildeSql`. Kolonnene i filen må hete som `Kilde` i mappingen (`ManglendeKolonner`). Steg uten oppføring i `StegKilder` bruker SQL. Filen leses rad for rad (fra 1.21), så minnebruken er lav uansett filstørrelse. En rad som ikke kan tolkes (flere kolonner enn overskriften, anførselstegn som ikke lukkes), stopper steget med radnummeret, og steget rulles tilbake.
+- **Avstemming mot fil:** `Motor.Avstem` bruker filen for kontroller der `Steg` er importert fra fil (`inn.FraFil`). `AvstemFil` summerer filen rad for rad: `FilVerdi` = `antall` eller `KOLONNE|transformasjoner`, `FilNokkel` = valgfri nøkkel på samme form. Nøkler sammenlignes som tekst, slik `LesNokkelVerdi` gir dem fra VB (år og kontonummer som heltall). Mangler `FilVerdi`, blir status «IKKE KONTROLLERT» (teller som avvik), aldri stille sammenligning mot M3. M3-tilkoblingen åpnes bare hvis en kontroll trenger den. `Valider(steg, avstemming)` sjekker at filkolonnene finnes. Testen sjekker at alle kontroller har et kjent `Steg`, og at kolonnene i `FilVerdi`/`FilNokkel` er `Kilde` i stegets mapping – oppdater avstemming.json når mappingen endres.
+- **Lagring av Fil/SQL:** `HovedVindu.SettKilde` spør etter fil når krysset fjernes (forrige fil foreslås, avbryt = tilbake til SQL) og kaller `LagreStegKilder`, så felt i vinduet som ikke er lagret, ikke skrives til filen.
 - **Triggere:** Kjøres ikke som standard. Det er bulk-standard, og innstillingen `KjorTriggere` overstyrer.
 
 ## Bygge og teste
@@ -64,12 +69,14 @@ Programmet er et Windows-program (WinForms) som migrerer én firmaklient fra M3 
   - nummerkart
   - typekonvertering
   - GitHub-arkivering: versjonsnummer, GitHub-adresse og filer som aldri skal sendes
+  - avstemming mot fil: alle kontroller har gyldig `Steg` og filkolonner, og `AvstemFil` (antall og summer per nøkkel, total, feil med radnummer)
+  - import fra fil: CSV (skilletegn, anførselstegn, tegnsett, radnummer i feil, stor fil på 400 000 rader), .xlsx (lages i testen), valget Fil/SQL i innstillingene og `ApneKilde` fra fil
 
-  De krever ingen database. Oppdater forventede antall i testen når steg eller kolonner endres.
+  De krever ingen database. Oppdater forventede antall i testen når steg eller kolonner endres. Testene krever ikke at alle steg er aktive, siden det er brukerens valg i vinduet.
 - **Linux/mono:** Det fungerer også, men det **må** bygges mot referanseassemblyene for .NET Framework 4.8 (`/usr/lib/mono/4.8-api`). Bygges det mot Monos egen mscorlib, velger kompilatoren nyere overloads som `TrimEnd(char)` og `TrimEnd()`, som ikke finnes i .NET 4.8. Da krasjer programmet på Windows med `MissingMethodException` (skjedde 25.10.2026 i Push til GitHub).
   ```
   A=/usr/lib/mono/4.8-api
-  R="-nostdlib -lib:$A -r:$A/mscorlib.dll -r:$A/System.dll -r:$A/System.Xml.dll -r:$A/System.Windows.Forms.dll -r:$A/System.Drawing.dll -r:$A/System.Data.dll -r:$A/System.Data.DataSetExtensions.dll -r:$A/System.Web.Extensions.dll -r:$A/System.Core.dll -r:$A/System.Security.dll"
+  R="-nostdlib -lib:$A -r:$A/mscorlib.dll -r:$A/System.dll -r:$A/System.Xml.dll -r:$A/System.Windows.Forms.dll -r:$A/System.Drawing.dll -r:$A/System.Data.dll -r:$A/System.Data.DataSetExtensions.dll -r:$A/System.Web.Extensions.dll -r:$A/System.Core.dll -r:$A/System.Security.dll -r:$A/System.IO.Compression.dll"
   mcs -langversion:5 -target:winexe -win32icon:ikon/Konverteringsfabrikken.ico -out:Konverteringsfabrikken.exe $R src/*.cs
   mcs -langversion:5 -main:Test -out:test.exe $R src/*.cs tests/Test.cs && mono test.exe .
   ```
@@ -145,6 +152,9 @@ Hele datagrunnlaget ligger i `docs\vb_schema.json`, med SQL-navn per felt, regle
   - 1.17 (25.10.2026): Hele vinduet i samme retro-design som TV-en (`Tema.cs`): knapper som TV-knappene (`RetroKnapp`), rammer som TV-skapet (`RetroSkap`), innskrivingsfelt som små mørke skjermer (`RetroFelt`). Gjelder også dialogene.
   - 1.18 (25.10.2026): Hvit bakgrunn og sort tekst i aktivitetsvinduet og innskrivingsfeltene (`TvSkjerm.SkjermFarge`/`SkjermTekst`). Blafringen gjør skjermen mørkere og er kraftigere (0–15 nyanser hele tiden, blaff på 40–70).
   - 1.19 (25.10.2026): Blafring og Teknisk feil er av når programmet starter. KANAL-knappen slår dem på og av.
+  - 1.20 (26.10.2026): Ny avkrysningsboks **Fil/SQL** foran hver stegknapp. Avkrysset henter steget fra M3 med SQL, uten kryss fra en CSV- eller Excel-fil (`FilKilde.cs`) med M3-kolonnenavn som overskrifter. Filvinduet åpnes når krysset fjernes, og valg og fil huskes i `innstillinger.json` (`StegKilder`). Forhåndsvis, Valider mapping og kjøring bruker valgt kilde. `System.IO.Compression.dll` og `System.Xml.dll` lagt til i `build.bat`, `kjor_tester.bat` og csproj.
+  - 1.21 (26.10.2026): Filer leses rad for rad i stedet for inn i minnet (`FilLeser`, `CsvLeser`, `ExcelLeser`), så store filer går like greit som små. Testet med 400 000 rader. Avkrysningsboksene Aktiv og Fil/SQL har samme høyde som stegknappen med ruten midtstilt, så de står på linje.
+  - 1.22 (26.10.2026): **Avstem M3 mot Visma Business** avstemmer mot filen for steg som er importert fra fil. Nye felt i `avstemming.json`: `Steg`, `FilVerdi`, `FilNokkel`, utfylt for alle 12 kontrollene. Ny kolonne **Kilde** i resultatet. Ny transformasjon `positiv` (negative tall blir 0). **Valider mapping** sjekker filkolonnene til avstemmingen.
 
 ## GitHub-arkivering
 
@@ -156,7 +166,9 @@ Hele datagrunnlaget ligger i `docs\vb_schema.json`, med SQL-navn per felt, regle
 
 ## Status og videre arbeid
 
-Versjon 1.0 (oktober 2026). Neste steg, i prioritert rekkefølge:
+Versjon 1.22 (26.10.2026). Siste versjon på GitHub er v1.19 (pushet 26.10.2026); 1.20–1.22 er ikke pushet. Import fra fil er testet med enhetstester og i Linux/mono, men ikke på Windows eller med kundens filer. Skjermbildet i brukerveiledningen (`vindu_merket.png`) viser ennå ikke Fil/SQL-boksen.
+
+Neste steg, i prioritert rekkefølge:
 
 1. Kjør **Valider mapping** mot kundens M3 og en tom VB-base, og rett mapping-filene.
 2. Bekreft kodeverdiene i `kodemapping\` mot VB-tabellene `Cur`, `Ctry`, `Unit`, `TxCd` og `PmtTrm`.

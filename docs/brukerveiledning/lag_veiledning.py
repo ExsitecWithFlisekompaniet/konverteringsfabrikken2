@@ -213,7 +213,7 @@ s += tabell(['Nr', 'Del', 'Funksjon'], [
     ['6', 'Brukerveiledning (PDF)', 'Åpner dette dokumentet.'],
     ['7', 'Push til GitHub', 'Arkiverer en testet versjon av programmet i GitHub-repoet. Se kapittel 12.'],
     ['8', 'Dagens sitat', 'Et nytt sitat fra en kjent person hver gang programmet startes. Sitatene ligger i konfig\\sitater.txt, og du kan legge til egne.'],
-    ['9', 'Stegknapper', 'Én knapp per del, gruppert og i rekkefølge. Avkrysningsboksen foran slår steget av og på: bare avkryssede steg kjøres med Kjør alle aktive steg. Hold musen over en knapp for å se beskrivelse og måltabell.'],
+    ['9', 'Stegknapper', 'Én knapp per del, gruppert og i rekkefølge. Den første avkrysningsboksen slår steget av og på: bare avkryssede steg kjøres med Kjør alle aktive steg. Den andre, Fil/SQL, velger om steget henter data fra M3 (avkrysset) eller fra en CSV- eller Excel-fil (uten kryss). Se kapittel 6. Hold musen over en knapp for å se beskrivelse, måltabell og kilde.'],
     ['10', 'Forhåndsvis', 'Viser de første 200 radene slik de blir i Visma Business. Ingenting skrives.'],
     ['11', 'Status', 'Resultatet av siste kjøring: antall skrevet og feil. Blått betyr prøvekjøring, grønt betyr lagret, oransje betyr feil og rødt betyr at steget feilet.'],
     ['12', 'Kjør alle, Avstem og Stopp', 'Kjører alle aktive steg i rekkefølge, sammenligner M3 med Visma Business, eller stopper pågående kjøring.'],
@@ -240,6 +240,7 @@ s += tabell(['Innstilling', 'Forklaring'], [
     ['KommandoTimeoutSek', 'Hvor lenge en spørring får kjøre før den avbrytes. Standard 3600 sekunder. Øk den for svært store hovedbøker.'],
     ['BackupMappe', 'Mappen på SQL-serveren der backup lagres. Den opprettes automatisk hvis den mangler. La den stå tom for å bruke SQL Servers standard backupmappe.'],
     ['Nummerserier', 'Startnummer for nye kunde-, leverandør-, lager- og ordrenumre. Se kapittel 11.'],
+    ['StegKilder', 'Om hvert steg henter fra M3 eller fra fil, og hvilken fil. Settes med avkrysningsboksen Fil/SQL i vinduet. Se kapittel 6.'],
 ], [28, 72])
 
 s += [PageBreak()] + H1('6  Arbeidsflyt steg for steg')
@@ -257,6 +258,24 @@ s += [liste([
 ], True)]
 s += [H2('Velge hvilke steg som kjøres')]
 s += [P('Foran hver stegknapp er det en avkrysningsboks. Fjern krysset for steg som ikke skal være med for denne kunden, for eksempel innkjøpsordre. Steget blir grått og hoppes over i <b>Kjør alle aktive steg</b>. Valget lagres i mapping-filen for steget og huskes til neste gang.')]
+s += [H2('Hente data fra fil i stedet for M3')]
+s += [P('Avkrysningsboksen <b>Fil/SQL</b> foran hver stegknapp velger hvor steget henter data fra. Avkrysset (standard) leses M3 med SQL. Uten kryss leses en CSV- eller Excel-fil, for eksempel et uttrekk kunden har laget, eller en fil som er rettet for hånd.')]
+s += [liste([
+    'Fjern krysset for <b>Fil/SQL</b>. Et filvindu åpnes.',
+    'Velg filen (.csv, .txt eller .xlsx). Forrige fil for steget er valgt på forhånd.',
+    'Statusfeltet til høyre viser filnavnet. Valget og filen lagres i <font name="Mono" size="9">konfig\\innstillinger.json</font> og huskes til neste gang.',
+    'Kryss av igjen for å gå tilbake til M3. Filen huskes, så den foreslås hvis du fjerner krysset på nytt. Slik bytter du også til en annen fil.',
+], True)]
+s += tabell(['Krav til filen', 'Forklaring'], [
+    ['Overskrifter', 'Første rad er overskrifter, og de må hete som M3-kolonnene i mapping-filen for steget (for eksempel OKCUNO, OKCUNM). Store og små bokstaver spiller ingen rolle. Ekstra kolonner ignoreres.'],
+    ['CSV', 'Semikolon, komma eller tabulator, oppdages automatisk. Tekst med skilletegn eller linjeskift settes i anførselstegn. UTF-8 eller ANSI (Windows-1252), som Excel lagrer.'],
+    ['Excel', 'Bare .xlsx. Første ark leses. Formler gir verdien som sist ble beregnet i Excel. Lagre det gamle .xls-formatet som .xlsx.'],
+    ['Verdier', 'Leses som tekst og går gjennom de samme transformasjonene og kodemappingene som data fra M3. Datoer skal være tall på formen yyyymmdd, som i M3.'],
+    ['Store filer', 'Filen leses rad for rad, så også svært store uttrekk, for eksempel hele hovedboken, kan importeres. Excel har en grense på drøyt 1 million rader per ark; bruk CSV for større uttrekk.'],
+    ['Avstemming', 'Avstem M3 mot Visma Business sammenligner med filen for steg som er importert fra fil. Se kapittel 8.'],
+    ['Utvalg', 'Hele filen importeres. Filteret i KildeSql (firma, divisjon, år, status) gjelder ikke, og radene leses i filens rekkefølge.'],
+], [22, 78])
+s += [boks('Lukk filen i Excel', 'Er filen åpen i Excel, kan den være låst. Lagre og lukk den før du forhåndsviser eller kjører steget. Forhåndsvis, Valider mapping og prøvekjøring virker på samme måte som med M3.')]
 s += [boks('Rekkefølgen betyr noe', 'Kunder og leverandører må kjøres skarpt før ordre og reskontro. Lagre må kjøres skarpt før lagerbeholdning og ordrelinjer. Grunnen er at senere steg bruker nummerkartene som lages i de første stegene.')]
 
 s += H1('7  Prøvekjøring og skarp kjøring')
@@ -282,7 +301,7 @@ s += [Image(os.path.join(HER, 'gjenopprett.png'), width=100 * mm, height=100 * m
 s += [boks('Overskriver databasen', 'Alle som er koblet til databasen, også brukere i Visma Business, kobles fra med en gang, og arbeid som ikke er lagret rulles tilbake. Hele databasen erstattes med innholdet i backupen. Avtal tidspunktet med kunden hvis databasen er i bruk.', ORANSJE, RODLYS)]
 
 s += [PageBreak()] + H1('8  Avstemming')
-s += [P('Trykk <b>Avstem M3 mot Visma Business</b>. Et vindu viser hvert kontrollpunkt med verdien i M3, verdien i Visma Business og differansen (Visma Business minus M3). Status er OK når differansen er innenfor toleransen, og AVVIK ellers. Trykk <b>Eksporter CSV</b> for å legge resultatet ved migreringsdokumentasjonen.')]
+s += [P('Trykk <b>Avstem M3 mot Visma Business</b>. Et vindu viser hvert kontrollpunkt med kilden (M3 eller fil), verdien i kilden, verdien i Visma Business og differansen (Visma Business minus kilden). Status er OK når differansen er innenfor toleransen, og AVVIK ellers. Trykk <b>Eksporter CSV</b> for å legge resultatet ved migreringsdokumentasjonen.')]
 s += tabell(['Kontroll', 'Hva sammenlignes'], [
     ['Antall kunder, leverandører og artikler', 'Antall i M3 mot antall i Visma Business'],
     ['Lagerbeholdning', 'Sum antall på lager'],
@@ -291,6 +310,9 @@ s += tabell(['Kontroll', 'Hva sammenlignes'], [
     ['Kundereskontro og leverandørreskontro', 'Saldo, og sum åpne poster for kunder'],
     ['Åpne ordrelinjer', 'Sum restantall for kundeordre og innkjøp'],
 ], [38, 62])
+s += [H2('Avstemming mot fil')]
+s += [P('Er et steg importert fra fil (Fil/SQL uten kryss), avstemmes kontrollene for det steget mot filen i stedet for mot M3. Kolonnen <b>Kilde</b> viser «M3» eller filnavnet. Programmet summerer filen på samme måte som spørringen i M3, for eksempel antall rader, sum beløp per år eller saldo per konto. Hvilken kolonne i filen som brukes, står i <font name="Mono" size="9">mapping\\avstemming.json</font> (Steg, FilVerdi og FilNokkel).')]
+s += [P('Står det <b>IKKE KONTROLLERT</b>, er steget importert fra fil, men kontrollen vet ikke hvilken kolonne i filen den skal summere. Legg til FilVerdi for kontrollen. <b>Valider mapping</b> sjekker også at kolonnene som avstemmingen bruker, finnes i filen.')]
 s += [boks('Revisor', 'Avstemmingen, loggfilen og eventuelle feilfiler er dokumentasjonen på at migreringen er fullstendig og korrekt. Ta vare på dem sammen med kundens godkjenning.')]
 
 s += H1('9  Etter importen i Visma Business')
@@ -338,7 +360,7 @@ s += tabell(['Transform', 'Virkning'], [
     ['trim, upper, lower', 'Tekstbehandling'],
     ['int, long, decimal', 'Gjør om til tall. Tom verdi blir 0.'],
     ['date, year, month', 'Dato som tall yyyymmdd, eller år eller måned fra en slik dato'],
-    ['negate, abs', 'Snur fortegn, eller gir absoluttverdi'],
+    ['negate, abs, positiv', 'Snur fortegn, gir absoluttverdi, eller gjør negative tall om til 0 (brukes til sum debet)'],
     ['left:N, right:N, siffer', 'De første eller siste N tegnene, eller bare sifrene'],
     ['default:X, nullhvistom', 'Erstatter tom verdi med X, eller med NULL'],
     ['lookup:NAVN', 'Slår opp i kodemapping\\NAVN.csv. Raden * er standardverdi. Uten treff blir det feil på raden.'],
@@ -395,6 +417,10 @@ s += tabell(['Melding eller symptom', 'Årsak', 'Tiltak'], [
     ['GitHub har endringer som ikke finnes her', 'Repoet på GitHub ble opprettet med README eller andre filer', 'Lag repoet på nytt uten filer, eller be utvikler hente endringene ned'],
     ['Fant ikke repoet på GitHub', 'Feil adresse, repoet er ikke opprettet, eller brukeren har ikke tilgang', 'Sjekk adressen og logg inn med riktig GitHub-bruker'],
     ['Versjonen finnes allerede på GitHub', 'Versjonen er pushet før, og koden er endret etterpå', 'Øk versjonsnummeret (ny programversjon), bygg programmet og push på nytt'],
+    ['Filen … mangler kolonnene …', 'Overskriftene i filen heter ikke som M3-kolonnene i mappingen', 'Gi kolonnene i filen samme navn som Kilde i mapping-filen'],
+    ['Finner ikke filen …', 'Filen er flyttet eller slettet etter at den ble valgt', 'Kryss av for Fil/SQL og fjern krysset igjen for å velge filen på nytt'],
+    ['Rad N i … har flere kolonner enn overskriftsraden', 'Raden har et skilletegn for mye, ofte et semikolon i en tekst uten anførselstegn', 'Rett raden i filen, eller sett teksten i anførselstegn. Steget er rullet tilbake.'],
+    ['Kunne ikke lese … Er den åpen i Excel?', 'Filen er låst av et annet program', 'Lagre og lukk filen i Excel og prøv igjen'],
     ['Ugyldig dato', 'M3-datoen er ikke et gyldig yyyymmdd-tall', 'Se Kilderad i feilfilen og rett i M3, eller filtrer bort raden i KildeSql'],
 ], [27, 35, 38], fet_forste=True)
 

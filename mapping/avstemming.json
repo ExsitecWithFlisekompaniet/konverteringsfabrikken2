@@ -1,77 +1,104 @@
 {
-  "_Merknad": "Hver kontroll kjører én spørring i M3 og én i Visma Business. Spørringen returnerer én verdi, eller to kolonner (nøkkel, verdi).",
+  "_Merknad": "Hver kontroll kjører én spørring i M3 og én i Visma Business. Spørringen returnerer én verdi, eller to kolonner (nøkkel, verdi). Steg er importsteget kontrollen gjelder. Er steget importert fra fil (Fil/SQL uten kryss), avstemmes Visma Business mot filen i stedet for M3: FilVerdi er \"antall\" (antall rader) eller en kolonne i filen med transformasjoner (\"EGACAM|decimal\"), og FilNokkel er en valgfri nøkkel som andre kolonne i KildeSql (\"EGACDT|year\"). Filteret i KildeSql (firma, divisjon, år, status) gjelder ikke for filen.",
   "Kontroller": [
     {
       "Navn": "Antall kunder",
       "KildeSql": "SELECT COUNT(*) FROM {M3}OCUSMA WHERE OKCONO = @CONO",
       "MaalSql": "SELECT COUNT(*) FROM Actor WHERE CustNo <> 0",
-      "Toleranse": 0
+      "Toleranse": 0,
+      "Steg": "kunder",
+      "FilVerdi": "antall"
     },
     {
       "Navn": "Antall leverandører",
       "KildeSql": "SELECT COUNT(*) FROM {M3}CIDMAS WHERE IDCONO = @CONO",
       "MaalSql": "SELECT COUNT(*) FROM Actor WHERE SupNo <> 0",
-      "Toleranse": 0
+      "Toleranse": 0,
+      "Steg": "leverandorer",
+      "FilVerdi": "antall"
     },
     {
       "Navn": "Antall artikler",
       "KildeSql": "SELECT COUNT(*) FROM {M3}MITMAS WHERE MMCONO = @CONO",
       "MaalSql": "SELECT COUNT(*) FROM Prod",
-      "Toleranse": 0
+      "Toleranse": 0,
+      "Steg": "artikler",
+      "FilVerdi": "antall"
     },
     {
       "Navn": "Lagerbeholdning, sum antall",
       "KildeSql": "SELECT SUM(MBSTQT) FROM {M3}MITBAL WHERE MBCONO = @CONO",
       "MaalSql": "SELECT SUM(Bal) FROM StcBal",
-      "Toleranse": 0.001
+      "Toleranse": 0.001,
+      "Steg": "lagerbeholdning",
+      "FilVerdi": "MBSTQT|decimal"
     },
     {
       "Navn": "Hovedbok, antall posteringer per år",
       "KildeSql": "SELECT EGACDT / 10000, COUNT(*) FROM {M3}FGLEDG WHERE EGCONO = @CONO AND EGDIVI = @DIVI AND EGYEA4 >= @FROMYEAR GROUP BY EGACDT / 10000",
       "MaalSql": "SELECT AcYr, COUNT(*) FROM AcTr GROUP BY AcYr",
-      "Toleranse": 0
+      "Toleranse": 0,
+      "Steg": "hovedbok",
+      "FilVerdi": "antall",
+      "FilNokkel": "EGACDT|year"
     },
     {
       "Navn": "Hovedbok, sum debet per år",
       "KildeSql": "SELECT EGACDT / 10000, SUM(CASE WHEN EGACAM > 0 THEN EGACAM ELSE 0 END) FROM {M3}FGLEDG WHERE EGCONO = @CONO AND EGDIVI = @DIVI AND EGYEA4 >= @FROMYEAR GROUP BY EGACDT / 10000",
       "MaalSql": "SELECT AcYr, SUM(CASE WHEN AcAm > 0 THEN AcAm ELSE 0 END) FROM AcTr GROUP BY AcYr",
-      "Toleranse": 0.01
+      "Toleranse": 0.01,
+      "Steg": "hovedbok",
+      "FilVerdi": "EGACAM|decimal|positiv",
+      "FilNokkel": "EGACDT|year"
     },
     {
       "Navn": "Hovedbok, saldo per konto",
       "KildeSql": "SELECT LTRIM(RTRIM(EGAIT1)), SUM(EGACAM) FROM {M3}FGLEDG WHERE EGCONO = @CONO AND EGDIVI = @DIVI AND EGYEA4 >= @FROMYEAR GROUP BY EGAIT1",
       "MaalSql": "SELECT AcNo, SUM(AcAm) FROM AcTr GROUP BY AcNo",
-      "Toleranse": 0.01
+      "Toleranse": 0.01,
+      "Steg": "hovedbok",
+      "FilVerdi": "EGACAM|decimal",
+      "FilNokkel": "EGAIT1|trim|lookupellersamme:konto|int"
     },
     {
       "Navn": "Kundereskontro, saldo",
       "KildeSql": "SELECT SUM(ESACAM) FROM {M3}FSLEDG WHERE ESCONO = @CONO AND ESDIVI = @DIVI AND ESYEA4 >= @FROMYEAR",
       "MaalSql": "SELECT SUM(Am) FROM CustTr",
-      "Toleranse": 0.01
+      "Toleranse": 0.01,
+      "Steg": "kundereskontro",
+      "FilVerdi": "ESACAM|decimal"
     },
     {
       "Navn": "Kundereskontro, åpne poster",
       "KildeSql": "SELECT SUM(ESACAM) FROM {M3}FSLEDG WHERE ESCONO = @CONO AND ESDIVI = @DIVI AND ESYEA4 >= @FROMYEAR",
       "MaalSql": "SELECT SUM(RAm) FROM CustTr",
-      "Toleranse": 0.01
+      "Toleranse": 0.01,
+      "Steg": "kundereskontro",
+      "FilVerdi": "ESACAM|decimal"
     },
     {
       "Navn": "Leverandørreskontro, saldo",
       "KildeSql": "SELECT SUM(EPACAM) FROM {M3}FPLEDG WHERE EPCONO = @CONO AND EPDIVI = @DIVI AND EPYEA4 >= @FROMYEAR",
       "MaalSql": "SELECT SUM(Am) FROM SupTr",
-      "Toleranse": 0.01
+      "Toleranse": 0.01,
+      "Steg": "leverandorreskontro",
+      "FilVerdi": "EPACAM|decimal"
     },
     {
       "Navn": "Åpne kundeordrelinjer, restantall",
       "KildeSql": "SELECT SUM(l.OBORQT - l.OBDLQT) FROM {M3}OOLINE l JOIN {M3}OOHEAD h ON h.OACONO = l.OBCONO AND h.OAORNO = l.OBORNO WHERE l.OBCONO = @CONO AND h.OADIVI = @DIVI AND h.OAORSL < '77' AND l.OBORST < '77'",
       "MaalSql": "SELECT SUM(NoInvoAb) FROM OrdLn WHERE TrTp = 1",
-      "Toleranse": 0.001
+      "Toleranse": 0.001,
+      "Steg": "kundeordrelinjer",
+      "FilVerdi": "Restantall|decimal"
     },
     {
       "Navn": "Åpne innkjøpslinjer, restantall",
       "KildeSql": "SELECT SUM(l.IBORQA - l.IBRVQA) FROM {M3}MPLINE l JOIN {M3}MPHEAD h ON h.IACONO = l.IBCONO AND h.IAPUNO = l.IBPUNO WHERE l.IBCONO = @CONO AND h.IADIVI = @DIVI AND h.IAPUSL < '75' AND l.IBPUST < '75'",
       "MaalSql": "SELECT SUM(NoInvoAb) FROM OrdLn WHERE TrTp = 6",
-      "Toleranse": 0.001
+      "Toleranse": 0.001,
+      "Steg": "innkjopsordrelinjer",
+      "FilVerdi": "Restantall|decimal"
     }
   ]
 }
