@@ -224,12 +224,13 @@ def innhold():
     s += [P('The <b>View/edit mapping</b> button to the right of each step button opens the mapping for the step in a separate window. You do not need to open the JSON file.')]
     s += [bilde('mapping'), Spacer(1, 3 * mm)]
     s += [liste([
+        '<b>Name in Visma Business</b>: the field name as users see it in Visma Business, in the language selected in Konverteringsfabrikken (for example Cust. no. for CustNo). The program fills in this column, and it cannot be edited. The names are in <font name="Mono" size="9">konfig\\vb_feltnavn.csv</font> and come from the Visma Business documentation. If it is empty, the field is not in the list yet.',
         '<b>Visma Business</b>: the field (SQL name) in the target table, for example Nm or CustNo.',
         '<b>M3</b>: the M3 column the value is taken from, for example OKCUNM. If the step reads from a file (File/SQL unticked), the column is called <b>Import file</b> with the file name, and the name must be a heading in the file. Enter <font name="Mono" size="9">=value</font> for a fixed value (for example =1) or <font name="Mono" size="9">#max</font> for sequential numbers from the highest existing one.',
         '<b>Transformation</b>: how the value is processed on the way, for example <font name="Mono" size="9">trim|lookup:land</font>. Empty means the value is copied as is. See the table below.',
         'There are always five empty lines at the bottom for new fields. When they are filled, new empty lines appear.',
         'Clear all fields on a line, or select the line and press Delete, to remove the mapping of the field.',
-        'Below the table is the M3 query (KildeSql). New M3 columns must also be added to the SELECT. The program warns you if a column is missing there or in the import file.',
+        'Below the table is the M3 query (KildeSql). New M3 columns are added to the SELECT automatically when you save, with the right table prefix (for example m.IDCUA3) when the query has several tables. The column must exist in one of the tables in the query. A field from another M3 table needs a JOIN, which must be written by hand. The program warns you about columns it cannot place safely and about columns missing from the import file.',
         'Click <b>Save</b>. The mapping is saved in the mapping file for the step and used straight away. Run <b>Validate mapping</b> afterwards.'
     ])]
     s += [kode('''{

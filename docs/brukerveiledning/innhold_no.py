@@ -224,12 +224,13 @@ def innhold():
     s += [P('Knappen <b>Se/Endre mapping</b> til høyre for hver stegknapp åpner mappingen for steget i et eget vindu. Du trenger ikke åpne JSON-filen.')]
     s += [bilde('mapping'), Spacer(1, 3 * mm)]
     s += [liste([
+        '<b>Navn i Visma Business</b>: feltnavnet slik brukerne ser det i Visma Business, på språket som er valgt i Konverteringsfabrikken (for eksempel Kundenr for CustNo). Kolonnen fylles ut av programmet og kan ikke endres. Navnene ligger i <font name="Mono" size="9">konfig\\vb_feltnavn.csv</font> og er hentet fra Visma Business-dokumentasjonen. Står den tom, er feltet ikke med i listen ennå.',
         '<b>Visma Business</b>: feltet (SQL-navnet) i måltabellen, for eksempel Nm eller CustNo.',
         '<b>M3</b>: kolonnen i M3 som verdien hentes fra, for eksempel OKCUNM. Henter steget fra fil (Fil/SQL uten kryss), heter kolonnen <b>Importfil</b> med filnavnet, og navnet må være en overskrift i filen. Skriv <font name="Mono" size="9">=verdi</font> for en fast verdi (for eksempel =1) eller <font name="Mono" size="9">#max</font> for fortløpende nummer fra høyeste eksisterende.',
         '<b>Transformasjon</b>: hvordan verdien behandles på veien, for eksempel <font name="Mono" size="9">trim|lookup:land</font>. Tom betyr at verdien kopieres som den er. Se tabellen under.',
         'Nederst står det alltid fem ledige linjer for nye felt. Fylles de, kommer det nye ledige linjer.',
         'Tøm alle feltene på en linje, eller merk linjen og trykk Delete, for å fjerne mappingen av feltet.',
-        'Under tabellen står M3-spørringen (KildeSql). Nye M3-kolonner må også legges til i SELECT. Programmet varsler hvis en kolonne mangler der eller i importfilen.',
+        'Under tabellen står M3-spørringen (KildeSql). Nye M3-kolonner legges inn i SELECT automatisk når du lagrer, med riktig tabellforkortelse (for eksempel m.IDCUA3) når spørringen har flere tabeller. Kolonnen må finnes i en av tabellene i spørringen. Et felt fra en annen M3-tabell krever en JOIN, som må skrives for hånd. Programmet varsler om kolonner det ikke kan plassere sikkert, og om kolonner som mangler i importfilen.',
         'Trykk <b>Lagre</b>. Mappingen lagres i mapping-filen for steget og brukes med en gang. Kjør <b>Valider mapping</b> etterpå.'
     ])]
     s += [kode('''{

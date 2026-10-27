@@ -224,12 +224,13 @@ def innhold():
     s += [P('Knappen <b>Se/ret mapping</b> til højre for hver trinknap åbner mappingen for trinnet i et separat vindue. Du behøver ikke åbne JSON-filen.')]
     s += [bilde('mapping'), Spacer(1, 3 * mm)]
     s += [liste([
+        '<b>Navn i Visma Business</b>: feltnavnet, som brugerne ser det i Visma Business, på det sprog, der er valgt i Konverteringsfabrikken (for eksempel Kundenr. for CustNo). Kolonnen udfyldes af programmet og kan ikke ændres. Navnene ligger i <font name="Mono" size="9">konfig\\vb_feltnavn.csv</font> og kommer fra Visma Business-dokumentationen. Er den tom, er feltet ikke med på listen endnu.',
         '<b>Visma Business</b>: feltet (SQL-navnet) i måltabellen, for eksempel Nm eller CustNo.',
         '<b>M3</b>: kolonnen i M3, som værdien hentes fra, for eksempel OKCUNM. Henter trinnet fra fil (Fil/SQL uden kryds), hedder kolonnen <b>Importfil</b> med filnavnet, og navnet skal være en overskrift i filen. Skriv <font name="Mono" size="9">=værdi</font> for en fast værdi (for eksempel =1) eller <font name="Mono" size="9">#max</font> for fortløbende nummer fra det højeste eksisterende.',
         '<b>Transformation</b>: hvordan værdien behandles undervejs, for eksempel <font name="Mono" size="9">trim|lookup:land</font>. Tom betyder, at værdien kopieres, som den er. Se tabellen nedenfor.',
         'Nederst er der altid fem ledige linjer til nye felter. Udfyldes de, kommer der nye ledige linjer.',
         'Tøm alle felter på en linje, eller markér linjen og tryk Delete, for at fjerne mappingen af feltet.',
-        'Under tabellen står M3-forespørgslen (KildeSql). Nye M3-kolonner skal også tilføjes i SELECT. Programmet advarer, hvis en kolonne mangler der eller i importfilen.',
+        'Under tabellen står M3-forespørgslen (KildeSql). Nye M3-kolonner indsættes automatisk i SELECT, når du gemmer, med den rigtige tabelforkortelse (for eksempel m.IDCUA3), når forespørgslen har flere tabeller. Kolonnen skal findes i en af tabellerne i forespørgslen. Et felt fra en anden M3-tabel kræver en JOIN, som skal skrives manuelt. Programmet advarer om kolonner, det ikke kan placere sikkert, og om kolonner, der mangler i importfilen.',
         'Tryk på <b>Gem</b>. Mappingen gemmes i mapping-filen for trinnet og bruges med det samme. Kør <b>Valider mapping</b> bagefter.'
     ])]
     s += [kode('''{

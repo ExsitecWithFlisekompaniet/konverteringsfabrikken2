@@ -224,12 +224,13 @@ def innhold():
     s += [P('Knappen <b>Visa/ändra mappning</b> till höger om varje stegknapp öppnar mappningen för steget i ett eget fönster. Du behöver inte öppna JSON-filen.')]
     s += [bilde('mapping'), Spacer(1, 3 * mm)]
     s += [liste([
+        '<b>Namn i Visma Business</b>: fältnamnet så som användarna ser det i Visma Business, på det språk som är valt i Konverteringsfabrikken (till exempel Kundnr. för CustNo). Kolumnen fylls i av programmet och kan inte ändras. Namnen finns i <font name="Mono" size="9">konfig\\vb_feltnavn.csv</font> och kommer från Visma Business-dokumentationen. Är den tom finns fältet inte med i listan ännu.',
         '<b>Visma Business</b>: fältet (SQL-namnet) i måltabellen, till exempel Nm eller CustNo.',
         '<b>M3</b>: kolumnen i M3 som värdet hämtas från, till exempel OKCUNM. Hämtar steget från fil (Fil/SQL utan kryss) heter kolumnen <b>Importfil</b> med filnamnet, och namnet måste vara en rubrik i filen. Skriv <font name="Mono" size="9">=värde</font> för ett fast värde (till exempel =1) eller <font name="Mono" size="9">#max</font> för löpande nummer från det högsta befintliga.',
         '<b>Transformation</b>: hur värdet behandlas på vägen, till exempel <font name="Mono" size="9">trim|lookup:land</font>. Tom betyder att värdet kopieras som det är. Se tabellen nedan.',
         'Längst ned finns alltid fem lediga rader för nya fält. Fylls de kommer nya lediga rader.',
         'Töm alla fält på en rad, eller markera raden och tryck Delete, för att ta bort mappningen av fältet.',
-        'Under tabellen står M3-frågan (KildeSql). Nya M3-kolumner måste också läggas till i SELECT. Programmet varnar om en kolumn saknas där eller i importfilen.',
+        'Under tabellen står M3-frågan (KildeSql). Nya M3-kolumner läggs in i SELECT automatiskt när du sparar, med rätt tabellförkortning (till exempel m.IDCUA3) när frågan har flera tabeller. Kolumnen måste finnas i en av tabellerna i frågan. Ett fält från en annan M3-tabell kräver en JOIN, som måste skrivas för hand. Programmet varnar för kolumner det inte kan placera säkert och för kolumner som saknas i importfilen.',
         'Klicka på <b>Spara</b>. Mappningen sparas i mappningsfilen för steget och används direkt. Kör <b>Validera mappning</b> efteråt.'
     ])]
     s += [kode('''{

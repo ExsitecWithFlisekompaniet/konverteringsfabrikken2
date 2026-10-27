@@ -1,0 +1,168 @@
+# Feltnavn i Visma Business slik brukerne ser dem, per språk. Kilde: doc.visma.net, Visma Business 20.00 (nb-no, sv-se, da-dk, en-gb), oktober 2026.
+# Tabell * = kontrollkolonnene, som finnes i alle tabeller. Flere felt kan legges til som nye linjer: Tabell;SQL-navn;norsk;svensk;dansk;engelsk
+Tabell;Felt;no;sv;da;en
+Ac;AcNo;Kontonr;Kontonr;Kontonr.;Account no.
+Ac;AcSubTp;Kontoundertype;Kontoundertyp;Konto undertype;Account subtype
+Ac;BalProc;Saldobeh.;Saldo;Saldobehandling;Balance processing
+Ac;Nm;Navn;Namn;Navn;Name
+Ac;Res;Resultatkonto;Resultatkonto;Resultatkonto;Profit and loss account
+Ac;TxCd;Avg.kode;Momskod;Momskode;VAT code
+AcTr;AcAm;Bokført beløp;Bokfört belopp;Bogført beløb;Posted amount
+AcTr;AcNo;Kontonr;Kontonr;Kontonr.;Account no.
+AcTr;AcPr;Periode;Period;Periode;Period
+AcTr;AcYr;År;År;År;Year
+AcTr;AgAcNo;Motkonto;Motkonto;Modkonto;Cross-account no.
+AcTr;BalUpd;Saldo ikke oppdatert;Ej uppdaterade saldon;Saldi ikke opdateret;Balances not updated
+AcTr;Cur;Valutanr;Valutanr;Valutanr.;Currency no.
+AcTr;CurAm;Beløp i valuta;Belopp i valuta;Beløb i valuta;Amount in currency
+AcTr;EntAm;Registrert beløp;Registrerat belopp;Registreret beløb;Entered amount
+AcTr;EntNo;Rev.nr;Rev.nr;Revisionsnr.;Audit no.
+AcTr;InvoNo;Fakturanr;Fakt.nr;Fakturanr.;Invoice no.
+AcTr;JNo;Bilagsjour.nr;Verjour nr;Bilagsjournalnr.;Voucher jour. no.
+AcTr;R1;Ansvarsenhet 1;Koddel 1;Ansvarsenhed 1;Organisational unit 1
+AcTr;R2;Ansvarsenhet 2;Koddel 2;Ansvarsenhed 2;Organisational unit 2
+AcTr;Sup;Lev.nr;Lev.nr;Leverandørnr.;Sup. no.
+AcTr;TransSt;Trans.status;Trans.status;Transaktionsstatus;Trans. status
+AcTr;TxCd;Avg.kode;Momskod;Momskode;VAT code
+AcTr;Txt;Tekst;Text;Tekst;Text
+AcTr;UpdLnNo;Oppdatert linjenr;Uppdaterat radnr;Opdateret linjenr.;Updated voucher line no.
+AcTr;ValDt;Valuteringsdato;Bokföringsdat;Bogføringsdato;Value date
+AcTr;VoDt;Bilagsdato;Regdat;Bilagsdato;Voucher date
+AcTr;VoNo;Bilagsnr;Ver. nr;Bilagsnr.;Voucher no.
+AcTr;VoTp;Bilagsart;Ver. typ;Bilagsart;Voucher type
+Actor;ActNo;Aktørnr;Aktörnr;Aktørnr.;Associate no.
+Actor;Ad1;Adresselinje 1;Adressrad 1;Adresselinje 1;Address line 1
+Actor;Ad2;Adresselinje 2;Adressrad 2;Adresselinje 2;Address line 2
+Actor;BsNo;Org.nr;Org.nr;CVR nr.;Organisation no.
+Actor;CPmtTrm;Betalingsbet. kunde;Bet.villkor kund;Betalingsbetingelser kunde;Payment terms cust.
+Actor;CVatNo;Avg.kode kunde;Momskod kund;Momskode kunde;VAT code cust.
+Actor;Ctry;Landnr;Landnr;Landnr.;Country no.
+Actor;Cur;Valutanr;Valutanr;Valutanr.;Currency no.
+Actor;CustAcNo;Hovedbokskonto kunde;Huvudb.konto kund;Finanskonto kunde;GL account cust.
+Actor;CustNo;Kundenr;Kundnr.;Kundenr.;Cust. no.
+Actor;EUTaxNo;Mva. reg.nr;Momsreg. nr;Moms reg.nr.;VAT reg.no.
+Actor;MailAd;E-postadresse;E-postadress;E-mailadresse;E-mail address
+Actor;Nm;Navn;Namn;Navn;Name
+Actor;PArea;Poststed;Postadress;By;Postal area
+Actor;PNo;Postnr;Postnr;Postnr.;Post code
+Actor;Phone;Telefonnr;Telefonnr;Telefonnr.;Phone
+Actor;SPmtTrm;Betalingsbet. lev.;Bet.villkor lev.;Betalingsbetingelser leverandør;Payment terms sup.
+Actor;SVatNo;Avg.kode lev.;Momskod lev.;Momskode leverandør;VAT code sup.
+Actor;SupAcNo;Hovedb.konto lev.;Huvudb.konto lev.;Finanskonto leverandør;GL account sup.
+Actor;SupNo;Lev.nr;Lev.nr;Leverandørnr.;Sup. no.
+Ctry;CtryNo;Landnr;Landnr;Landnr.;Country no.
+Ctry;ISO;ISO-kode;ISO-kod;ISO-kode;ISO code
+Cur;CurNo;Valutanr;Valutanr;Valutanr.;Currency no.
+Cur;ISO;ISO-kode;ISO-kod;ISO-kode;ISO code
+CustTr;AcPr;Periode;Period;Periode;Period
+CustTr;AcYr;År;År;År;Year
+CustTr;AgRef;Motref.;Motref.;Modpost;Cross reference
+CustTr;Am;Beløp;Belopp;Beløb;Amount
+CustTr;BalUpd;Saldo ikke oppdatert;Ej uppdaterade saldon;Saldi ikke opdateret;Balances not updated
+CustTr;Cur;Valutanr;Valutanr;Valutanr.;Currency no.
+CustTr;CurAm;Beløp i valuta;Belopp i valuta;Beløb i valuta;Amount in currency
+CustTr;CustNo;Kundenr;Kundnr.;Kundenr.;Cust. no.
+CustTr;DueDt;Forfallsdato;Förfdatum;Forfaldsdato;Due date
+CustTr;EntNo;Rev.nr;Rev.nr;Revisionsnr.;Audit no.
+CustTr;GenAcNo;Hovedb.konto;Huvudb.konto;Finanskonto;GL account
+CustTr;InvoNo;Fakturanr;Fakt.nr;Fakturanr.;Invoice no.
+CustTr;JNo;Bilagsjour.nr;Verjour nr;Bilagsjournalnr.;Voucher jour. no.
+CustTr;PayedDt;Betalt sist;Betalt senast;Betalt sidst;Paid last
+CustTr;RAm;Restbeløp;Restbelopp;Restbeløb;Outstanding amount
+CustTr;RCurAm;Restbeløp i valuta;Restbelopp i valuta;Restbeløb i valuta;Outstanding amount in currency
+CustTr;St;Oppgjortstatus;Betalnstatus;Opgjortstatus;Paid status
+CustTr;Txt;Tekst;Text;Tekst;Text
+CustTr;VoDt;Bilagsdato;Regdat;Bilagsdato;Voucher date
+CustTr;VoNo;Bilagsnr;Ver. nr;Bilagsnr.;Voucher no.
+Ord;CSOrdNo;Ordrenr hos k/l;Ordernr hos kund/leverantör;Ordrenr. hos kunde/leverandør;Cust/Suppl. order no.
+Ord;CfDelDt;Bekreftet lev.dato;Bekräftat lev.datum;Bekræftet leveringsdato;Confirmed delivery date
+Ord;Cur;Valutanr;Valutanr;Valutanr.;Currency no.
+Ord;CustNo;Kundenr;Kundnr.;Kundenr.;Cust. no.
+Ord;DelDt;Ønsket lev.dato;Önskat lev.datum;Ønsket leveringsdato;Required delivery date
+Ord;OrdDt;Ordredato;Orderdatum;Ordredato;Order date
+Ord;OrdNo;Ordrenr;Ordernr;Ordrenr.;Order no.
+Ord;OrdTp;Ordretype;Ordertyp;Ordretype;Order type
+Ord;SupNo;Lev.nr;Lev.nr;Leverandørnr.;Sup. no.
+Ord;TrTp;Trans.type;Trans.typ;Transaktionstype;Transaction type
+Ord;YrRef;Deres ref.;Er ref.;Deres ref.;Your ref.
+OrdLn;Am;Beløp;Belopp;Beløb;Amount
+OrdLn;CCstPr;Kostpris;Kostpris;Kostpris;Cost price
+OrdLn;CfDelDt;Bekreftet lev.dato;Bekräftat lev.datum;Bekræftet leveringsdato;Confirmed delivery date
+OrdLn;DInvoSF;Fakt. beløp hittil (innenl.);Fakt. belopp hittills (Svenskt);Faktureret beløb hidtil (indenlandsk);Invoiced amount so far (dom.)
+OrdLn;Dc1P;Rabatt %;Rabatt %;Rabat %;Disc. %
+OrdLn;DelDt;Ønsket lev.dato;Önskat lev.datum;Ønsket leveringsdato;Required delivery date
+OrdLn;Descr;Beskrivelse;Benämning;Beskrivelse;Description
+OrdLn;FrStc;Lagernr;Lagernr;Lagernr.;Warehouse no.
+OrdLn;LnNo;Linjenr;Radnr;Linjenr.;Line no.
+OrdLn;NoFin;Ferdigmeldt;Frisläppt;Færdigmeldt;Finished
+OrdLn;NoInvo;Fakt./real.;Fakt./real.;Faktureret/realiseret;Invoiced/realised
+OrdLn;NoInvoAb;Antall;Antal;Antal;Quantity
+OrdLn;NoOrg;Opprinnelig antall;Ursprungligt antal;Original antal;Original quantity
+OrdLn;NoPic;Plukket;Plockat;Plukket;Picked
+OrdLn;NoRsv;Reservert mot lager;Reserverat mot lager;Reserveret mod lager;Reserved from stock
+OrdLn;OrdNo;Ordrenr;Ordernr;Ordrenr.;Order no.
+OrdLn;Price;Pris;Pris;Pris;Price
+OrdLn;ProdNo;Produktnr;Produktnr;Produktnr.;Product no.
+OrdLn;TrTp;Trans.type;Trans.typ;Transaktionstype;Transaction type
+OrdLn;Un;Enhet;Enhet;Enhed;Unit
+PmtTrm;CrDy;Kredittdager;Kreditdagar;Kreditdage;Credit days
+PmtTrm;PmtTrmNo;Betalingsbet.;Bet.villkor;Betalingsbetingelser;Payment terms
+Prod;Descr;Beskrivelse;Benämning;Beskrivelse;Description
+Prod;Gr;Gr. 1;Gr. 1;Gruppe 1;Gr. 1
+Prod;NrmStc;Normalt lager;Normalt lager;Normalt lager;Normal warehouse
+Prod;PrCatNo;Produktkateg. 1;Produktkateg. 1;Produktkategori 1;Product category 1
+Prod;ProdNo;Produktnr;Produktnr;Produktnr.;Product no.
+Prod;ProdPrGr;Produktprisgr. 1;Produktprisgr. 1;Produktprisgruppe 1;Product price gr. 1
+Prod;ProdTp;Produkttype 1;Produkttyp 1;Produkttype 1;Product type 1
+Prod;StSaleUn;Stand. enhet;Standard enhet;Standard enhed;Default unit
+Prod;TrTp;Trans.type;Trans.typ;Transaktionstype;Transaction type
+Stc;Nm;Navn;Namn;Navn;Name
+Stc;StcNo;Lagernr;Lagernr;Lagernr.;Warehouse no.
+StcBal;AvToPic;Klar for plukking;Klar för plockning;Klar til pluk;Avail. to pick
+StcBal;Bal;Realisert beholdning;Realiserat saldo;Realiseret beholdning;Realised stock
+StcBal;CInO;Kredit i ordre;Kredit i order;Afgang i ordre;Credit in order
+StcBal;CInPurc;Kredit i bestilling;Kredit i best;Afgang i bestilling;Credit in purchase
+StcBal;InO;I ordre;I order;I ordre;In order
+StcBal;InPurc;I bestilling;I best;Tilgang bestilling;In purchase
+StcBal;LastFIFO;Siste innkjøpspris;Senaste inköpspris;Sidste indkøbspris;Last purchase price
+StcBal;PhCstPr;Gj.snittlig kostpris;Genomsnittligt kostpris;Gennemsnitskostpris;Average cost price
+StcBal;PhStcVal;Fysisk lagerverdi;Fysiskt lagervärde;Fysisk lagerværdi;Physical stock value
+StcBal;ProdNo;Produktnr;Produktnr;Produktnr.;Product no.
+StcBal;RegenDt;Regenerert dato;Regenererat datum;Regenereret dato;Regenerated date
+StcBal;ShpRsv;Reservert mot lager;Reserverat mot lager;Reserveret mod lager;Reserved from stock
+StcBal;ShpRsvIn;Reservert mot tilgang;Reserverat mot ökning;Reserveret mod tilgang;Reserved from inflow
+StcBal;StcInc;Urealisert lagerøkn.;Orealiserad lagerökn.;Urealiseret lagerforøgelse;Unrealised stock inc.
+StcBal;StcNo;Lagernr;Lagernr;Lagernr.;Warehouse no.
+StcBal;StcVal;Realisert lagerverdi;Realiserat lagervärde;Realiseret lagerværdi;Realised stock value
+SupTr;AcPr;Periode;Period;Periode;Period
+SupTr;AcYr;År;År;År;Year
+SupTr;AgRef;Motref.;Motref.;Modpost;Cross reference
+SupTr;Am;Beløp;Belopp;Beløb;Amount
+SupTr;BalUpd;Saldo ikke oppdatert;Ej uppdaterade saldon;Saldi ikke opdateret;Balances not updated
+SupTr;Cur;Valutanr;Valutanr;Valutanr.;Currency no.
+SupTr;CurAm;Beløp i valuta;Belopp i valuta;Beløb i valuta;Amount in currency
+SupTr;DueDt;Forfallsdato;Förfdatum;Forfaldsdato;Due date
+SupTr;EntNo;Rev.nr;Rev.nr;Revisionsnr.;Audit no.
+SupTr;GenAcNo;Hovedb.konto;Huvudb.konto;Finanskonto;GL account
+SupTr;InvoNo;Fakturanr;Fakt.nr;Fakturanr.;Invoice no.
+SupTr;JNo;Bilagsjour.nr;Verjour nr;Bilagsjournalnr.;Voucher jour. no.
+SupTr;PayedDt;Betalt sist;Betalt senast;Betalt sidst;Paid last
+SupTr;RAm;Restbeløp;Restbelopp;Restbeløb;Outstanding amount
+SupTr;RCurAm;Restbeløp i valuta;Restbelopp i valuta;Restbeløb i valuta;Outstanding amount in currency
+SupTr;St;Oppgjortstatus;Betalnstatus;Opgjortstatus;Paid status
+SupTr;SupNo;Lev.nr;Lev.nr;Leverandørnr.;Sup. no.
+SupTr;Txt;Tekst;Text;Tekst;Text
+SupTr;VoDt;Bilagsdato;Regdat;Bilagsdato;Voucher date
+SupTr;VoNo;Bilagsnr;Ver. nr;Bilagsnr.;Voucher no.
+TxCd;TxCdNo;Avg.kode;Momskod;Momskode;VAT code
+Unit;Un;Enhet;Enhet;Enhed;Unit
+*;ChDt;Endret dato;Ändrad datum;Ændret dato;Changed date
+*;ChPrc;Prosessnr;Processnr;Procesnr.;Process no.
+*;ChTm;Endret kl.;Ändrad kl;Ændret kl.;Changed time
+*;ChTs;Endret tidsstempel;Ändrad tidsstämpel;Ændret tidsstempel;Changed timestamp
+*;ChUsr;Endret av bruker;Ändrad av;Ændret af bruger;Changed by user
+*;CreDt;Opprettet dato;Upprättat datum;Oprettet dato;Created date
+*;CreTm;Oppr. kl.;Upprättat kl;Opr. kl.;Created time
+*;CreTs;Opprettet tidsstempel;Upprättat tidsstämpel;Oprettet tidsstempel;Created timestamp
+*;CreUsr;Opprettet av bruker;Upprättat av användare;Oprettet af bruger;Created by user
+*;LckSt;Redigeringsstatus;Redigeringsstatus;Redigeringsstatus;Edit status

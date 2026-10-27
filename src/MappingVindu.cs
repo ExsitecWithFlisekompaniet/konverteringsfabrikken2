@@ -81,6 +81,132 @@ namespace Konverteringsfabrikken
             return resultat;
         }
 
+        /// <summary>Kolonner (Kilde) som ikke står i spørringen. Sammenligner hele ord uten hensyn til store og små bokstaver,
+        /// så både «OKCUNO», «l.OBORNO» og aliaset «Konto» i «EAAITM AS Konto» regnes som funnet.</summary>
+        public static List<string> ManglerISql(List<KolonneDef> kolonner, string kildeSql)
+        {
+            string sql = kildeSql ?? "";
+            return kolonner.Where(k => k.Konstant == null && string.IsNullOrEmpty(k.Sekvens) && !string.IsNullOrEmpty(k.Kilde))
+                .Select(k => k.Kilde.Trim()).Distinct(StringComparer.OrdinalIgnoreCase)
+                .Where(k => !Regex.IsMatch(sql, "(?<![A-Za-z0-9_])" + Regex.Escape(k) + "(?![A-Za-z0-9_])", RegexOptions.IgnoreCase)).ToList();
+        }
+
+        /// <summary>Legger M3-kolonner som mangler, inn i SELECT-listen i spørringen, rett før FROM på øverste nivå.
+        /// <para>Én tabell: kolonnen legges inn som den er. Flere tabeller (JOIN/APPLY): kolonnen får forkortelsen til tabellen
+        /// der de andre kolonnene i SELECT har samme to første bokstaver (M3-kolonner i samme tabell har samme forstavelse,
+        /// for eksempel m.IDSUNO → m.IDCUA3). Hentes det fra en indre spørring (FROM (SELECT …) t med t.* i SELECT),
+        /// legges kolonnen inn i den indre spørringen.</para>
+        /// Kolonner som ikke kan plasseres sikkert (ukjent forstavelse ved flere tabeller, tabell som selv er en underspørring,
+        /// eller navn som ikke er et vanlig kolonnenavn), legges i ikkeLagtTil og må legges inn for hånd.</summary>
+        public static string LeggTilISelect(string kildeSql, IEnumerable<string> kolonner, List<string> lagtTil, List<string> ikkeLagtTil)
+        {
+            string sql = kildeSql ?? "";
+            foreach (var k in kolonner)
+            {
+                string ny = null;
+                if (Regex.IsMatch(k ?? "", "^[A-Za-z_][A-Za-z0-9_]*$")) ny = LeggTilEn(sql, k);
+                if (ny == null) ikkeLagtTil.Add(k);
+                else { sql = ny; lagtTil.Add(k); }
+            }
+            return sql;
+        }
+
+        /// <summary>Dybde i parenteser for hvert tegn. -1 = inne i en tekst ('…'), [navn] eller kommentar.</summary>
+        private static int[] Dybde(string sql)
+        {
+            var d = new int[sql.Length];
+            int n = 0;
+            for (int i = 0; i < sql.Length; i++)
+            {
+                char c = sql[i];
+                if (c == '\'')
+                {
+                    int j = i + 1;
+                    while (j < sql.Length && !(sql[j] == '\'' && (j + 1 >= sql.Length || sql[j + 1] != '\''))) j += sql[j] == '\'' ? 2 : 1;
+                    for (int x = i; x <= Math.Min(j, sql.Length - 1); x++) d[x] = -1;
+                    i = j; continue;
+                }
+                if (c == '[')
+                {
+                    int j = sql.IndexOf(']', i); if (j < 0) j = sql.Length - 1;
+                    for (int x = i; x <= j; x++) d[x] = -1;
+                    i = j; continue;
+                }
+                if (c == '-' && i + 1 < sql.Length && sql[i + 1] == '-')
+                {
+                    int j = sql.IndexOf('\n', i); if (j < 0) j = sql.Length - 1;
+                    for (int x = i; x <= j; x++) d[x] = -1;
+                    i = j; continue;
+                }
+                if (c == '(') { d[i] = n; n++; continue; }
+                if (c == ')') { n--; d[i] = n; continue; }
+                d[i] = n;
+            }
+            return d;
+        }
+
+        /// <summary>Første forekomst av ordet på gitt dybde fra og med start, eller -1.</summary>
+        private static int FinnOrd(string sql, int[] d, string ord, int start, int dybde)
+        {
+            foreach (Match m in Regex.Matches(sql, "(?<![A-Za-z0-9_])" + ord + "(?![A-Za-z0-9_])", RegexOptions.IgnoreCase))
+                if (m.Index >= start && d[m.Index] == dybde) return m.Index;
+            return -1;
+        }
+
+        private static string LeggTilEn(string sql, string kolonne)
+        {
+            var d = Dybde(sql);
+            int sel = FinnOrd(sql, d, "SELECT", 0, 0);
+            if (sel < 0) return null;
+            int fra = FinnOrd(sql, d, "FROM", sel + 6, 0);
+            if (fra < 0) return null;
+            string liste = sql.Substring(sel + 6, fra - sel - 6);
+            int slutt = sql.Length;
+            foreach (var ord in new[] { "WHERE", "GROUP", "ORDER", "HAVING", "UNION" })
+            {
+                int i = FinnOrd(sql, d, ord, fra + 4, 0);
+                if (i >= 0 && i < slutt) slutt = i;
+            }
+            string fraDel = sql.Substring(fra + 4, slutt - fra - 4);
+            bool stjerne = Regex.IsMatch(liste, "(^|[\\s,.])\\*\\s*(,|$)");
+
+            // FROM (SELECT …) t med t.* i SELECT: legg kolonnen inn i den indre spørringen
+            string fraTrim = fraDel.TrimStart();
+            if (fraTrim.StartsWith("("))
+            {
+                if (!stjerne) return null;
+                int start = fra + 4 + (fraDel.Length - fraTrim.Length);
+                int lukk = -1;
+                for (int i = start + 1; i < sql.Length; i++) if (sql[i] == ')' && d[i] == d[start]) { lukk = i; break; }
+                if (lukk < 0) return null;
+                string indre = LeggTilEn(sql.Substring(start + 1, lukk - start - 1), kolonne);
+                if (indre == null) return null;
+                return sql.Substring(0, start + 1) + indre + sql.Substring(lukk);
+            }
+            if (stjerne && liste.Trim() == "*") return sql;
+
+            bool flereTabeller = FinnOrd(sql, d, "JOIN", fra + 4, 0) >= 0 && FinnOrd(sql, d, "JOIN", fra + 4, 0) < slutt
+                || FinnOrd(sql, d, "APPLY", fra + 4, 0) >= 0 && FinnOrd(sql, d, "APPLY", fra + 4, 0) < slutt
+                || fraDel.Contains(",");
+            string forstavelse = kolonne.Length >= 2 ? kolonne.Substring(0, 2) : kolonne;
+            var aliaser = Regex.Matches(liste, "(?<![A-Za-z0-9_])([A-Za-z_][A-Za-z0-9_]*)\\.([A-Za-z_][A-Za-z0-9_]*)").Cast<Match>()
+                .Where(m => m.Groups[2].Value.StartsWith(forstavelse, StringComparison.OrdinalIgnoreCase))
+                .Select(m => m.Groups[1].Value).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            string ledd;
+            if (aliaser.Count == 1)
+            {
+                // Tabellen må være en vanlig tabell, ikke en underspørring eller APPLY: «) a» eller «) AS a»
+                if (Regex.IsMatch(fraDel, "\\)\\s*(AS\\s+)?" + Regex.Escape(aliaser[0]) + "(?![A-Za-z0-9_])", RegexOptions.IgnoreCase)) return null;
+                ledd = aliaser[0] + "." + kolonne;
+            }
+            else if (aliaser.Count == 0 && !flereTabeller) ledd = kolonne;
+            else return null;
+
+            int ende = fra;
+            while (ende > sel + 6 && char.IsWhiteSpace(sql[ende - 1])) ende--;
+            return sql.Substring(0, ende) + ", " + ledd + " " + sql.Substring(fra);
+        }
+
         /// <summary>Ting som bør sjekkes før lagring, men som ikke stopper den: kolonner som ikke står i M3-spørringen
         /// (eller ikke finnes i importfilen), og nøkkelfelt som ikke lenger er mappet.</summary>
         public static List<string> Advarsler(StegDef s, List<KolonneDef> kolonner, string kildeSql, bool fraFil, IList<string> filKolonner)
@@ -99,9 +225,8 @@ namespace Konverteringsfabrikken
             }
             else
             {
-                string sql = kildeSql ?? "";
-                var mangler = kilder.Where(k => !Regex.IsMatch(sql, "(?<![A-Za-z0-9_])" + Regex.Escape(k) + "(?![A-Za-z0-9_])", RegexOptions.IgnoreCase)).ToList();
-                if (mangler.Count > 0) adv.Add(T("Disse kolonnene står ikke i M3-spørringen (KildeSql), og må legges til i SELECT: {0}", string.Join(", ", mangler)));
+                var mangler = ManglerISql(kolonner, kildeSql);
+                if (mangler.Count > 0) adv.Add(T("Disse kolonnene kunne ikke legges inn i M3-spørringen (KildeSql) automatisk og må legges til i SELECT for hånd: {0}", string.Join(", ", mangler)));
             }
             var mappet = new HashSet<string>(kolonner.Select(k => k.Maal), StringComparer.OrdinalIgnoreCase);
             var nokler = (s.Nokkel ?? new List<string>()).Where(n => !mappet.Contains(n)).ToList();
@@ -120,6 +245,7 @@ namespace Konverteringsfabrikken
         private readonly string importFil;
         private readonly DataGridView grid;
         private readonly TextBox tbSql;
+        private readonly VbFeltnavn feltnavn;
         private bool fyller;
 
         public bool Lagret { get; private set; }
@@ -164,12 +290,22 @@ namespace Konverteringsfabrikken
             grid.RowsDefaultCellStyle.SelectionForeColor = Color.Black;
             grid.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(250, 248, 255);
             string m3Overskrift = fraFil ? T("Importfil ({0})", this.importFil.Length == 0 ? T("ikke valgt") : Path.GetFileName(this.importFil)) : "M3";
-            grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Maal", HeaderText = "Visma Business", FillWeight = 30, SortMode = DataGridViewColumnSortMode.NotSortable });
-            grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "M3", HeaderText = m3Overskrift, FillWeight = 30, SortMode = DataGridViewColumnSortMode.NotSortable });
-            grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Transform", HeaderText = T("Transformasjon"), FillWeight = 40, SortMode = DataGridViewColumnSortMode.NotSortable });
+            // Første kolonne: feltnavnet slik brukerne ser det i Visma Business, på valgt språk (fra konfig\vb_feltnavn.csv). Kan ikke redigeres.
+            feltnavn = VbFeltnavn.Les(VbFeltnavn.Fil);
+            var navnKolonne = new DataGridViewTextBoxColumn { Name = "Navn", HeaderText = T("Navn i Visma Business"), FillWeight = 24, ReadOnly = true, SortMode = DataGridViewColumnSortMode.NotSortable };
+            navnKolonne.DefaultCellStyle.BackColor = Color.FromArgb(246, 244, 250);
+            navnKolonne.DefaultCellStyle.ForeColor = Color.FromArgb(70, 50, 120);
+            grid.Columns.Add(navnKolonne);
+            grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Maal", HeaderText = "Visma Business", FillWeight = 20, SortMode = DataGridViewColumnSortMode.NotSortable });
+            grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "M3", HeaderText = m3Overskrift, FillWeight = 22, SortMode = DataGridViewColumnSortMode.NotSortable });
+            grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Transform", HeaderText = T("Transformasjon"), FillWeight = 34, SortMode = DataGridViewColumnSortMode.NotSortable });
             foreach (var l in MappingRedigering.Linjer(s)) LeggTil(l);
             FyllLedige();
-            grid.CellValueChanged += (o, e) => FyllLedige();
+            grid.CellValueChanged += (o, e) =>
+            {
+                if (e.RowIndex >= 0 && e.ColumnIndex >= 0 && grid.Columns[e.ColumnIndex].Name == "Maal") VisNavn(grid.Rows[e.RowIndex]);
+                FyllLedige();
+            };
             grid.RowsRemoved += (o, e) => FyllLedige();
 
             var hjelp = new Label
@@ -179,7 +315,7 @@ namespace Konverteringsfabrikken
             };
             var lSql = new Label
             {
-                Text = fraFil ? T("M3-spørring (KildeSql) – brukes ikke når steget henter fra fil") : T("M3-spørring (KildeSql) – nye M3-kolonner må også stå i SELECT"),
+                Text = fraFil ? T("M3-spørring (KildeSql) – brukes ikke når steget henter fra fil") : T("M3-spørring (KildeSql) – nye M3-kolonner legges inn i SELECT automatisk ved lagring"),
                 Dock = DockStyle.Top, Height = 22, ForeColor = Tema.Lilla, Font = new Font("Segoe UI Semibold", 9f), Padding = new Padding(10, 4, 0, 0)
             };
             tbSql = new TextBox { Name = "tbSql", Multiline = true, ScrollBars = ScrollBars.Vertical, WordWrap = true, Font = new Font("Consolas", 9f), Text = s.KildeSql ?? "" };
@@ -214,10 +350,21 @@ namespace Konverteringsfabrikken
 
         private void LeggTil(MappingLinje l)
         {
-            int i = grid.Rows.Add(l.Maal ?? "", l.M3 ?? "", l.Transform ?? "");
+            int i = grid.Rows.Add("", l.Maal ?? "", l.M3 ?? "", l.Transform ?? "");
             grid.Rows[i].Tag = l.Original;
+            VisNavn(grid.Rows[i]);
             if (l.Original != null && !string.IsNullOrEmpty(l.Original.Merknad))
                 foreach (DataGridViewCell c in grid.Rows[i].Cells) c.ToolTipText = l.Original.Merknad;
+        }
+
+        /// <summary>Viser feltnavnet i Visma Business for feltet på linjen, på valgt språk. Ukjent felt gir tom celle.</summary>
+        private void VisNavn(DataGridViewRow r)
+        {
+            if (r == null || r.IsNewRow) return;
+            bool forrige = fyller;
+            fyller = true;
+            try { r.Cells["Navn"].Value = feltnavn.Navn(steg.MaalTabell, Celle(r, "Maal")); }
+            finally { fyller = forrige; }
         }
 
         private static string Celle(DataGridViewRow r, string kolonne)
@@ -241,7 +388,7 @@ namespace Konverteringsfabrikken
             {
                 int tomme = 0;
                 for (int i = grid.Rows.Count - 1; i >= 0 && Linje(grid.Rows[i]).ErTom; i--) tomme++;
-                for (; tomme < MappingRedigering.LedigeLinjer; tomme++) grid.Rows.Add("", "", "");
+                for (; tomme < MappingRedigering.LedigeLinjer; tomme++) grid.Rows.Add("", "", "", "");
             }
             finally { fyller = false; }
         }
@@ -274,6 +421,11 @@ namespace Konverteringsfabrikken
                 return;
             }
             string sql = tbSql.Text.Trim();
+            // Nye M3-kolonner legges inn i SELECT (også når steget henter fra fil, så spørringen er klar når det byttes tilbake til SQL)
+            var lagtTil = new List<string>();
+            var ikkeLagtTil = new List<string>();
+            sql = MappingRedigering.LeggTilISelect(sql, MappingRedigering.ManglerISql(kolonner, sql), lagtTil, ikkeLagtTil);
+            if (lagtTil.Count > 0) tbSql.Text = sql;
             var adv = MappingRedigering.Advarsler(steg, kolonner, sql, fraFil, FilKolonner());
             if (adv.Count > 0 && MessageBox.Show(this, string.Join("\n\n", adv) + "\n\n" + T("Lagre likevel?"), Text,
                 MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
@@ -290,6 +442,7 @@ namespace Konverteringsfabrikken
             steg.KildeSql = sql;
             Lagret = true;
             Logg.Ok(T("Mappingen for «{0}» er lagret i mapping\\{1} ({2} felt).", steg.KnappTekst, steg.Fil, kolonner.Count));
+            if (lagtTil.Count > 0) Logg.Info(T("Lagt inn i SELECT i M3-spørringen: {0}", string.Join(", ", lagtTil)));
             DialogResult = DialogResult.OK;
             Close();
         }

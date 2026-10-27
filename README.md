@@ -41,13 +41,14 @@ Hovedbok og reskontro har `"KunHvisTom": true`. De nekter å kjøre hvis måltab
 
 ## Se og endre mapping i vinduet
 
-Til høyre for hver stegknapp står knappen **Se/Endre mapping**. Den åpner et vindu med én linje per felt og tre kolonner:
+Til høyre for hver stegknapp står knappen **Se/Endre mapping**. Den åpner et vindu med én linje per felt og fire kolonner:
 
+- **Navn i Visma Business** er feltnavnet slik brukerne ser det i Visma Business, på språket som er valgt i programmet (for eksempel «Kundenr» for `CustNo`). Kolonnen fylles ut av programmet fra `konfig\vb_feltnavn.csv` (Tabell;Felt;no;sv;da;en, hentet fra Visma Business 20.00-dokumentasjonen) og kan ikke redigeres. Felt som ikke står i filen, får tom celle. Filen kan utvides med flere felt.
 - **Visma Business** er feltet i måltabellen (SQL-navnet, for eksempel `Nm`).
 - **M3** er kolonnen i M3 som verdien hentes fra, for eksempel `OKCUNM`. Henter steget fra fil, heter kolonnen **Importfil (filnavn)**, og navnet må være en overskrift i filen. `=verdi` gir en fast verdi (`Konstant`), og `#max` eller `#tall` gir fortløpende nummer (`Sekvens`).
 - **Transformasjon** er kjeden av transformasjoner, for eksempel `trim|lookup:land`. Se under. Tom betyr at verdien kopieres som den er.
 
-Alle feltene kan redigeres. Nederst står det alltid fem ledige linjer for nye felt. En tømt linje fjernes ved lagring. Under tabellen står `KildeSql`, som også kan redigeres. Nye M3-kolonner må også stå i SELECT. Programmet varsler hvis en kolonne mangler i spørringen eller i importfilen, eller hvis et nøkkelfelt ikke er mappet.
+Alle feltene kan redigeres. Nederst står det alltid fem ledige linjer for nye felt. En tømt linje fjernes ved lagring. Under tabellen står `KildeSql`, som også kan redigeres. Nye M3-kolonner legges inn i SELECT automatisk ved lagring, rett før `FROM`. Har spørringen flere tabeller, får kolonnen forkortelsen til tabellen der de andre kolonnene har samme forstavelse (for eksempel `m.IDCUA3`), og henter spørringen fra en indre spørring (`t.*`), legges kolonnen inn der. Kolonnen må finnes i en av tabellene i spørringen. Et felt fra en annen M3-tabell krever en `JOIN` som skrives for hånd. Programmet varsler om kolonner det ikke kan plassere sikkert, kolonner som mangler i importfilen, og nøkkelfelt som ikke er mappet.
 
 **Lagre** skriver `Kolonner` og `KildeSql` til mapping-filen for steget. Resten av filen (oversettelser, merknader og nøkkel) beholdes uendret, og steget bruker den nye mappingen med en gang. Kjør **Valider mapping** etterpå.
 

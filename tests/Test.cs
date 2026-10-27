@@ -314,6 +314,44 @@ public static class Test
         adv = MappingRedigering.Advarsler(kunder, nye.Where(k => k.Maal != "CustNo").ToList(), "", true, new List<string> { "OKCUNM", "okcuno" });
         Er(adv.Count == 2 && adv[0].Contains("CEMAIL") && !adv[0].Contains("OKCUNO") && adv[1].Contains("CustNo"), true, "mappingvindu: varsler kolonner som mangler i filen og nøkkel som ikke er mappet");
 
+        // Feltnavn i Visma Business slik brukerne ser dem, på valgt språk (konfig\vb_feltnavn.csv)
+        var fn = VbFeltnavn.Les(Path.Combine(rot, "konfig", "vb_feltnavn.csv"));
+        Er(fn.Antall > 150, true, "feltnavn: lest fra konfig\\vb_feltnavn.csv (" + fn.Antall + ")");
+        Er(fn.Navn("Actor", "CustNo", 0) + "|" + fn.Navn("Actor", "CustNo", 1) + "|" + fn.Navn("Actor", "CustNo", 2) + "|" + fn.Navn("Actor", "CustNo", 3), "Kundenr|Kundnr.|Kundenr.|Cust. no.", "feltnavn: Actor.CustNo på fire språk");
+        Er(fn.Navn("actor", " nm ", 3), "Name", "feltnavn: uavhengig av store/små bokstaver og mellomrom");
+        Er(fn.Navn("Ord", "ChDt", 1), "Ändrad datum", "feltnavn: kontrollkolonne fra * i alle tabeller");
+        Er(fn.Navn("Actor", "FinnesIkke", 0) + "|" + fn.Navn("Actor", "", 0), "|", "feltnavn: ukjent felt gir tom tekst");
+        Er(VbFeltnavn.Les(Path.Combine(rot, "finnes_ikke.csv")).Navn("Actor", "Nm", 0), "", "feltnavn: manglende fil gir tom tekst");
+        var utenNavn = new List<string>();
+        foreach (var st in steg) foreach (var k in st.Kolonner)
+            for (int sp = 0; sp < Sprak.Koder.Length; sp++)
+                if (fn.Navn(st.MaalTabell, k.Maal, sp).Length == 0) utenNavn.Add(st.MaalTabell + "." + k.Maal + "/" + Sprak.Koder[sp]);
+        Er(string.Join(", ", utenNavn.Distinct()), "", "feltnavn: alle felt i mapping-filene har navn på fire språk");
+
+        // Nye M3-kolonner legges inn i SELECT automatisk
+        Func<string, string, string> leggTil = (id, kol) =>
+        {
+            var lt = new List<string>(); var ikke = new List<string>();
+            string r = MappingRedigering.LeggTilISelect(steg.First(x => x.Id == id).KildeSql, new[] { kol }, lt, ikke);
+            return ikke.Count > 0 ? "IKKE" : r;
+        };
+        Er(leggTil("kunder", "OKCUA3").Contains("OKSTAT, OKCUA3 FROM {M3}OCUSMA WHERE"), true, "SELECT: én tabell får kolonnen før FROM");
+        Er(leggTil("kontoplan", "EAAIT1").Contains("AS Resultatkonto, EAAIT1 FROM {M3}FCHACC"), true, "SELECT: etter CASE … AS");
+        Er(leggTil("hovedbok", "EGAIT4").Contains("EGVTCD, EGAIT4 FROM {M3}FGLEDG"), true, "SELECT: hovedbok med regnestykke i SELECT");
+        Er(leggTil("leverandorer", "IDCUA3").Contains("v.IICUCD, m.IDCUA3 FROM {M3}CIDMAS m"), true, "SELECT: flere tabeller, forkortelse fra samme forstavelse (m.)");
+        Er(leggTil("leverandorer", "IIDIVI").Contains("v.IICUCD, v.IIDIVI FROM"), true, "SELECT: flere tabeller, forkortelse v.");
+        Er(leggTil("leverandorer", "SAADR3"), "IKKE", "SELECT: tabell som er OUTER APPLY, legges ikke inn");
+        Er(leggTil("leverandorer", "XXFOO"), "IKKE", "SELECT: ukjent forstavelse ved flere tabeller, legges ikke inn");
+        Er(leggTil("kundeordrelinjer", "OBDIA1").Contains("l.OBDWDT, l.OBDIA1 FROM {M3}OOLINE l"), true, "SELECT: ordrelinjer l.");
+        Er(leggTil("kundeordrelinjer", "MMITTY").Contains(", m.MMITTY FROM {M3}OOLINE"), true, "SELECT: ordrelinjer m. (LEFT JOIN MITMAS)");
+        string res = leggTil("kundereskontro", "ESIVDT");
+        Er(res.Contains("AS Nr, ESIVDT FROM {M3}FSLEDG") && res.StartsWith("SELECT t.*, CASE"), true, "SELECT: reskontro legges inn i den indre spørringen (t.*)");
+        Er(leggTil("kunder", "OK CUNO"), "IKKE", "SELECT: ugyldig kolonnenavn legges ikke inn");
+        var lt2 = new List<string>(); var ikke2 = new List<string>();
+        string sql2 = MappingRedigering.LeggTilISelect(kunder.KildeSql, MappingRedigering.ManglerISql(nye, kunder.KildeSql), lt2, ikke2);
+        Er(string.Join(",", lt2) + "|" + ikke2.Count + "|" + MappingRedigering.ManglerISql(nye, sql2).Count, "CEMAIL|0|0", "SELECT: bare kolonner som mangler, legges inn");
+        Er(MappingRedigering.LeggTilISelect("SELECT A, 'x FROM y' AS B FROM T WHERE C = 1", new[] { "D" }, new List<string>(), new List<string>()), "SELECT A, 'x FROM y' AS B, D FROM T WHERE C = 1", "SELECT: FROM inne i tekst hoppes over");
+
         // Lagring: alle mapping-filer lagret uendret gir samme innhold, og en endring rører bare Kolonner og KildeSql
         string mappe = Path.Combine(Path.GetTempPath(), "kf_mapping_" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(mappe);
