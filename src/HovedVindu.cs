@@ -429,28 +429,31 @@ namespace Konverteringsfabrikken
                     gruppe = s.GruppeTekst;
                     stegPanel.Controls.Add(new Label { Text = (gruppe ?? T("Øvrig")).ToUpper(Sprak.Kultur), AutoSize = true, ForeColor = Lilla, Font = new Font("Segoe UI Semibold", 8.5f), Margin = new Padding(2, 12, 0, 2) });
                 }
-                var rad = new Panel { Name = "rad_" + s.Id, Width = 642, Height = 42, Margin = new Padding(0, 2, 0, 2) };
+                var rad = new Panel { Name = "rad_" + s.Id, Width = 752, Height = 42, Margin = new Padding(0, 2, 0, 2) };
                 // Begge avkrysningsboksene har samme høyde som stegknappen og ruten midtstilt, så de står på linje med hverandre og knappen
                 var aktiv = new CheckBox { Checked = s.ErAktiv, AutoSize = false, Size = new Size(20, 38), Location = new Point(2, 2), CheckAlign = ContentAlignment.MiddleLeft };
                 var kilde = new CheckBox { Name = "kilde", Text = T("Fil/SQL"), Checked = !inn.FraFil(s.Id), AutoSize = false, Size = new Size(84, 38), Location = new Point(24, 2), CheckAlign = ContentAlignment.MiddleLeft, TextAlign = ContentAlignment.MiddleLeft };
                 var b = new RetroKnapp(KnappStil.Steg)
                 {
-                    Name = "steg", Text = s.KnappTekst, Width = 250, Height = 38, Location = new Point(110, 2), TextAlign = ContentAlignment.MiddleLeft,
+                    Name = "steg", Text = s.KnappTekst, Width = 230, Height = 38, Location = new Point(110, 2), TextAlign = ContentAlignment.MiddleLeft,
                     Font = new Font("Segoe UI Semibold", 9.5f), Padding = new Padding(10, 0, 0, 0)
                 };
                 var lokalt = s;
                 b.Click += async (o, e) => await KjorEtt(lokalt);
-                var vis = new RetroKnapp(KnappStil.Vanlig) { Name = "vis", Text = T("Forhåndsvis"), Width = 122, Height = 38, Location = new Point(366, 2) };
+                var mapping = new RetroKnapp(KnappStil.Vanlig) { Name = "mapping", Text = T("Se/Endre mapping"), Width = 130, Height = 38, Location = new Point(346, 2) };
+                mapping.Click += (o, e) => SeEndreMapping(lokalt, b);
+                var vis = new RetroKnapp(KnappStil.Vanlig) { Name = "vis", Text = T("Forhåndsvis"), Width = 122, Height = 38, Location = new Point(482, 2) };
                 vis.Click += async (o, e) => await Forhandsvis(lokalt);
-                var st = new Label { Name = "status", Text = "–", AutoSize = false, Width = 146, Height = 36, Location = new Point(494, 3), TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.DimGray, AutoEllipsis = true };
+                var st = new Label { Name = "status", Text = "–", AutoSize = false, Width = 140, Height = 36, Location = new Point(610, 3), TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.DimGray, AutoEllipsis = true };
                 st.Text = HvileTekst(s);
                 VisAktiv(s, b, st, s.ErAktiv);
                 aktiv.CheckedChanged += (o, e) => SettAktiv(lokalt, aktiv, b, st);
                 kilde.CheckedChanged += (o, e) => SettKilde(lokalt, kilde, b, st);
                 tips.SetToolTip(aktiv, T("Kryss av for at steget skal være med i «Kjør alle aktive steg». Lagres i mapping\\{0}.", s.Fil));
                 VisKilde(lokalt, kilde, b);
-                rad.Controls.Add(aktiv); rad.Controls.Add(kilde); rad.Controls.Add(b); rad.Controls.Add(vis); rad.Controls.Add(st);
-                handlinger.Add(aktiv); handlinger.Add(kilde); handlinger.Add(b); handlinger.Add(vis);
+                tips.SetToolTip(mapping, T("Vis og endre hvilke felt i Visma Business som hentes fra hvilke felt i M3 eller importfilen. Lagres i mapping\\{0}.", s.Fil));
+                rad.Controls.Add(aktiv); rad.Controls.Add(kilde); rad.Controls.Add(b); rad.Controls.Add(mapping); rad.Controls.Add(vis); rad.Controls.Add(st);
+                handlinger.Add(aktiv); handlinger.Add(kilde); handlinger.Add(b); handlinger.Add(mapping); handlinger.Add(vis);
                 statusEtiketter[s.Id] = st;
                 StegStatus ss;
                 if (s.ErAktiv && stegStatus.TryGetValue(s.Id, out ss)) VisStatus(st, ss);
@@ -488,6 +491,22 @@ namespace Konverteringsfabrikken
             string merk = s.MerknadTekst;
             tips.SetToolTip(b, T("{0}\n\nMål: {1}\nFil: mapping\\{2}\n{3}", s.BeskrivelseTekst, s.MaalTabell, s.Fil, hvor)
                 + (string.IsNullOrEmpty(merk) ? "" : "\n\n" + T("Merk: {0}", merk)));
+        }
+
+        /// <summary>Åpner vinduet Se/Endre mapping for steget. Lagres mappingen, brukes den med en gang (steget i minnet oppdateres).</summary>
+        private void SeEndreMapping(StegDef s, Button b)
+        {
+            bool fil = inn.FraFil(s.Id);
+            using (var d = new MappingVindu(s, Path.Combine(Program.MappingMappe, s.Fil), fil, inn.Kilde(s.Id).Fil))
+            {
+                d.ShowDialog(this);
+                if (d.Lagret)
+                {
+                    stegStatus.Remove(s.Id);
+                    Label st;
+                    if (s.ErAktiv && statusEtiketter.TryGetValue(s.Id, out st)) { st.Text = HvileTekst(s); st.ForeColor = Color.DimGray; }
+                }
+            }
         }
 
         private bool settKildeIGang;
@@ -772,7 +791,7 @@ namespace Konverteringsfabrikken
             vist = true;
             MidtstillValgLinje();
             delt.Panel1MinSize = 400;
-            delt.SplitterDistance = Math.Min(700, Math.Max(400, ClientSize.Width - 420));
+            delt.SplitterDistance = Math.Min(830, Math.Max(400, ClientSize.Width - 420));
         }
 
         protected override void OnFormClosed(FormClosedEventArgs e)

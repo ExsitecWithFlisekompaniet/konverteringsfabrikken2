@@ -336,6 +336,37 @@ namespace Konverteringsfabrikken
             File.WriteAllText(fil, ny, new UTF8Encoding(bom));
         }
 
+        /// <summary>Lagrer mappingen for ett steg fra vinduet Se/Endre mapping: erstatter "Kolonner" og "KildeSql" i mapping-filen.
+        /// Resten av filen (oversettelser, merknader, nøkkel osv.) beholdes i samme rekkefølge. Filen skrives med innrykk på to
+        /// mellomrom og uten \u-koder for æøå og &lt;, slik at den fortsatt er lett å lese og redigere for hånd.</summary>
+        public static void LagreKolonner(string fil, List<KolonneDef> kolonner, string kildeSql)
+        {
+            byte[] raa = File.ReadAllBytes(fil);
+            bool bom = raa.Length >= 3 && raa[0] == 0xEF && raa[1] == 0xBB && raa[2] == 0xBF;
+            string tekst = new UTF8Encoding(false).GetString(raa, bom ? 3 : 0, raa.Length - (bom ? 3 : 0));
+            var js = new JavaScriptSerializer();
+            js.MaxJsonLength = int.MaxValue;
+            var rot = js.DeserializeObject(tekst) as Dictionary<string, object>;
+            if (rot == null) throw new InvalidOperationException(Konverteringsfabrikken.Sprak.T("{0} er ikke en gyldig mapping-fil.", Path.GetFileName(fil)));
+            var liste = new List<object>();
+            foreach (var k in kolonner)
+            {
+                var d = new Dictionary<string, object>();
+                d["Maal"] = k.Maal;
+                if (k.Konstant != null) d["Konstant"] = k.Konstant;
+                else if (!string.IsNullOrEmpty(k.Sekvens)) d["Sekvens"] = k.Sekvens;
+                else if (!string.IsNullOrEmpty(k.Kilde)) d["Kilde"] = k.Kilde;
+                if (!string.IsNullOrEmpty(k.Transform)) d["Transform"] = k.Transform;
+                if (!string.IsNullOrEmpty(k.Merknad)) d["Merknad"] = k.Merknad;
+                liste.Add(d);
+            }
+            if (kildeSql != null) rot["KildeSql"] = kildeSql;
+            rot["Kolonner"] = liste;
+            string linjeskift = tekst.Contains("\r\n") ? "\r\n" : "\n";
+            string ny = Json.Skriv(rot, linjeskift) + (tekst.TrimEnd(' ', '\t').EndsWith("\n") ? linjeskift : "");
+            File.WriteAllText(fil, ny, new UTF8Encoding(bom));
+        }
+
         public static AvstemmingFil LesAvstemming(string mappe, List<string> feil)
         {
             var resultat = new AvstemmingFil();
@@ -354,6 +385,81 @@ namespace Konverteringsfabrikken
 
     public static class Json
     {
+        /// <summary>Skriver JSON med innrykk på to mellomrom, som Pythons json.dump(indent=2, ensure_ascii=False):
+        /// bare " \\ og kontrolltegn kodes. Tar Dictionary, lister, tekst, tall, bool og null.</summary>
+        public static string Skriv(object verdi, string linjeskift)
+        {
+            var sb = new StringBuilder();
+            Skriv(sb, verdi, 0, linjeskift ?? "\n");
+            return sb.ToString();
+        }
+
+        private static void Skriv(StringBuilder sb, object v, int nivaa, string nl)
+        {
+            if (v == null) { sb.Append("null"); return; }
+            var tekst = v as string;
+            if (tekst != null) { Tekst(sb, tekst); return; }
+            if (v is bool) { sb.Append((bool)v ? "true" : "false"); return; }
+            var ordbok = v as System.Collections.IDictionary;
+            if (ordbok != null)
+            {
+                if (ordbok.Count == 0) { sb.Append("{}"); return; }
+                sb.Append('{');
+                bool forste = true;
+                foreach (System.Collections.DictionaryEntry e in ordbok)
+                {
+                    if (!forste) sb.Append(',');
+                    forste = false;
+                    sb.Append(nl).Append(' ', (nivaa + 1) * 2);
+                    Tekst(sb, Convert.ToString(e.Key, System.Globalization.CultureInfo.InvariantCulture));
+                    sb.Append(": ");
+                    Skriv(sb, e.Value, nivaa + 1, nl);
+                }
+                sb.Append(nl).Append(' ', nivaa * 2).Append('}');
+                return;
+            }
+            var liste = v as System.Collections.IEnumerable;
+            if (liste != null)
+            {
+                var elementer = liste.Cast<object>().ToList();
+                if (elementer.Count == 0) { sb.Append("[]"); return; }
+                sb.Append('[');
+                for (int i = 0; i < elementer.Count; i++)
+                {
+                    if (i > 0) sb.Append(',');
+                    sb.Append(nl).Append(' ', (nivaa + 1) * 2);
+                    Skriv(sb, elementer[i], nivaa + 1, nl);
+                }
+                sb.Append(nl).Append(' ', nivaa * 2).Append(']');
+                return;
+            }
+            var f = v as IFormattable;
+            sb.Append(f != null ? f.ToString(null, System.Globalization.CultureInfo.InvariantCulture) : v.ToString());
+        }
+
+        private static void Tekst(StringBuilder sb, string s)
+        {
+            sb.Append('"');
+            foreach (char c in s)
+            {
+                switch (c)
+                {
+                    case '"': sb.Append("\\\""); break;
+                    case '\\': sb.Append("\\\\"); break;
+                    case '\n': sb.Append("\\n"); break;
+                    case '\r': sb.Append("\\r"); break;
+                    case '\t': sb.Append("\\t"); break;
+                    case '\b': sb.Append("\\b"); break;
+                    case '\f': sb.Append("\\f"); break;
+                    default:
+                        if (c < ' ') sb.Append("\\u").Append(((int)c).ToString("x4"));
+                        else sb.Append(c);
+                        break;
+                }
+            }
+            sb.Append('"');
+        }
+
         /// <summary>Enkel innrykk av JSON fra JavaScriptSerializer.</summary>
         public static string Pen(string json)
         {

@@ -92,6 +92,7 @@ def innhold():
         ['13', 'Aktivitetsfönstret', 'Allt som händer, med klockslag. Samma sak skrivs till en fil i mappen logg. Kopiera fel och brister härifrån och klistra in dem till Claude när något ska rättas. Fönstret ser ut som en tv från 1960-talet. Klicka på DON\'T TURN-knappen för att slå på flimmer och en ”Tekniskt fel”-bild ungefär var 30:e sekund (klicka på bilden för att ta bort den), och klicka igen för att slå av det. Det är av när programmet startar. Medan bilden flimrar spelar TV:n ett dämpat ljud av brum, brus och knaster i en slinga (filen lyd\\tv_lyd.wav, gjord för programmet och fri att använda). Ljudet slutar när flimret slås av.'],
         ['14', 'Språk', 'Väljer språk för hela programmet: norska, svenska, danska eller engelska. Se nedan.'],
         ['15', 'Fil/SQL', 'Ikryssad hämtar steget data från M3 med SQL. Utan kryss hämtas data från en CSV- eller Excel-fil. Se kapitel 6.'],
+        ['16', 'Visa/ändra mappning', 'Öppnar mappningen för steget: vilka fält i Visma Business som hämtas från vilka fält i M3 eller importfilen. Allt kan ändras och sparas. Se kapitel 11.'],
     ], [6, 22, 72])
     s += [H2('Välja språk')]
     s += [P('Uppe till höger i fönstret väljer du språk: <b>Norsk</b>, <b>Svenska</b>, <b>Dansk</b> eller <b>English</b>. Hela programmet byter språk direkt: knappar, fält, verktygstips, dialogrutor, meddelanden, aktivitetsfönstret och felmeddelanden. Namnen på stegen och avstämningskontrollerna byts också.')]
@@ -219,6 +220,18 @@ def innhold():
 
     s += H1('11  Anpassa mappningen')
     s += [P('Varje steg är en JSON-fil i mappen <i>mapping</i>. Knapparna skapas automatiskt från filerna. Efter en ändring klickar du på <b>Läs in mappning igen</b> och <b>Validera mappning</b>.')]
+    s += [H2('Visa och ändra mappningen i fönstret')]
+    s += [P('Knappen <b>Visa/ändra mappning</b> till höger om varje stegknapp öppnar mappningen för steget i ett eget fönster. Du behöver inte öppna JSON-filen.')]
+    s += [bilde('mapping'), Spacer(1, 3 * mm)]
+    s += [liste([
+        '<b>Visma Business</b>: fältet (SQL-namnet) i måltabellen, till exempel Nm eller CustNo.',
+        '<b>M3</b>: kolumnen i M3 som värdet hämtas från, till exempel OKCUNM. Hämtar steget från fil (Fil/SQL utan kryss) heter kolumnen <b>Importfil</b> med filnamnet, och namnet måste vara en rubrik i filen. Skriv <font name="Mono" size="9">=värde</font> för ett fast värde (till exempel =1) eller <font name="Mono" size="9">#max</font> för löpande nummer från det högsta befintliga.',
+        '<b>Transformation</b>: hur värdet behandlas på vägen, till exempel <font name="Mono" size="9">trim|lookup:land</font>. Tom betyder att värdet kopieras som det är. Se tabellen nedan.',
+        'Längst ned finns alltid fem lediga rader för nya fält. Fylls de kommer nya lediga rader.',
+        'Töm alla fält på en rad, eller markera raden och tryck Delete, för att ta bort mappningen av fältet.',
+        'Under tabellen står M3-frågan (KildeSql). Nya M3-kolumner måste också läggas till i SELECT. Programmet varnar om en kolumn saknas där eller i importfilen.',
+        'Klicka på <b>Spara</b>. Mappningen sparas i mappningsfilen för steget och används direkt. Kör <b>Validera mappning</b> efteråt.'
+    ])]
     s += [kode('''{
   "Id": "kunder",  "Rekkefolge": 20,  "Gruppe": "Kunder og leverandører",
   "Knapp": "Importer kunder",

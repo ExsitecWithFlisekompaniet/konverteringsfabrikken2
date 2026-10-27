@@ -10,7 +10,7 @@ using System.Windows.Forms;
 using Konverteringsfabrikken;
 
 /// <summary>
-/// Lager skjermbildene til brukerveiledningene: hovedvinduet, Push til GitHub og Gjenopprett VB-databasen på alle fire språk.
+/// Lager skjermbildene til brukerveiledningene: hovedvinduet, Se/Endre mapping, Push til GitHub og Gjenopprett VB-databasen på alle fire språk.
 /// Hovedvinduet åpnes på norsk og byttes til de andre språkene med språkvalget (samme kode som når brukeren bytter), så byttet testes også.
 /// For hovedvinduet skrives også plasseringen av de nummererte delene til en JSON-fil, som lag_veiledning.py tegner nummerene etter.
 ///
@@ -26,7 +26,7 @@ public static class Skjermbilder
         new[] { "1", "lblPush" }, new[] { "2", "innSkap" }, new[] { "3", "knapper" }, new[] { "4", "cbProve" },
         new[] { "5", "cbTriggere" }, new[] { "6", "veiledning" }, new[] { "7", "github" }, new[] { "8", "sitat" },
         new[] { "9", "steg" }, new[] { "10", "vis" }, new[] { "11", "status" }, new[] { "12", "bunn" }, new[] { "13", "tv" },
-        new[] { "14", "cbSprak" }, new[] { "15", "kilde" }
+        new[] { "14", "cbSprak" }, new[] { "15", "kilde" }, new[] { "16", "mapping" }
     };
 
     [STAThread]
@@ -70,6 +70,15 @@ public static class Skjermbilder
             {
                 d.Show(); Pump(500);
                 Lagre(d, Path.Combine(ut, "gjenopprett_" + kode + ".png"));
+                d.Close();
+            }
+            // Se/Endre mapping for leverandører (henter fra M3 i eksempelet)
+            var alleSteg = (List<StegDef>)typeof(HovedVindu).GetField("steg", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(f);
+            var lev = alleSteg.First(x => x.Id == "leverandorer");
+            using (var d = new MappingVindu(lev, Path.Combine(Program.MappingMappe, lev.Fil), false, "") { StartPosition = FormStartPosition.Manual, Location = new Point(0, 0), Size = new Size(900, 640) })
+            {
+                d.Show(); Pump(500);
+                Lagre(d, Path.Combine(ut, "mapping_" + kode + ".png"));
                 d.Close();
             }
             Console.WriteLine("OK " + kode);

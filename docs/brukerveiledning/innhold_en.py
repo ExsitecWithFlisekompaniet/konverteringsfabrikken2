@@ -92,6 +92,7 @@ def innhold():
         ['13', 'Activity window', 'Everything that happens, with the time. The same is written to a file in the logg folder. Copy errors and gaps from here and paste them to Claude when something needs fixing. The window looks like a TV from the 1960s. Click the DON\'T TURN knob to turn on flicker and a “Technical fault” picture about every 30 seconds (click the picture to remove it), and click again to turn it off. It is off when the program starts. While the picture flickers, the TV plays a quiet loop of hum, hiss and crackle (the file lyd\\tv_lyd.wav, made for the program and free to use). The sound stops when the flicker is turned off.'],
         ['14', 'Language', 'Chooses the language for the whole program: Norwegian, Swedish, Danish or English. See below.'],
         ['15', 'File/SQL', 'When ticked, the step reads data from M3 with SQL. When unticked, it reads data from a CSV or Excel file. See chapter 6.'],
+        ['16', 'View/edit mapping', 'Opens the mapping for the step: which Visma Business fields are taken from which fields in M3 or the import file. Everything can be edited and saved. See chapter 11.'],
     ], [6, 22, 72])
     s += [H2('Choosing the language')]
     s += [P('Choose the language at the top right of the window: <b>Norsk</b>, <b>Svenska</b>, <b>Dansk</b> or <b>English</b>. The whole program changes language at once: buttons, fields, tooltips, dialogs, messages, the activity window and error messages. The names of the steps and the reconciliation checks change too.')]
@@ -219,6 +220,18 @@ def innhold():
 
     s += H1('11  Customising the mapping')
     s += [P('Each step is a JSON file in the <i>mapping</i> folder. The buttons are created automatically from the files. After a change, click <b>Reload mapping</b> and <b>Validate mapping</b>.')]
+    s += [H2('Viewing and editing the mapping in the window')]
+    s += [P('The <b>View/edit mapping</b> button to the right of each step button opens the mapping for the step in a separate window. You do not need to open the JSON file.')]
+    s += [bilde('mapping'), Spacer(1, 3 * mm)]
+    s += [liste([
+        '<b>Visma Business</b>: the field (SQL name) in the target table, for example Nm or CustNo.',
+        '<b>M3</b>: the M3 column the value is taken from, for example OKCUNM. If the step reads from a file (File/SQL unticked), the column is called <b>Import file</b> with the file name, and the name must be a heading in the file. Enter <font name="Mono" size="9">=value</font> for a fixed value (for example =1) or <font name="Mono" size="9">#max</font> for sequential numbers from the highest existing one.',
+        '<b>Transformation</b>: how the value is processed on the way, for example <font name="Mono" size="9">trim|lookup:land</font>. Empty means the value is copied as is. See the table below.',
+        'There are always five empty lines at the bottom for new fields. When they are filled, new empty lines appear.',
+        'Clear all fields on a line, or select the line and press Delete, to remove the mapping of the field.',
+        'Below the table is the M3 query (KildeSql). New M3 columns must also be added to the SELECT. The program warns you if a column is missing there or in the import file.',
+        'Click <b>Save</b>. The mapping is saved in the mapping file for the step and used straight away. Run <b>Validate mapping</b> afterwards.'
+    ])]
     s += [kode('''{
   "Id": "kunder",  "Rekkefolge": 20,  "Gruppe": "Kunder og leverandører",
   "Knapp": "Importer kunder",

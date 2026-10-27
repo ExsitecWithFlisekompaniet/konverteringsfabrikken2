@@ -39,6 +39,18 @@ Hvert steg kjøres i én databasetransaksjon. Feiler noe, eller trykker du **Sto
 
 Hovedbok og reskontro har `"KunHvisTom": true`. De nekter å kjøre hvis måltabellen allerede har rader, så historikken ikke kan importeres to ganger. Grunndata og ordre hopper over rader som finnes fra før, så de kan kjøres flere ganger.
 
+## Se og endre mapping i vinduet
+
+Til høyre for hver stegknapp står knappen **Se/Endre mapping**. Den åpner et vindu med én linje per felt og tre kolonner:
+
+- **Visma Business** er feltet i måltabellen (SQL-navnet, for eksempel `Nm`).
+- **M3** er kolonnen i M3 som verdien hentes fra, for eksempel `OKCUNM`. Henter steget fra fil, heter kolonnen **Importfil (filnavn)**, og navnet må være en overskrift i filen. `=verdi` gir en fast verdi (`Konstant`), og `#max` eller `#tall` gir fortløpende nummer (`Sekvens`).
+- **Transformasjon** er kjeden av transformasjoner, for eksempel `trim|lookup:land`. Se under. Tom betyr at verdien kopieres som den er.
+
+Alle feltene kan redigeres. Nederst står det alltid fem ledige linjer for nye felt. En tømt linje fjernes ved lagring. Under tabellen står `KildeSql`, som også kan redigeres. Nye M3-kolonner må også stå i SELECT. Programmet varsler hvis en kolonne mangler i spørringen eller i importfilen, eller hvis et nøkkelfelt ikke er mappet.
+
+**Lagre** skriver `Kolonner` og `KildeSql` til mapping-filen for steget. Resten av filen (oversettelser, merknader og nøkkel) beholdes uendret, og steget bruker den nye mappingen med en gang. Kjør **Valider mapping** etterpå.
+
 ## Hente data fra fil i stedet for M3
 
 Foran hver stegknapp står to avkrysningsbokser. Den første slår steget av og på. Den andre, **Fil/SQL**, velger hvor steget henter data fra:

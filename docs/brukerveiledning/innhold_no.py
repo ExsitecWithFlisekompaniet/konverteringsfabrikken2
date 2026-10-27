@@ -92,6 +92,7 @@ def innhold():
         ['13', 'Aktivitetsvinduet', 'Alt som skjer, med klokkeslett. Det samme skrives til en fil i mappen logg. Kopier feil og mangler herfra og lim dem inn til Claude når noe skal rettes. Vinduet ser ut som en TV fra 1960-tallet. Klikk på DON\'T TURN-knappen for å slå på blafring og et «Teknisk feil»-bilde omtrent hvert 30. sekund (klikk på bildet for å fjerne det), og klikk igjen for å slå det av. Det er av når programmet starter. Mens bildet blafrer, spiller TV-en en lavmælt lyd av brum, sus og knitring i sløyfe (filen lyd\\tv_lyd.wav, laget for programmet og fri å bruke). Lyden stopper når blafringen slås av.'],
         ['14', 'Språk', 'Velger språk for hele programmet: norsk, svensk, dansk eller engelsk. Se under.'],
         ['15', 'Fil/SQL', 'Avkrysset henter steget data fra M3 med SQL. Uten kryss hentes data fra en CSV- eller Excel-fil. Se kapittel 6.'],
+        ['16', 'Se/Endre mapping', 'Åpner mappingen for steget: hvilke felt i Visma Business som hentes fra hvilke felt i M3 eller importfilen. Alt kan endres og lagres. Se kapittel 11.'],
     ], [6, 22, 72])
     s += [H2('Velge språk')]
     s += [P('Øverst til høyre i vinduet velger du språk: <b>Norsk</b>, <b>Svenska</b>, <b>Dansk</b> eller <b>English</b>. Hele programmet bytter språk med en gang: knapper, felt, verktøytips, dialoger, meldinger, aktivitetsvinduet og feilmeldinger. Navnene på stegene og avstemmingskontrollene byttes også.')]
@@ -219,6 +220,18 @@ def innhold():
 
     s += H1('11  Tilpasse mapping')
     s += [P('Hvert steg er en JSON-fil i mappen <i>mapping</i>. Knappene lages automatisk fra filene. Etter en endring trykker du <b>Last mapping på nytt</b> og <b>Valider mapping</b>.')]
+    s += [H2('Se og endre mapping i vinduet')]
+    s += [P('Knappen <b>Se/Endre mapping</b> til høyre for hver stegknapp åpner mappingen for steget i et eget vindu. Du trenger ikke åpne JSON-filen.')]
+    s += [bilde('mapping'), Spacer(1, 3 * mm)]
+    s += [liste([
+        '<b>Visma Business</b>: feltet (SQL-navnet) i måltabellen, for eksempel Nm eller CustNo.',
+        '<b>M3</b>: kolonnen i M3 som verdien hentes fra, for eksempel OKCUNM. Henter steget fra fil (Fil/SQL uten kryss), heter kolonnen <b>Importfil</b> med filnavnet, og navnet må være en overskrift i filen. Skriv <font name="Mono" size="9">=verdi</font> for en fast verdi (for eksempel =1) eller <font name="Mono" size="9">#max</font> for fortløpende nummer fra høyeste eksisterende.',
+        '<b>Transformasjon</b>: hvordan verdien behandles på veien, for eksempel <font name="Mono" size="9">trim|lookup:land</font>. Tom betyr at verdien kopieres som den er. Se tabellen under.',
+        'Nederst står det alltid fem ledige linjer for nye felt. Fylles de, kommer det nye ledige linjer.',
+        'Tøm alle feltene på en linje, eller merk linjen og trykk Delete, for å fjerne mappingen av feltet.',
+        'Under tabellen står M3-spørringen (KildeSql). Nye M3-kolonner må også legges til i SELECT. Programmet varsler hvis en kolonne mangler der eller i importfilen.',
+        'Trykk <b>Lagre</b>. Mappingen lagres i mapping-filen for steget og brukes med en gang. Kjør <b>Valider mapping</b> etterpå.'
+    ])]
     s += [kode('''{
   "Id": "kunder",  "Rekkefolge": 20,  "Gruppe": "Kunder og leverandører",
   "Knapp": "Importer kunder",

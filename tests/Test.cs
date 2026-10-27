@@ -269,6 +269,82 @@ public static class Test
         Er(finnesIkke.Count == 0 ? "alle" : string.Join(", ", finnesIkke), "alle", "brukerveiledning finnes på alle språk");
     }
 
+    /// <summary>Vinduet Se/Endre mapping: linjene som vises, kontroll før lagring, og at lagringen bare endrer Kolonner og KildeSql.</summary>
+    static void TestMappingRedigering(string rot, List<StegDef> steg)
+    {
+        var kunder = steg.First(s => s.Id == "kunder");
+        var linjer = MappingRedigering.Linjer(kunder);
+        Er(linjer.Count, kunder.Kolonner.Count, "mappingvindu: én linje per felt");
+        Er(linjer[0].Maal + "|" + linjer[0].M3, "ActNo|#max", "mappingvindu: sekvens vises som #max");
+        Er(linjer[1].M3 + "|" + linjer[1].Transform, "OKCUNO|trim|nummer:kunde", "mappingvindu: kilde og transformasjon");
+        var ordre = steg.First(s => s.Id == "kundeordre");
+        Er(MappingRedigering.Linjer(ordre).First(l => l.Maal == "OrdTp").M3, "=1", "mappingvindu: konstant vises som =1");
+
+        // Endre, legge til, tømme en linje og fem ledige linjer nederst
+        linjer[2].M3 = "OKCUNM"; linjer[2].Transform = "trim|upper";
+        linjer[3].Maal = ""; linjer[3].M3 = ""; linjer[3].Transform = "";
+        linjer.Add(new MappingLinje { Maal = "MailAd", M3 = "CEMAIL", Transform = "trim" });
+        linjer.Add(new MappingLinje { Maal = "Gr", M3 = "= 5" });
+        for (int i = 0; i < MappingRedigering.LedigeLinjer; i++) linjer.Add(new MappingLinje());
+        var feil = new List<string>();
+        var nye = MappingRedigering.Bygg(linjer, feil);
+        Er(feil.Count, 0, "mappingvindu: ingen feil");
+        Er(nye.Count, kunder.Kolonner.Count + 1, "mappingvindu: tom linje fjernet, to nye lagt til");
+        Er(nye.First(k => k.Maal == "Nm").Transform, "trim|upper", "mappingvindu: endret transformasjon");
+        Er(nye.First(k => k.Maal == "Gr").Konstant, "5", "mappingvindu: =verdi blir konstant");
+        Er(nye.First(k => k.Maal == "ActNo").Sekvens + "|" + nye.First(k => k.Maal == "ActNo").Merknad.Length, "max|" + kunder.Kolonner[0].Merknad.Length, "mappingvindu: sekvens og merknad beholdes");
+        Er(nye.Any(k => k.Maal == "Ad1"), false, "mappingvindu: tømt linje er fjernet");
+
+        feil.Clear();
+        MappingRedigering.Bygg(new List<MappingLinje> {
+            new MappingLinje { M3 = "OKCUNO" },
+            new MappingLinje { Maal = "Nm", M3 = "OKCUNM" }, new MappingLinje { Maal = "nm", M3 = "OKCUA1" },
+            new MappingLinje { Maal = "Ad1" },
+            new MappingLinje { Maal = "ActNo", M3 = "#neste" } }, feil);
+        Er(feil.Count, 4, "mappingvindu: fire feil (mangler felt, dobbelt, mangler M3, ugyldig sekvens)");
+        Er(feil[0].StartsWith("Linje 1"), true, "mappingvindu: feil med linjenummer: " + feil[0]);
+        feil.Clear();
+        MappingRedigering.Bygg(new List<MappingLinje> { new MappingLinje(), new MappingLinje() }, feil);
+        Er(feil.Count, 1, "mappingvindu: tom mapping gir feil");
+
+        var adv = MappingRedigering.Advarsler(kunder, nye, kunder.KildeSql, false, null);
+        Er(adv.Count == 1 && adv[0].Contains("CEMAIL") && !adv[0].Contains("OKCUNM"), true, "mappingvindu: varsler M3-kolonne som mangler i SELECT");
+        adv = MappingRedigering.Advarsler(kunder, nye, kunder.KildeSql.Replace("OKCUNO,", "OKCUNO, CEMAIL,"), false, null);
+        Er(adv.Count, 0, "mappingvindu: ingen varsel når kolonnen er i SELECT");
+        adv = MappingRedigering.Advarsler(kunder, nye.Where(k => k.Maal != "CustNo").ToList(), "", true, new List<string> { "OKCUNM", "okcuno" });
+        Er(adv.Count == 2 && adv[0].Contains("CEMAIL") && !adv[0].Contains("OKCUNO") && adv[1].Contains("CustNo"), true, "mappingvindu: varsler kolonner som mangler i filen og nøkkel som ikke er mappet");
+
+        // Lagring: alle mapping-filer lagret uendret gir samme innhold, og en endring rører bare Kolonner og KildeSql
+        string mappe = Path.Combine(Path.GetTempPath(), "kf_mapping_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(mappe);
+        try
+        {
+            int like = 0;
+            foreach (var s in steg)
+            {
+                string kilde = Path.Combine(rot, "mapping", s.Fil), kopi = Path.Combine(mappe, s.Fil);
+                File.Copy(kilde, kopi);
+                MappingLaster.LagreKolonner(kopi, s.Kolonner, s.KildeSql);
+                string a = Convert.ToBase64String(File.ReadAllBytes(kilde)), b = Convert.ToBase64String(File.ReadAllBytes(kopi));
+                if (a == b) like++; else Console.WriteLine("   endret ved lagring: " + s.Fil);
+            }
+            Er(like, steg.Count, "mappingvindu: lagring uten endring gir nøyaktig samme fil for alle mapping-filer");
+            string kopiKunder = Path.Combine(mappe, kunder.Fil);
+            string nySql = kunder.KildeSql.Replace("OKCUNO,", "OKCUNO, CEMAIL,");
+            MappingLaster.LagreKolonner(kopiKunder, nye, nySql);
+            string tekst = File.ReadAllText(kopiKunder);
+            Er(tekst.Contains("«kunde»") && !tekst.Contains("\\u00"), true, "mappingvindu: æøå og «» skrives som tekst, ikke \\u-koder");
+            Er(tekst.Contains("\n    {\n      \"Maal\": \"ActNo\""), true, "mappingvindu: innrykk med to mellomrom som før");
+            var f2 = new List<string>();
+            var lest = MappingLaster.LesSteg(mappe, f2).First(s => s.Id == "kunder");
+            Er(f2.Count + "|" + lest.Kolonner.Count + "|" + lest.Kolonner.Last().Maal, "0|" + nye.Count + "|Gr", "mappingvindu: lagret mapping leses inn igjen");
+            Er(lest.KildeSql.Contains("CEMAIL") && lest.Oversettelser["en"]["Knapp"] == "Import customers" && lest.Nokkel[0] == "CustNo", true, "mappingvindu: KildeSql lagret, oversettelser og nøkkel beholdt");
+            var ordreKopi = Path.Combine(mappe, ordre.Fil);
+            Er(File.ReadAllText(ordreKopi).Contains("< '77'"), true, "mappingvindu: < og ' i KildeSql skrives som tekst");
+        }
+        finally { try { Directory.Delete(mappe, true); } catch (Exception) { } }
+    }
+
     public static int Main(string[] args)
     {
         string rot = args[0];
@@ -433,6 +509,7 @@ public static class Test
 
         TestFilKilde(steg);
         TestSprak(rot, steg);
+        TestMappingRedigering(rot, steg);
 
         // TV-lyden: en vanlig PCM-WAV som System.Media.SoundPlayer kan spille i sløyfe
         string lydfil = TvSkjerm.LydFil;

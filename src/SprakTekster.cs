@@ -322,6 +322,40 @@ namespace Konverteringsfabrikken
             L("Filen mangler xl/workbook.xml og er ikke en gyldig .xlsx-fil.", "Filen saknar xl/workbook.xml och är inte en giltig .xlsx-fil.", "Filen mangler xl/workbook.xml og er ikke en gyldig .xlsx-fil.", "The file has no xl/workbook.xml and is not a valid .xlsx file.");
             L("Excel-filen har ingen ark.", "Excel-filen har inga blad.", "Excel-filen har ingen ark.", "The Excel file has no sheets.");
 
+            // ---------------------------------------------------------------- mappingvinduet (Se/Endre mapping)
+            L("Se/Endre mapping", "Visa/ändra mappning", "Se/ret mapping", "View/edit mapping");
+            L("Vis og endre hvilke felt i Visma Business som hentes fra hvilke felt i M3 eller importfilen. Lagres i mapping\\{0}.",
+              "Visa och ändra vilka fält i Visma Business som hämtas från vilka fält i M3 eller importfilen. Sparas i mapping\\{0}.",
+              "Se og ret hvilke felter i Visma Business der hentes fra hvilke felter i M3 eller importfilen. Gemmes i mapping\\{0}.",
+              "View and edit which Visma Business fields are taken from which fields in M3 or the import file. Saved in mapping\\{0}.");
+            L("Se/Endre mapping – {0}", "Visa/ändra mappning – {0}", "Se/ret mapping – {0}", "View/edit mapping – {0}");
+            L("M3 (SQL)", "M3 (SQL)", "M3 (SQL)", "M3 (SQL)");
+            L("Mål: tabellen {0} i Visma Business   ·   Kilde: {1}   ·   Lagres i mapping\\{2}",
+              "Mål: tabellen {0} i Visma Business   ·   Källa: {1}   ·   Sparas i mapping\\{2}",
+              "Mål: tabellen {0} i Visma Business   ·   Kilde: {1}   ·   Gemmes i mapping\\{2}",
+              "Target: the table {0} in Visma Business   ·   Source: {1}   ·   Saved in mapping\\{2}");
+            L("Importfil ({0})", "Importfil ({0})", "Importfil ({0})", "Import file ({0})");
+            L("Transformasjon", "Transformation", "Transformation", "Transformation");
+            L("M3-kolonnen: kolonnenavnet i M3 eller importfilen, =verdi for en fast verdi, eller #max / #tall for fortløpende nummer. Tøm en linje (eller merk den og trykk Delete) for å fjerne mappingen.\nTransformasjon: behandling av verdien, kjedet med |, f.eks. trim|lookup:land. Tom = verdien kopieres som den er. Kontroller med Valider mapping etter lagring.",
+              "M3-kolumnen: kolumnnamnet i M3 eller importfilen, =värde för ett fast värde, eller #max / #tal för löpande nummer. Töm en rad (eller markera den och tryck Delete) för att ta bort mappningen.\nTransformation: behandling av värdet, kedjad med |, t.ex. trim|lookup:land. Tom = värdet kopieras som det är. Kontrollera med Validera mappning efter att du sparat.",
+              "M3-kolonnen: kolonnenavnet i M3 eller importfilen, =værdi for en fast værdi, eller #max / #tal for fortløbende nummer. Tøm en linje (eller markér den, og tryk Delete) for at fjerne mappingen.\nTransformation: behandling af værdien, kædet med |, f.eks. trim|lookup:land. Tom = værdien kopieres, som den er. Kontrollér med Valider mapping, når du har gemt.",
+              "M3 column: the column name in M3 or the import file, =value for a fixed value, or #max / #number for sequential numbers. Clear a line (or select it and press Delete) to remove the mapping.\nTransformation: processing of the value, chained with |, e.g. trim|lookup:land. Empty = the value is copied as is. Check with Validate mapping after saving.");
+            L("M3-spørring (KildeSql) – brukes ikke når steget henter fra fil", "M3-fråga (KildeSql) – används inte när steget hämtar från fil", "M3-forespørgsel (KildeSql) – bruges ikke, når trinnet henter fra fil", "M3 query (KildeSql) – not used when the step reads from a file");
+            L("M3-spørring (KildeSql) – nye M3-kolonner må også stå i SELECT", "M3-fråga (KildeSql) – nya M3-kolumner måste också stå i SELECT", "M3-forespørgsel (KildeSql) – nye M3-kolonner skal også stå i SELECT", "M3 query (KildeSql) – new M3 columns must also be in the SELECT");
+            L("Lagre", "Spara", "Gem", "Save");
+            L("Mappingen er ikke lagret:", "Mappningen är inte sparad:", "Mappingen er ikke gemt:", "The mapping has not been saved:");
+            L("Lagre likevel?", "Spara ändå?", "Gem alligevel?", "Save anyway?");
+            L("Kunne ikke lagre mapping\\{0}: {1}", "Kunde inte spara mapping\\{0}: {1}", "Kunne ikke gemme mapping\\{0}: {1}", "Could not save mapping\\{0}: {1}");
+            L("Mappingen for «{0}» er lagret i mapping\\{1} ({2} felt).", "Mappningen för ”{0}” är sparad i mapping\\{1} ({2} fält).", "Mappingen for »{0}« er gemt i mapping\\{1} ({2} felter).", "The mapping for “{0}” is saved in mapping\\{1} ({2} fields).");
+            L("Linje {0}: feltet i Visma Business mangler.", "Rad {0}: fältet i Visma Business saknas.", "Linje {0}: feltet i Visma Business mangler.", "Line {0}: the Visma Business field is missing.");
+            L("Linje {0}: «{1}» er mappet mer enn én gang.", "Rad {0}: ”{1}” är mappat mer än en gång.", "Linje {0}: »{1}« er mappet mere end én gang.", "Line {0}: “{1}” is mapped more than once.");
+            L("Linje {0}: «{1}» er ikke en gyldig sekvens. Skriv #max eller et heltall, f.eks. #1000.", "Rad {0}: ”{1}” är inte en giltig sekvens. Skriv #max eller ett heltal, t.ex. #1000.", "Linje {0}: »{1}« er ikke en gyldig sekvens. Skriv #max eller et heltal, f.eks. #1000.", "Line {0}: “{1}” is not a valid sequence. Enter #max or a whole number, e.g. #1000.");
+            L("Linje {0}: «{1}» mangler felt i M3-kolonnen (kolonnenavn, =fast verdi eller #max).", "Rad {0}: ”{1}” saknar fält i M3-kolumnen (kolumnnamn, =fast värde eller #max).", "Linje {0}: »{1}« mangler felt i M3-kolonnen (kolonnenavn, =fast værdi eller #max).", "Line {0}: “{1}” has no field in the M3 column (column name, =fixed value or #max).");
+            L("Mappingen må ha minst én linje.", "Mappningen måste ha minst en rad.", "Mappingen skal have mindst én linje.", "The mapping must have at least one line.");
+            L("Disse kolonnene finnes ikke i importfilen: {0}", "Dessa kolumner finns inte i importfilen: {0}", "Disse kolonner findes ikke i importfilen: {0}", "These columns do not exist in the import file: {0}");
+            L("Disse kolonnene står ikke i M3-spørringen (KildeSql), og må legges til i SELECT: {0}", "Dessa kolumner står inte i M3-frågan (KildeSql) och måste läggas till i SELECT: {0}", "Disse kolonner står ikke i M3-forespørgslen (KildeSql) og skal tilføjes i SELECT: {0}", "These columns are not in the M3 query (KildeSql) and must be added to the SELECT: {0}");
+            L("Nøkkelfeltet er ikke mappet: {0}", "Nyckelfältet är inte mappat: {0}", "Nøglefeltet er ikke mappet: {0}", "The key field is not mapped: {0}");
+
             // ---------------------------------------------------------------- transformasjoner
             L("Ukjent transformasjon: {0}", "Okänd transformation: {0}", "Ukendt transformation: {0}", "Unknown transformation: {0}");
             L("Ugyldig dato: {0}", "Ogiltigt datum: {0}", "Ugyldig dato: {0}", "Invalid date: {0}");

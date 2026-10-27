@@ -92,6 +92,7 @@ def innhold():
         ['13', 'Aktivitetsvinduet', 'Alt, hvad der sker, med klokkeslæt. Det samme skrives til en fil i mappen logg. Kopiér fejl og mangler herfra, og indsæt dem til Claude, når noget skal rettes. Vinduet ligner et tv fra 1960\'erne. Klik på DON\'T TURN-knappen for at slå flimren til og et »Teknisk fejl«-billede cirka hvert 30. sekund (klik på billedet for at fjerne det), og klik igen for at slå det fra. Det er slået fra, når programmet starter. Mens billedet flimrer, spiller tv\'et en dæmpet lyd af brum, sus og knitren i en løkke (filen lyd\\tv_lyd.wav, lavet til programmet og fri at bruge). Lyden stopper, når flimren slås fra.'],
         ['14', 'Sprog', 'Vælger sprog for hele programmet: norsk, svensk, dansk eller engelsk. Se nedenfor.'],
         ['15', 'Fil/SQL', 'Med kryds henter trinnet data fra M3 med SQL. Uden kryds hentes data fra en CSV- eller Excel-fil. Se kapitel 6.'],
+        ['16', 'Se/ret mapping', 'Åbner mappingen for trinnet: hvilke felter i Visma Business der hentes fra hvilke felter i M3 eller importfilen. Alt kan rettes og gemmes. Se kapitel 11.'],
     ], [6, 22, 72])
     s += [H2('Vælge sprog')]
     s += [P('Øverst til højre i vinduet vælger du sprog: <b>Norsk</b>, <b>Svenska</b>, <b>Dansk</b> eller <b>English</b>. Hele programmet skifter sprog med det samme: knapper, felter, værktøjstip, dialoger, meddelelser, aktivitetsvinduet og fejlmeddelelser. Navnene på trinnene og afstemningskontrollerne skiftes også.')]
@@ -219,6 +220,18 @@ def innhold():
 
     s += H1('11  Tilpasse mapping')
     s += [P('Hvert trin er en JSON-fil i mappen <i>mapping</i>. Knapperne dannes automatisk ud fra filerne. Efter en ændring trykker du på <b>Indlæs mapping igen</b> og <b>Valider mapping</b>.')]
+    s += [H2('Se og ret mappingen i vinduet')]
+    s += [P('Knappen <b>Se/ret mapping</b> til højre for hver trinknap åbner mappingen for trinnet i et separat vindue. Du behøver ikke åbne JSON-filen.')]
+    s += [bilde('mapping'), Spacer(1, 3 * mm)]
+    s += [liste([
+        '<b>Visma Business</b>: feltet (SQL-navnet) i måltabellen, for eksempel Nm eller CustNo.',
+        '<b>M3</b>: kolonnen i M3, som værdien hentes fra, for eksempel OKCUNM. Henter trinnet fra fil (Fil/SQL uden kryds), hedder kolonnen <b>Importfil</b> med filnavnet, og navnet skal være en overskrift i filen. Skriv <font name="Mono" size="9">=værdi</font> for en fast værdi (for eksempel =1) eller <font name="Mono" size="9">#max</font> for fortløbende nummer fra det højeste eksisterende.',
+        '<b>Transformation</b>: hvordan værdien behandles undervejs, for eksempel <font name="Mono" size="9">trim|lookup:land</font>. Tom betyder, at værdien kopieres, som den er. Se tabellen nedenfor.',
+        'Nederst er der altid fem ledige linjer til nye felter. Udfyldes de, kommer der nye ledige linjer.',
+        'Tøm alle felter på en linje, eller markér linjen og tryk Delete, for at fjerne mappingen af feltet.',
+        'Under tabellen står M3-forespørgslen (KildeSql). Nye M3-kolonner skal også tilføjes i SELECT. Programmet advarer, hvis en kolonne mangler der eller i importfilen.',
+        'Tryk på <b>Gem</b>. Mappingen gemmes i mapping-filen for trinnet og bruges med det samme. Kør <b>Valider mapping</b> bagefter.'
+    ])]
     s += [kode('''{
   "Id": "kunder",  "Rekkefolge": 20,  "Gruppe": "Kunder og leverandører",
   "Knapp": "Importer kunder",
