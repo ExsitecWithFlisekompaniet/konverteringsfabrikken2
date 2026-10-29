@@ -75,11 +75,12 @@ def innhold():
     ], [32, 68])
 
     s += [PageBreak()] + H1('4  The window')
+    s += [P('The program looks like Visma Business NXT: a light blue-grey background, white panels, white buttons with a grey border that turn peach when you point at them, dark main buttons and the Inter font. The font is in the fonter folder and is used without being installed.')]
     s += [bilde('vindu_merket'), Spacer(1, 4 * mm)]
     s += tabell(['No.', 'Part', 'Function'], [
         ['1', 'Version and GitHub status', 'The program\'s version number, and whether this exact version has been pushed to GitHub: “pushed to GitHub”, “not pushed to GitHub” or “changed after push”.'],
         ['2', 'Connection and selection', 'SQL instance, SQL login and password (shared by M3 and Visma Business), M3 database and schema, VB database, company (CONO), division (DIVI) and first year for the general ledger.'],
-        ['3', 'Toolbar buttons', 'Test connections, Save settings, Validate mapping, Reload mapping, Back up the VB database, Restore the VB database and Open folder (opens the program folder with the log, mapping and code mapping).'],
+        ['3', 'Toolbar buttons', 'Test connections, Save settings, Validate mapping, Reload mapping, Show error file, Back up the VB database and Restore the VB database.'],
         ['4', 'Trial run', 'When ticked, everything is rolled back after the run. When unticked, data is saved, and the text turns red.'],
         ['5', 'Database triggers', 'Whether the triggers in the Visma Business database run during the import. Off by default.'],
         ['6', 'User guide (PDF)', 'Opens this document in the selected language.'],
@@ -87,9 +88,9 @@ def innhold():
         ['8', 'Quote of the day', 'A new quote from a well-known person each time the program starts. The quotes are in konfig\\sitater.txt, and you can add your own.'],
         ['9', 'Step buttons', 'One button per part, grouped and in order. The checkbox on the far left turns the step on and off: only ticked steps run with Run all active steps. Hold the mouse over a button to see its description, target table and source.'],
         ['10', 'Preview', 'Shows the first 200 rows as they will be in Visma Business. Nothing is written.'],
-        ['11', 'Status', 'The result of the last run: number written and errors. Blue means trial run, green means saved, orange means errors and red means the step failed.'],
+        ['11', 'Status', 'The result of the last run: number written and errors. Blue means trial run, green means saved, orange means errors and red means the step failed. If the step has errors, the text is underlined: click it to see the errors grouped by cause (chapter 10).'],
         ['12', 'Run all, Reconcile and Stop', 'Runs all active steps in order, compares M3 with Visma Business, or stops the current run.'],
-        ['13', 'Activity window', 'Everything that happens, with the time. The same is written to a file in the logg folder. Copy errors and gaps from here and paste them to Claude when something needs fixing. The window looks like a TV from the 1960s. Click the DON\'T TURN knob to turn on flicker and a “Technical fault” picture about every 30 seconds (click the picture to remove it), and click again to turn it off. It is off when the program starts. While the picture flickers, the TV plays a quiet loop of hum, hiss and crackle (the file lyd\\tv_lyd.wav, made for the program and free to use). The sound stops when the flicker is turned off.'],
+        ['13', 'Activity window', 'Everything that happens, with timestamps. The same is written to a file in the logg folder. Copy errors and gaps from here and paste them into Claude when something needs fixing.'],
         ['14', 'Language', 'Chooses the language for the whole program: Norwegian, Swedish, Danish or English. See below.'],
         ['15', 'File/SQL', 'When ticked, the step reads data from M3 with SQL. When unticked, it reads data from a CSV or Excel file. See chapter 6.'],
         ['16', 'View/edit mapping', 'Opens the mapping for the step: which Visma Business fields are taken from which fields in M3 or the import file. Everything can be edited and saved. See chapter 11.'],
@@ -167,7 +168,7 @@ def innhold():
         '<b>One transaction per step.</b> Each step runs in one database transaction. If something fails, or you click <b>Stop</b>, the whole step is rolled back and nothing is saved.',
         '<b>Trial run</b> writes everything and rolls back at the end. The number maps are not saved.',
         '<b>Live run</b> asks you to confirm and shows which database is written to.',
-        '<b>Rows with errors</b> are skipped and written to a CSV file in the logg folder. The rest of the step is saved. The status shows the number of errors in orange.',
+        '<b>Rows with errors</b> are skipped and written to a CSV file in the logg folder. The rest of the step is saved. The status shows the number of errors in orange. Click it to see the errors (chapter 10).',
         '<b>Master data and orders</b> skip rows that already exist, for example the same customer number. You can run them again to include rows that failed.',
         '<b>General ledger and customer and supplier ledgers</b> only run when the target table is empty. This prevents a double import of history. If they must be run again, restore the backup and delete the number maps.',
     ])]
@@ -210,13 +211,27 @@ def innhold():
     ], True)]
 
     s += [PageBreak()] + H1('10  Log and error files')
-    s += [P('Each session gets a log file in the <i>logg</i> folder named KF_date_time.log. Rows that fail are written to feil_step_date_time.csv. The files open in Excel and have these columns (the headers are in the language that was selected):')]
+    s += [P('Each session gets a log file in the <i>logg</i> folder named KF_date_time.log. Rows that fail are written to feil_step_date_time.csv.')]
+    s += [H2('Viewing the errors in the program')]
+    s += [P('When a step has errors, the status to the right of the step button is underlined, for example “134,458 written, 38 errors”. Click it to open the error window. With the <b>Show error file</b> button you can open any error file from the logg folder, including from earlier runs and from versions before 1.33.')]
+    s += [bilde('feilvindu'), Spacer(1, 3 * mm)]
+    s += [liste([
+        '<b>Causes</b> (top): one line per error, with the most rows first. Many identical errors thus become a short list. The <b>Field</b> column shows the mapping line that failed (M3 field → Visma Business field), and <b>What you can do</b> suggests an action. If a code is missing from the code mapping, it says which value and which file.',
+        '<b>Rows</b> (bottom): the rows that failed, with row number, key, error and field, followed by all the fields from the source in separate columns. The mapped fields come first.',
+        'Click a cause to see only the rows with that cause. <b>Show all rows</b> shows all of them again.',
+        '<b>Open in Excel</b> opens the error file.',
+    ])]
+    s += [H2('The error file')]
+    s += [P('The error file is a CSV file with semicolon as separator. It has these columns (the first four headers are in the language that was selected):')]
     s += tabell(['Column', 'Contents'], [
-        ['Key', 'The key of the row in Visma Business, for example the customer number'],
+        ['Row', 'The row number in the source (the M3 query or the import file)'],
+        ['Key', 'The key of the row, for example the customer number. If the row fails before the key in Visma Business has been made, the M3 field and value are shown, for example OKCUNO=10023.'],
         ['Error', 'What was wrong, for example a code missing from the code mapping'],
-        ['Source row', 'All the values from the M3 row'],
+        ['Field', 'The mapping line that failed, for example OKCSCD → CountryNo'],
+        ['M3 columns', 'One column per field in the source, with the M3 name as header'],
     ], [20, 80])
     s += [P('Fix the cause, either in the code mapping or in M3. Then run the step again. For master data and orders, rows that are already saved are skipped.')]
+    s += [boks('Correcting the file and importing it', 'Because the M3 fields have their own columns, you can correct the values in the error file in Excel, save it and use it as the import file for the step with File/SQL (chapter 6). Only the rows in the file are imported. Set the step back to SQL afterwards.')]
 
     s += H1('11  Customising the mapping')
     s += [P('Each step is a JSON file in the <i>mapping</i> folder. The buttons are created automatically from the files. After a change, click <b>Reload mapping</b> and <b>Validate mapping</b>.')]

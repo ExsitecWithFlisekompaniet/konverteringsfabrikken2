@@ -8,7 +8,7 @@ R="-nostdlib -lib:$A -r:$A/mscorlib.dll -r:$A/System.dll -r:$A/System.Xml.dll -r
 TMP=$(mktemp -d)
 mcs -langversion:5 -target:winexe -main:Skjermbilder -out:$TMP/skjermbilder.exe $R src/*.cs docs/brukerveiledning/Skjermbilder.cs
 # Eksempelmappe: alle steg aktive unntatt innkjøpsordre, og kundene hentes fra en fil, så Fil/SQL vises begge veier
-mkdir -p $TMP/rot && cp -r mapping kodemapping konfig $TMP/rot/
+mkdir -p $TMP/rot && cp -r mapping kodemapping konfig fonter $TMP/rot/
 python3 - "$TMP/rot" <<'PY'
 import json, glob, sys
 rot = sys.argv[1]

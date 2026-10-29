@@ -75,11 +75,12 @@ def innhold():
     ], [32, 68])
 
     s += [PageBreak()] + H1('4  Vinduet')
+    s += [P('Programmet har samme utseende som Visma Business NXT: lys blågrå bakgrunn, hvite paneler, hvite knapper med grå kant som blir ferskenfarget når du peker på dem, mørke hovedknapper og skriften Inter. Skriften ligger i mappen fonter og brukes uten at den må installeres.')]
     s += [bilde('vindu_merket'), Spacer(1, 4 * mm)]
     s += tabell(['Nr', 'Del', 'Funksjon'], [
         ['1', 'Versjon og GitHub-status', 'Programmets versjonsnummer, og om akkurat denne versjonen er pushet til GitHub: «pushet til GitHub», «ikke pushet til GitHub» eller «endret etter push».'],
         ['2', 'Tilkobling og utvalg', 'SQL-instans, SQL-login og passord (felles for M3 og Visma Business), M3-database og -skjema, VB-database, firma (CONO), divisjon (DIVI) og første år for hovedboken.'],
-        ['3', 'Verktøyknapper', 'Test tilkoblinger, Lagre innstillinger, Valider mapping, Last mapping på nytt, Ta backup av VB-databasen, Gjenopprett VB-databasen og Åpne mappe (åpner programmappen med logg, mapping og kodemapping).'],
+        ['3', 'Verktøyknapper', 'Test tilkoblinger, Lagre innstillinger, Valider mapping, Last mapping på nytt, Vis feilfil, Ta backup av VB-databasen og Gjenopprett VB-databasen.'],
         ['4', 'Prøvekjøring', 'Når den er krysset av, rulles alt tilbake etter kjøring. Uten kryss lagres data, og teksten blir rød.'],
         ['5', 'Databasetriggere', 'Om triggerne i Visma Business-databasen skal kjøres under import. Standard er av.'],
         ['6', 'Brukerveiledning (PDF)', 'Åpner dette dokumentet på valgt språk.'],
@@ -87,9 +88,9 @@ def innhold():
         ['8', 'Dagens sitat', 'Et nytt sitat fra en kjent person hver gang programmet startes. Sitatene ligger i konfig\\sitater.txt, og du kan legge til egne.'],
         ['9', 'Stegknapper', 'Én knapp per del, gruppert og i rekkefølge. Avkrysningsboksen helt til venstre slår steget av og på: bare avkryssede steg kjøres med Kjør alle aktive steg. Hold musen over en knapp for å se beskrivelse, måltabell og kilde.'],
         ['10', 'Forhåndsvis', 'Viser de første 200 radene slik de blir i Visma Business. Ingenting skrives.'],
-        ['11', 'Status', 'Resultatet av siste kjøring: antall skrevet og feil. Blått betyr prøvekjøring, grønt betyr lagret, oransje betyr feil og rødt betyr at steget feilet.'],
+        ['11', 'Status', 'Resultatet av siste kjøring: antall skrevet og feil. Blått betyr prøvekjøring, grønt betyr lagret, oransje betyr feil og rødt betyr at steget feilet. Har steget feil, er teksten understreket: klikk på den for å se feilene gruppert etter årsak (kapittel 10).'],
         ['12', 'Kjør alle, Avstem og Stopp', 'Kjører alle aktive steg i rekkefølge, sammenligner M3 med Visma Business, eller stopper pågående kjøring.'],
-        ['13', 'Aktivitetsvinduet', 'Alt som skjer, med klokkeslett. Det samme skrives til en fil i mappen logg. Kopier feil og mangler herfra og lim dem inn til Claude når noe skal rettes. Vinduet ser ut som en TV fra 1960-tallet. Klikk på DON\'T TURN-knappen for å slå på blafring og et «Teknisk feil»-bilde omtrent hvert 30. sekund (klikk på bildet for å fjerne det), og klikk igjen for å slå det av. Det er av når programmet starter. Mens bildet blafrer, spiller TV-en en lavmælt lyd av brum, sus og knitring i sløyfe (filen lyd\\tv_lyd.wav, laget for programmet og fri å bruke). Lyden stopper når blafringen slås av.'],
+        ['13', 'Aktivitetsvinduet', 'Alt som skjer, med klokkeslett. Det samme skrives til en fil i mappen logg. Kopier feil og mangler herfra og lim dem inn til Claude når noe skal rettes.'],
         ['14', 'Språk', 'Velger språk for hele programmet: norsk, svensk, dansk eller engelsk. Se under.'],
         ['15', 'Fil/SQL', 'Avkrysset henter steget data fra M3 med SQL. Uten kryss hentes data fra en CSV- eller Excel-fil. Se kapittel 6.'],
         ['16', 'Se/Endre mapping', 'Åpner mappingen for steget: hvilke felt i Visma Business som hentes fra hvilke felt i M3 eller importfilen. Alt kan endres og lagres. Se kapittel 11.'],
@@ -167,7 +168,7 @@ def innhold():
         '<b>Én transaksjon per steg.</b> Hvert steg kjøres i én databasetransaksjon. Feiler noe, eller du trykker <b>Stopp</b>, rulles hele steget tilbake og ingenting er lagret.',
         '<b>Prøvekjøring</b> skriver alt og ruller tilbake til slutt. Nummerkartene lagres ikke.',
         '<b>Skarp kjøring</b> ber deg bekrefte og viser hvilken database som skrives til.',
-        '<b>Rader med feil</b> hoppes over og skrives til en CSV-fil i mappen logg. Resten av steget lagres. Statusen viser antall feil i oransje.',
+        '<b>Rader med feil</b> hoppes over og skrives til en CSV-fil i mappen logg. Resten av steget lagres. Statusen viser antall feil i oransje. Klikk på den for å se feilene (kapittel 10).',
         '<b>Grunndata og ordre</b> hopper over rader som finnes fra før, for eksempel samme kundenummer. Du kan kjøre dem på nytt for å få med rader som feilet.',
         '<b>Hovedbok og reskontro</b> kjøres bare når måltabellen er tom. Det hindrer dobbel import av historikk. Må de kjøres på nytt, gjenoppretter du backup og sletter nummerkartene.',
     ])]
@@ -210,13 +211,27 @@ def innhold():
     ], True)]
 
     s += [PageBreak()] + H1('10  Logg og feilfiler')
-    s += [P('Hver økt får en loggfil i mappen <i>logg</i> med navnet KF_dato_klokkeslett.log. Rader som feiler, skrives til feil_steg_dato_klokkeslett.csv. Filene åpnes i Excel og har disse kolonnene (overskriftene står på språket som var valgt):')]
+    s += [P('Hver økt får en loggfil i mappen <i>logg</i> med navnet KF_dato_klokkeslett.log. Rader som feiler, skrives til feil_steg_dato_klokkeslett.csv.')]
+    s += [H2('Se feilene i programmet')]
+    s += [P('Når et steg har feil, er statusen til høyre for stegknappen understreket, for eksempel «134 458 skrevet, 38 feil». Klikk på den, så åpnes feilvinduet. Med knappen <b>Vis feilfil</b> åpner du en hvilken som helst feilfil fra mappen logg, også fra tidligere kjøringer og fra versjoner før 1.33.')]
+    s += [bilde('feilvindu'), Spacer(1, 3 * mm)]
+    s += [liste([
+        '<b>Årsaker</b> (øverst): én linje per feil, med flest rader først. Mange like feil blir slik til en kort liste. Kolonnen <b>Felt</b> viser mapping-linjen som feilet (M3-felt → Visma Business-felt), og <b>Hva du kan gjøre</b> foreslår et tiltak. Mangler en kode i kodemappingen, står det hvilken verdi og hvilken fil.',
+        '<b>Rader</b> (nederst): radene som feilet, med radnummer, nøkkel, feil og felt, og deretter alle feltene fra kilden i egne kolonner. Feltene som er mappet, står først.',
+        'Klikk på en årsak for å se bare radene med den årsaken. <b>Vis alle rader</b> viser alle igjen.',
+        '<b>Åpne i Excel</b> åpner feilfilen.',
+    ])]
+    s += [H2('Feilfilen')]
+    s += [P('Feilfilen er en CSV-fil med semikolon som skilletegn. Den har disse kolonnene (de fire første overskriftene står på språket som var valgt):')]
     s += tabell(['Kolonne', 'Innhold'], [
-        ['Nokkel', 'Nøkkelen til raden i Visma Business, for eksempel kundenummer'],
+        ['Rad', 'Radnummeret i kilden (M3-spørringen eller importfilen)'],
+        ['Nøkkel', 'Nøkkelen til raden, for eksempel kundenummeret. Feiler raden før nøkkelen i Visma Business er laget, står M3-feltet og verdien, for eksempel OKCUNO=10023.'],
         ['Feil', 'Hva som var galt, for eksempel en kode som mangler i kodemappingen'],
-        ['Kilderad', 'Alle verdiene fra M3-raden'],
+        ['Felt', 'Mapping-linjen som feilet, for eksempel OKCSCD → CountryNo'],
+        ['M3-kolonnene', 'Én kolonne per felt i kilden, med M3-navnet som overskrift'],
     ], [20, 80])
     s += [P('Rett årsaken, enten i kodemappingen eller i M3. Kjør deretter steget på nytt. For grunndata og ordre hoppes rader som allerede er lagret, over.')]
+    s += [boks('Rette i filen og importere den', 'Fordi M3-kolonnene har sine egne kolonner, kan du rette verdiene i feilfilen i Excel, lagre den og bruke den som importfil for steget med Fil/SQL (kapittel 6). Bare radene i filen importeres. Sett steget tilbake til SQL etterpå.')]
 
     s += H1('11  Tilpasse mapping')
     s += [P('Hvert steg er en JSON-fil i mappen <i>mapping</i>. Knappene lages automatisk fra filene. Etter en endring trykker du <b>Last mapping på nytt</b> og <b>Valider mapping</b>.')]

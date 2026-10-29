@@ -50,7 +50,6 @@ namespace Konverteringsfabrikken
             L("Last mapping på nytt", "Läs in mappning igen", "Indlæs mapping igen", "Reload mapping");
             L("Ta backup av VB-databasen", "Säkerhetskopiera VB-databasen", "Tag backup af VB-databasen", "Back up the VB database");
             L("Gjenopprett VB-databasen", "Återställ VB-databasen", "Gendan VB-databasen", "Restore the VB database");
-            L("Åpne mappe", "Öppna mapp", "Åbn mappe", "Open folder");
             L("Prøvekjøring – alt rulles tilbake etter kjøring", "Testkörning – allt rullas tillbaka efter körning", "Prøvekørsel – alt rulles tilbage efter kørsel", "Trial run – everything is rolled back afterwards");
             L("Kjør databasetriggere i Visma Business under import", "Kör databastriggers i Visma Business vid import", "Kør databasetriggere i Visma Business under import", "Run database triggers in Visma Business during import");
             L("Brukerveiledning (PDF)", "Användarhandbok (PDF)", "Brugervejledning (PDF)", "User guide (PDF)");
@@ -64,7 +63,6 @@ namespace Konverteringsfabrikken
             L("Avstem M3 mot Visma Business", "Stäm av M3 mot Visma Business", "Afstem M3 mod Visma Business", "Reconcile M3 with Visma Business");
             L("Stopp", "Stoppa", "Stop", "Stop");
             L("Stopp forespurt …", "Stopp begärt …", "Stop anmodet …", "Stop requested …");
-            L("Klikk på DON'T TURN-knappen for å slå blafring og TV-lyd av og på.", "Klicka på DON'T TURN-knappen för att slå av och på flimmer och TV-ljud.", "Klik på DON'T TURN-knappen for at slå flimmer og TV-lyd til og fra.", "Click the DON'T TURN knob to turn the flicker and TV sound on and off.");
             L("Aktivitetsvinduet. Kopier inn feil og mangler herfra og inn til Claude for videre utvikling.",
               "Aktivitetsfönstret. Kopiera fel och brister härifrån till Claude för vidareutveckling.",
               "Aktivitetsvinduet. Kopiér fejl og mangler herfra og ind til Claude til videre udvikling.",
@@ -408,8 +406,41 @@ namespace Konverteringsfabrikken
             L("Push til GitHub feilet: {0}", "Push till GitHub misslyckades: {0}", "Push til GitHub mislykkedes: {0}", "Push to GitHub failed: {0}");
 
             // ---------------------------------------------------------------- TV-skjermen
-            L("TEKNISK FEIL", "TEKNISKT FEL", "TEKNISK FEJL", "TECHNICAL FAULT");
-            L("Vi beklager. Sendingen fortsetter straks.", "Vi beklagar. Sändningen fortsätter strax.", "Vi beklager. Udsendelsen fortsætter straks.", "We apologise. Normal service will resume shortly.");
+
+            // Feilvinduet og feilfilen (1.33)
+            L("Rad;Nøkkel;Feil;Felt", "Rad;Nyckel;Fel;Fält", "Række;Nøgle;Fejl;Felt", "Row;Key;Error;Field");
+            L("{0} er ikke en feilfil fra Konverteringsfabrikken.", "{0} är inte en felfil från Konverteringsfabrikken.", "{0} er ikke en fejlfil fra Konverteringsfabrikken.", "{0} is not an error file from Konverteringsfabrikken.");
+            L("Rad", "Rad", "Række", "Row");
+            L("Feil", "Fel", "Fejl", "Error");
+            L("Felt", "Fält", "Felt", "Field");
+            L("Legg til {0} i kodemapping\\{1}.csv med verdien i Visma Business.", "Lägg till {0} i kodmappning\\{1}.csv med värdet i Visma Business.", "Tilføj {0} i kodemapping\\{1}.csv med værdien i Visma Business.", "Add {0} to code mapping\\{1}.csv with the value in Visma Business.");
+            L("(tom verdi)", "(tomt värde)", "(tom værdi)", "(empty value)");
+            L("Sjekk verdien i kilden og transformasjonen for {0} i Se/Endre mapping.", "Kontrollera värdet i källan och transformationen för {0} i Visa/ändra mappning.", "Kontrollér værdien i kilden og transformationen for {0} i Se/ret mapping.", "Check the value in the source and the transformation for {0} in View/edit mapping.");
+            L("Rett kilden eller mappingen, og kjør steget på nytt.", "Rätta källan eller mappningen och kör steget igen.", "Ret kilden eller mappingen, og kør trinnet igen.", "Correct the source or the mapping, and run the step again.");
+            L("{0:N0} rader feilet, med {1:N0} ulike årsaker. Klikk på en årsak for å se radene.", "{0:N0} rader misslyckades, med {1:N0} olika orsaker. Klicka på en orsak för att se raderna.", "{0:N0} rækker fejlede, med {1:N0} forskellige årsager. Klik på en årsag for at se rækkerne.", "{0:N0} rows failed, with {1:N0} different causes. Click a cause to see the rows.");
+            L("Vis alle rader", "Visa alla rader", "Vis alle rækker", "Show all rows");
+            L("Åpne i Excel", "Öppna i Excel", "Åbn i Excel", "Open in Excel");
+            L("Åpner feilfilen. Filen er fra før versjon 1.33 og har hele kilderaden i én kolonne.", "Öppnar felfilen. Filen är från före version 1.33 och har hela källraden i en kolumn.", "Åbner fejlfilen. Filen er fra før version 1.33 og har hele kilderækken i én kolonne.", "Opens the error file. The file is from before version 1.33 and has the whole source row in one column.");
+            L("Åpner feilfilen. Kolonnene etter Felt heter som M3-kolonnene, så filen kan rettes og brukes som importfil med Fil/SQL.", "Öppnar felfilen. Kolumnerna efter Fält heter som M3-kolumnerna, så filen kan rättas och användas som importfil med Fil/SQL.", "Åbner fejlfilen. Kolonnerne efter Felt hedder som M3-kolonnerne, så filen kan rettes og bruges som importfil med Fil/SQL.", "Opens the error file. The columns after Field are named like the M3 columns, so the file can be corrected and used as an import file with File/SQL.");
+            L("Antall rader", "Antal rader", "Antal rækker", "Rows");
+            L("Felt (M3 → Visma Business)", "Fält (M3 → Visma Business)", "Felt (M3 → Visma Business)", "Field (M3 → Visma Business)");
+            L("Hva du kan gjøre", "Vad du kan göra", "Hvad du kan gøre", "What you can do");
+            L("Årsaker – flest rader først", "Orsaker – flest rader först", "Årsager – flest rækker først", "Causes – most rows first");
+            L("Alle {0:N0} rader som feilet", "Alla {0:N0} rader som misslyckades", "Alle {0:N0} rækker, der fejlede", "All {0:N0} rows that failed");
+            L("{0:N0} rader: {1}", "{0:N0} rader: {1}", "{0:N0} rækker: {1}", "{0:N0} rows: {1}");
+            L("Vis feilfil", "Visa felfil", "Vis fejlfil", "Show error file");
+            L("Åpne en feilfil fra logg-mappen og se radene som feilet, gruppert etter årsak.", "Öppna en felfil från loggmappen och se raderna som misslyckades, grupperade efter orsak.", "Åbn en fejlfil fra logmappen og se rækkerne, der fejlede, grupperet efter årsag.", "Open an error file from the log folder and see the rows that failed, grouped by cause.");
+            L("Når steget har feil: klikk her for å se radene som feilet, gruppert etter årsak.", "När steget har fel: klicka här för att se raderna som misslyckades, grupperade efter orsak.", "Når trinnet har fejl: klik her for at se rækkerne, der fejlede, grupperet efter årsag.", "When the step has errors: click here to see the rows that failed, grouped by cause.");
+            L("Klikk på «{0}» i stegraden for å se feilene gruppert etter årsak.", "Klicka på «{0}» i stegraden för att se felen grupperade efter orsak.", "Klik på «{0}» i trinrækken for at se fejlene grupperet efter årsag.", "Click «{0}» in the step row to see the errors grouped by cause.");
+            L("Feilfiler (feil_*.csv)|feil_*.csv|CSV (*.csv)|*.csv|Alle filer (*.*)|*.*", "Felfiler (feil_*.csv)|feil_*.csv|CSV (*.csv)|*.csv|Alla filer (*.*)|*.*", "Fejlfiler (feil_*.csv)|feil_*.csv|CSV (*.csv)|*.csv|Alle filer (*.*)|*.*", "Error files (feil_*.csv)|feil_*.csv|CSV (*.csv)|*.csv|All files (*.*)|*.*");
+            L("Feil – {0}", "Fel – {0}", "Fejl – {0}", "Errors – {0}");
+            L("Feil – {0} – {1}", "Fel – {0} – {1}", "Fejl – {0} – {1}", "Errors – {0} – {1}");
+            L("Viser {0}: {1:N0} rader, {2:N0} årsaker", "Visar {0}: {1:N0} rader, {2:N0} orsaker", "Viser {0}: {1:N0} rækker, {2:N0} årsager", "Showing {0}: {1:N0} rows, {2:N0} causes");
+            L("Kunne ikke vise feilfilen {0}: {1}", "Kunde inte visa felfilen {0}: {1}", "Kunne ikke vise fejlfilen {0}: {1}", "Could not show the error file {0}: {1}");
+
+            // Visma NXT-design (1.34)
+            L("Aktivitetsvinduet", "Aktivitetsfönstret", "Aktivitetsvinduet", "Activity window");
+            L("Kopier inn feil og mangler herfra og inn til Claude for videre utvikling.", "Kopiera fel och brister härifrån till Claude för vidareutveckling.", "Kopiér fejl og mangler herfra og ind til Claude til videre udvikling.", "Copy errors and gaps from here into Claude for further development.");
         }
     }
 }

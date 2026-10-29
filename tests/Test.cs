@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Drawing;
 using Konverteringsfabrikken;
 
 public static class Test
@@ -270,6 +271,86 @@ public static class Test
     }
 
     /// <summary>Vinduet Se/Endre mapping: linjene som vises, kontroll før lagring, og at lagringen bare endrer Kolonner og KildeSql.</summary>
+    /// <summary>Feilfilen (1.33): én kolonne per kildekolonne, gruppering etter årsak, tiltak og lesing av feilfiler fra før 1.33.</summary>
+    static void TestFeilRapport(List<StegDef> steg)
+    {
+        string mappe = Path.Combine(Path.GetTempPath(), "kf_feil_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(mappe);
+        string forrige = Logg.Mappe;
+        try
+        {
+            Logg.Mappe = mappe;
+            var kilde = new System.Data.DataTable();
+            kilde.Columns.Add("OKCUNO"); kilde.Columns.Add("OKCUNM"); kilde.Columns.Add("OKCSCD");
+            kilde.Rows.Add("10023", "Exsitec; \"AS\"", "IT");
+            kilde.Rows.Add("10024", "Linje 1\nLinje 2", "IT");
+            kilde.Rows.Add("10025", "Bærum Bil", "ES");
+            string sti;
+            using (var ff = new FeilFil("kunder"))
+            using (var rd = kilde.CreateDataReader())
+            {
+                int n = 0;
+                while (rd.Read())
+                {
+                    n++;
+                    string land = rd.GetString(2);
+                    ff.Skriv(n * 10, "OKCUNO=" + rd.GetString(0), "Verdien '" + land + "' finnes ikke i kodemapping land.csv", "OKCSCD → CountryNo", rd);
+                }
+                sti = ff.Sti;
+                Er(ff.Antall, 3, "feilfil: antall rader");
+            }
+            var dt = FilKilde.Les(sti, 0);
+            Er(string.Join(";", dt.Columns.Cast<System.Data.DataColumn>().Select(c => c.ColumnName)), "Rad;Nøkkel;Feil;Felt;OKCUNO;OKCUNM;OKCSCD", "feilfil: kildekolonnene som egne kolonner");
+            Er(dt.Rows[0]["OKCUNM"] + "|" + dt.Rows[1]["OKCUNM"] + "|" + dt.Rows[2]["Rad"], "Exsitec; \"AS\"|Linje 1 Linje 2|30", "feilfil: semikolon, anførselstegn og linjeskift i verdier");
+
+            // Filen kan brukes som importfil: kolonnene heter som Kilde i mappingen
+            var kunder = steg.First(x => x.Id == "kunder");
+            using (var l = FilKilde.Apne(sti, 0))
+            {
+                var navn = new HashSet<string>(Enumerable.Range(0, l.FieldCount).Select(i => l.GetName(i)), StringComparer.OrdinalIgnoreCase);
+                Er(navn.Contains("OKCUNO"), true, "feilfil: kan leses som importfil");
+            }
+
+            var r = FeilRapport.Les(sti);
+            Er(r.GammeltFormat + "|" + r.Rader.Rows.Count + "|" + r.Grupper.Count, "False|3|2", "feilrapport: rader og grupper");
+            Er(r.Grupper[0].Antall + "|" + r.Grupper[0].Feil, "2|Verdien 'IT' finnes ikke i kodemapping land.csv", "feilrapport: flest rader først");
+            Er(r.Grupper[0].Tiltak, "Legg til IT i kodemapping\\land.csv med verdien i Visma Business.", "feilrapport: tiltak for kodemapping");
+            Er(r.Rader.Select(FeilRapport.GruppeKolonne + " = 1").Length, 2, "feilrapport: filter per gruppe");
+            Er(r.Rader.Rows[2]["OKCSCD"] + "|" + r.Rader.Rows[2]["_Felt"] + "|" + r.Rader.Rows[2]["_Nokkel"], "ES|OKCSCD → CountryNo|OKCUNO=10025", "feilrapport: felt, nøkkel og kildeverdi");
+            Er(FeilRapport.Tiltak("Ugyldig dato: 20261341", "OKRGDT → CreDt"), "Sjekk verdien i kilden og transformasjonen for OKRGDT → CreDt i Se/Endre mapping.", "feilrapport: tiltak med felt");
+            Er(FeilRapport.Tiltak("Verdien '' finnes ikke i kodemapping mva.csv", ""), "Legg til (tom verdi) i kodemapping\\mva.csv med verdien i Visma Business.", "feilrapport: tiltak for tom verdi");
+            Sprak.Sett("en");
+            Er(FeilRapport.Tiltak(Sprak.T("Verdien '{0}' finnes ikke i kodemapping {1}.csv", "PL", "land"), ""), "Add PL to code mapping\\land.csv with the value in Visma Business.", "feilrapport: tiltak kjennes igjen på engelsk");
+            Sprak.Sett("no");
+
+            Er(FeilRapport.StegId(sti) + "|" + FeilRapport.StegId("feil_kunder_20261029_065256.csv") + "|" + (FeilRapport.StegId("annet.csv") == null), "kunder|kunder|True", "feilrapport: steg fra filnavnet");
+            var flytt = new StegDef { Kolonner = new List<KolonneDef> { new KolonneDef { Maal = "CountryNo", Kilde = "OKCSCD" }, new KolonneDef { Maal = "CustNo", Kilde = "OKCUNO" } } };
+            r.MappedeForst(flytt);
+            Er(string.Join(",", r.Kildekolonner), "OKCSCD,OKCUNO,OKCUNM", "feilrapport: mappede kolonner først");
+
+            // Feilfil fra før 1.33: Nokkel;Feil;Kilderad
+            string gammel = Path.Combine(mappe, "feil_kunder_gammel.csv");
+            File.WriteAllText(gammel, "Nokkel;Feil;Kilderad\r\n\"\";\"Verdien 'IT' finnes ikke i kodemapping land.csv\";\"OKCONO=1 | OKCUNO=10023 | OKCSCD=IT | OKCUNM=A=B\"\r\n", new System.Text.UTF8Encoding(true));
+            var g = FeilRapport.Les(gammel);
+            Er(g.GammeltFormat + "|" + string.Join(",", g.Kildekolonner) + "|" + g.Rader.Rows[0]["OKCUNM"], "True|OKCONO,OKCUNO,OKCSCD,OKCUNM|A=B", "feilrapport: gammelt format deles i kolonner");
+
+            // Nøkkelen når VB-nøkkelen ikke er beregnet: kildeverdien til første kolonne som hentes fra kilden
+            using (var rd = kilde.CreateDataReader())
+            {
+                rd.Read();
+                var ord = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+                for (int i = 0; i < rd.FieldCount; i++) ord[rd.GetName(i)] = i;
+                Er(Motor.KildeNokkel(kunder, rd, ord), "OKCUNO=10023", "feilfil: nøkkel fra kilden");
+            }
+        }
+        finally
+        {
+            Logg.Mappe = forrige;
+            Sprak.Sett("no");
+            try { Directory.Delete(mappe, true); } catch { }
+        }
+    }
+
     static void TestMappingRedigering(string rot, List<StegDef> steg)
     {
         var kunder = steg.First(s => s.Id == "kunder");
@@ -548,15 +629,16 @@ public static class Test
         TestFilKilde(steg);
         TestSprak(rot, steg);
         TestMappingRedigering(rot, steg);
+        TestFeilRapport(steg);
 
-        // TV-lyden: en vanlig PCM-WAV som System.Media.SoundPlayer kan spille i sløyfe
-        string lydfil = TvSkjerm.LydFil;
-        Er(Path.GetFullPath(lydfil) == Path.GetFullPath(Path.Combine(rot, "lyd", "tv_lyd.wav")) && File.Exists(lydfil), true, "TV-lyden finnes i lyd\\tv_lyd.wav");
-        if (File.Exists(lydfil))
-        {
-            var b = File.ReadAllBytes(lydfil);
-            Er(System.Text.Encoding.ASCII.GetString(b, 0, 4) + System.Text.Encoding.ASCII.GetString(b, 8, 4) + "|" + BitConverter.ToInt16(b, 20) + "|" + (b.Length > 50000 && b.Length < 2000000), "RIFFWAVE|1|True", "TV-lyden er PCM-WAV av fornuftig størrelse");
-        }
+        // Visma NXT-design: Open Sans ligger i fonter\ og lastes privat, så Windows-kontrollene får riktig skrift uten installasjon
+        string fontMappe = Path.Combine(rot, "fonter");
+        foreach (var navn in new[] { "Inter-Regular.ttf", "Inter-Medium.ttf", "Inter-SemiBold.ttf", "Inter-Bold.ttf", "Inter-Italic.ttf" })
+            Er(File.Exists(Path.Combine(fontMappe, navn)), true, "font finnes: fonter\\" + navn);
+        Tema.LastFonter(fontMappe);
+        using (var sk = Tema.Skrift(9.5f)) Er(sk.Name, "Inter", "skriften i vinduet er Inter, som i Business NXT");
+        using (var sk = Tema.Halvfet(11f)) Er(sk.Name.StartsWith("Inter"), true, "overskriftene er Inter SemiBold (i mono heter familien Inter): " + sk.Name);
+        Er(ColorTranslator.ToHtml(Tema.Primaer) + "|" + ColorTranslator.ToHtml(Tema.Navigasjon) + "|" + ColorTranslator.ToHtml(Tema.Bakgrunn), "#2B4953|#F2F3F5|#F2F3F5", "NXT-fargene: hovedknapp, topplinje, bakgrunn");
 
         Console.WriteLine(feil == 0 ? "\nALLE TESTER OK" : "\n" + feil + " TESTER FEILET");
         return feil;

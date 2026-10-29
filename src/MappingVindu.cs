@@ -259,8 +259,8 @@ namespace Konverteringsfabrikken
             this.fraFil = fraFil;
             this.importFil = importFil ?? "";
             Text = T("Se/Endre mapping – {0}", s.KnappTekst);
-            Font = new Font("Segoe UI", 9f);
-            BackColor = Tema.Skap1;
+            Font = Tema.Skrift(9f);
+            BackColor = Tema.Flate;
             StartPosition = FormStartPosition.CenterParent;
             Size = new Size(940, 700);
             MinimumSize = new Size(640, 460);
@@ -271,8 +271,8 @@ namespace Konverteringsfabrikken
             var info = new Label
             {
                 Text = T("Mål: tabellen {0} i Visma Business   ·   Kilde: {1}   ·   Lagres i mapping\\{2}", s.MaalTabell, kilde, s.Fil),
-                Dock = DockStyle.Top, Height = 30, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Tema.Lilla,
-                Font = new Font("Segoe UI Semibold", 9f), Padding = new Padding(10, 0, 0, 0)
+                Dock = DockStyle.Top, Height = 30, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Tema.Tekst,
+                Font = Tema.Halvfet(9f), Padding = new Padding(10, 0, 0, 0)
             };
 
             grid = new DataGridView
@@ -281,20 +281,17 @@ namespace Konverteringsfabrikken
                 AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill, BackgroundColor = Color.White, BorderStyle = BorderStyle.None,
                 RowHeadersWidth = 28, SelectionMode = DataGridViewSelectionMode.CellSelect, EnableHeadersVisualStyles = false,
                 ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing, ColumnHeadersHeight = 30,
-                EditMode = DataGridViewEditMode.EditOnKeystrokeOrF2, Font = new Font("Segoe UI", 9.5f)
+                EditMode = DataGridViewEditMode.EditOnKeystrokeOrF2, Font = Tema.Skrift(9.5f)
             };
-            grid.ColumnHeadersDefaultCellStyle.BackColor = Tema.Skap2;
-            grid.ColumnHeadersDefaultCellStyle.ForeColor = Tema.Lilla;
-            grid.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI Semibold", 10f);
-            grid.RowsDefaultCellStyle.SelectionBackColor = Tema.Skap2;
-            grid.RowsDefaultCellStyle.SelectionForeColor = Color.Black;
-            grid.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(250, 248, 255);
+            Tema.StilTabell(grid);
+            grid.CellBorderStyle = DataGridViewCellBorderStyle.Single;
+            grid.DefaultCellStyle.Font = Tema.Skrift(9.5f);
             string m3Overskrift = fraFil ? T("Importfil ({0})", this.importFil.Length == 0 ? T("ikke valgt") : Path.GetFileName(this.importFil)) : "M3";
             // Første kolonne: feltnavnet slik brukerne ser det i Visma Business, på valgt språk (fra konfig\vb_feltnavn.csv). Kan ikke redigeres.
             feltnavn = VbFeltnavn.Les(VbFeltnavn.Fil);
             var navnKolonne = new DataGridViewTextBoxColumn { Name = "Navn", HeaderText = T("Navn i Visma Business"), FillWeight = 24, ReadOnly = true, SortMode = DataGridViewColumnSortMode.NotSortable };
-            navnKolonne.DefaultCellStyle.BackColor = Color.FromArgb(246, 244, 250);
-            navnKolonne.DefaultCellStyle.ForeColor = Color.FromArgb(70, 50, 120);
+            navnKolonne.DefaultCellStyle.BackColor = Tema.FlateSvak;
+            navnKolonne.DefaultCellStyle.ForeColor = Tema.Dempet;
             grid.Columns.Add(navnKolonne);
             grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Maal", HeaderText = "Visma Business", FillWeight = 20, SortMode = DataGridViewColumnSortMode.NotSortable });
             grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "M3", HeaderText = m3Overskrift, FillWeight = 22, SortMode = DataGridViewColumnSortMode.NotSortable });
@@ -311,15 +308,15 @@ namespace Konverteringsfabrikken
             var hjelp = new Label
             {
                 Text = T("M3-kolonnen: kolonnenavnet i M3 eller importfilen, =verdi for en fast verdi, eller #max / #tall for fortløpende nummer. Tøm en linje (eller merk den og trykk Delete) for å fjerne mappingen.\nTransformasjon: behandling av verdien, kjedet med |, f.eks. trim|lookup:land. Tom = verdien kopieres som den er. Kontroller med Valider mapping etter lagring."),
-                Dock = DockStyle.Top, Height = 72, ForeColor = Color.DimGray, Padding = new Padding(10, 4, 10, 0)
+                Dock = DockStyle.Top, Height = 72, ForeColor = Tema.Dempet, Padding = new Padding(10, 4, 10, 0)
             };
             var lSql = new Label
             {
                 Text = fraFil ? T("M3-spørring (KildeSql) – brukes ikke når steget henter fra fil") : T("M3-spørring (KildeSql) – nye M3-kolonner legges inn i SELECT automatisk ved lagring"),
-                Dock = DockStyle.Top, Height = 22, ForeColor = Tema.Lilla, Font = new Font("Segoe UI Semibold", 9f), Padding = new Padding(10, 4, 0, 0)
+                Dock = DockStyle.Top, Height = 22, ForeColor = Tema.Tekst, Font = Tema.Halvfet(9f), Padding = new Padding(10, 4, 0, 0)
             };
             tbSql = new TextBox { Name = "tbSql", Multiline = true, ScrollBars = ScrollBars.Vertical, WordWrap = true, Font = new Font("Consolas", 9f), Text = s.KildeSql ?? "" };
-            var sqlFelt = new RetroFelt(tbSql) { Dock = DockStyle.Top, Height = 92 };
+            var sqlFelt = new NxtFelt(tbSql) { Dock = DockStyle.Top, Height = 92 };
             var sqlRamme = new Panel { Dock = DockStyle.Top, Height = 98, Padding = new Padding(8, 2, 8, 4) };
             sqlRamme.Controls.Add(sqlFelt);
             var under = new Panel { Dock = DockStyle.Bottom, Height = 192 };
@@ -328,8 +325,8 @@ namespace Konverteringsfabrikken
             under.Controls.Add(hjelp);
 
             var knapper = new FlowLayoutPanel { Dock = DockStyle.Bottom, Height = 46, FlowDirection = FlowDirection.RightToLeft, Padding = new Padding(8) };
-            var avbryt = new RetroKnapp(KnappStil.Vanlig) { Name = "avbryt", Text = T("Avbryt"), DialogResult = DialogResult.Cancel, Width = 90, Height = 30 };
-            var lagre = new RetroKnapp(KnappStil.Hoved) { Name = "lagre", Text = T("Lagre"), Width = 110, Height = 30 };
+            var avbryt = new NxtKnapp(KnappStil.Vanlig) { Name = "avbryt", Text = T("Avbryt"), DialogResult = DialogResult.Cancel, Width = 90, Height = 30 };
+            var lagre = new NxtKnapp(KnappStil.Hoved) { Name = "lagre", Text = T("Lagre"), Width = 110, Height = 30 };
             lagre.Click += (o, e) => Lagre();
             knapper.Controls.Add(avbryt); knapper.Controls.Add(lagre);
             CancelButton = avbryt;

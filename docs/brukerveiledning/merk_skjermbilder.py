@@ -37,6 +37,6 @@ for kode in ('no', 'sv', 'da', 'en'):
         tw = d.textlength(nr, font=FONT)
         d.text((cx - tw / 2, cy - 9), nr, font=FONT, fill=(255, 255, 255))
     bilde.save(os.path.join(UT, 'vindu_merket_%s.png' % kode))
-    for navn in ('pushdialog', 'gjenopprett', 'mapping'):
+    for navn in ('pushdialog', 'gjenopprett', 'mapping', 'feilvindu'):
         shutil.copy(os.path.join(RAA, '%s_%s.png' % (navn, kode)), os.path.join(UT, '%s_%s.png' % (navn, kode)))
     print('ok', kode)

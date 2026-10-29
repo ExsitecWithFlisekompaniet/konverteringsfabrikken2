@@ -12,13 +12,13 @@ Windows-program som kobler seg på M3-databasen (SQL Server) og en tom Visma Bus
 ## Kom i gang
 
 1. Kopier hele mappen til migreringsserveren, for eksempel `C:\Exsitec\Konverteringsfabrikken`.
-2. Start `Konverteringsfabrikken.exe`. Programmet krever .NET Framework 4.8, som er standard på Windows Server. Vil du bygge selv, dobbeltklikker du `build.bat`. Det trengs verken Visual Studio eller internett.
+2. Start `Konverteringsfabrikken.exe`. Programmet krever .NET Framework 4.8, som er standard på Windows Server. Vil du bygge selv, dobbeltklikker du `build.bat`. Det trengs verken Visual Studio eller internett. Programmet har samme design som Visma Business NXT, med skriften Inter fra mappen `fonter\` (lastes av programmet, trenger ikke installeres; lisens SIL OFL 1.1 i `fonter\LISENS_Inter.txt`).
 3. Dobbeltklikk `lag_snarvei.bat` for å få en snarvei med Exsitec-ikonet på skrivebordet. Kjør den på nytt hvis mappen flyttes.
 4. Fyll inn SQL-instansen, SQL-login (standard `sa`) og passord. M3- og Visma Business-databasen ligger på samme instans og bruker samme SQL Server-pålogging, så dette fylles inn én gang. Fyll deretter inn M3-databasen og Visma Business-databasen. Passordet vises skjult. Passordet lagres kryptert med Windows DPAPI for Windows-brukeren som er logget på. Det kan ikke leses av andre brukere eller på andre maskiner. Fyll også inn M3-skjema (vanligvis `MVXJDTA`), firma (CONO), divisjon (DIVI) og fra hvilket år hovedboken skal hentes. Trykk **Lagre innstillinger**.
 
 ## Språk
 
-Programmet finnes på **norsk, svensk, dansk og engelsk**. Velg språk i nedtrekkslisten øverst til høyre på den lilla linjen. Hele programmet bytter språk med en gang: menyer, knapper, verktøytips, dialoger, meldinger, aktivitetsvinduet, loggfilen og feilmeldinger, og navnene på stegene og avstemmingskontrollene. Det du har fylt inn, beholdes. Valget lagres i `konfig\innstillinger.json` (`Sprak`), og programmet starter med språket som var valgt sist.
+Programmet finnes på **norsk, svensk, dansk og engelsk**. Velg språk i nedtrekkslisten øverst til høyre i vinduet. Hele programmet bytter språk med en gang: menyer, knapper, verktøytips, dialoger, meldinger, aktivitetsvinduet, loggfilen og feilmeldinger, og navnene på stegene og avstemmingskontrollene. Det du har fylt inn, beholdes. Valget lagres i `konfig\innstillinger.json` (`Sprak`), og programmet starter med språket som var valgt sist.
 
 For utviklere: all tekst går gjennom `Sprak.T("norsk tekst")`, og oversettelsene ligger i `src\SprakTekster.cs`. Mapping-filene har `Oversettelser` for `sv`, `da` og `en`. Brukerveiledningene lages fra `docs\brukerveiledning\innhold_<språk>.py`. Alle språk skal oppdateres ved hver ny versjon; testene stopper hvis en tekst mangler. Se `CLAUDE.md`.
 
@@ -36,6 +36,8 @@ For utviklere: all tekst går gjennom `Sprak.T("norsk tekst")`, og oversettelsen
 | 8 | Regenerer saldoene i Visma Business | Transaksjonene skrives direkte i tabellene, så saldotabellene (AcBal, CustCurBal, SupCurBal) er tomme. Kjør **Regenerer regnskapssaldoer** (behandling 196, krever systemadministrator) fra første importerte år og periode, og **Regenerer lagersaldoer** (behandling 244). Avstem deretter saldobalansen per år i Visma Business. |
 
 Hvert steg kjøres i én databasetransaksjon. Feiler noe, eller trykker du **Stopp**, rulles hele steget tilbake. Rader med feil i enkeltverdier hoppes over og skrives til `logg\feil_<steg>_<tid>.csv`, med mindre steget har `"StoppVedFeil": true`.
+
+Feilfilen har kolonnene Rad, Nøkkel, Feil og Felt (mapping-linjen som feilet, for eksempel `OKCSCD → CountryNo`), og deretter hele kilderaden med ett felt per M3-kolonne. Den kan derfor åpnes ryddig i Excel, rettes og brukes som importfil med **Fil/SQL**. Når et steg har feil, er statusen i stegraden understreket: klikk på den for å åpne **feilvinduet**, som grupperer feilene etter årsak (flest rader først), foreslår hva du kan gjøre, og viser radene for årsaken du klikker på. Knappen **Vis feilfil** åpner en hvilken som helst feilfil fra `logg\`, også fra eldre versjoner.
 
 Hovedbok og reskontro har `"KunHvisTom": true`. De nekter å kjøre hvis måltabellen allerede har rader, så historikken ikke kan importeres to ganger. Grunndata og ordre hopper over rader som finnes fra før, så de kan kjøres flere ganger.
 

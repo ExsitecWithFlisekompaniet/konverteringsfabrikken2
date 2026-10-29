@@ -75,11 +75,12 @@ def innhold():
     ], [32, 68])
 
     s += [PageBreak()] + H1('4  Fönstret')
+    s += [P('Programmet har samma utseende som Visma Business NXT: ljus blågrå bakgrund, vita paneler, vita knappar med grå kant som blir persikofärgade när du pekar på dem, mörka huvudknappar och typsnittet Inter. Typsnittet ligger i mappen fonter och används utan att det behöver installeras.')]
     s += [bilde('vindu_merket'), Spacer(1, 4 * mm)]
     s += tabell(['Nr', 'Del', 'Funktion'], [
         ['1', 'Version och GitHub-status', 'Programmets versionsnummer, och om just den här versionen är pushad till GitHub: ”pushad till GitHub”, ”inte pushad till GitHub” eller ”ändrad efter push”.'],
         ['2', 'Anslutning och urval', 'SQL-instans, SQL-inloggning och lösenord (gemensamt för M3 och Visma Business), M3-databas och -schema, VB-databas, företag (CONO), division (DIVI) och första år för huvudboken.'],
-        ['3', 'Verktygsknappar', 'Testa anslutningar, Spara inställningar, Validera mappning, Läs in mappning igen, Säkerhetskopiera VB-databasen, Återställ VB-databasen och Öppna mapp (öppnar programmappen med logg, mappning och kodmappning).'],
+        ['3', 'Verktygsknappar', 'Testa anslutningar, Spara inställningar, Validera mappning, Läs in mappning igen, Visa felfil, Säkerhetskopiera VB-databasen och Återställ VB-databasen.'],
         ['4', 'Testkörning', 'När rutan är ikryssad rullas allt tillbaka efter körningen. Utan kryss sparas data, och texten blir röd.'],
         ['5', 'Databastriggers', 'Om triggrarna i Visma Business-databasen ska köras vid import. Standard är av.'],
         ['6', 'Användarhandbok (PDF)', 'Öppnar det här dokumentet på valt språk.'],
@@ -87,9 +88,9 @@ def innhold():
         ['8', 'Dagens citat', 'Ett nytt citat från en känd person varje gång programmet startas. Citaten finns i konfig\\sitater.txt, och du kan lägga till egna.'],
         ['9', 'Stegknappar', 'En knapp per del, grupperade och i ordning. Kryssrutan längst till vänster slår av och på steget: bara ikryssade steg körs med Kör alla aktiva steg. Håll muspekaren över en knapp för att se beskrivning, måltabell och källa.'],
         ['10', 'Förhandsgranska', 'Visar de första 200 raderna så som de blir i Visma Business. Inget skrivs.'],
-        ['11', 'Status', 'Resultatet av den senaste körningen: antal skrivna och fel. Blått betyder testkörning, grönt betyder sparat, orange betyder fel och rött betyder att steget misslyckades.'],
+        ['11', 'Status', 'Resultatet av den senaste körningen: antal skrivna och fel. Blått betyder testkörning, grönt betyder sparat, orange betyder fel och rött betyder att steget misslyckades. Har steget fel är texten understruken: klicka på den för att se felen grupperade efter orsak (kapitel 10).'],
         ['12', 'Kör alla, Stäm av och Stoppa', 'Kör alla aktiva steg i ordning, jämför M3 med Visma Business, eller stoppar pågående körning.'],
-        ['13', 'Aktivitetsfönstret', 'Allt som händer, med klockslag. Samma sak skrivs till en fil i mappen logg. Kopiera fel och brister härifrån och klistra in dem till Claude när något ska rättas. Fönstret ser ut som en tv från 1960-talet. Klicka på DON\'T TURN-knappen för att slå på flimmer och en ”Tekniskt fel”-bild ungefär var 30:e sekund (klicka på bilden för att ta bort den), och klicka igen för att slå av det. Det är av när programmet startar. Medan bilden flimrar spelar TV:n ett dämpat ljud av brum, brus och knaster i en slinga (filen lyd\\tv_lyd.wav, gjord för programmet och fri att använda). Ljudet slutar när flimret slås av.'],
+        ['13', 'Aktivitetsfönstret', 'Allt som händer, med klockslag. Samma sak skrivs till en fil i mappen logg. Kopiera fel och brister härifrån och klistra in dem till Claude när något ska rättas.'],
         ['14', 'Språk', 'Väljer språk för hela programmet: norska, svenska, danska eller engelska. Se nedan.'],
         ['15', 'Fil/SQL', 'Ikryssad hämtar steget data från M3 med SQL. Utan kryss hämtas data från en CSV- eller Excel-fil. Se kapitel 6.'],
         ['16', 'Visa/ändra mappning', 'Öppnar mappningen för steget: vilka fält i Visma Business som hämtas från vilka fält i M3 eller importfilen. Allt kan ändras och sparas. Se kapitel 11.'],
@@ -167,7 +168,7 @@ def innhold():
         '<b>En transaktion per steg.</b> Varje steg körs i en databastransaktion. Misslyckas något, eller klickar du på <b>Stoppa</b>, rullas hela steget tillbaka och inget har sparats.',
         '<b>Testkörning</b> skriver allt och rullar tillbaka till sist. Nummerkartorna sparas inte.',
         '<b>Skarp körning</b> ber dig bekräfta och visar vilken databas som skrivs till.',
-        '<b>Rader med fel</b> hoppas över och skrivs till en CSV-fil i mappen logg. Resten av steget sparas. Statusen visar antal fel i orange.',
+        '<b>Rader med fel</b> hoppas över och skrivs till en CSV-fil i mappen logg. Resten av steget sparas. Statusen visar antal fel i orange. Klicka på den för att se felen (kapitel 10).',
         '<b>Grunddata och order</b> hoppar över rader som redan finns, till exempel samma kundnummer. Du kan köra dem igen för att få med rader som misslyckades.',
         '<b>Huvudbok och reskontra</b> körs bara när måltabellen är tom. Det förhindrar dubbel import av historik. Måste de köras igen återställer du säkerhetskopian och raderar nummerkartorna.',
     ])]
@@ -210,13 +211,27 @@ def innhold():
     ], True)]
 
     s += [PageBreak()] + H1('10  Logg och felfiler')
-    s += [P('Varje session får en loggfil i mappen <i>logg</i> med namnet KF_datum_klockslag.log. Rader som misslyckas skrivs till feil_steg_datum_klockslag.csv. Filerna öppnas i Excel och har de här kolumnerna (rubrikerna står på det språk som var valt):')]
+    s += [P('Varje session får en loggfil i mappen <i>logg</i> med namnet KF_datum_klockslag.log. Rader som misslyckas skrivs till feil_steg_datum_klockslag.csv.')]
+    s += [H2('Se felen i programmet')]
+    s += [P('När ett steg har fel är statusen till höger om stegknappen understruken, till exempel ”134 458 skrivna, 38 fel”. Klicka på den så öppnas felfönstret. Med knappen <b>Visa felfil</b> öppnar du valfri felfil från mappen logg, även från tidigare körningar och från versioner före 1.33.')]
+    s += [bilde('feilvindu'), Spacer(1, 3 * mm)]
+    s += [liste([
+        '<b>Orsaker</b> (överst): en rad per fel, med flest rader först. Många likadana fel blir på så sätt en kort lista. Kolumnen <b>Fält</b> visar mappningsraden som misslyckades (M3-fält → Visma Business-fält), och <b>Vad du kan göra</b> föreslår en åtgärd. Saknas en kod i kodmappningen står det vilket värde och vilken fil.',
+        '<b>Rader</b> (nederst): raderna som misslyckades, med radnummer, nyckel, fel och fält, och därefter alla fält från källan i egna kolumner. Fälten som är mappade står först.',
+        'Klicka på en orsak för att se bara raderna med den orsaken. <b>Visa alla rader</b> visar alla igen.',
+        '<b>Öppna i Excel</b> öppnar felfilen.',
+    ])]
+    s += [H2('Felfilen')]
+    s += [P('Felfilen är en CSV-fil med semikolon som avgränsare. Den har de här kolumnerna (de fyra första rubrikerna står på det språk som var valt):')]
     s += tabell(['Kolumn', 'Innehåll'], [
-        ['Nyckel', 'Nyckeln till raden i Visma Business, till exempel kundnummer'],
+        ['Rad', 'Radnumret i källan (M3-frågan eller importfilen)'],
+        ['Nyckel', 'Nyckeln till raden, till exempel kundnumret. Misslyckas raden innan nyckeln i Visma Business har skapats står M3-fältet och värdet, till exempel OKCUNO=10023.'],
         ['Fel', 'Vad som var fel, till exempel en kod som saknas i kodmappningen'],
-        ['Källrad', 'Alla värden från M3-raden'],
+        ['Fält', 'Mappningsraden som misslyckades, till exempel OKCSCD → CountryNo'],
+        ['M3-kolumnerna', 'En kolumn per fält i källan, med M3-namnet som rubrik'],
     ], [20, 80])
     s += [P('Rätta orsaken, antingen i kodmappningen eller i M3. Kör sedan steget igen. För grunddata och order hoppas rader som redan har sparats över.')]
+    s += [boks('Rätta i filen och importera den', 'Eftersom M3-kolumnerna har egna kolumner kan du rätta värdena i felfilen i Excel, spara den och använda den som importfil för steget med Fil/SQL (kapitel 6). Bara raderna i filen importeras. Ställ tillbaka steget till SQL efteråt.')]
 
     s += H1('11  Anpassa mappningen')
     s += [P('Varje steg är en JSON-fil i mappen <i>mapping</i>. Knapparna skapas automatiskt från filerna. Efter en ändring klickar du på <b>Läs in mappning igen</b> och <b>Validera mappning</b>.')]

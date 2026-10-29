@@ -386,10 +386,12 @@ namespace Konverteringsfabrikken
                                 res.Lest++;
                                 verdier.Clear();
                                 string nokkelTekst = "";
+                                string feltTekst = "";
                                 try
                                 {
                                     foreach (var k in s.Kolonner.Where(k => string.IsNullOrEmpty(k.Sekvens)))
                                     {
+                                        feltTekst = (k.Konstant != null ? "=" + k.Konstant : k.Kilde) + " → " + k.Maal;
                                         object raa = k.Konstant != null ? (object)k.Konstant : rd.GetValue(ordinal[k.Kilde]);
                                         object v = tf.Bruk(raa, k.Transform);
                                         bool kuttet;
@@ -397,6 +399,7 @@ namespace Konverteringsfabrikken
                                         if (kuttet && kuttetKolonner.Add(k.Maal))
                                             Logg.Advarsel("  " + T("Tekst kuttet til {0} tegn i {1} (første gang: rad {2})", skjema[k.Maal].Lengde, k.Maal, res.Lest));
                                     }
+                                    feltTekst = "";
                                     if (s.Nokkel.Count > 0)
                                     {
                                         nokkelTekst = string.Join("\u001f", s.Nokkel.Select(n => verdier.ContainsKey(n) ? Normaliser(verdier[n]) : ""));
@@ -420,7 +423,7 @@ namespace Konverteringsfabrikken
                                 catch (Exception ex)
                                 {
                                     res.Feil++;
-                                    feilfil.Skriv(nokkelTekst.Replace("\u001f", "/"), ex.Message, RadTekst(rd));
+                                    feilfil.Skriv(res.Lest, nokkelTekst.Length > 0 ? nokkelTekst.Replace("\u001f", "/") : KildeNokkel(s, rd, ordinal), ex.Message, feltTekst, rd);
                                     if (s.StoppVedFeil) throw new InvalidOperationException(T("Stoppet ved første feil: {0}", ex.Message), ex);
                                     continue;
                                 }
@@ -473,6 +476,16 @@ namespace Konverteringsfabrikken
             var deler = new string[antall];
             for (int i = 0; i < antall; i++) deler[i] = Normaliser(rd.GetValue(i));
             return string.Join("\u001f", deler);
+        }
+
+        /// <summary>Nøkkelen til en rad som feilet før VB-nøkkelen var beregnet: kildeverdien til første nøkkelfelt som hentes fra kilden,
+        /// ellers første kolonne i mappingen som hentes fra kilden, for eksempel «OKCUNO=10023».</summary>
+        public static string KildeNokkel(StegDef s, IDataRecord rd, Dictionary<string, int> ordinal)
+        {
+            var k = s.Kolonner.FirstOrDefault(x => !string.IsNullOrEmpty(x.Kilde) && x.Konstant == null && s.Nokkel.Contains(x.Maal, StringComparer.OrdinalIgnoreCase) && ordinal.ContainsKey(x.Kilde))
+                ?? s.Kolonner.FirstOrDefault(x => !string.IsNullOrEmpty(x.Kilde) && x.Konstant == null && ordinal.ContainsKey(x.Kilde));
+            if (k == null) return "";
+            return k.Kilde + "=" + Transformasjoner.Tekst(rd.GetValue(ordinal[k.Kilde])).Trim();
         }
 
         private static string RadTekst(IDataRecord rd)

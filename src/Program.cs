@@ -17,6 +17,7 @@ namespace Konverteringsfabrikken
         {
             Rot = AppDomain.CurrentDomain.BaseDirectory;
             Logg.Start(LoggMappe);
+            Tema.LastFonter(Path.Combine(Rot, "fonter"));
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.ThreadException += (s, e) => { Logg.Feil(e.Exception.ToString()); MessageBox.Show(e.Exception.Message, "Feil", MessageBoxButtons.OK, MessageBoxIcon.Error); };

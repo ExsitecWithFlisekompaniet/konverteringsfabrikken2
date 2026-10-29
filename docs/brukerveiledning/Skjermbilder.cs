@@ -25,7 +25,7 @@ public static class Skjermbilder
     {
         new[] { "1", "lblPush" }, new[] { "2", "innSkap" }, new[] { "3", "knapper" }, new[] { "4", "cbProve" },
         new[] { "5", "cbTriggere" }, new[] { "6", "veiledning" }, new[] { "7", "github" }, new[] { "8", "sitat" },
-        new[] { "9", "steg" }, new[] { "10", "vis" }, new[] { "11", "status" }, new[] { "12", "bunn" }, new[] { "13", "tv" },
+        new[] { "9", "steg" }, new[] { "10", "vis" }, new[] { "11", "status" }, new[] { "12", "bunn" }, new[] { "13", "aktivitet" },
         new[] { "14", "cbSprak" }, new[] { "15", "kilde" }, new[] { "16", "mapping" }
     };
 
@@ -33,6 +33,7 @@ public static class Skjermbilder
     public static int Main(string[] args)
     {
         Program.Rot = args[0];
+        Tema.LastFonter(Path.Combine(args[0], "fonter"));
         string ut = args[1];
         Directory.CreateDirectory(ut);
         Logg.Start(Path.Combine(Path.GetTempPath(), "kf_skjermbilder_logg"));
@@ -81,12 +82,63 @@ public static class Skjermbilder
                 Lagre(d, Path.Combine(ut, "mapping_" + kode + ".png"));
                 d.Close();
             }
+            // Feilvinduet med en oppdiktet feilfil (ingen kundedata): manglende landkoder i kodemappingen
+            using (var d = new FeilVindu(Sprak.T("Feil – {0} – {1}", alleSteg.First(x => x.Id == "kunder").KnappTekst, "feil_kunder_20261029_065256.csv"), Eksempelfeil(alleSteg.First(x => x.Id == "kunder")))
+                { StartPosition = FormStartPosition.Manual, Location = new Point(0, 0), Size = new Size(1100, 640) })
+            {
+                d.Show(); Pump(600);
+                var g = (DataGridView)Alle(d).First(x => x.Name == "grupper");
+                if (g.Rows.Count > 0) { g.CurrentCell = g.Rows[0].Cells["Feil"]; g.Rows[0].Selected = true; Pump(300); }
+                Lagre(d, Path.Combine(ut, "feilvindu_" + kode + ".png"));
+                d.Close();
+            }
             Console.WriteLine("OK " + kode);
         }
         // Tilbake til norsk, så programmappens innstillinger står som før
         bytt.Invoke(f, new object[] { 0 });
         f.Close();
         return 0;
+    }
+
+    /// <summary>En oppdiktet feilfil for kunder: fire landkoder som mangler i land.csv. Navn og adresser er laget for eksempelet.</summary>
+    static FeilRapport Eksempelfeil(StegDef kunder)
+    {
+        var kilde = new System.Data.DataTable();
+        foreach (var k in new[] { "OKCONO", "OKCUNO", "OKCUNM", "OKCUA1", "OKCUA4", "OKCSCD", "OKPHNO", "OKCUCD" }) kilde.Columns.Add(k);
+        var rader = new[]
+        {
+            new[] { "100", "20417", "Trattoria Esempio Srl", "Via Inventata 12", "Milano", "IT", "+39 02 0000001", "EUR" },
+            new[] { "100", "20533", "Ferramenta Prova SpA", "Corso Fittizio 4", "Torino", "IT", "+39 011 000002", "EUR" },
+            new[] { "100", "20871", "Cantina Modello", "Piazza Campione 1", "Verona", "IT", "+39 045 000003", "EUR" },
+            new[] { "100", "21004", "Ejemplo Maderas SL", "Calle Ficticia 8", "Valencia", "ES", "+34 96 0000004", "EUR" },
+            new[] { "100", "21150", "Muestra Logística SA", "Avenida Prueba 21", "Sevilla", "ES", "+34 95 0000005", "EUR" },
+            new[] { "100", "21388", "Przykład Drewno Sp. z o.o.", "ul. Testowa 3", "Gdańsk", "PL", "+48 58 0000006", "PLN" },
+            new[] { "100", "21402", "Pavyzdys UAB", "Bandomoji g. 7", "Kaunas", "LT", "+370 37 000007", "EUR" },
+        };
+        foreach (var r in rader) kilde.Rows.Add(r);
+        string mappe = Path.Combine(Path.GetTempPath(), "kf_skjermbilder_feil_" + Sprak.Kode);
+        Directory.CreateDirectory(mappe);
+        string forrige = Logg.Mappe;
+        Logg.Mappe = mappe;
+        string sti;
+        try
+        {
+            using (var ff = new FeilFil("kunder"))
+            using (var rd = kilde.CreateDataReader())
+            {
+                int n = 0;
+                while (rd.Read())
+                {
+                    n += 4127;
+                    ff.Skriv(n, "OKCUNO=" + rd.GetString(1), Sprak.T("Verdien '{0}' finnes ikke i kodemapping {1}.csv", rd.GetString(5), "land"), "OKCSCD → CountryNo", rd);
+                }
+                sti = ff.Sti;
+            }
+        }
+        finally { Logg.Mappe = forrige; }
+        var rapport = FeilRapport.Les(sti);
+        rapport.MappedeForst(kunder);
+        return rapport;
     }
 
     static void Pump(int ms)
