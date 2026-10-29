@@ -20,6 +20,6 @@ for f in glob.glob(rot + '/mapping/[01]*.json'):
     m = json.load(open(f, encoding='utf-8')); m['Aktiv'] = m['Id'] != 'innkjopsordre'
     json.dump(m, open(f, 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
 PY
-xvfb-run -s "-screen 0 1400x1000x24" mono $TMP/skjermbilder.exe $TMP/rot $TMP/raa
+xvfb-run -s "-screen 0 1700x1000x24" mono $TMP/skjermbilder.exe $TMP/rot $TMP/raa
 python3 docs/brukerveiledning/merk_skjermbilder.py $TMP/raa
 rm -rf $TMP

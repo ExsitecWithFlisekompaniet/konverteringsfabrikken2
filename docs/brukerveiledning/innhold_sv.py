@@ -75,25 +75,30 @@ def innhold():
     ], [32, 68])
 
     s += [PageBreak()] + H1('4  Fönstret')
-    s += [P('Programmet har samma utseende som Visma Business NXT: ljus blågrå bakgrund, vita paneler, vita knappar med grå kant som blir persikofärgade när du pekar på dem, mörka huvudknappar och typsnittet Inter. Typsnittet ligger i mappen fonter och används utan att det behöver installeras.')]
+    s += [P('Programmet har samma utseende som Visma Business NXT: ljus blågrå bakgrund, vita paneler, vita knappar med grå kant som blir persikofärgade när du pekar på dem, mörka huvudknappar och typsnittet Inter. Typsnittet ligger i mappen fonter och används utan att det behöver installeras. Knappar som inte kan användas, och inaktiva steg, är ljusgrå.')]
+    s += [P('Fönstret har två flikar (17). På fliken <b>Anslutning och urval</b> fyller du i anslutningen och använder verktygsknapparna (2 och 3), med ett eget aktivitetsfönster under. Fliken <b>Import</b> har stegen, testkörningen och aktivitetsfönstret. Programmet öppnas på Import när SQL-instans och VB-databas är ifyllda, annars på Anslutning och urval. Fönstret öppnas med samma storlek och placering som när du senast stängde programmet.')]
+    s += [bilde('tilkobling_merket'), Spacer(1, 3 * mm)]
     s += [bilde('vindu_merket'), Spacer(1, 4 * mm)]
     s += tabell(['Nr', 'Del', 'Funktion'], [
         ['1', 'Version och GitHub-status', 'Programmets versionsnummer, och om just den här versionen är pushad till GitHub: ”pushad till GitHub”, ”inte pushad till GitHub” eller ”ändrad efter push”.'],
         ['2', 'Anslutning och urval', 'SQL-instans, SQL-inloggning och lösenord (gemensamt för M3 och Visma Business), M3-databas och -schema, VB-databas, företag (CONO), division (DIVI) och första år för huvudboken.'],
-        ['3', 'Verktygsknappar', 'Testa anslutningar, Spara inställningar, Validera mappning, Läs in mappning igen, Visa felfil, Säkerhetskopiera VB-databasen och Återställ VB-databasen.'],
+        ['3', 'Verktygsknappar', 'Testa anslutningar och Spara inställningar.'],
         ['4', 'Testkörning', 'När rutan är ikryssad rullas allt tillbaka efter körningen. Utan kryss sparas data, och texten blir röd.'],
         ['5', 'Databastriggers', 'Om triggrarna i Visma Business-databasen ska köras vid import. Standard är av.'],
         ['6', 'Användarhandbok (PDF)', 'Öppnar det här dokumentet på valt språk.'],
         ['7', 'Pusha till GitHub', 'Arkiverar en testad version av programmet i GitHub-repot. Se kapitel 12.'],
         ['8', 'Dagens citat', 'Ett nytt citat från en känd person varje gång programmet startas. Citaten finns i konfig\\sitater.txt, och du kan lägga till egna.'],
-        ['9', 'Stegknappar', 'En knapp per del, grupperade och i ordning. Kryssrutan längst till vänster slår av och på steget: bara ikryssade steg körs med Kör alla aktiva steg. Håll muspekaren över en knapp för att se beskrivning, måltabell och källa.'],
+        ['9', 'Stegknappar', 'En knapp per del, grupperade och i ordning. Grupperna har varannan vit och ljusgrå bakgrund. Kryssrutan Aktiv/Inaktiv längst till vänster slår av och på steget: bara ikryssade steg körs med Kör alla aktiva steg. Håll muspekaren över en knapp för att se beskrivning, måltabell och källa.'],
         ['10', 'Förhandsgranska', 'Visar de första 200 raderna så som de blir i Visma Business. Inget skrivs.'],
         ['11', 'Status', 'Resultatet av den senaste körningen: antal skrivna och fel. Blått betyder testkörning, grönt betyder sparat, orange betyder fel och rött betyder att steget misslyckades. Har steget fel är texten understruken: klicka på den för att se felen grupperade efter orsak (kapitel 10).'],
-        ['12', 'Kör alla, Stäm av och Stoppa', 'Kör alla aktiva steg i ordning, jämför M3 med Visma Business, eller stoppar pågående körning.'],
+        ['12', 'Kör alla, Stäm av, Stoppa och Visa felfil', 'Kör alla aktiva steg i ordning, jämför M3 med Visma Business, stoppar pågående körning, eller öppnar en felfil från mappen logg (kapitel 10).'],
         ['13', 'Aktivitetsfönstret', 'Allt som händer, med klockslag. Samma sak skrivs till en fil i mappen logg. Kopiera fel och brister härifrån och klistra in dem till Claude när något ska rättas.'],
         ['14', 'Språk', 'Väljer språk för hela programmet: norska, svenska, danska eller engelska. Se nedan.'],
         ['15', 'Fil/SQL', 'Ikryssad hämtar steget data från M3 med SQL. Utan kryss hämtas data från en CSV- eller Excel-fil. Se kapitel 6.'],
         ['16', 'Visa/ändra mappning', 'Öppnar mappningen för steget: vilka fält i Visma Business som hämtas från vilka fält i M3 eller importfilen. Allt kan ändras och sparas. Se kapitel 11.'],
+        ['17', 'Flikar', 'Växlar mellan Anslutning och urval (2 och 3) och Import (resten). Varje flik behåller det du har gjort där. Aktivitetsfönstret finns på båda flikarna och visar samma sak.'],
+        ['18', 'Säkerhetskopiering och återställning', 'Säkerhetskopiera VB-databasen och Återställ VB-databasen. Se kapitel 7.'],
+        ['19', 'Validera mappning och Läs in mappning igen', 'Kontrollerar mappningsfilerna mot databaserna, eller läser in dem igen efter en ändring. Se kapitel 11.'],
     ], [6, 22, 72])
     s += [H2('Välja språk')]
     s += [P('Uppe till höger i fönstret väljer du språk: <b>Norsk</b>, <b>Svenska</b>, <b>Dansk</b> eller <b>English</b>. Hela programmet byter språk direkt: knappar, fält, verktygstips, dialogrutor, meddelanden, aktivitetsfönstret och felmeddelanden. Namnen på stegen och avstämningskontrollerna byts också.')]
@@ -142,7 +147,7 @@ def innhold():
         '<b>Kontrollera i Visma Business.</b> Kontrollera saldobalans per år, öppna poster, order och lager, och låt kunden godkänna.',
     ], True)]
     s += [H2('Välja vilka steg som körs')]
-    s += [P('Framför varje stegknapp finns en kryssruta. Ta bort krysset för steg som inte ska vara med för den här kunden, till exempel inköpsorder. Steget blir grått och hoppas över i <b>Kör alla aktiva steg</b>. Valet sparas i mapping-filen för steget och gäller även nästa gång.')]
+    s += [P('Framför varje stegknapp finns en kryssruta, <b>Aktiv/Inaktiv</b>. Ta bort krysset för steg som inte ska vara med för den här kunden, till exempel inköpsorder. Steget blir grått och hoppas över i <b>Kör alla aktiva steg</b>. Valet sparas i mapping-filen för steget och gäller även nästa gång.')]
     s += [H2('Hämta data från fil i stället för M3')]
     s += [P('Kryssrutan <b>Fil/SQL</b> framför varje stegknapp väljer var steget hämtar data från. Ikryssad (standard) läses M3 med SQL. Utan kryss läses en CSV- eller Excel-fil, till exempel ett uttag som kunden har gjort, eller en fil som har rättats för hand.')]
     s += [liste([

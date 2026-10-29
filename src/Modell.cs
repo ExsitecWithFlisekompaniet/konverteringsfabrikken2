@@ -41,6 +41,8 @@ namespace Konverteringsfabrikken
         public List<NummerSerie> Nummerserier { get; set; }
         /// <summary>Kilde per importsteg: SQL mot M3 (standard) eller fil, og sist valgte fil. Settes med avkrysningsboksen Fil/SQL.</summary>
         public List<StegKilde> StegKilder { get; set; }
+        /// <summary>Størrelse og plassering på hovedvinduet sist programmet ble lukket. null før første lukking.</summary>
+        public VinduPlass Vindu { get; set; }
 
         public Innstillinger()
         {
@@ -186,6 +188,14 @@ namespace Konverteringsfabrikken
         /// <summary>Lagrer bare språkvalget i innstillingsfilen, på samme måte som <see cref="LagreStegKilder"/>.</summary>
         public void LagreSprak(string fil) { LagreDel(fil, "Sprak", Sprak ?? "no"); }
 
+        /// <summary>Lagrer bare vindusstørrelsen i innstillingsfilen, på samme måte som <see cref="LagreStegKilder"/>.</summary>
+        public void LagreVindu(string fil)
+        {
+            if (Vindu == null) return;
+            LagreDel(fil, "Vindu", new Dictionary<string, object> {
+                { "X", Vindu.X }, { "Y", Vindu.Y }, { "Bredde", Vindu.Bredde }, { "Hoyde", Vindu.Hoyde }, { "Maksimert", Vindu.Maksimert } });
+        }
+
         private void LagreDel(string fil, string nokkel, object verdi)
         {
             if (!File.Exists(fil)) { Lagre(fil); return; }
@@ -203,6 +213,16 @@ namespace Konverteringsfabrikken
         public bool BrukSql { get; set; }
         public string Fil { get; set; }
         public StegKilde() { BrukSql = true; Fil = ""; }
+    }
+
+    /// <summary>Hovedvinduets plassering og størrelse (normal tilstand) og om det var maksimert.</summary>
+    public class VinduPlass
+    {
+        public int X { get; set; }
+        public int Y { get; set; }
+        public int Bredde { get; set; }
+        public int Hoyde { get; set; }
+        public bool Maksimert { get; set; }
     }
 
     public class NummerSerie

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Drawing.Text;
@@ -21,12 +22,18 @@ namespace Konverteringsfabrikken
         public static readonly Color Bakgrunn = Farge("#F2F3F5");       // sidebakgrunn
         public static readonly Color Flate = Color.White;                // paneler, tabeller, felt
         public static readonly Color FlateSvak = Farge("#F7F8F9");      // faner som ikke er valgt, rader i filterlinje
+        public static readonly Color Stripe = Farge("#E8EBED");         // bakgrunnen i fanelinjen
+        public static readonly Color Ramme = Farge("#9AA3A7");          // grå ramme rundt stegene og aktivitetsvinduet (1.39: #4A5458, lysere fra 1.41)
         public static readonly Color Kant = Farge("#E1E4E6");           // tynne skillelinjer i tabeller og paneler
         public static readonly Color FeltKant = Farge("#7A8388");       // kant på knapper og felt
         public static readonly Color Fokus = Farge("#2B4953");          // mørk petrol: understrek på valgt fane, fokus
         public static readonly Color Tekst = Farge("#1B2A2C");          // brødtekst og overskrifter
         public static readonly Color Dempet = Farge("#647473");         // ledetekster og hjelpetekst
         public static readonly Color Deaktivert = Farge("#A7B0B3");
+        // Inaktive knapper (fra 1.47): nøytral lys grå uten blåskjær, litt mørkere enn bakgrunnen og de grå stegfeltene, så de skiller seg ut
+        public static readonly Color InaktivFlate = Farge("#E3E4E5");
+        public static readonly Color InaktivKant = Farge("#C8CACB");
+        public static readonly Color InaktivTekst = Farge("#8C9092");
         public static readonly Color Primaer = Farge("#2B4953");        // hovedknapp: mørk petrol med hvit tekst
         public static readonly Color PrimaerOver = Farge("#1F3740");
         public static readonly Color Blaa = Farge("#2B6F8A");           // prøvekjøring i statusfeltet
@@ -209,11 +216,11 @@ namespace Konverteringsfabrikken
                 case KnappStil.Fare:
                     flate = nede ? Tema.FeilFlate : (over ? Tema.FeilFlate : Tema.Flate); kant = Tema.Feil; tekst = Tema.FeilTekst; break;
                 case KnappStil.StegAv:
-                    flate = Tema.FlateSvak; kant = Tema.Kant; tekst = Tema.Deaktivert; break;
+                    flate = Tema.InaktivFlate; kant = Tema.InaktivKant; tekst = Tema.InaktivTekst; break;
                 default:   // Vanlig og Steg
                     flate = nede ? Tema.BlaaNede : (over ? Tema.BlaaOver : Tema.Flate); kant = Tema.FeltKant; tekst = Tema.Tekst; break;
             }
-            if (!Enabled) { flate = Tema.Bakgrunn; kant = Tema.Kant; tekst = Tema.Deaktivert; }
+            if (!Enabled) { flate = Tema.InaktivFlate; kant = Tema.InaktivKant; tekst = Tema.InaktivTekst; }
 
             using (var sti = Tema.Avrundet(r, Tema.RadiusKnapp))
             {
@@ -237,6 +244,8 @@ namespace Konverteringsfabrikken
     public class NxtPanel : Panel
     {
         public string Tittel { get; set; }
+        /// <summary>Hjelpetekst i vanlig skrift og dempet farge rett etter tittelen, på samme linje (fra 1.39).</summary>
+        public string Undertittel { get; set; }
 
         public NxtPanel()
         {
@@ -256,7 +265,18 @@ namespace Konverteringsfabrikken
             }
             if (!string.IsNullOrEmpty(Tittel))
                 using (var f = Tema.Halvfet(11.5f))
+                {
                     TextRenderer.DrawText(g, Tittel, f, new Point(16, 10), Tema.Tekst);
+                    if (!string.IsNullOrEmpty(Undertittel))
+                    {
+                        var st = TextRenderer.MeasureText(g, Tittel, f, Size.Empty, TextFormatFlags.NoPadding);
+                        var fu = Font;
+                        // Samme grunnlinje som tittelen: senk den mindre teksten med forskjellen i høyde
+                        int y = 10 + (st.Height - TextRenderer.MeasureText(g, Undertittel, fu, Size.Empty, TextFormatFlags.NoPadding).Height) - 1;
+                        var ru = new Rectangle(16 + st.Width + 14, y, Math.Max(0, Width - (16 + st.Width + 14) - 12), st.Height);
+                        TextRenderer.DrawText(g, Undertittel, fu, ru, Tema.Dempet, TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding);
+                    }
+                }
         }
     }
 
@@ -297,6 +317,180 @@ namespace Konverteringsfabrikken
                 using (var b = new SolidBrush(Tema.Flate)) g.FillPath(b, sti);
                 using (var p = new Pen(fokus ? Tema.Fokus : Tema.FeltKant, fokus ? 2f : 1f)) g.DrawPath(p, sti);
             }
+        }
+    }
+
+    /// <summary>Fanelinje i Business NXT-stil (fra 1.37): en lys grå, avrundet stripe med fanene ved siden av hverandre.
+    /// Valgt fane er hvit med grå kant; de andre er tekst på stripen og blir ferskenfarget under musen.
+    /// Hver fane har en side (Control) som vises når fanen velges; de andre sidene skjules.</summary>
+    public class NxtFaner : Panel
+    {
+        private readonly List<string> titler = new List<string>();
+        private readonly List<Control> sider = new List<Control>();
+        private readonly List<Rectangle> felt = new List<Rectangle>();
+        private int valgt = -1, over = -1;
+
+        /// <summary>Kalles når en ny fane er valgt (etter at siden er vist).</summary>
+        public event Action<int> Byttet;
+
+        public NxtFaner()
+        {
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.UserPaint, true);
+            Height = 48;
+            Padding = new Padding(12, 8, 12, 4);
+            BackColor = Tema.Bakgrunn;
+            Font = Tema.Skrift(9.5f);
+            Cursor = Cursors.Hand;
+        }
+
+        public int Valgt { get { return valgt; } }
+        public int Antall { get { return titler.Count; } }
+        public string Tittel(int i) { return titler[i]; }
+
+        public void LeggTil(string tittel, Control side)
+        {
+            titler.Add(tittel);
+            sider.Add(side);
+            side.Visible = false;
+            Invalidate();
+        }
+
+        public void Velg(int i)
+        {
+            if (i < 0 || i >= sider.Count || i == valgt) return;
+            valgt = i;
+            for (int n = 0; n < sider.Count; n++) sider[n].Visible = n == i;
+            sider[i].BringToFront();
+            Invalidate();
+            var h = Byttet;
+            if (h != null) h(i);
+        }
+
+        /// <summary>Rektangelet til fane nummer i (klientkoordinater), brukt av skjermbildene i brukerveiledningen.</summary>
+        public Rectangle Felt(int i) { Beregn(); return i >= 0 && i < felt.Count ? felt[i] : Rectangle.Empty; }
+
+        private void Beregn()
+        {
+            felt.Clear();
+            int x = Padding.Left + 4, h = Height - Padding.Top - Padding.Bottom - 8;
+            foreach (var t in titler)
+            {
+                int b = TextRenderer.MeasureText(t, Font).Width + 40;
+                felt.Add(new Rectangle(x, Padding.Top + 4, b, h));
+                x += b + 2;
+            }
+        }
+
+        protected override void OnMouseMove(MouseEventArgs e)
+        {
+            Beregn();
+            int n = felt.FindIndex(r => r.Contains(e.Location));
+            if (n != over) { over = n; Invalidate(); }
+            base.OnMouseMove(e);
+        }
+
+        protected override void OnMouseLeave(EventArgs e) { over = -1; Invalidate(); base.OnMouseLeave(e); }
+
+        protected override void OnMouseClick(MouseEventArgs e)
+        {
+            Beregn();
+            int n = felt.FindIndex(r => r.Contains(e.Location));
+            if (n >= 0) Velg(n);
+            base.OnMouseClick(e);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            g.Clear(BackColor);
+            Beregn();
+            if (felt.Count == 0) return;
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            var siste = felt[felt.Count - 1];
+            var stripe = new RectangleF(Padding.Left, Padding.Top, siste.Right + 4 - Padding.Left, Height - Padding.Top - Padding.Bottom - 1);
+            using (var sti = Tema.Avrundet(stripe, Tema.RadiusPanel))
+            {
+                using (var b = new SolidBrush(Tema.Stripe)) g.FillPath(b, sti);
+                using (var p = new Pen(Tema.Kant, 1f)) g.DrawPath(p, sti);
+            }
+            for (int i = 0; i < felt.Count; i++)
+            {
+                var r = felt[i];
+                if (i == valgt || i == over)
+                    using (var sti = Tema.Avrundet(new RectangleF(r.X, r.Y, r.Width, r.Height), Tema.RadiusKnapp))
+                    {
+                        using (var b = new SolidBrush(i == valgt ? Tema.Flate : Tema.BlaaOver)) g.FillPath(b, sti);
+                        if (i == valgt) using (var p = new Pen(Tema.FeltKant, 1f)) g.DrawPath(p, sti);
+                    }
+                using (var f = i == valgt ? Tema.Halvfet(9.5f) : Tema.Skrift(9.5f))
+                    TextRenderer.DrawText(g, titler[i], f, r, Tema.Tekst, TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine);
+            }
+        }
+    }
+
+    /// <summary>Avkrysningsboks i NXT-stil (fra 1.46): hvit rute med grå kant og en mørk hake når den er avkrysset.
+    /// Tegnes selv, fordi Windows fyller ruten med blått når den er avkrysset.</summary>
+    public class NxtAvkrysning : CheckBox
+    {
+        public const int Rute = 15;
+        public const int Luft = 6;
+        private bool over;
+
+        public NxtAvkrysning()
+        {
+            SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw | ControlStyles.UserPaint, true);
+        }
+
+        protected override void OnMouseEnter(EventArgs e) { over = true; Invalidate(); base.OnMouseEnter(e); }
+        protected override void OnMouseLeave(EventArgs e) { over = false; Invalidate(); base.OnMouseLeave(e); }
+        protected override void OnCheckedChanged(EventArgs e) { Invalidate(); base.OnCheckedChanged(e); }
+        protected override void OnEnabledChanged(EventArgs e) { Invalidate(); base.OnEnabledChanged(e); }
+
+        private TextFormatFlags Flagg
+        {
+            get
+            {
+                var f = TextFormatFlags.Left | TextFormatFlags.NoPrefix;
+                f |= MaximumSize.Width > 0 ? TextFormatFlags.WordBreak : TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis;
+                return f;
+            }
+        }
+
+        public override Size GetPreferredSize(Size proposedSize)
+        {
+            int tekstBredde = MaximumSize.Width > 0 ? MaximumSize.Width - Rute - Luft - Padding.Horizontal : int.MaxValue;
+            var t = TextRenderer.MeasureText(Text ?? "", Font, new Size(tekstBredde, int.MaxValue), Flagg);
+            return new Size(Rute + Luft + t.Width + Padding.Horizontal + 2, Math.Max(Rute + 2, t.Height) + Padding.Vertical);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            var g = e.Graphics;
+            using (var b = new SolidBrush(BackColor)) g.FillRectangle(b, ClientRectangle);
+            int y = (Height - Rute) / 2;
+            int x = Padding.Left;
+            var rute = new Rectangle(x, y, Rute - 1, Rute - 1);
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            using (var sti = Tema.Avrundet(new RectangleF(rute.X + 0.5f, rute.Y + 0.5f, rute.Width, rute.Height), Tema.RadiusFelt))
+            {
+                using (var b = new SolidBrush(Enabled ? Tema.Flate : Tema.Bakgrunn)) g.FillPath(b, sti);
+                using (var p = new Pen(!Enabled ? Tema.Deaktivert : (over || Focused) ? Tema.Fokus : Tema.FeltKant, 1f)) g.DrawPath(p, sti);
+            }
+            if (Checked)
+            {
+                using (var p = new Pen(Enabled ? Tema.Tekst : Tema.Deaktivert, 2f))
+                {
+                    p.StartCap = LineCap.Round; p.EndCap = LineCap.Round; p.LineJoin = LineJoin.Round;
+                    g.DrawLines(p, new[] {
+                        new PointF(rute.X + 3.5f, rute.Y + 7.5f),
+                        new PointF(rute.X + 6.2f, rute.Y + 10.2f),
+                        new PointF(rute.X + 11.5f, rute.Y + 4.2f) });
+                }
+            }
+            g.SmoothingMode = SmoothingMode.Default;
+            int tx = x + Rute + Luft;
+            var tr = new Rectangle(tx, Padding.Top, Math.Max(0, Width - tx - Padding.Right), Math.Max(0, Height - Padding.Vertical));
+            TextRenderer.DrawText(g, Text ?? "", Font, tr, Enabled ? ForeColor : Tema.Deaktivert, Flagg | TextFormatFlags.VerticalCenter);
         }
     }
 }

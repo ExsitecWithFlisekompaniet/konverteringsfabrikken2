@@ -75,25 +75,30 @@ def innhold():
     ], [32, 68])
 
     s += [PageBreak()] + H1('4  Vinduet')
-    s += [P('Programmet har samme udseende som Visma Business NXT: lys blågrå baggrund, hvide paneler, hvide knapper med grå kant, der bliver ferskenfarvede, når du peger på dem, mørke hovedknapper og skrifttypen Inter. Skrifttypen ligger i mappen fonter og bruges, uden at den skal installeres.')]
+    s += [P('Programmet har samme udseende som Visma Business NXT: lys blågrå baggrund, hvide paneler, hvide knapper med grå kant, der bliver ferskenfarvede, når du peger på dem, mørke hovedknapper og skrifttypen Inter. Skrifttypen ligger i mappen fonter og bruges, uden at den skal installeres. Knapper, der ikke kan bruges, og deaktiverede trin er lysegrå.')]
+    s += [P('Vinduet har to faner (17). På fanen <b>Forbindelse og udvalg</b> udfylder du forbindelsen og bruger værktøjsknapperne (2 og 3), med et eget aktivitetsvindue nedenunder. Fanen <b>Import</b> har trinnene, prøvekørslen og aktivitetsvinduet. Programmet åbner på Import, når SQL-instans og VB-database er udfyldt, ellers på Forbindelse og udvalg. Vinduet åbner med samme størrelse og placering, som da du sidst lukkede programmet.')]
+    s += [bilde('tilkobling_merket'), Spacer(1, 3 * mm)]
     s += [bilde('vindu_merket'), Spacer(1, 4 * mm)]
     s += tabell(['Nr.', 'Del', 'Funktion'], [
         ['1', 'Version og GitHub-status', 'Programmets versionsnummer, og om netop denne version er pushet til GitHub: »pushet til GitHub«, »ikke pushet til GitHub« eller »ændret efter push«.'],
         ['2', 'Forbindelse og udvalg', 'SQL-instans, SQL-login og adgangskode (fælles for M3 og Visma Business), M3-database og -skema, VB-database, firma (CONO), division (DIVI) og første år for finans.'],
-        ['3', 'Værktøjsknapper', 'Test forbindelser, Gem indstillinger, Valider mapping, Indlæs mapping igen, Vis fejlfil, Tag backup af VB-databasen og Gendan VB-databasen.'],
+        ['3', 'Værktøjsknapper', 'Test forbindelser og Gem indstillinger.'],
         ['4', 'Prøvekørsel', 'Når der er sat kryds, rulles alt tilbage efter kørslen. Uden kryds gemmes data, og teksten bliver rød.'],
         ['5', 'Databasetriggere', 'Om triggerne i Visma Business-databasen skal køres under import. Standard er fra.'],
         ['6', 'Brugervejledning (PDF)', 'Åbner dette dokument på det valgte sprog.'],
         ['7', 'Push til GitHub', 'Arkiverer en testet version af programmet i GitHub-repoet. Se kapitel 12.'],
         ['8', 'Dagens citat', 'Et nyt citat fra en kendt person, hver gang programmet startes. Citaterne ligger i konfig\\sitater.txt, og du kan tilføje dine egne.'],
-        ['9', 'Trinknapper', 'Én knap pr. del, grupperet og i rækkefølge. Afkrydsningsfeltet helt til venstre slår trinnet til og fra: kun trin med kryds køres med Kør alle aktive trin. Hold musen over en knap for at se beskrivelse, måltabel og kilde.'],
+        ['9', 'Trinknapper', 'Én knap pr. del, grupperet og i rækkefølge. Grupperne har skiftevis hvid og lysegrå baggrund. Afkrydsningsfeltet Aktiv/Deaktiveret helt til venstre slår trinnet til og fra: kun trin med kryds køres med Kør alle aktive trin. Hold musen over en knap for at se beskrivelse, måltabel og kilde.'],
         ['10', 'Vis eksempel', 'Viser de første 200 rækker, som de bliver i Visma Business. Intet skrives.'],
         ['11', 'Status', 'Resultatet af seneste kørsel: antal skrevet og fejl. Blå betyder prøvekørsel, grøn betyder gemt, orange betyder fejl, og rød betyder, at trinnet mislykkedes. Har trinnet fejl, er teksten understreget: klik på den for at se fejlene grupperet efter årsag (kapitel 10).'],
-        ['12', 'Kør alle, Afstem og Stop', 'Kører alle aktive trin i rækkefølge, sammenligner M3 med Visma Business eller stopper en igangværende kørsel.'],
+        ['12', 'Kør alle, Afstem, Stop og Vis fejlfil', 'Kører alle aktive trin i rækkefølge, sammenligner M3 med Visma Business, stopper en igangværende kørsel eller åbner en fejlfil fra mappen logg (kapitel 10).'],
         ['13', 'Aktivitetsvinduet', 'Alt, hvad der sker, med klokkeslæt. Det samme skrives til en fil i mappen logg. Kopiér fejl og mangler herfra, og indsæt dem til Claude, når noget skal rettes.'],
         ['14', 'Sprog', 'Vælger sprog for hele programmet: norsk, svensk, dansk eller engelsk. Se nedenfor.'],
         ['15', 'Fil/SQL', 'Med kryds henter trinnet data fra M3 med SQL. Uden kryds hentes data fra en CSV- eller Excel-fil. Se kapitel 6.'],
         ['16', 'Se/ret mapping', 'Åbner mappingen for trinnet: hvilke felter i Visma Business der hentes fra hvilke felter i M3 eller importfilen. Alt kan rettes og gemmes. Se kapitel 11.'],
+        ['17', 'Faner', 'Skifter mellem Forbindelse og udvalg (2 og 3) og Import (resten). Hver fane husker det, du har gjort der. Aktivitetsvinduet findes på begge faner og viser det samme.'],
+        ['18', 'Backup og gendannelse', 'Tag backup af VB-databasen og Gendan VB-databasen. Se kapitel 7.'],
+        ['19', 'Valider mapping og Indlæs mapping igen', 'Kontrollerer mappingfilerne mod databaserne eller indlæser dem igen efter en ændring. Se kapitel 11.'],
     ], [6, 22, 72])
     s += [H2('Vælge sprog')]
     s += [P('Øverst til højre i vinduet vælger du sprog: <b>Norsk</b>, <b>Svenska</b>, <b>Dansk</b> eller <b>English</b>. Hele programmet skifter sprog med det samme: knapper, felter, værktøjstip, dialoger, meddelelser, aktivitetsvinduet og fejlmeddelelser. Navnene på trinnene og afstemningskontrollerne skiftes også.')]
@@ -142,7 +147,7 @@ def innhold():
         '<b>Kontrollér i Visma Business.</b> Kontrollér saldobalance pr. år, åbne poster, ordrer og lager, og få kunden til at godkende.',
     ], True)]
     s += [H2('Vælge hvilke trin der køres')]
-    s += [P('Foran hver trinknap er der et afkrydsningsfelt. Fjern krydset for trin, der ikke skal med for denne kunde, for eksempel indkøbsordrer. Trinnet bliver gråt og springes over i <b>Kør alle aktive trin</b>. Valget gemmes i mapping-filen for trinnet og huskes til næste gang.')]
+    s += [P('Foran hver trinknap er der et afkrydsningsfelt, <b>Aktiv/Deaktiveret</b>. Fjern krydset for trin, der ikke skal med for denne kunde, for eksempel indkøbsordrer. Trinnet bliver gråt og springes over i <b>Kør alle aktive trin</b>. Valget gemmes i mapping-filen for trinnet og huskes til næste gang.')]
     s += [H2('Hente data fra fil i stedet for M3')]
     s += [P('Afkrydsningsfeltet <b>Fil/SQL</b> foran hver trinknap vælger, hvor trinnet henter data fra. Med kryds (standard) læses M3 med SQL. Uden kryds læses en CSV- eller Excel-fil, for eksempel et udtræk, som kunden har lavet, eller en fil, der er rettet i hånden.')]
     s += [liste([

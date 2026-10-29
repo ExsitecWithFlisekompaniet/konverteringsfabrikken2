@@ -87,6 +87,7 @@ namespace Konverteringsfabrikken
             L("Lastet {0} steg og {1} avstemmingskontroller fra mapping-mappen", "Läste in {0} steg och {1} avstämningskontroller från mapping-mappen", "Indlæste {0} trin og {1} afstemningskontroller fra mapping-mappen", "Loaded {0} steps and {1} reconciliation checks from the mapping folder");
             L("Øvrig", "Övrigt", "Øvrigt", "Other");
             L("Fil/SQL", "Fil/SQL", "Fil/SQL", "File/SQL");
+            L("Aktiv/Deaktivert", "Aktiv/Inaktiv", "Aktiv/Deaktiveret", "Active/Inactive");
             L("Forhåndsvis", "Förhandsgranska", "Vis eksempel", "Preview");
             L("Kryss av for at steget skal være med i «Kjør alle aktive steg». Lagres i mapping\\{0}.",
               "Kryssa i för att steget ska ingå i ”Kör alla aktiva steg”. Sparas i mapping\\{0}.",
@@ -441,6 +442,12 @@ namespace Konverteringsfabrikken
             // Visma NXT-design (1.34)
             L("Aktivitetsvinduet", "Aktivitetsfönstret", "Aktivitetsvinduet", "Activity window");
             L("Kopier inn feil og mangler herfra og inn til Claude for videre utvikling.", "Kopiera fel och brister härifrån till Claude för vidareutveckling.", "Kopiér fejl og mangler herfra og ind til Claude til videre udvikling.", "Copy errors and gaps from here into Claude for further development.");
+
+            // Faner (1.37)
+            L("Import", "Import", "Import", "Import");
+
+            // 1.40
+            L("Kjør databasetriggere", "Kör databastriggers", "Kør databasetriggere", "Run database triggers");
         }
     }
 }

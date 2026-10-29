@@ -75,25 +75,30 @@ def innhold():
     ], [32, 68])
 
     s += [PageBreak()] + H1('4  The window')
-    s += [P('The program looks like Visma Business NXT: a light blue-grey background, white panels, white buttons with a grey border that turn peach when you point at them, dark main buttons and the Inter font. The font is in the fonter folder and is used without being installed.')]
+    s += [P('The program looks like Visma Business NXT: a light blue-grey background, white panels, white buttons with a grey border that turn peach when you point at them, dark main buttons and the Inter font. The font is in the fonter folder and is used without being installed. Buttons that cannot be used, and inactive steps, are light grey.')]
+    s += [P('The window has two tabs (17). On the <b>Connection and selection</b> tab you fill in the connection and use the toolbar buttons (2 and 3), with its own activity window below. The <b>Import</b> tab has the steps, the trial run and the activity window. The program opens on Import when the SQL instance and VB database are filled in, otherwise on Connection and selection. The window opens with the same size and position as when you last closed the program.')]
+    s += [bilde('tilkobling_merket'), Spacer(1, 3 * mm)]
     s += [bilde('vindu_merket'), Spacer(1, 4 * mm)]
     s += tabell(['No.', 'Part', 'Function'], [
         ['1', 'Version and GitHub status', 'The program\'s version number, and whether this exact version has been pushed to GitHub: “pushed to GitHub”, “not pushed to GitHub” or “changed after push”.'],
         ['2', 'Connection and selection', 'SQL instance, SQL login and password (shared by M3 and Visma Business), M3 database and schema, VB database, company (CONO), division (DIVI) and first year for the general ledger.'],
-        ['3', 'Toolbar buttons', 'Test connections, Save settings, Validate mapping, Reload mapping, Show error file, Back up the VB database and Restore the VB database.'],
+        ['3', 'Toolbar buttons', 'Test connections and Save settings.'],
         ['4', 'Trial run', 'When ticked, everything is rolled back after the run. When unticked, data is saved, and the text turns red.'],
         ['5', 'Database triggers', 'Whether the triggers in the Visma Business database run during the import. Off by default.'],
         ['6', 'User guide (PDF)', 'Opens this document in the selected language.'],
         ['7', 'Push to GitHub', 'Archives a tested version of the program in the GitHub repository. See chapter 12.'],
         ['8', 'Quote of the day', 'A new quote from a well-known person each time the program starts. The quotes are in konfig\\sitater.txt, and you can add your own.'],
-        ['9', 'Step buttons', 'One button per part, grouped and in order. The checkbox on the far left turns the step on and off: only ticked steps run with Run all active steps. Hold the mouse over a button to see its description, target table and source.'],
+        ['9', 'Step buttons', 'One button per part, grouped and in order. The groups alternate between a white and a light grey background. The Active/Inactive checkbox on the far left turns the step on and off: only ticked steps run with Run all active steps. Hold the mouse over a button to see its description, target table and source.'],
         ['10', 'Preview', 'Shows the first 200 rows as they will be in Visma Business. Nothing is written.'],
         ['11', 'Status', 'The result of the last run: number written and errors. Blue means trial run, green means saved, orange means errors and red means the step failed. If the step has errors, the text is underlined: click it to see the errors grouped by cause (chapter 10).'],
-        ['12', 'Run all, Reconcile and Stop', 'Runs all active steps in order, compares M3 with Visma Business, or stops the current run.'],
+        ['12', 'Run all, Reconcile, Stop and Show error file', 'Runs all active steps in order, compares M3 with Visma Business, stops the current run, or opens an error file from the logg folder (chapter 10).'],
         ['13', 'Activity window', 'Everything that happens, with timestamps. The same is written to a file in the logg folder. Copy errors and gaps from here and paste them into Claude when something needs fixing.'],
         ['14', 'Language', 'Chooses the language for the whole program: Norwegian, Swedish, Danish or English. See below.'],
         ['15', 'File/SQL', 'When ticked, the step reads data from M3 with SQL. When unticked, it reads data from a CSV or Excel file. See chapter 6.'],
         ['16', 'View/edit mapping', 'Opens the mapping for the step: which Visma Business fields are taken from which fields in M3 or the import file. Everything can be edited and saved. See chapter 11.'],
+        ['17', 'Tabs', 'Switches between Connection and selection (2 and 3) and Import (the rest). Each tab keeps what you have done there. The activity window is on both tabs and shows the same.'],
+        ['18', 'Backup and restore', 'Back up the VB database and Restore the VB database. See chapter 7.'],
+        ['19', 'Validate mapping and Reload mapping', 'Checks the mapping files against the databases, or reads them in again after a change. See chapter 11.'],
     ], [6, 22, 72])
     s += [H2('Choosing the language')]
     s += [P('Choose the language at the top right of the window: <b>Norsk</b>, <b>Svenska</b>, <b>Dansk</b> or <b>English</b>. The whole program changes language at once: buttons, fields, tooltips, dialogs, messages, the activity window and error messages. The names of the steps and the reconciliation checks change too.')]
@@ -142,7 +147,7 @@ def innhold():
         '<b>Check in Visma Business.</b> Check the trial balance per year, open items, orders and stock, and get the customer to approve.',
     ], True)]
     s += [H2('Choosing which steps to run')]
-    s += [P('There is a checkbox in front of each step button. Untick steps that should not be included for this customer, for example purchase orders. The step turns grey and is skipped in <b>Run all active steps</b>. The choice is saved in the mapping file for the step and remembered next time.')]
+    s += [P('There is a checkbox, <b>Active/Inactive</b>, in front of each step button. Untick steps that should not be included for this customer, for example purchase orders. The step turns grey and is skipped in <b>Run all active steps</b>. The choice is saved in the mapping file for the step and remembered next time.')]
     s += [H2('Reading data from a file instead of M3')]
     s += [P('The <b>File/SQL</b> checkbox in front of each step button chooses where the step reads data from. When ticked (default), M3 is read with SQL. When unticked, a CSV or Excel file is read, for example an extract the customer has made, or a file corrected by hand.')]
     s += [liste([

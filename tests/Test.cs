@@ -261,6 +261,12 @@ public static class Test
             var lest = Innstillinger.Les(fil);
             Er(lest.Sprak + "|" + lest.SqlInstans + "|" + lest.Firma, "da|SRV|5", "språkvalget lagres uten å endre resten");
             Er(new Innstillinger().Sprak, "no", "norsk som standard");
+            var iv = new Innstillinger { Vindu = new VinduPlass { X = 40, Y = 30, Bredde = 1400, Hoyde = 820, Maksimert = true } };
+            iv.LagreVindu(fil);
+            var lv = Innstillinger.Les(fil);
+            Er(lv.Vindu.X + "," + lv.Vindu.Y + "," + lv.Vindu.Bredde + "," + lv.Vindu.Hoyde + "," + lv.Vindu.Maksimert + "|" + lv.Sprak + "|" + lv.SqlInstans,
+                "40,30,1400,820,True|da|SRV", "vindusstørrelsen lagres uten å endre resten");
+            Er(new Innstillinger().Vindu == null, true, "ingen lagret vindusstørrelse som standard");
         }
         finally { Directory.Delete(mappe, true); }
 

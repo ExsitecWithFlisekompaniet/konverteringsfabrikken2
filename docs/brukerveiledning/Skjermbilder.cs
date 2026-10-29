@@ -26,7 +26,7 @@ public static class Skjermbilder
         new[] { "1", "lblPush" }, new[] { "2", "innSkap" }, new[] { "3", "knapper" }, new[] { "4", "cbProve" },
         new[] { "5", "cbTriggere" }, new[] { "6", "veiledning" }, new[] { "7", "github" }, new[] { "8", "sitat" },
         new[] { "9", "steg" }, new[] { "10", "vis" }, new[] { "11", "status" }, new[] { "12", "bunn" }, new[] { "13", "aktivitet" },
-        new[] { "14", "cbSprak" }, new[] { "15", "kilde" }, new[] { "16", "mapping" }
+        new[] { "14", "cbSprak" }, new[] { "15", "kilde" }, new[] { "16", "mapping" }, new[] { "17", "faner" }, new[] { "18", "backup" }, new[] { "19", "valider" }
     };
 
     [STAThread]
@@ -39,7 +39,7 @@ public static class Skjermbilder
         Logg.Start(Path.Combine(Path.GetTempPath(), "kf_skjermbilder_logg"));
         Application.EnableVisualStyles();
 
-        var f = new HovedVindu { StartPosition = FormStartPosition.Manual, Location = new Point(0, 0), Size = new Size(1280, 860) };
+        var f = new HovedVindu { StartPosition = FormStartPosition.Manual, Location = new Point(0, 0), Size = new Size(1560, 860) };
         f.Show();
         Pump(1500);
         var bytt = typeof(HovedVindu).GetMethod("ByttSprak", BindingFlags.NonPublic | BindingFlags.Instance);
@@ -56,8 +56,15 @@ public static class Skjermbilder
             logg.AppendText("10:15:40 OK    " + Sprak.T("M3: database {0}, {1:N0} kunder i firma {2}", "M3BE", 1834, 100) + Environment.NewLine);
             logg.AppendText("10:15:40 OK    " + Sprak.T("Visma Business: database {0}", "F0001") + Environment.NewLine);
             Pump(300);
+            // Fanene (fra 1.37): Import-fanen er hovedbildet, Tilkobling og utvalg får eget bilde med nummer 2 og 3
+            var faner = (NxtFaner)typeof(HovedVindu).GetField("faner", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(f);
+            faner.Velg(1); Pump(400);
             Lagre(f, Path.Combine(ut, "vindu_" + kode + ".png"));
-            File.WriteAllText(Path.Combine(ut, "vindu_" + kode + ".json"), Plasseringer(f), Encoding.UTF8);
+            File.WriteAllText(Path.Combine(ut, "vindu_" + kode + ".json"), Plasseringer(f, null), Encoding.UTF8);
+            faner.Velg(0); Pump(400);
+            Lagre(f, Path.Combine(ut, "tilkobling_" + kode + ".png"));
+            File.WriteAllText(Path.Combine(ut, "tilkobling_" + kode + ".json"), Plasseringer(f, new[] { "2", "3" }), Encoding.UTF8);
+            faner.Velg(1); Pump(300);
 
             var status = new GitStatus { ErRepo = true, HarBruker = true, Gren = "main", SisteVersjon = "v1.22", Endringer = 7, RepoUrl = GitArkiv.StandardRepo };
             using (var d = new PushDialog(status) { StartPosition = FormStartPosition.Manual, Location = new Point(0, 0) })
@@ -189,7 +196,7 @@ public static class Skjermbilder
     }
 
     /// <summary>JSON med bredde, høyde og rektangel (x, y, b, h) for hver nummererte del, i klientkoordinater.</summary>
-    static string Plasseringer(Form f)
+    static string Plasseringer(Form f, string[] bare)
     {
         var sb = new StringBuilder();
         sb.Append("{\"bredde\":").Append(f.ClientSize.Width).Append(",\"hoyde\":").Append(f.ClientSize.Height).Append(",\"deler\":{");
@@ -197,10 +204,14 @@ public static class Skjermbilder
         bool forste = true;
         foreach (var m in Merker)
         {
+            if (bare != null && !bare.Contains(m[0])) continue;
             // Fil/SQL vises på raden for kunder, som henter fra fil i eksempelet
             var c = alle.FirstOrDefault(x => x.Name == m[1] && x.Visible && (m[1] != "kilde" || (x.Parent != null && x.Parent.Name == "rad_kunder")));
             if (c == null) { Console.WriteLine("Mangler " + m[1]); continue; }
             var r = f.RectangleToClient(c.Parent.RectangleToScreen(c.Bounds));
+            // Fanelinjen: bare området fanene dekker
+            var fl = c as NxtFaner;
+            if (fl != null && fl.Antall > 0) r = f.RectangleToClient(fl.RectangleToScreen(Rectangle.Union(fl.Felt(0), fl.Felt(fl.Antall - 1))));
             // Knapperader: bare området knappene dekker
             if (c is FlowLayoutPanel && c.Controls.Count > 0)
             {
