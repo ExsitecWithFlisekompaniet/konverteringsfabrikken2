@@ -448,6 +448,160 @@ namespace Konverteringsfabrikken
 
             // 1.40
             L("Kjør databasetriggere", "Kör databastriggers", "Kør databasetriggere", "Run database triggers");
+
+            // Verktøytips på alle knapper og felt (1.49)
+            L("Navnet på M3-databasen på SQL Server, f.eks. M3BE. Spør kundens IT hvis du ikke kjenner navnet.",
+              "Namnet på M3-databasen på SQL Server, t.ex. M3BE. Fråga kundens IT om du inte känner till namnet.",
+              "Navnet på M3-databasen på SQL Server, f.eks. M3BE. Spørg kundens IT, hvis du ikke kender navnet.",
+              "The name of the M3 database on SQL Server, e.g. M3BE. Ask the customer's IT if you do not know the name.");
+            L("Skjemaet M3-tabellene ligger i. Standard er MVXJDTA.",
+              "Schemat som M3-tabellerna ligger i. Standard är MVXJDTA.",
+              "Skemaet, som M3-tabellerne ligger i. Standard er MVXJDTA.",
+              "The schema the M3 tables are in. The default is MVXJDTA.");
+            L("Firmanummeret (CONO) i M3 som skal flyttes, f.eks. 100.",
+              "Företagsnumret (CONO) i M3 som ska flyttas, t.ex. 100.",
+              "Firmanummeret (CONO) i M3, der skal flyttes, f.eks. 100.",
+              "The M3 company number (CONO) to migrate, e.g. 100.");
+            L("Divisjonen (DIVI) i M3 som skal flyttes, tre tegn. Har firmaet flere divisjoner, avklar med kunden hvilken som skal flyttes.",
+              "Divisionen (DIVI) i M3 som ska flyttas, tre tecken. Har företaget flera divisioner, stäm av med kunden vilken som ska flyttas.",
+              "Divisionen (DIVI) i M3, der skal flyttes, tre tegn. Har firmaet flere divisioner, så afklar med kunden, hvilken der skal flyttes.",
+              "The M3 division (DIVI) to migrate, three characters. If the company has several divisions, agree with the customer which one to migrate.");
+            L("Hovedbokstransaksjoner hentes fra og med 1. januar dette året. Eldre år blir ikke med. Avklar med kunden og revisor hvor mye historikk som trengs.",
+              "Huvudbokstransaktioner hämtas från och med 1 januari detta år. Äldre år följer inte med. Stäm av med kunden och revisorn hur mycket historik som behövs.",
+              "Finansposteringer hentes fra og med 1. januar dette år. Ældre år kommer ikke med. Afklar med kunden og revisor, hvor meget historik der er brug for.",
+              "General ledger transactions are fetched from 1 January of this year. Earlier years are not included. Agree with the customer and the auditor how much history is needed.");
+            L("Kobler til M3 og Visma Business med feltene over og viser resultatet i aktivitetsvinduet. Endrer ingenting. Gjør dette hver gang tilkoblingen er endret.",
+              "Ansluter till M3 och Visma Business med fälten ovan och visar resultatet i aktivitetsfönstret. Ändrar ingenting. Gör detta varje gång anslutningen har ändrats.",
+              "Forbinder til M3 og Visma Business med felterne ovenfor og viser resultatet i aktivitetsvinduet. Ændrer intet. Gør dette, hver gang forbindelsen er ændret.",
+              "Connects to M3 and Visma Business with the fields above and shows the result in the activity window. Changes nothing. Do this every time the connection has changed.");
+            L("Lagrer feltene over i konfig\\innstillinger.json, så de er fylt inn neste gang. Passordet lagres kryptert.",
+              "Sparar fälten ovan i konfig\\innstillinger.json, så att de är ifyllda nästa gång. Lösenordet sparas krypterat.",
+              "Gemmer felterne ovenfor i konfig\\innstillinger.json, så de er udfyldt næste gang. Adgangskoden gemmes krypteret.",
+              "Saves the fields above in konfig\\innstillinger.json so they are filled in next time. The password is stored encrypted.");
+            L("Avkrysset: stegene kjøres helt, men alt rulles tilbake til slutt, så ingenting lagres i Visma Business. Bruk dette til resultatet er riktig.\nUten kryss lagres dataene (skarp kjøring). Ta backup først.",
+              "Ikryssad: stegen körs helt, men allt rullas tillbaka till sist, så ingenting sparas i Visma Business. Använd detta tills resultatet är rätt.\nUtan kryss sparas data (skarp körning). Ta backup först.",
+              "Med kryds: trinnene køres helt, men alt rulles tilbage til sidst, så intet gemmes i Visma Business. Brug dette, indtil resultatet er rigtigt.\nUden kryds gemmes dataene (skarp kørsel). Tag backup først.",
+              "Ticked: the steps run in full, but everything is rolled back at the end, so nothing is saved in Visma Business. Use this until the result is correct.\nUnticked: the data is saved (live run). Take a backup first.");
+            L("Åpner brukerveiledningen (PDF) på valgt språk.",
+              "Öppnar användarhandledningen (PDF) på valt språk.",
+              "Åbner brugervejledningen (PDF) på det valgte sprog.",
+              "Opens the user guide (PDF) in the selected language.");
+            L("Sjekker alle mapping-filene mot databasene: at tabeller og kolonner finnes i M3 og Visma Business, og at importfilene har riktige kolonner. Endrer ingenting.\nKjør dette før første prøvekjøring og etter hver endring i mappingen.",
+              "Kontrollerar alla mappningsfiler mot databaserna: att tabeller och kolumner finns i M3 och Visma Business, och att importfilerna har rätt kolumner. Ändrar ingenting.\nKör detta före första testkörningen och efter varje ändring i mappningen.",
+              "Kontrollerer alle mappingfiler mod databaserne: at tabeller og kolonner findes i M3 og Visma Business, og at importfilerne har de rigtige kolonner. Ændrer intet.\nKør dette før første prøvekørsel og efter hver ændring i mappingen.",
+              "Checks all mapping files against the databases: that tables and columns exist in M3 and Visma Business, and that the import files have the right columns. Changes nothing.\nRun this before the first trial run and after every change to the mapping.");
+            L("Leser mapping-filene i mappen mapping på nytt. Bruk dette etter at du har endret en mapping-fil utenfor programmet.",
+              "Läser in mappningsfilerna i mappen mapping igen. Använd detta efter att du har ändrat en mappningsfil utanför programmet.",
+              "Indlæser mappingfilerne i mappen mapping igen. Brug dette, når du har ændret en mappingfil uden for programmet.",
+              "Reads the mapping files in the mapping folder again. Use this after changing a mapping file outside the program.");
+            L("Tar full backup av Visma Business-databasen til backupmappen på SQL-serveren. Gjør dette før hver skarp kjøring, så du kan gå tilbake.",
+              "Tar full backup av Visma Business-databasen till backupmappen på SQL-servern. Gör detta före varje skarp körning, så att du kan gå tillbaka.",
+              "Tager fuld backup af Visma Business-databasen til backupmappen på SQL-serveren. Gør dette før hver skarp kørsel, så du kan gå tilbage.",
+              "Takes a full backup of the Visma Business database to the backup folder on the SQL server. Do this before every live run so you can go back.");
+            L("Setter Visma Business-databasen tilbake til en tidligere backup. Alt som er gjort etter backupen, forsvinner. Du må bekrefte med databasenavnet.",
+              "Återställer Visma Business-databasen till en tidigare backup. Allt som har gjorts efter backupen försvinner. Du måste bekräfta med databasnamnet.",
+              "Sætter Visma Business-databasen tilbage til en tidligere backup. Alt, hvad der er gjort efter backuppen, forsvinder. Du skal bekræfte med databasenavnet.",
+              "Restores the Visma Business database to an earlier backup. Everything done after the backup is lost. You must confirm with the database name.");
+            L("Kjører alle avkryssede (aktive) steg ovenfra og ned. Følger valget Prøvekjøring. Ved skarp kjøring spør programmet først.",
+              "Kör alla ikryssade (aktiva) steg uppifrån och ned. Följer valet Testkörning. Vid skarp körning frågar programmet först.",
+              "Kører alle trin med kryds (aktive) oppefra og ned. Følger valget Prøvekørsel. Ved skarp kørsel spørger programmet først.",
+              "Runs all ticked (active) steps from top to bottom. Follows the Trial run choice. For a live run the program asks first.");
+            L("Sammenligner antall og summer i M3 (eller importfilen) med det som ligger i Visma Business, og viser avvikene. Endrer ingenting.",
+              "Jämför antal och summor i M3 (eller importfilen) med det som finns i Visma Business, och visar avvikelserna. Ändrar ingenting.",
+              "Sammenligner antal og summer i M3 (eller importfilen) med det, der ligger i Visma Business, og viser afvigelserne. Ændrer intet.",
+              "Compares counts and totals in M3 (or the import file) with what is in Visma Business, and shows the differences. Changes nothing.");
+            L("Stopper kjøringen. Steget som pågår, rulles tilbake. Knappen kan bare brukes mens noe kjører.",
+              "Stoppar körningen. Steget som pågår rullas tillbaka. Knappen kan bara användas medan något körs.",
+              "Stopper kørslen. Trinnet, der er i gang, rulles tilbage. Knappen kan kun bruges, mens noget kører.",
+              "Stops the run. The step in progress is rolled back. The button can only be used while something is running.");
+            L("Tilkobling og utvalg: databaser, pålogging, firma og divisjon.\nImport: stegene, kjøring, avstemming og backup.",
+              "Anslutning och urval: databaser, inloggning, företag och division.\nImport: stegen, körning, avstämning och backup.",
+              "Forbindelse og udvalg: databaser, login, firma og division.\nImport: trinnene, kørsel, afstemning og backup.",
+              "Connection and selection: databases, login, company and division.\nImport: the steps, running, reconciliation and backup.");
+            L("Viser de første radene slik de blir i Visma Business, etter transformasjonene. Endrer ingenting.",
+              "Visar de första raderna så som de blir i Visma Business, efter transformationerna. Ändrar ingenting.",
+              "Viser de første rækker, som de bliver i Visma Business, efter transformationerne. Ændrer intet.",
+              "Shows the first rows as they will be in Visma Business, after the transformations. Changes nothing.");
+            L("Om denne versjonen av programmet er arkivert på GitHub. Se Push til GitHub.",
+              "Om den här versionen av programmet är arkiverad på GitHub. Se Pusha till GitHub.",
+              "Om denne version af programmet er arkiveret på GitHub. Se Push til GitHub.",
+              "Whether this version of the program is archived on GitHub. See Push to GitHub.");
+            L("Anbefalt. Tar backup av databasen slik den er nå, før den overskrives, så du kan angre.",
+              "Rekommenderas. Tar backup av databasen som den är nu, innan den skrivs över, så att du kan ångra.",
+              "Anbefalet. Tager backup af databasen, som den er nu, før den overskrives, så du kan fortryde.",
+              "Recommended. Backs up the database as it is now, before it is overwritten, so you can undo.");
+            L("Skriv navnet på databasen for å bekrefte at du vil overskrive den. Knappen Gjenopprett kan ikke trykkes før navnet stemmer.",
+              "Skriv namnet på databasen för att bekräfta att du vill skriva över den. Knappen Återställ kan inte tryckas förrän namnet stämmer.",
+              "Skriv navnet på databasen for at bekræfte, at du vil overskrive den. Knappen Gendan kan ikke trykkes, før navnet passer.",
+              "Type the database name to confirm that you want to overwrite it. The Restore button cannot be pressed until the name matches.");
+            L("Lukker uten å endre noe.",
+              "Stänger utan att ändra något.",
+              "Lukker uden at ændre noget.",
+              "Closes without changing anything.");
+            L("Overskriver databasen med valgt backup. Kan bare angres med en ny gjenoppretting.",
+              "Skriver över databasen med vald backup. Kan bara ångras med en ny återställning.",
+              "Overskriver databasen med den valgte backup. Kan kun fortrydes med en ny gendannelse.",
+              "Overwrites the database with the selected backup. Can only be undone with another restore.");
+            L("Adressen til GitHub-repoet versjonen sendes til.",
+              "Adressen till GitHub-repot som versionen skickas till.",
+              "Adressen til GitHub-repoet, som versionen sendes til.",
+              "The address of the GitHub repository the version is sent to.");
+            L("Skriv kort hva som er endret og hvordan det er testet. Teksten blir med i versjonshistorikken på GitHub.",
+              "Skriv kort vad som har ändrats och hur det har testats. Texten följer med i versionshistoriken på GitHub.",
+              "Skriv kort, hvad der er ændret, og hvordan det er testet. Teksten kommer med i versionshistorikken på GitHub.",
+              "Write briefly what has changed and how it was tested. The text goes into the version history on GitHub.");
+            L("Navnet ditt, slik det skal stå som forfatter på GitHub.",
+              "Ditt namn, så som det ska stå som författare på GitHub.",
+              "Dit navn, som det skal stå som forfatter på GitHub.",
+              "Your name, as it should appear as author on GitHub.");
+            L("E-postadressen din, slik den skal stå som forfatter på GitHub.",
+              "Din e-postadress, så som den ska stå som författare på GitHub.",
+              "Din e-mailadresse, som den skal stå som forfatter på GitHub.",
+              "Your email address, as it should appear as author on GitHub.");
+            L("Bekreft at versjonen er testet. Knappen Push til GitHub kan ikke trykkes før dette er krysset av.",
+              "Bekräfta att versionen är testad. Knappen Pusha till GitHub kan inte tryckas förrän detta är ikryssat.",
+              "Bekræft, at versionen er testet. Knappen Push til GitHub kan ikke trykkes, før der er sat kryds her.",
+              "Confirm that the version has been tested. The Push to GitHub button cannot be pressed until this is ticked.");
+            L("Sender versjonen til GitHub: commit, versjonsmerke og push.",
+              "Skickar versionen till GitHub: commit, versionsmärke och push.",
+              "Sender versionen til GitHub: commit, versionsmærke og push.",
+              "Sends the version to GitHub: commit, version tag and push.");
+            L("Lagrer tabellen som en CSV-fil som kan åpnes i Excel.",
+              "Sparar tabellen som en CSV-fil som kan öppnas i Excel.",
+              "Gemmer tabellen som en CSV-fil, der kan åbnes i Excel.",
+              "Saves the table as a CSV file that can be opened in Excel.");
+            L("Fjerner filteret og viser alle radene i feilfilen.",
+              "Tar bort filtret och visar alla rader i felfilen.",
+              "Fjerner filteret og viser alle rækker i fejlfilen.",
+              "Removes the filter and shows all rows in the error file.");
+            L("Lukker uten å lagre endringene.",
+              "Stänger utan att spara ändringarna.",
+              "Lukker uden at gemme ændringerne.",
+              "Closes without saving the changes.");
+            L("Kontrollerer og lagrer mappingen i mapping-filen. Steget bruker den nye mappingen med en gang.",
+              "Kontrollerar och sparar mappningen i mappningsfilen. Steget använder den nya mappningen direkt.",
+              "Kontrollerer og gemmer mappingen i mappingfilen. Trinnet bruger den nye mapping med det samme.",
+              "Checks and saves the mapping in the mapping file. The step uses the new mapping straight away.");
+            L("SQL-spørringen som henter dataene fra M3. Kolonnene i mappingen må være med i SELECT; nye kolonner legges inn automatisk ved lagring.",
+              "SQL-frågan som hämtar data från M3. Kolumnerna i mappningen måste finnas med i SELECT; nya kolumner läggs in automatiskt när du sparar.",
+              "SQL-forespørgslen, der henter dataene fra M3. Kolonnerne i mappingen skal være med i SELECT; nye kolonner tilføjes automatisk, når der gemmes.",
+              "The SQL query that fetches the data from M3. The mapped columns must be in the SELECT; new columns are added automatically when you save.");
+            L("Feltnavnet slik det vises i Visma Business. Fylles ut automatisk.",
+              "Fältnamnet så som det visas i Visma Business. Fylls i automatiskt.",
+              "Feltnavnet, som det vises i Visma Business. Udfyldes automatisk.",
+              "The field name as shown in Visma Business. Filled in automatically.");
+            L("Kolonnen i Visma Business-tabellen (SQL-navn), f.eks. CustNo.",
+              "Kolumnen i Visma Business-tabellen (SQL-namn), t.ex. CustNo.",
+              "Kolonnen i Visma Business-tabellen (SQL-navn), f.eks. CustNo.",
+              "The column in the Visma Business table (SQL name), e.g. CustNo.");
+            L("Kolonnen i M3 eller importfilen, =verdi for en fast verdi, eller #max / #tall for fortløpende nummer.",
+              "Kolumnen i M3 eller importfilen, =värde för ett fast värde, eller #max / #tal för löpnummer.",
+              "Kolonnen i M3 eller importfilen, =værdi for en fast værdi, eller #max / #tal for fortløbende nummer.",
+              "The column in M3 or the import file, =value for a fixed value, or #max / #number for a running number.");
+            L("Behandling av verdien, kjedet med |, f.eks. trim|lookup:land. Tom = verdien kopieres som den er.",
+              "Behandling av värdet, kedjat med |, t.ex. trim|lookup:land. Tomt = värdet kopieras som det är.",
+              "Behandling af værdien, kædet med |, f.eks. trim|lookup:land. Tom = værdien kopieres, som den er.",
+              "Processing of the value, chained with |, e.g. trim|lookup:land. Empty = the value is copied as it is.");
         }
     }
 }

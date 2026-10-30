@@ -239,6 +239,7 @@ namespace Konverteringsfabrikken
     /// og transformasjon, der alt kan redigeres. Nederst står det alltid fem ledige linjer. Lagre skriver til mapping-filen.</summary>
     public class MappingVindu : Form
     {
+        private readonly ToolTip tips = new ToolTip { AutoPopDelay = 30000, ShowAlways = true };
         private readonly StegDef steg;
         private readonly string fil;
         private readonly bool fraFil;
@@ -330,6 +331,14 @@ namespace Konverteringsfabrikken
             lagre.Click += (o, e) => Lagre();
             knapper.Controls.Add(avbryt); knapper.Controls.Add(lagre);
             CancelButton = avbryt;
+            tips.SetToolTip(avbryt, T("Lukker uten å lagre endringene."));
+            tips.SetToolTip(lagre, T("Kontrollerer og lagrer mappingen i mapping-filen. Steget bruker den nye mappingen med en gang."));
+            tips.SetToolTip(tbSql, T("SQL-spørringen som henter dataene fra M3. Kolonnene i mappingen må være med i SELECT; nye kolonner legges inn automatisk ved lagring."));
+            tips.SetToolTip(sqlFelt, tips.GetToolTip(tbSql));
+            grid.Columns["Navn"].ToolTipText = T("Feltnavnet slik det vises i Visma Business. Fylles ut automatisk.");
+            grid.Columns["Maal"].ToolTipText = T("Kolonnen i Visma Business-tabellen (SQL-navn), f.eks. CustNo.");
+            grid.Columns["M3"].ToolTipText = T("Kolonnen i M3 eller importfilen, =verdi for en fast verdi, eller #max / #tall for fortløpende nummer.");
+            grid.Columns["Transform"].ToolTipText = T("Behandling av verdien, kjedet med |, f.eks. trim|lookup:land. Tom = verdien kopieres som den er.");
 
             var gridRamme = new Panel { Dock = DockStyle.Fill, Padding = new Padding(8, 0, 8, 0) };
             gridRamme.Controls.Add(grid);

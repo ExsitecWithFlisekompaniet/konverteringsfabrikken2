@@ -19,7 +19,8 @@ def innhold():
     s += [P('Innhold', 'h1'), Linje(), Spacer(1, 4 * mm)]
     kap = ['Om Konverteringsfabrikken', 'Før du starter', 'Installere og starte', 'Vinduet', 'Innstillinger',
            'Arbeidsflyt steg for steg', 'Prøvekjøring og skarp kjøring', 'Avstemming', 'Etter importen i Visma Business',
-           'Logg og feilfiler', 'Tilpasse mapping', 'Arkivere en testet versjon på GitHub', 'Feilsøking', 'Sjekkliste før go-live']
+           'Logg og feilfiler', 'Tilpasse mapping', 'Arkivere en testet versjon på GitHub', 'Feilsøking', 'Sjekkliste før go-live',
+           'Råd og beste praksis']
     s += [P('<font name="Poppins-Medium" color="#5112AD">%d</font>&nbsp;&nbsp;&nbsp;%s' % (i + 1, k), 'lead') for i, k in enumerate(kap)]
     s += [Spacer(1, 6 * mm), boks('Viktig', 'Ta alltid backup av Visma Business-databasen før skarp kjøring, og kjør hele løpet i et testfirma før produksjon. Programmet skriver direkte i databasen.', ORANSJE, RODLYS)]
 
@@ -41,11 +42,22 @@ def innhold():
         ['Importer kundereskontro', 'FSLEDG', 'CustTr', 'Med restbeløp og status'],
         ['Importer leverandørreskontro', 'FPLEDG', 'SupTr', 'Med restbeløp og status'],
     ], [30, 20, 22, 30])
+    s += [H2('Slik virker programmet')]
+    s += [P('Det er nyttig å kjenne de fire byggesteinene før du starter. Da er det lettere å forstå hva som skjer, og hvor du retter når noe ikke stemmer.')]
+    s += tabell(['Byggestein', 'Hva det er', 'Hvor det ligger'], [
+        ['Steg', 'Én del av migreringen, for eksempel kunder. Hvert steg har sin egen knapp og kjøres for seg, så du kan kontrollere og gjenta del for del.', 'mapping\\*.json, én fil per steg'],
+        ['Mapping', 'Hvilket felt i Visma Business som får verdien fra hvilket felt i M3, og hvordan verdien behandles på veien (transformasjon).', 'I steg-filen, og i vinduet Se/Endre mapping'],
+        ['Kodemapping', 'Oversetting av koder som er ulike i de to systemene, for eksempel landkode NO i M3 til landnummer 578 i Visma Business.', 'kodemapping\\*.csv'],
+        ['Nummerkart', 'Oversetting av M3-nøkler med bokstaver til heltall i Visma Business, for eksempel kunde K1001 til 900001. Lages under skarp kjøring og brukes av senere steg.', 'kodemapping\\nummerkart_*.csv'],
+    ], [18, 56, 26])
+    s += [P('Hvert steg leser radene fra M3 (eller fra en fil), behandler hver verdi etter mappingen, og skriver alle radene til Visma Business i én operasjon. Går noe galt underveis, rulles hele steget tilbake, slik at databasen aldri blir stående halvferdig.')]
+    s += [boks('Råd', 'Les kapittel 6 (arbeidsflyten) før første kjøring, og hold deg til rekkefølgen der. De fleste problemer i en migrering kommer av at steg kjøres i feil rekkefølge, eller at kodemappingen ikke er fylt ut.')]
     s += [H2('Hva som ikke flyttes')]
     s += [liste(['Priser og kostpriser. Salgspriser ligger i Visma Business-tabellen PrDcMat og kostpris i StcBal.',
                  'Rabatter og tekstlinjer på ordre.',
                  'Eksakt utlikning i reskontro. Linjer med samme kunde eller leverandør og fakturanummer regnes som én post.',
                  'Brukere, rettigheter, formularer, dokumenter og integrasjoner.'])]
+    s += [P('Det som ikke flyttes, må settes opp manuelt i Visma Business eller flyttes på annen måte. Avtal med kunden i forkant hvem som gjør det, og når.')]
 
     s += H1('2  Før du starter')
     s += [P('Dette må være på plass før første kjøring:')]
@@ -59,11 +71,30 @@ def innhold():
         '<b>Backup:</b> Det finnes backup av den tomme Visma Business-databasen.',
         '<b>Avklaringer:</b> Det er avklart med kunden hvilken divisjon og fra hvilket år hovedboken skal hentes.',
     ])]
+    s += [H2('Spørsmål å avklare med kunden')]
+    s += [P('Avklar disse spørsmålene før du starter. Svarene bestemmer innstillingene og hvilke steg som skal være med, og de er lettere å få på plass tidlig enn midt i en migrering.')]
+    s += tabell(['Spørsmål', 'Hvorfor det betyr noe'], [
+        ['Hvilket firma (CONO) og hvilken divisjon (DIVI) skal flyttes?', 'Bare data for valgt firma og divisjon hentes. Feil valg gir feil eller ingen data.'],
+        ['Hvor mange år med hovedbokshistorikk trengs?', 'Flere år gir lengre kjøretid og større database. Revisor har ofte et krav til hvor mye som må være tilgjengelig.'],
+        ['Hva er overgangsdatoen, og når stopper registreringen i M3?', 'Det som registreres i M3 etter siste uttrekk, kommer ikke med. Avtal en dato der M3 fryses.'],
+        ['Skal åpne ordre og innkjøp flyttes?', 'Skal de ikke flyttes, slår du av stegene med Aktiv/Deaktivert.'],
+        ['Hvilke koder brukes i M3 (land, valuta, enheter, betalingsbetingelser, avgiftskoder)?', 'Alle koder som brukes, må finnes i kodemappingen. Ellers feiler radene.'],
+        ['Hvem godkjenner resultatet hos kunden?', 'Avstemmingen og kontrollen i Visma Business bør gjøres sammen med en som kjenner tallene.'],
+    ], [42, 58])
+    s += [boks('Tidsbruk', 'Grunndata og ordre tar vanligvis minutter. Hovedboken kan ta lang tid hvis det er mange år og millioner av posteringer. Gjør en prøvekjøring av hovedboken i testfirmaet, og bruk tiden den tar til å planlegge produksjonskjøringen.')]
 
     s += [PageBreak()] + H1('3  Installere og starte')
     s += [liste(['Pakk ut zip-filen til en mappe på migreringsserveren, for eksempel <font name="Mono" size="9">C:\\Exsitec\\Konverteringsfabrikken</font>.',
                  'Start <b>Konverteringsfabrikken.exe</b>.',
                  'Starter ikke programmet, bygger du det selv: dobbeltklikk <b>build.bat</b>. Det bruker kompilatoren som følger med Windows, og krever verken Visual Studio eller internett.'], True)]
+    s += [H2('Første gang du starter')]
+    s += [liste([
+        'Programmet åpner på fanen <b>Tilkobling og utvalg</b>, fordi tilkoblingen ikke er fylt inn ennå.',
+        'Fyll inn feltene (kapittel 5). Hold musen over et felt for å se en forklaring.',
+        'Trykk <b>Test tilkoblinger</b>. Aktivitetsvinduet skal vise OK for både M3 og Visma Business.',
+        'Trykk <b>Lagre innstillinger</b>. Neste gang åpner programmet rett på fanen Import.',
+        'Dobbeltklikk <font name="Mono" size="9">lag_snarvei.bat</font> hvis du vil ha en snarvei på skrivebordet.',
+    ], True)]
     s += [H2('Mappene')]
     s += tabell(['Mappe eller fil', 'Innhold'], [
         ['konfig\\innstillinger.json', 'SQL-instans, databaser, SQL-login og kryptert passord, firma, divisjon, fra-år, batchstørrelse, timeout og nummerserier'],
@@ -77,6 +108,7 @@ def innhold():
     s += [PageBreak()] + H1('4  Vinduet')
     s += [P('Programmet har samme utseende som Visma Business NXT: lys blågrå bakgrunn, hvite paneler, hvite knapper med grå kant som blir ferskenfarget når du peker på dem, mørke hovedknapper og skriften Inter. Skriften ligger i mappen fonter og brukes uten at den må installeres. Knapper som ikke kan brukes, og deaktiverte steg, er lys grå.')]
     s += [P('Vinduet har to faner (17). På fanen <b>Tilkobling og utvalg</b> fyller du inn tilkoblingen og bruker verktøyknappene (2 og 3), med et eget aktivitetsvindu under. Fanen <b>Import</b> har stegene, prøvekjøring og aktivitetsvinduet. Programmet åpner på Import når SQL-instans og VB-database er fylt inn, ellers på Tilkobling og utvalg. Vinduet åpner med samme størrelse og plassering som da du sist lukket programmet.')]
+    s += [boks('Verktøytips', 'Hold musen over en knapp, en avkrysningsboks eller et felt, så kommer det opp en forklaring på hva den gjør. Det gjelder alle knapper og felt i programmet, også de som er grå fordi de ikke kan brukes akkurat nå, og knappene i dialogvinduene. Over en stegknapp ser du også beskrivelse, måltabell og hvor dataene hentes fra.')]
     s += [bilde('tilkobling_merket'), Spacer(1, 3 * mm)]
     s += [bilde('vindu_merket'), Spacer(1, 4 * mm)]
     s += tabell(['Nr', 'Del', 'Funksjon'], [
@@ -123,6 +155,15 @@ def innhold():
         ['Hovedbok fra år', 'Første år som hentes for hovedbok og reskontro', '2015'],
     ], [24, 40, 36])
     s += [boks('Passord', 'Passordet lagres kryptert med Windows (DPAPI) og kan bare leses av samme Windows-bruker på samme maskin. Logger du på som en annen bruker, må passordet skrives inn på nytt.')]
+    s += [H2('Slik finner du verdiene')]
+    s += [P('Vet du ikke hva du skal fylle inn, kan du finne det selv i SQL Server Management Studio, eller spørre kundens IT.')]
+    s += [liste([
+        '<b>SQL-instans:</b> Navnet du logger inn med i Management Studio. Er SQL Server installert på samme maskin, holder det ofte med <font name="Mono" size="9">localhost</font>.',
+        '<b>Databasene:</b> Ligger under Databases i Management Studio. Firmadatabasen i Visma Business heter vanligvis F og firmanummeret, for eksempel F0001.',
+        '<b>Firma og divisjon:</b> Kjør spørringen under mot M3-databasen. Den viser hvilke firma og divisjoner som har kunder.',
+    ])]
+    s += [kode('SELECT OKCONO, OKDIVI, COUNT(*) AS Antall FROM MVXJDTA.OCUSMA GROUP BY OKCONO, OKDIVI')]
+    s += [boks('Råd om pålogging', 'Programmet bruker samme SQL-login mot begge databasene. Login sa virker alltid, men en egen login for migreringen er ryddigere: den trenger lesetilgang til M3, skrivetilgang til Visma Business, og sysadmin hvis du skal ta backup og gjenopprette fra programmet. Lagre innstillingene først når Test tilkoblinger viser OK.')]
     s += [H2('Innstillinger som bare finnes i filen')]
     s += tabell(['Innstilling', 'Forklaring'], [
         ['Batchstorrelse', 'Antall rader som skrives om gangen. Standard 5000.'],
@@ -146,6 +187,23 @@ def innhold():
         '<b>Regenerer saldoer i Visma Business.</b> Se kapittel 9.',
         '<b>Kontroller i Visma Business.</b> Kontroller saldobalanse per år, åpne poster, ordre og lager, og få kunden til å godkjenne.',
     ], True)]
+    s += [H2('Hva du ser etter i hvert trinn')]
+    s += tabell(['Trinn', 'Bra resultat', 'Hvis ikke'], [
+        ['Test tilkoblinger', 'OK for M3 med antall kunder i firmaet, og OK for Visma Business', 'Sjekk instans, database, login og passord. Er antall kunder 0, er firma (CONO) feil.'],
+        ['Valider mapping', 'Ingen linjer med FEIL. Advarsler (ADVAR) bør leses, men stopper ikke.', 'Rett mapping-filen eller kodemappingen, trykk Last mapping på nytt og valider igjen.'],
+        ['Forhåndsvis', 'Verdiene ser riktige ut, og kolonnen _Feil er tom', 'Les feilen i _Feil. Den sier hvilket felt og hvilken verdi som er problemet.'],
+        ['Prøvekjøring', 'Status viser antall skrevet og 0 feil, i blått', 'Klikk på statusen og se feilene gruppert etter årsak (kapittel 10). Rett, og prøvekjør igjen.'],
+        ['Skarp kjøring', 'Samme antall som prøvekjøringen, nå i grønt', 'Ved feil er resten av steget lagret. Rett årsaken og kjør steget på nytt; rader som finnes, hoppes over.'],
+        ['Avstemming', 'OK på alle kontrollpunkter', 'Se kapittel 8 om vanlige årsaker til avvik.'],
+    ], [18, 38, 44])
+    s += [boks('Råd', 'Ta ett steg om gangen første gang: forhåndsvis, prøvekjør og se på resultatet før du går videre. Når alle steg går feilfritt i prøvekjøring, kan du bruke Kjør alle aktive steg. Kopier gjerne feilmeldinger fra aktivitetsvinduet til Claude hvis du står fast.')]
+    s += [H2('Anbefalt løp fra test til produksjon')]
+    s += tabell(['Når', 'Hva', 'Hvor'], [
+        ['1–3 uker før', 'Full testmigrering: alle steg, avstemming og kontroll sammen med kunden. Rett mapping og kodemapping til alt går feilfritt.', 'Testfirma'],
+        ['Noen dager før', 'Ny testmigrering med ferske data, for å fange opp nye koder og nye kunder. Noter hvor lang tid hver del tar.', 'Testfirma'],
+        ['Overgangsdagen', 'M3 fryses. Backup av den tomme produksjonsdatabasen, skarp kjøring av alle steg, avstemming og regenerering av saldoer.', 'Produksjon'],
+        ['Etterpå', 'Kunden kontrollerer og godkjenner. Logg, feilfiler og avstemming arkiveres.', 'Produksjon'],
+    ], [18, 64, 18])
     s += [H2('Velge hvilke steg som kjøres')]
     s += [P('Foran hver stegknapp er det en avkrysningsboks, <b>Aktiv/Deaktivert</b>. Fjern krysset for steg som ikke skal være med for denne kunden, for eksempel innkjøpsordre. Steget blir grått og hoppes over i <b>Kjør alle aktive steg</b>. Valget lagres i mapping-filen for steget og huskes til neste gang.')]
     s += [H2('Hente data fra fil i stedet for M3')]
@@ -178,6 +236,13 @@ def innhold():
         '<b>Hovedbok og reskontro</b> kjøres bare når måltabellen er tom. Det hindrer dobbel import av historikk. Må de kjøres på nytt, gjenoppretter du backup og sletter nummerkartene.',
     ])]
 
+    s += [H2('Når bruker du hva')]
+    s += [liste([
+        '<b>Prøvekjøring</b> bruker du så lenge du retter feil og vil se resultatet. Den kan kjøres så mange ganger du vil, også i produksjonsdatabasen, fordi ingenting lagres.',
+        '<b>Skarp kjøring</b> bruker du når prøvekjøringen er feilfri. Ta backup rett før. Teksten Prøvekjøring blir rød når krysset er fjernet, som en påminnelse om at data nå lagres.',
+        '<b>Databasetriggere</b> lar du normalt stå av. Importen går mye raskere uten, og Visma Business bygger saldoene når du regenererer dem etterpå (kapittel 9).',
+    ])]
+    s += [boks('Råd', 'Ta backup før hvert skarpe steg som er vanskelig å gjøre om, særlig hovedbok og reskontro. Noter hvilken backupfil som ble tatt før hvilket steg, så er det lett å velge riktig fil hvis du må gå tilbake.')]
     s += [H2('Gjenopprette VB-databasen fra backup')]
     s += [P('Med <b>Gjenopprett VB-databasen</b> setter du Visma Business-databasen tilbake til en tidligere backup, for eksempel den tomme databasen før en skarp kjøring som må gjøres om.')]
     s += [liste([
@@ -203,6 +268,15 @@ def innhold():
     s += [H2('Avstemming mot fil')]
     s += [P('Er et steg importert fra fil (Fil/SQL uten kryss), avstemmes kontrollene for det steget mot filen i stedet for mot M3. Kolonnen <b>Kilde</b> viser «M3» eller filnavnet. Programmet summerer filen på samme måte som spørringen i M3, for eksempel antall rader, sum beløp per år eller saldo per konto. Hvilken kolonne i filen som brukes, står i <font name="Mono" size="9">mapping\\avstemming.json</font> (Steg, FilVerdi og FilNokkel).')]
     s += [P('Står det <b>IKKE KONTROLLERT</b>, er steget importert fra fil, men kontrollen vet ikke hvilken kolonne i filen den skal summere. Legg til FilVerdi for kontrollen. <b>Valider mapping</b> sjekker også at kolonnene som avstemmingen bruker, finnes i filen.')]
+    s += [H2('Når avstemmingen viser AVVIK')]
+    s += [P('Et avvik betyr at tallene ikke stemmer mellom kilden og Visma Business. Finn årsaken før du går videre. Disse årsakene er de vanligste:')]
+    s += tabell(['Avvik', 'Vanlig årsak', 'Hva du gjør'], [
+        ['Færre rader i Visma Business', 'Rader feilet og ligger i feilfilen, eller steget er ikke kjørt skarpt', 'Se statusen og feilfilen for steget. Rett og kjør steget på nytt.'],
+        ['Flere rader i Visma Business', 'Data fantes i databasen fra før, for eksempel fra en tidligere kjøring', 'Gjenopprett backupen av den tomme databasen og kjør på nytt.'],
+        ['Sum per år stemmer ikke', 'Fra-året er endret, eller posteringer i M3 er registrert etter uttrekket', 'Sjekk Hovedbok fra år, og om M3 var frosset.'],
+        ['Saldo per konto stemmer ikke', 'Kontoer er slått sammen eller oversatt i kodemappingen', 'Sjekk om det er tilsiktet. Dokumenter forklaringen hvis avviket er riktig.'],
+        ['IKKE KONTROLLERT', 'Steget er importert fra fil, og kontrollen mangler FilVerdi', 'Se avsnittet over.'],
+    ], [24, 40, 36])
     s += [boks('Revisor', 'Avstemmingen, loggfilen og eventuelle feilfiler er dokumentasjonen på at migreringen er fullstendig og korrekt. Ta vare på dem sammen med kundens godkjenning.')]
 
     s += H1('9  Etter importen i Visma Business')
@@ -236,6 +310,15 @@ def innhold():
         ['M3-kolonnene', 'Én kolonne per felt i kilden, med M3-navnet som overskrift'],
     ], [20, 80])
     s += [P('Rett årsaken, enten i kodemappingen eller i M3. Kjør deretter steget på nytt. For grunndata og ordre hoppes rader som allerede er lagret, over.')]
+    s += [H2('Eksempel: landkoder som mangler')]
+    s += [P('Den vanligste feilen er en kode som mangler i kodemappingen. Slik retter du den:')]
+    s += [liste([
+        'Klikk på statusen for steget, for eksempel «134 458 skrevet, 38 feil». Feilvinduet viser årsakene, for eksempel at verdien IT ikke finnes i land.csv.',
+        'Åpne <font name="Mono" size="9">kodemapping\\land.csv</font> i Notisblokk eller Excel.',
+        'Legg til en linje per kode som mangler, med M3-koden og landnummeret i Visma Business, for eksempel <font name="Mono" size="9">IT;380</font>. Sjekk at numrene finnes i Visma Business (landtabellen, Ctry).',
+        'Lagre filen, og lukk den hvis den er åpen i Excel.',
+        'Kjør steget på nytt med prøvekjøring, og deretter skarpt. Rader som er lagret fra før, hoppes over, så bare de 38 radene som feilet, kommer med.',
+    ], True)]
     s += [boks('Rette i filen og importere den', 'Fordi M3-kolonnene har sine egne kolonner, kan du rette verdiene i feilfilen i Excel, lagre den og bruke den som importfil for steget med Fil/SQL (kapittel 6). Bare radene i filen importeres. Sett steget tilbake til SQL etterpå.')]
 
     s += H1('11  Tilpasse mapping')
@@ -253,6 +336,16 @@ def innhold():
         'Under tabellen står M3-spørringen (KildeSql). Nye M3-kolonner legges inn i SELECT automatisk når du lagrer, med riktig tabellforkortelse (for eksempel m.IDCUA3) når spørringen har flere tabeller. Kolonnen må finnes i en av tabellene i spørringen. Et felt fra en annen M3-tabell krever en JOIN, som må skrives for hånd. Programmet varsler om kolonner det ikke kan plassere sikkert, og om kolonner som mangler i importfilen.',
         'Trykk <b>Lagre</b>. Mappingen lagres i mapping-filen for steget og brukes med en gang. Kjør <b>Valider mapping</b> etterpå.'
     ])]
+    s += [H2('Eksempel: legge til et felt')]
+    s += [P('Kunden vil ha med adresselinje 3 på kundene. Slik gjør du det:')]
+    s += [liste([
+        'Trykk <b>Se/Endre mapping</b> på steget Importer kunder.',
+        'Skriv Visma Business-feltet i en ledig linje nederst, og M3-kolonnen ved siden av. Kolonnen Navn i Visma Business viser feltnavnet, så du ser at du har valgt riktig felt.',
+        'Skriv <font name="Mono" size="9">trim</font> i Transformasjon for å fjerne mellomrom.',
+        'Trykk <b>Lagre</b>. M3-kolonnen legges inn i spørringen automatisk.',
+        'Trykk <b>Valider mapping</b>, og deretter <b>Forhåndsvis</b> for å se at verdiene kommer med.',
+    ], True)]
+    s += [boks('Råd', 'Endre mappingen i testfirmaet først, og ta vare på mapping-filene som ble brukt i produksjon. Arkiver gjerne versjonen med Push til GitHub, så endringene er dokumentert.')]
     s += [kode('''{
   "Id": "kunder",  "Rekkefolge": 20,  "Gruppe": "Kunder og leverandører",
   "Knapp": "Importer kunder",
@@ -341,6 +434,7 @@ def innhold():
     s += [boks('Hente nye versjoner', 'Når en ny versjon er pushet, henter kollegaen den med <font name="Mono" size="9">git pull</font> i programmappen og kjører <font name="Mono" size="9">build.bat</font> på nytt. Lukk programmet først, ellers kan ikke exe-filen erstattes.')]
 
     s += [PageBreak()] + H1('13  Feilsøking')
+    s += [P('Start alltid med aktivitetsvinduet: det viser hva som skjedde, med klokkeslett. Feil per rad står i feilfilen for steget (kapittel 10). Finner du ikke meldingen i tabellen under, kopier linjene fra aktivitetsvinduet og lim dem inn til Claude, eller send dem til den som utvikler programmet.')]
     s += tabell(['Melding eller symptom', 'Årsak', 'Tiltak'], [
         ['Tilkoblingen feiler', 'Feil instans, databasenavn, SQL-login eller passord, eller SQL-pålogging er ikke slått på', 'Test samme login i SQL Server Management Studio. SQL Server må tillate SQL Server-pålogging (mixed mode).'],
         ['Det lagrede SQL-passordet kunne ikke leses', 'Passordet er lagret av en annen Windows-bruker eller på en annen maskin', 'Skriv inn passordet og trykk Lagre innstillinger'],
@@ -379,5 +473,29 @@ def innhold():
         'Programversjonen som ble brukt, er arkivert på GitHub med Push til GitHub.',
         'Kunden har godkjent migreringen skriftlig.',
     ])]
+
+    s += [PageBreak()] + H1('15  Råd og beste praksis')
+    s += [P('Rådene under bygger på erfaring fra migreringer. De gjør jobben tryggere og gjør det lettere å dokumentere resultatet.', 'lead')]
+    s += [H2('Før migreringen')]
+    s += [liste([
+        '<b>Planlegg med to testmigreringer.</b> Den første finner feil i mapping og kodemapping. Den andre bekrefter at alt går feilfritt med ferske data, og viser hvor lang tid produksjonskjøringen tar.',
+        '<b>Rydd i M3 før uttrekket.</b> Kunder og artikler som ikke er i bruk, ordre som aldri blir levert, og feil i koder er lettere å rette i M3 enn etterpå.',
+        '<b>Fyll ut kodemappingen grundig.</b> Bruk Forhåndsvis på alle steg tidlig. Kolonnen _Feil viser koder som mangler, før noe er kjørt.',
+    ])]
+    s += [H2('Under migreringen')]
+    s += [liste([
+        '<b>Én person kjører.</b> La bare én person kjøre programmet mot databasen om gangen, og hold brukerne ute av Visma Business mens importen pågår.',
+        '<b>Backup før hvert skarpe steg som er vanskelig å gjøre om.</b> Hovedbok og reskontro kan bare kjøres mot tomme tabeller. Med backup kan du gå tilbake og kjøre på nytt.',
+        '<b>Les aktivitetsvinduet.</b> Advarsler om kuttet tekst og manglende koder kommer der, også når steget ellers går bra.',
+        '<b>Ikke slett nummerkartene</b> midt i en migrering. Ordre og reskontro trenger dem for å finne riktige kunde- og leverandørnumre. Slett dem bare sammen med en gjenoppretting til tom database.',
+    ])]
+    s += [H2('Etter migreringen')]
+    s += [liste([
+        '<b>Regenerer saldoene</b> før kunden ser på tallene (kapittel 9). Uten regenerering viser Visma Business feil saldoer.',
+        '<b>Avstem og eksporter.</b> Lagre avstemmingen som CSV, sammen med loggfilen og feilfilene, i prosjektmappen.',
+        '<b>Få skriftlig godkjenning</b> fra kunden før M3 stenges.',
+        '<b>Arkiver programversjonen</b> med Push til GitHub, så det er kjent hvilken versjon og hvilken mapping som ble brukt.',
+    ])]
+    s += [boks('Sikkerhet', 'Logg, feilfiler og innstillinger inneholder kundedata og servernavn. De skal ligge på migreringsserveren eller i kundens prosjektmappe, ikke sendes på e-post eller lastes opp andre steder. Passordet lagres kryptert og vises aldri.', ORANSJE, RODLYS)]
 
     return s

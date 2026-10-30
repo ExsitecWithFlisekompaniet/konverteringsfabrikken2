@@ -19,7 +19,8 @@ def innhold():
     s += [P('Contents', 'h1'), Linje(), Spacer(1, 4 * mm)]
     kap = ['About Konverteringsfabrikken', 'Before you start', 'Installing and starting', 'The window', 'Settings',
            'Workflow step by step', 'Trial run and live run', 'Reconciliation', 'After the import in Visma Business',
-           'Log and error files', 'Customising the mapping', 'Archiving a tested version on GitHub', 'Troubleshooting', 'Checklist before go-live']
+           'Log and error files', 'Customising the mapping', 'Archiving a tested version on GitHub', 'Troubleshooting', 'Checklist before go-live',
+           'Advice and best practice']
     s += [P('<font name="Poppins-Medium" color="#5112AD">%d</font>&nbsp;&nbsp;&nbsp;%s' % (i + 1, k), 'lead') for i, k in enumerate(kap)]
     s += [Spacer(1, 6 * mm), boks('Important', 'Always back up the Visma Business database before a live run, and run the whole process in a test company before production. The program writes directly to the database.', ORANSJE, RODLYS)]
 
@@ -41,11 +42,22 @@ def innhold():
         ['Import customer ledger', 'FSLEDG', 'CustTr', 'With remaining amount and status'],
         ['Import supplier ledger', 'FPLEDG', 'SupTr', 'With remaining amount and status'],
     ], [30, 20, 22, 30])
+    s += [H2('How the program works')]
+    s += [P('It is useful to know the four building blocks before you start. This makes it easier to understand what happens, and where to make corrections when something does not match.')]
+    s += tabell(['Building block', 'What it is', 'Where it is'], [
+        ['Step', 'One part of the migration, for example customers. Each step has its own button and runs on its own, so you can check and repeat one part at a time.', 'mapping\\*.json, one file per step'],
+        ['Mapping', 'Which field in Visma Business gets its value from which field in M3, and how the value is processed on the way (transformation).', 'In the step file, and in the View/edit mapping window'],
+        ['Code mapping', 'Translation of codes that differ between the two systems, for example country code NO in M3 to country number 578 in Visma Business.', 'kodemapping\\*.csv'],
+        ['Number map', 'Translation of M3 keys with letters into whole numbers in Visma Business, for example customer K1001 to 900001. Created during a live run and used by later steps.', 'kodemapping\\nummerkart_*.csv'],
+    ], [18, 56, 26])
+    s += [P('Each step reads the rows from M3 (or from a file), processes each value according to the mapping, and writes all the rows to Visma Business in one operation. If something goes wrong along the way, the whole step is rolled back, so the database is never left half-finished.')]
+    s += [boks('Advice', 'Read chapter 6 (the workflow) before the first run, and follow the order given there. Most problems in a migration happen because steps are run in the wrong order, or because the code mapping has not been filled in.')]
     s += [H2('What is not moved')]
     s += [liste(['Prices and cost prices. Sales prices are in the Visma Business table PrDcMat, and the cost price is in StcBal.',
                  'Discounts and text lines on orders.',
                  'Exact matching in the ledgers. Lines with the same customer or supplier and invoice number count as one item.',
                  'Users, permissions, forms, documents and integrations.'])]
+    s += [P('What is not moved must be set up manually in Visma Business or moved in another way. Agree with the customer in advance who will do it, and when.')]
 
     s += H1('2  Before you start')
     s += [P('This must be in place before the first run:')]
@@ -59,11 +71,30 @@ def innhold():
         '<b>Backup:</b> There is a backup of the empty Visma Business database.',
         '<b>Decisions:</b> You have agreed with the customer which division to use, and from which year to take the general ledger.',
     ])]
+    s += [H2('Questions to agree with the customer')]
+    s += [P('Settle these questions before you start. The answers decide the settings and which steps to include, and they are easier to get in place early than in the middle of a migration.')]
+    s += tabell(['Question', 'Why it matters'], [
+        ['Which company (CONO) and which division (DIVI) are to be moved?', 'Only data for the selected company and division is read. The wrong choice gives wrong data or no data.'],
+        ['How many years of general ledger history are needed?', 'More years mean a longer run time and a larger database. The auditor often has a requirement for how much must be available.'],
+        ['What is the cut-over date, and when does entry stop in M3?', 'Anything entered in M3 after the last extract is not included. Agree on a date when M3 is frozen.'],
+        ['Are open orders and purchases to be moved?', 'If they are not, turn the steps off with Active/Inactive.'],
+        ['Which codes are used in M3 (countries, currencies, units, payment terms, tax codes)?', 'All codes in use must be in the code mapping. Otherwise the rows fail.'],
+        ['Who approves the result on the customer\'s side?', 'The reconciliation and the check in Visma Business should be done together with someone who knows the figures.'],
+    ], [42, 58])
+    s += [boks('Time needed', 'Master data and orders usually take minutes. The general ledger can take a long time if there are many years and millions of postings. Do a trial run of the general ledger in the test company, and use the time it takes to plan the production run.')]
 
     s += [PageBreak()] + H1('3  Installing and starting')
     s += [liste(['Unzip the zip file to a folder on the migration server, for example <font name="Mono" size="9">C:\\Exsitec\\Konverteringsfabrikken</font>.',
                  'Start <b>Konverteringsfabrikken.exe</b>.',
                  'If the program does not start, build it yourself: double-click <b>build.bat</b>. It uses the compiler that comes with Windows, and needs neither Visual Studio nor internet access.'], True)]
+    s += [H2('The first time you start')]
+    s += [liste([
+        'The program opens on the <b>Connection and selection</b> tab, because the connection has not been filled in yet.',
+        'Fill in the fields (chapter 5). Hold the mouse over a field to see an explanation.',
+        'Click <b>Test connections</b>. The activity window should show OK for both M3 and Visma Business.',
+        'Click <b>Save settings</b>. Next time, the program opens directly on the Import tab.',
+        'Double-click <font name="Mono" size="9">lag_snarvei.bat</font> if you want a shortcut on the desktop.',
+    ], True)]
     s += [H2('The folders')]
     s += tabell(['Folder or file', 'Contents'], [
         ['konfig\\innstillinger.json', 'SQL instance, databases, SQL login and encrypted password, company, division, from year, batch size, timeout and number series'],
@@ -77,6 +108,7 @@ def innhold():
     s += [PageBreak()] + H1('4  The window')
     s += [P('The program looks like Visma Business NXT: a light blue-grey background, white panels, white buttons with a grey border that turn peach when you point at them, dark main buttons and the Inter font. The font is in the fonter folder and is used without being installed. Buttons that cannot be used, and inactive steps, are light grey.')]
     s += [P('The window has two tabs (17). On the <b>Connection and selection</b> tab you fill in the connection and use the toolbar buttons (2 and 3), with its own activity window below. The <b>Import</b> tab has the steps, the trial run and the activity window. The program opens on Import when the SQL instance and VB database are filled in, otherwise on Connection and selection. The window opens with the same size and position as when you last closed the program.')]
+    s += [boks('Tooltips', 'Hold the mouse over a button, a checkbox or a field, and an explanation of what it does appears. This applies to all buttons and fields in the program, including those that are grey because they cannot be used right now, and the buttons in the dialogs. Over a step button you also see the description, target table and where the data is read from.')]
     s += [bilde('tilkobling_merket'), Spacer(1, 3 * mm)]
     s += [bilde('vindu_merket'), Spacer(1, 4 * mm)]
     s += tabell(['No.', 'Part', 'Function'], [
@@ -123,6 +155,15 @@ def innhold():
         ['General ledger from year', 'First year read for the general ledger and the customer and supplier ledgers', '2015'],
     ], [24, 40, 36])
     s += [boks('Password', 'The password is stored encrypted with Windows (DPAPI) and can only be read by the same Windows user on the same computer. If you sign in as another user, you must enter the password again.')]
+    s += [H2('How to find the values')]
+    s += [P('If you do not know what to fill in, you can find it yourself in SQL Server Management Studio, or ask the customer\'s IT department.')]
+    s += [liste([
+        '<b>SQL instance:</b> The name you sign in with in Management Studio. If SQL Server is installed on the same computer, <font name="Mono" size="9">localhost</font> is often enough.',
+        '<b>The databases:</b> Listed under Databases in Management Studio. The company database in Visma Business is usually named F followed by the company number, for example F0001.',
+        '<b>Company and division:</b> Run the query below against the M3 database. It shows which companies and divisions have customers.',
+    ])]
+    s += [kode('SELECT OKCONO, OKDIVI, COUNT(*) AS Antall FROM MVXJDTA.OCUSMA GROUP BY OKCONO, OKDIVI')]
+    s += [boks('Advice on signing in', 'The program uses the same SQL login for both databases. The sa login always works, but a separate login for the migration is tidier: it needs read access to M3, write access to Visma Business, and sysadmin if you are going to back up and restore from the program. Only save the settings when Test connections shows OK.')]
     s += [H2('Settings that are only in the file')]
     s += tabell(['Setting', 'Explanation'], [
         ['Batchstorrelse', 'Number of rows written at a time. Default 5000.'],
@@ -146,6 +187,23 @@ def innhold():
         '<b>Regenerate balances in Visma Business.</b> See chapter 9.',
         '<b>Check in Visma Business.</b> Check the trial balance per year, open items, orders and stock, and get the customer to approve.',
     ], True)]
+    s += [H2('What to look for at each stage')]
+    s += tabell(['Stage', 'Good result', 'If not'], [
+        ['Test connections', 'OK for M3 with the number of customers in the company, and OK for Visma Business', 'Check the instance, database, login and password. If the number of customers is 0, the company (CONO) is wrong.'],
+        ['Validate mapping', 'No lines with ERROR. Warnings (WARN) should be read, but do not stop anything.', 'Fix the mapping file or the code mapping, click Reload mapping and validate again.'],
+        ['Preview', 'The values look right, and the _Error column is empty', 'Read the error in _Error. It says which field and which value is the problem.'],
+        ['Trial run', 'The status shows the number written and 0 errors, in blue', 'Click the status to see the errors grouped by cause (chapter 10). Fix them, and do another trial run.'],
+        ['Live run', 'The same number as the trial run, now in green', 'If there are errors, the rest of the step is saved. Fix the cause and run the step again; rows that already exist are skipped.'],
+        ['Reconciliation', 'OK on all check points', 'See chapter 8 for common causes of differences.'],
+    ], [18, 38, 44])
+    s += [boks('Advice', 'Take one step at a time the first time: preview, do a trial run and look at the result before you continue. When all steps run without errors in a trial run, you can use Run all active steps. Feel free to copy error messages from the activity window into Claude if you get stuck.')]
+    s += [H2('Recommended path from test to production')]
+    s += tabell(['When', 'What', 'Where'], [
+        ['1–3 weeks before', 'Full test migration: all steps, reconciliation and checking together with the customer. Fix the mapping and code mapping until everything runs without errors.', 'Test company'],
+        ['A few days before', 'A new test migration with fresh data, to catch new codes and new customers. Note how long each part takes.', 'Test company'],
+        ['Cut-over day', 'M3 is frozen. Back up the empty production database, run all steps live, reconcile and regenerate the balances.', 'Production'],
+        ['Afterwards', 'The customer checks and approves. The log, error files and reconciliation are archived.', 'Production'],
+    ], [18, 64, 18])
     s += [H2('Choosing which steps to run')]
     s += [P('There is a checkbox, <b>Active/Inactive</b>, in front of each step button. Untick steps that should not be included for this customer, for example purchase orders. The step turns grey and is skipped in <b>Run all active steps</b>. The choice is saved in the mapping file for the step and remembered next time.')]
     s += [H2('Reading data from a file instead of M3')]
@@ -178,6 +236,13 @@ def innhold():
         '<b>General ledger and customer and supplier ledgers</b> only run when the target table is empty. This prevents a double import of history. If they must be run again, restore the backup and delete the number maps.',
     ])]
 
+    s += [H2('When to use what')]
+    s += [liste([
+        '<b>Trial run</b> is what you use while you are fixing errors and want to see the result. It can be run as many times as you like, even in the production database, because nothing is saved.',
+        '<b>Live run</b> is what you use when the trial run is free of errors. Take a backup just before. The Trial run text turns red when it is unticked, as a reminder that data is now being saved.',
+        '<b>Database triggers</b> are normally left off. The import is much faster without them, and Visma Business builds the balances when you regenerate them afterwards (chapter 9).',
+    ])]
+    s += [boks('Advice', 'Take a backup before each live step that is hard to undo, especially the general ledger and the customer and supplier ledgers. Note which backup file was taken before which step, so it is easy to choose the right file if you need to go back.')]
     s += [H2('Restoring the VB database from a backup')]
     s += [P('With <b>Restore the VB database</b> you set the Visma Business database back to an earlier backup, for example the empty database before a live run that must be redone.')]
     s += [liste([
@@ -203,6 +268,15 @@ def innhold():
     s += [H2('Reconciliation against a file')]
     s += [P('If a step was imported from a file (File/SQL unticked), the checks for that step are reconciled against the file instead of M3. The <b>Source</b> column shows “M3” or the file name. The program totals the file in the same way as the query in M3, for example the number of rows, total amount per year or balance per account. Which column in the file is used is set in <font name="Mono" size="9">mapping\\avstemming.json</font> (Steg, FilVerdi and FilNokkel).')]
     s += [P('If it says <b>NOT CHECKED</b>, the step was imported from a file, but the check does not know which column in the file to total. Add FilVerdi for the check. <b>Validate mapping</b> also checks that the columns used by the reconciliation exist in the file.')]
+    s += [H2('When the reconciliation shows DIFFERENCE')]
+    s += [P('A difference means that the figures do not match between the source and Visma Business. Find the cause before you continue. These are the most common causes:')]
+    s += tabell(['Difference', 'Common cause', 'What to do'], [
+        ['Fewer rows in Visma Business', 'Rows failed and are in the error file, or the step has not been run live', 'Look at the status and the error file for the step. Fix the cause and run the step again.'],
+        ['More rows in Visma Business', 'Data was already in the database, for example from an earlier run', 'Restore the backup of the empty database and run again.'],
+        ['Total per year does not match', 'The from year has been changed, or postings were entered in M3 after the extract', 'Check General ledger from year, and whether M3 was frozen.'],
+        ['Balance per account does not match', 'Accounts have been merged or translated in the code mapping', 'Check whether this is intended. Document the explanation if the difference is correct.'],
+        ['NOT CHECKED', 'The step was imported from a file, and the check is missing FilVerdi', 'See the section above.'],
+    ], [24, 40, 36])
     s += [boks('Auditor', 'The reconciliation, the log file and any error files are the evidence that the migration is complete and correct. Keep them together with the customer\'s approval.')]
 
     s += H1('9  After the import in Visma Business')
@@ -236,6 +310,15 @@ def innhold():
         ['M3 columns', 'One column per field in the source, with the M3 name as header'],
     ], [20, 80])
     s += [P('Fix the cause, either in the code mapping or in M3. Then run the step again. For master data and orders, rows that are already saved are skipped.')]
+    s += [H2('Example: missing country codes')]
+    s += [P('The most common error is a code missing from the code mapping. This is how to fix it:')]
+    s += [liste([
+        'Click the status for the step, for example “134,458 written, 38 errors”. The error window shows the causes, for example that the value IT is not in land.csv.',
+        'Open <font name="Mono" size="9">kodemapping\\land.csv</font> in Notepad or Excel.',
+        'Add one line for each missing code, with the M3 code and the country number in Visma Business, for example <font name="Mono" size="9">IT;380</font>. Check that the numbers exist in Visma Business (the country table, Ctry).',
+        'Save the file, and close it if it is open in Excel.',
+        'Run the step again as a trial run, and then live. Rows that are already saved are skipped, so only the 38 rows that failed are included.',
+    ], True)]
     s += [boks('Correcting the file and importing it', 'Because the M3 fields have their own columns, you can correct the values in the error file in Excel, save it and use it as the import file for the step with File/SQL (chapter 6). Only the rows in the file are imported. Set the step back to SQL afterwards.')]
 
     s += H1('11  Customising the mapping')
@@ -253,6 +336,16 @@ def innhold():
         'Below the table is the M3 query (KildeSql). New M3 columns are added to the SELECT automatically when you save, with the right table prefix (for example m.IDCUA3) when the query has several tables. The column must exist in one of the tables in the query. A field from another M3 table needs a JOIN, which must be written by hand. The program warns you about columns it cannot place safely and about columns missing from the import file.',
         'Click <b>Save</b>. The mapping is saved in the mapping file for the step and used straight away. Run <b>Validate mapping</b> afterwards.'
     ])]
+    s += [H2('Example: adding a field')]
+    s += [P('The customer wants address line 3 included on the customers. This is how to do it:')]
+    s += [liste([
+        'Click <b>View/edit mapping</b> on the Import customers step.',
+        'Enter the Visma Business field on a free line at the bottom, and the M3 column next to it. The Name in Visma Business column shows the field name, so you can see that you have chosen the right field.',
+        'Enter <font name="Mono" size="9">trim</font> in Transformation to remove spaces.',
+        'Click <b>Save</b>. The M3 column is added to the query automatically.',
+        'Click <b>Validate mapping</b>, and then <b>Preview</b> to check that the values are included.',
+    ], True)]
+    s += [boks('Advice', 'Change the mapping in the test company first, and keep the mapping files that were used in production. Feel free to archive the version with Push to GitHub, so the changes are documented.')]
     s += [kode('''{
   "Id": "kunder",  "Rekkefolge": 20,  "Gruppe": "Kunder og leverandører",
   "Knapp": "Importer kunder",
@@ -341,6 +434,7 @@ def innhold():
     s += [boks('Getting new versions', 'When a new version has been pushed, the colleague fetches it with <font name="Mono" size="9">git pull</font> in the program folder and runs <font name="Mono" size="9">build.bat</font> again. Close the program first, or the exe file cannot be replaced.')]
 
     s += [PageBreak()] + H1('13  Troubleshooting')
+    s += [P('Always start with the activity window: it shows what happened, with timestamps. Errors per row are in the error file for the step (chapter 10). If you cannot find the message in the table below, copy the lines from the activity window and paste them into Claude, or send them to the person who develops the program.')]
     s += tabell(['Message or symptom', 'Cause', 'Action'], [
         ['The connection fails', 'Wrong instance, database name, SQL login or password, or SQL Server authentication is not turned on', 'Test the same login in SQL Server Management Studio. SQL Server must allow SQL Server authentication (mixed mode).'],
         ['The saved SQL password could not be read', 'The password was saved by another Windows user or on another computer', 'Enter the password and click Save settings'],
@@ -379,5 +473,29 @@ def innhold():
         'The program version used is archived on GitHub with Push to GitHub.',
         'The customer has approved the migration in writing.',
     ])]
+
+    s += [PageBreak()] + H1('15  Advice and best practice')
+    s += [P('The advice below is based on experience from migrations. It makes the work safer and makes it easier to document the result.', 'lead')]
+    s += [H2('Before the migration')]
+    s += [liste([
+        '<b>Plan for two test migrations.</b> The first finds errors in the mapping and code mapping. The second confirms that everything runs without errors with fresh data, and shows how long the production run takes.',
+        '<b>Clean up M3 before the extract.</b> Customers and products that are not in use, orders that will never be delivered, and errors in codes are easier to fix in M3 than afterwards.',
+        '<b>Fill in the code mapping thoroughly.</b> Use Preview on all steps early. The _Error column shows missing codes before anything has been run.',
+    ])]
+    s += [H2('During the migration')]
+    s += [liste([
+        '<b>One person runs the program.</b> Only let one person run the program against the database at a time, and keep users out of Visma Business while the import is in progress.',
+        '<b>Back up before each live step that is hard to undo.</b> The general ledger and the customer and supplier ledgers can only be run against empty tables. With a backup you can go back and run again.',
+        '<b>Read the activity window.</b> Warnings about truncated text and missing codes appear there, even when the step otherwise goes well.',
+        '<b>Do not delete the number maps</b> in the middle of a migration. Orders and the customer and supplier ledgers need them to find the right customer and supplier numbers. Only delete them together with a restore to an empty database.',
+    ])]
+    s += [H2('After the migration')]
+    s += [liste([
+        '<b>Regenerate the balances</b> before the customer looks at the figures (chapter 9). Without regeneration, Visma Business shows wrong balances.',
+        '<b>Reconcile and export.</b> Save the reconciliation as CSV, together with the log file and the error files, in the project folder.',
+        '<b>Get written approval</b> from the customer before M3 is shut down.',
+        '<b>Archive the program version</b> with Push to GitHub, so it is known which version and which mapping were used.',
+    ])]
+    s += [boks('Security', 'The log, error files and settings contain customer data and server names. They must be kept on the migration server or in the customer\'s project folder, not sent by e-mail or uploaded anywhere else. The password is stored encrypted and is never shown.', ORANSJE, RODLYS)]
 
     return s

@@ -41,7 +41,7 @@ namespace Konverteringsfabrikken
         private readonly Dictionary<string, Label> statusEtiketter = new Dictionary<string, Label>();
         /// <summary>Siste resultat per steg, så statusfeltet kan vises på nytt på et annet språk.</summary>
         private readonly Dictionary<string, StegStatus> stegStatus = new Dictionary<string, StegStatus>();
-        private readonly ToolTip tips = new ToolTip { AutoPopDelay = 20000 };
+        private readonly ToolTip tips = new ToolTip { AutoPopDelay = 30000, ShowAlways = true };
 
         private enum Tilstand { Kjorer, Ferdig, Stoppet, Feilet }
         private class StegStatus { public Tilstand Tilstand; public StegResultat Resultat; }
@@ -67,6 +67,7 @@ namespace Konverteringsfabrikken
             VelgSitat();
 
             ByggVindu();
+            Tema.TipsForDeaktiverte(this, tips);
             Logg.NyLinje += SkrivLogg;
             VisInnstillinger();
             LastMapping();
@@ -122,6 +123,7 @@ namespace Konverteringsfabrikken
             topp.Controls.Add(versjon);
             lblPush = new Label { Name = "lblPush", Text = "", ForeColor = Tema.NavDempet, Font = Tema.Skrift(9f), AutoSize = true, Location = new Point(versjon.Right + 6, 16) };
             topp.Controls.Add(lblPush);
+            tips.SetToolTip(lblPush, T("Om denne versjonen av programmet er arkivert på GitHub. Se Push til GitHub."));
             topp.Controls.Add(new Label { Text = "M3  →  Visma Business   ·   " + T("regnskap, reskontro, lager og ordre"), ForeColor = Tema.NavDempet, AutoSize = true, Location = new Point(19, 36) });
 
             // Språkvalg øverst til høyre
@@ -170,14 +172,24 @@ namespace Konverteringsfabrikken
             tl.Controls.Add(Etikett(T("Firma (CONO)")), 0, 2); tl.Controls.Add(Felt(nuFirma), 1, 2);
             tl.Controls.Add(Etikett(T("Divisjon (DIVI)")), 2, 2); tl.Controls.Add(Felt(tbDivi), 3, 2);
             tl.Controls.Add(Etikett(T("Hovedbok fra år")), 4, 2); tl.Controls.Add(Felt(nuFraAar), 5, 2);
-            tips.SetToolTip(tbInstans, T("SQL Server-instansen der både M3- og Visma Business-databasen ligger, f.eks. SERVER eller SERVER\\INSTANS"));
-            tips.SetToolTip(tbVbDb, T("Firmadatabasen i Visma Business, f.eks. F0001"));
-            tips.SetToolTip(tbLogin, T("SQL Server-login (SQL-pålogging). Brukes mot både M3 og Visma Business."));
-            tips.SetToolTip(tbPassord, T("Lagres kryptert (Windows DPAPI) for innlogget Windows-bruker. Logger du på som en annen bruker, må passordet skrives inn på nytt."));
+            // Verktøytips på alle felt (fra 1.49 også på rammen rundt feltet, så tipset vises uansett hvor musen står)
+            Tips(tbInstans, T("SQL Server-instansen der både M3- og Visma Business-databasen ligger, f.eks. SERVER eller SERVER\\INSTANS"));
+            Tips(tbVbDb, T("Firmadatabasen i Visma Business, f.eks. F0001"));
+            Tips(tbLogin, T("SQL Server-login (SQL-pålogging). Brukes mot både M3 og Visma Business."));
+            Tips(tbPassord, T("Lagres kryptert (Windows DPAPI) for innlogget Windows-bruker. Logger du på som en annen bruker, må passordet skrives inn på nytt."));
+            Tips(tbM3Db, T("Navnet på M3-databasen på SQL Server, f.eks. M3BE. Spør kundens IT hvis du ikke kjenner navnet."));
+            Tips(tbSkjema, T("Skjemaet M3-tabellene ligger i. Standard er MVXJDTA."));
+            Tips(nuFirma, T("Firmanummeret (CONO) i M3 som skal flyttes, f.eks. 100."));
+            Tips(tbDivi, T("Divisjonen (DIVI) i M3 som skal flyttes, tre tegn. Har firmaet flere divisjoner, avklar med kunden hvilken som skal flyttes."));
+            Tips(nuFraAar, T("Hovedbokstransaksjoner hentes fra og med 1. januar dette året. Eldre år blir ikke med. Avklar med kunden og revisor hvor mye historikk som trengs."));
 
             var knapper = new FlowLayoutPanel { Name = "knapper", Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight, Margin = new Padding(0), BackColor = Color.Transparent };
-            knapper.Controls.Add(Liten(T("Test tilkoblinger"), TestTilkoblinger));
-            knapper.Controls.Add(Liten(T("Lagre innstillinger"), (s, e) => { LesInnstillinger(); inn.Lagre(Program.KonfigFil); Logg.Ok(T("Innstillinger lagret")); }));
+            var test = Liten(T("Test tilkoblinger"), TestTilkoblinger);
+            tips.SetToolTip(test, T("Kobler til M3 og Visma Business med feltene over og viser resultatet i aktivitetsvinduet. Endrer ingenting. Gjør dette hver gang tilkoblingen er endret."));
+            knapper.Controls.Add(test);
+            var lagreInn = Liten(T("Lagre innstillinger"), (s, e) => { LesInnstillinger(); inn.Lagre(Program.KonfigFil); Logg.Ok(T("Innstillinger lagret")); });
+            tips.SetToolTip(lagreInn, T("Lagrer feltene over i konfig\\innstillinger.json, så de er fylt inn neste gang. Passordet lagres kryptert."));
+            knapper.Controls.Add(lagreInn);
             tl.Controls.Add(knapper, 0, 3); tl.SetColumnSpan(knapper, 8);
             innSkap.Controls.Add(tl);
 
@@ -191,6 +203,7 @@ namespace Konverteringsfabrikken
             cbProve = new NxtAvkrysning { Name = "cbProve", Text = T("Prøvekjøring – alt rulles tilbake etter kjøring"), Checked = true, AutoSize = true, Margin = new Padding(0, 5, 20, 0), Font = Tema.Halvfet(9f) };
             cbTriggere = new NxtAvkrysning { Name = "cbTriggere", Text = T("Kjør databasetriggere"), AutoSize = true, Margin = new Padding(0, 5, 20, 0) };
             tips.SetToolTip(cbTriggere, T("Kjør databasetriggere i Visma Business under import"));
+            tips.SetToolTip(cbProve, T("Avkrysset: stegene kjøres helt, men alt rulles tilbake til slutt, så ingenting lagres i Visma Business. Bruk dette til resultatet er riktig.\nUten kryss lagres dataene (skarp kjøring). Ta backup først."));
             cbProve.CheckedChanged += (s, e) => VisProve();
             var veiledning = new NxtKnapp(KnappStil.Vanlig) { Name = "veiledning", Text = T("Brukerveiledning (PDF)"), AutoSize = true, Height = 27, Margin = new Padding(8, 0, 0, 0) };
             var valider = Liten(T("Valider mapping"), Valider);
@@ -198,6 +211,9 @@ namespace Konverteringsfabrikken
             var lastMapping = Liten(T("Last mapping på nytt"), (s, e) => LastMapping());
             lastMapping.Name = "lastMapping"; lastMapping.Height = 27; lastMapping.Margin = new Padding(8, 0, 0, 0);
             veiledning.Click += (s, e) => ApneVeiledning();
+            tips.SetToolTip(veiledning, T("Åpner brukerveiledningen (PDF) på valgt språk."));
+            tips.SetToolTip(valider, T("Sjekker alle mapping-filene mot databasene: at tabeller og kolonner finnes i M3 og Visma Business, og at importfilene har riktige kolonner. Endrer ingenting.\nKjør dette før første prøvekjøring og etter hver endring i mappingen."));
+            tips.SetToolTip(lastMapping, T("Leser mapping-filene i mappen mapping på nytt. Bruk dette etter at du har endret en mapping-fil utenfor programmet."));
             var github = new NxtKnapp(KnappStil.Hoved) { Name = "github", Text = T("Push til GitHub"), AutoSize = true, Height = 27, Margin = new Padding(8, 0, 0, 0) };
             github.Click += PushTilGitHub;
             handlinger.Add(github);
@@ -210,6 +226,8 @@ namespace Konverteringsfabrikken
             backup.Name = "backup"; backup.Height = 27; backup.Margin = new Padding(8, 0, 0, 0);
             var gjenopprett = Liten(T("Gjenopprett VB-databasen"), Gjenopprett);
             gjenopprett.Name = "gjenopprett"; gjenopprett.Height = 27; gjenopprett.Margin = new Padding(8, 0, 0, 0);
+            tips.SetToolTip(backup, T("Tar full backup av Visma Business-databasen til backupmappen på SQL-serveren. Gjør dette før hver skarp kjøring, så du kan gå tilbake."));
+            tips.SetToolTip(gjenopprett, T("Setter Visma Business-databasen tilbake til en tidligere backup. Alt som er gjort etter backupen, forsvinner. Du må bekrefte med databasenavnet."));
             valg.Controls.Add(cbProve); valg.Controls.Add(cbTriggere); valg.Controls.Add(valider); valg.Controls.Add(lastMapping); valg.Controls.Add(veiledning);
             valg2.Controls.Add(github); valg2.Controls.Add(backup); valg2.Controls.Add(gjenopprett);
             topp.Controls.Add(sitat);
@@ -238,6 +256,9 @@ namespace Konverteringsfabrikken
             var avstem = Stor(T("Avstem M3 mot Visma Business"), Avstem, 230);
             btnStopp = new NxtKnapp(KnappStil.Fare) { Text = T("Stopp"), Width = 90, Height = 36, Enabled = false };
             btnStopp.Click += (s, e) => { if (avbryt != null) { avbryt.Cancel(); Logg.Advarsel(T("Stopp forespurt …")); } };
+            tips.SetToolTip(kjorAlle, T("Kjører alle avkryssede (aktive) steg ovenfra og ned. Følger valget Prøvekjøring. Ved skarp kjøring spør programmet først."));
+            tips.SetToolTip(avstem, T("Sammenligner antall og summer i M3 (eller importfilen) med det som ligger i Visma Business, og viser avvikene. Endrer ingenting."));
+            tips.SetToolTip(btnStopp, T("Stopper kjøringen. Steget som pågår, rulles tilbake. Knappen kan bare brukes mens noe kjører."));
             bunn.Controls.Add(kjorAlle); bunn.Controls.Add(avstem); bunn.Controls.Add(btnStopp);
             // Vis feilfil står ved siden av Stopp (fra 1.48, var blant verktøyknappene på Tilkobling-fanen)
             var visFeil = new NxtKnapp(KnappStil.Vanlig) { Name = "visFeil", Text = T("Vis feilfil"), Height = 36 };
@@ -279,6 +300,7 @@ namespace Konverteringsfabrikken
             faner.LeggTil(T("Tilkobling og utvalg"), sideTilkobling);
             faner.LeggTil(T("Import"), sideImport);
             faner.Byttet += i => { if (i == 1) KlargjorImport(); };
+            tips.SetToolTip(faner, T("Tilkobling og utvalg: databaser, pålogging, firma og divisjon.\nImport: stegene, kjøring, avstemming og backup."));
 
             Controls.Add(sideTilkobling);
             Controls.Add(sideImport);
@@ -315,6 +337,7 @@ namespace Konverteringsfabrikken
             statusEtiketter.Clear();
             tips.RemoveAll();
             ByggVindu();
+            Tema.TipsForDeaktiverte(this, tips);
             VisInnstillinger();
             ByggStegKnapper();
             cbProve.Checked = prove;
@@ -421,6 +444,12 @@ namespace Konverteringsfabrikken
         private static Label Etikett(string t) { return new Label { Text = t, AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(3, 8, 8, 0) }; }
 
         /// <summary>Innskrivingsfelt i NXT-stil.</summary>
+        /// <summary>Verktøytips på et felt og på rammen (NxtFelt) rundt det.</summary>
+        private void Tips(Control c, string tekst)
+        {
+            Tema.SettTips(tips, c, tekst);
+        }
+
         private static NxtFelt Felt(Control c) { return new NxtFelt(c) { Dock = DockStyle.Fill, Margin = new Padding(2, 2, 8, 2) }; }
 
         private Button Liten(string tekst, EventHandler klikk)
@@ -525,6 +554,7 @@ namespace Konverteringsfabrikken
                 mapping.Click += (o, e) => SeEndreMapping(lokalt, b);
                 var vis = new NxtKnapp(KnappStil.Vanlig) { Name = "vis", Text = T("Forhåndsvis"), Width = 122, Height = 38, Location = new Point(620, 2) };
                 vis.Click += async (o, e) => await Forhandsvis(lokalt);
+                tips.SetToolTip(vis, T("Viser de første radene slik de blir i Visma Business, etter transformasjonene. Endrer ingenting."));
                 var st = new Label { Name = "status", Text = "–", AutoSize = false, Width = 140, Height = 36, Location = new Point(748, 3), TextAlign = ContentAlignment.MiddleLeft, ForeColor = Tema.Dempet, AutoEllipsis = true };
                 st.Text = HvileTekst(s);
                 st.Click += (o, e) => VisFeilForSteg(lokalt);
@@ -542,6 +572,8 @@ namespace Konverteringsfabrikken
                 if (s.ErAktiv && stegStatus.TryGetValue(s.Id, out ss)) VisStatus(st, ss);
                 felt.Controls.Add(rad);
             }
+            // Knapper som er grå (deaktivert) under kjøring, viser også verktøytipset
+            foreach (Control g in stegPanel.Controls) Tema.TipsForDeaktiverte(g, tips);
             TilpassGruppeBredde();
         }
 
@@ -1018,6 +1050,7 @@ namespace Konverteringsfabrikken
     /// <summary>Bekreftelse før gjenoppretting. Viser hva som overskrives og krever at databasenavnet skrives inn.</summary>
     public class GjenopprettDialog : Form
     {
+        private readonly ToolTip tips = new ToolTip { AutoPopDelay = 30000, ShowAlways = true };
         private readonly CheckBox cbBackup;
         public bool BackupForst { get { return cbBackup.Checked; } }
 
@@ -1072,6 +1105,12 @@ namespace Konverteringsfabrikken
             var avbryt = new NxtKnapp(KnappStil.Vanlig) { Text = T("Avbryt"), DialogResult = DialogResult.Cancel, Width = 90, Height = 30 };
             var ok = new NxtKnapp(KnappStil.Fare) { Text = T("Gjenopprett"), DialogResult = DialogResult.OK, Width = 110, Height = 30, Enabled = false };
             tbBekreft.TextChanged += (s, e) => ok.Enabled = string.Equals(tbBekreft.Text.Trim(), db, StringComparison.OrdinalIgnoreCase);
+            tips.SetToolTip(cbBackup, T("Anbefalt. Tar backup av databasen slik den er nå, før den overskrives, så du kan angre."));
+            tips.SetToolTip(tbBekreft, T("Skriv navnet på databasen for å bekrefte at du vil overskrive den. Knappen Gjenopprett kan ikke trykkes før navnet stemmer."));
+            tips.SetToolTip(bekreftFelt, tips.GetToolTip(tbBekreft));
+            tips.SetToolTip(avbryt, T("Lukker uten å endre noe."));
+            tips.SetToolTip(ok, T("Overskriver databasen med valgt backup. Kan bare angres med en ny gjenoppretting."));
+            Tema.TipsForDeaktiverte(knapper, tips);
             knapper.Controls.Add(avbryt); knapper.Controls.Add(ok);
             CancelButton = avbryt;
             AcceptButton = ok;
@@ -1096,7 +1135,7 @@ namespace Konverteringsfabrikken
         private readonly CheckBox cbTestet;
         private readonly Button ok;
         private readonly bool trengerBruker;
-        private readonly ToolTip tips = new ToolTip();
+        private readonly ToolTip tips = new ToolTip { AutoPopDelay = 30000, ShowAlways = true };
 
         private static string T(string tekst, params object[] a) { return Sprak.T(tekst, a); }
 
@@ -1152,6 +1191,14 @@ namespace Konverteringsfabrikken
             var avbryt = new NxtKnapp(KnappStil.Vanlig) { Text = T("Avbryt"), DialogResult = DialogResult.Cancel, Width = 90, Height = 30 };
             ok = new NxtKnapp(KnappStil.Hoved) { Text = T("Push til GitHub"), Width = 130, Height = 30, Enabled = false };
             ok.Click += Godkjenn;
+            tips.SetToolTip(tbUrl, T("Adressen til GitHub-repoet versjonen sendes til."));
+            tips.SetToolTip(tbBeskrivelse, T("Skriv kort hva som er endret og hvordan det er testet. Teksten blir med i versjonshistorikken på GitHub."));
+            tips.SetToolTip(tbNavn, T("Navnet ditt, slik det skal stå som forfatter på GitHub."));
+            tips.SetToolTip(tbEpost, T("E-postadressen din, slik den skal stå som forfatter på GitHub."));
+            tips.SetToolTip(cbTestet, T("Bekreft at versjonen er testet. Knappen Push til GitHub kan ikke trykkes før dette er krysset av."));
+            tips.SetToolTip(avbryt, T("Lukker uten å endre noe."));
+            tips.SetToolTip(ok, T("Sender versjonen til GitHub: commit, versjonsmerke og push."));
+            Tema.TipsForDeaktiverte(knapper, tips);
             knapper.Controls.Add(avbryt); knapper.Controls.Add(ok);
             CancelButton = avbryt;
 
@@ -1183,6 +1230,7 @@ namespace Konverteringsfabrikken
     /// så de vises på valgt språk. Kolonner merket med ExtendedProperties["Status"] fargelegges: OK grønn, annen tekst rød.</summary>
     public class Tabellvindu : Form
     {
+        private readonly ToolTip tips = new ToolTip { AutoPopDelay = 30000, ShowAlways = true };
         private readonly DataTable data;
 
         public Tabellvindu(string tittel, string forklaring, DataTable data)
@@ -1217,6 +1265,7 @@ namespace Konverteringsfabrikken
             topp.Controls.Add(new Label { Text = forklaring, AutoSize = true, Location = new Point(10, 12) });
             var eksport = new NxtKnapp(KnappStil.Vanlig) { Text = Sprak.T("Eksporter CSV"), Dock = DockStyle.Right, Width = 120 };
             eksport.Click += Eksporter;
+            tips.SetToolTip(eksport, Sprak.T("Lagrer tabellen som en CSV-fil som kan åpnes i Excel."));
             topp.Controls.Add(eksport);
             Controls.Add(grid);
             Controls.Add(topp);

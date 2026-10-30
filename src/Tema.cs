@@ -15,6 +15,44 @@ namespace Konverteringsfabrikken
     /// Inter ligger i fonter\ og lastes privat for programmet (ingen installasjon). Mangler den, brukes Segoe UI.</summary>
     public static class Tema
     {
+        /// <summary>Setter verktøytips på en kontroll, på kontrollene inni den (f.eks. tekstdelen av et tallfelt)
+        /// og på NxtFelt-rammen rundt den, så tipset vises uansett hvor musen står (fra 1.49).</summary>
+        public static void SettTips(ToolTip tips, Control c, string tekst)
+        {
+            tips.SetToolTip(c, tekst);
+            foreach (Control b in c.Controls) SettTips(tips, b, tekst);
+            if (c.Parent is NxtFelt) tips.SetToolTip(c.Parent, tekst);
+        }
+
+        private static readonly HashSet<Control> tipsKoblet = new HashSet<Control>();
+
+        /// <summary>Viser verktøytipset også på knapper som er deaktivert (grå). WinForms viser ikke tips på deaktiverte kontroller,
+        /// fordi de ikke får musehendelser; her følger beholderen musen og viser tipset for barnet under den (fra 1.49).
+        /// Kobles på hver beholder én gang, også når den kalles flere ganger.</summary>
+        public static void TipsForDeaktiverte(Control rot, ToolTip tips)
+        {
+            if (rot == null || tipsKoblet.Contains(rot)) return;
+            if (rot.Controls.Count > 0 || rot is Panel)
+            {
+                tipsKoblet.Add(rot);
+                rot.Disposed += (s, e) => tipsKoblet.Remove((Control)s);
+                Control vist = null;
+                rot.MouseMove += (s, e) =>
+                {
+                    var beholder = (Control)s;
+                    var barn = beholder.GetChildAtPoint(e.Location, GetChildAtPointSkip.Invisible);
+                    string t = barn != null && !barn.Enabled ? tips.GetToolTip(barn) : "";
+                    if (!string.IsNullOrEmpty(t))
+                    {
+                        if (barn != vist) { vist = barn; tips.Show(t, beholder, barn.Left, barn.Bottom + 4, tips.AutoPopDelay > 0 ? tips.AutoPopDelay : 10000); }
+                    }
+                    else if (vist != null) { tips.Hide(beholder); vist = null; }
+                };
+                rot.MouseLeave += (s, e) => { if (vist != null) { tips.Hide((Control)s); vist = null; } };
+            }
+            foreach (Control c in rot.Controls) TipsForDeaktiverte(c, tips);
+        }
+
         // Farger målt i Business NXT (skjermbilder, 29.10.2026)
         public static readonly Color Navigasjon = Farge("#F2F3F5");     // topplinjen har samme farge som bakgrunnen
         public static readonly Color NavTekst = Farge("#1B2A2C");

@@ -174,6 +174,7 @@ namespace Konverteringsfabrikken
     /// Klikk på en årsak viser bare radene med den årsaken.</summary>
     public class FeilVindu : Form
     {
+        private readonly ToolTip tips = new ToolTip { AutoPopDelay = 30000, ShowAlways = true };
         private readonly FeilRapport rapport;
         private readonly DataView visning;
         private readonly Label radTekst;
@@ -206,7 +207,7 @@ namespace Konverteringsfabrikken
             knapper.Controls.Add(alle); knapper.Controls.Add(excel);
             topp.Controls.Add(oppsummering);
             topp.Controls.Add(knapper);
-            var tips = new ToolTip();
+            tips.SetToolTip(alle, T("Fjerner filteret og viser alle radene i feilfilen."));
             tips.SetToolTip(excel, rapport.GammeltFormat
                 ? T("Åpner feilfilen. Filen er fra før versjon 1.33 og har hele kilderaden i én kolonne.")
                 : T("Åpner feilfilen. Kolonnene etter Felt heter som M3-kolonnene, så filen kan rettes og brukes som importfil med Fil/SQL."));

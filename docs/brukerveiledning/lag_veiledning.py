@@ -21,9 +21,10 @@ def filnavn(kode):
     return 'Brukerveiledning.pdf' if kode == 'no' else 'Brukerveiledning_%s.pdf' % kode
 
 
-def bygg(kode, ut):
+def bygg(kode, ut, modulnavn=None):
+    """modulnavn: et annet innholdsmodul enn innhold_<kode>, for eksempel innhold_plattform (lag_plattform.py)."""
     f.SPRAK = kode
-    modul = importlib.import_module('innhold_' + kode)
+    modul = importlib.import_module(modulnavn or 'innhold_' + kode)
     R = modul.RAMME
     dato = datetime.date.today().strftime('%d.%m.%Y')
 

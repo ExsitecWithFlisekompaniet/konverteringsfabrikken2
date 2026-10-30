@@ -60,9 +60,11 @@ public static class Skjermbilder
             var faner = (NxtFaner)typeof(HovedVindu).GetField("faner", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(f);
             faner.Velg(1); Pump(400);
             Lagre(f, Path.Combine(ut, "vindu_" + kode + ".png"));
+            if (i == 0) SjekkTips(f);
             File.WriteAllText(Path.Combine(ut, "vindu_" + kode + ".json"), Plasseringer(f, null), Encoding.UTF8);
             faner.Velg(0); Pump(400);
             Lagre(f, Path.Combine(ut, "tilkobling_" + kode + ".png"));
+            if (i == 0) SjekkTips(f);
             File.WriteAllText(Path.Combine(ut, "tilkobling_" + kode + ".json"), Plasseringer(f, new[] { "2", "3" }), Encoding.UTF8);
             faner.Velg(1); Pump(300);
 
@@ -71,6 +73,7 @@ public static class Skjermbilder
             {
                 d.Show(); Pump(500);
                 Lagre(d, Path.Combine(ut, "pushdialog_" + kode + ".png"));
+                if (i == 0) SjekkTips(d);
                 d.Close();
             }
             var b = new BackupInfo { Fil = @"C:\Exsitec\Backup\F0001_20261025___095756.bak", Database = "F0001", Server = "SQLSRV", Tatt = new DateTime(2026, 10, 25, 9, 57, 56), Type = 1, Antall = 1, HarKontrollsum = true };
@@ -78,6 +81,7 @@ public static class Skjermbilder
             {
                 d.Show(); Pump(500);
                 Lagre(d, Path.Combine(ut, "gjenopprett_" + kode + ".png"));
+                if (i == 0) SjekkTips(d);
                 d.Close();
             }
             // Se/Endre mapping for leverandører (henter fra M3 i eksempelet)
@@ -87,6 +91,7 @@ public static class Skjermbilder
             {
                 d.Show(); Pump(500);
                 Lagre(d, Path.Combine(ut, "mapping_" + kode + ".png"));
+                if (i == 0) SjekkTips(d);
                 d.Close();
             }
             // Feilvinduet med en oppdiktet feilfil (ingen kundedata): manglende landkoder i kodemappingen
@@ -97,6 +102,7 @@ public static class Skjermbilder
                 var g = (DataGridView)Alle(d).First(x => x.Name == "grupper");
                 if (g.Rows.Count > 0) { g.CurrentCell = g.Rows[0].Cells["Feil"]; g.Rows[0].Selected = true; Pump(300); }
                 Lagre(d, Path.Combine(ut, "feilvindu_" + kode + ".png"));
+                if (i == 0) SjekkTips(d);
                 d.Close();
             }
             Console.WriteLine("OK " + kode);
@@ -104,6 +110,12 @@ public static class Skjermbilder
         // Tilbake til norsk, så programmappens innstillinger står som før
         bytt.Invoke(f, new object[] { 0 });
         f.Close();
+        if (manglerTips.Count > 0)
+        {
+            foreach (var m in manglerTips.Distinct()) Console.WriteLine("MANGLER VERKTØYTIPS: " + m);
+            return 2;
+        }
+        Console.WriteLine("Verktøytips: alle knapper, avkrysningsbokser og felt har verktøytips");
         return 0;
     }
 
@@ -146,6 +158,25 @@ public static class Skjermbilder
         var rapport = FeilRapport.Les(sti);
         rapport.MappedeForst(kunder);
         return rapport;
+    }
+
+    static readonly List<string> manglerTips = new List<string>();
+
+    /// <summary>Fra 1.49: alle knapper, avkrysningsbokser, felt, nedtrekkslister og fanelinjen skal ha verktøytips
+    /// (fra feltet «tips» i vinduet). Loggen (skrivebeskyttet tekst) og tabeller er unntatt.</summary>
+    static void SjekkTips(Form f)
+    {
+        var felt = f.GetType().GetField("tips", BindingFlags.NonPublic | BindingFlags.Instance);
+        var tips = felt == null ? null : (ToolTip)felt.GetValue(f);
+        foreach (var c in Alle(f))
+        {
+            bool skal = c is ButtonBase || c is ComboBox || c is NumericUpDown || c is NxtFaner
+                        || (c is TextBoxBase && !((TextBoxBase)c).ReadOnly && !(c.Parent is NumericUpDown) && !(c.Parent != null && c.Parent.Parent is NumericUpDown));
+            if (!skal) continue;
+            string t = tips == null ? "" : tips.GetToolTip(c);
+            if (string.IsNullOrEmpty(t))
+                manglerTips.Add(f.GetType().Name + ": " + c.GetType().Name + " «" + (string.IsNullOrEmpty(c.Text) ? c.Name : c.Text.Replace("\r\n", " ")) + "»");
+        }
     }
 
     static void Pump(int ms)
