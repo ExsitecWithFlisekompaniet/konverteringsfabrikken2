@@ -744,12 +744,16 @@ public static class Test
         Directory.Delete(tmp, true);
         // SQL-pålogging: tilkoblingsstrenger, kryptert passord og eldre innstillingsfiler
         Er(inn.SqlLogin, "sa", "SQL-login fra innstillinger");
-        var t = new Innstillinger { SqlInstans = "SQLSRV\\INST", M3Database = "M3BE", VbDatabase = "F0001", SqlLogin = "kf", SqlPassord = "hemmelig;=1" };
+        // Fra 1.57 har M3 (Fra system) egen instans, login og passord, uavhengig av Til system
+        var t = new Innstillinger { SqlInstans = "SQLSRV\\INST", M3Database = "M3BE", VbDatabase = "F0001", SqlLogin = "kf", SqlPassord = "hemmelig;=1",
+            M3SqlInstans = "M3SRV", M3SqlLogin = "m3les", M3SqlPassord = "m3;hemmelig" };
         var m3 = new System.Data.SqlClient.SqlConnectionStringBuilder(t.M3Tilkobling());
-        Er(m3.DataSource + "|" + m3.InitialCatalog + "|" + m3.UserID + "|" + m3.Password + "|" + m3.IntegratedSecurity, "SQLSRV\\INST|M3BE|kf|hemmelig;=1|False", "M3-tilkobling med SQL-login");
+        Er(m3.DataSource + "|" + m3.InitialCatalog + "|" + m3.UserID + "|" + m3.Password + "|" + m3.IntegratedSecurity, "M3SRV|M3BE|m3les|m3;hemmelig|False", "M3-tilkobling med egen instans og SQL-login");
         var vb = new System.Data.SqlClient.SqlConnectionStringBuilder(t.VbTilkobling());
-        Er(vb.DataSource + "|" + vb.InitialCatalog + "|" + vb.UserID, "SQLSRV\\INST|F0001|kf", "VB-tilkobling med samme instans og login");
-        Kaster(() => new Innstillinger { SqlInstans = "x", M3Database = "y", SqlLogin = "" }.M3Tilkobling(), "mangler SQL-login");
+        Er(vb.DataSource + "|" + vb.InitialCatalog + "|" + vb.UserID + "|" + vb.Password, "SQLSRV\\INST|F0001|kf|hemmelig;=1", "VB-tilkobling med egen instans og login");
+        Kaster(() => new Innstillinger { M3SqlInstans = "x", M3Database = "y", M3SqlLogin = "" }.M3Tilkobling(), "mangler SQL-login for M3");
+        Kaster(() => new Innstillinger { SqlInstans = "x", M3Database = "y" }.M3Tilkobling(), "M3 bruker ikke VB-instansen");
+        Er(new Innstillinger().TilSystem + "|" + new Innstillinger().FraSystem + "|" + new Innstillinger().TilNxt, "VB|M3|False", "standard: M3 til Visma Business");
         string tmpKf = Path.Combine(Path.GetTempPath(), "kf_test_" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(tmpKf);
         try
@@ -762,9 +766,70 @@ public static class Test
             File.WriteAllText(fil, "{\"M3Tilkobling\":\"Server=GAMMEL;Database=M3X;User ID=sa1;Password=p\",\"VbTilkobling\":\"Server=VBGAMMEL;Database=F0002;Integrated Security=true\"}");
             var gml = Innstillinger.Les(fil);
             Er(gml.SqlInstans + "|" + gml.M3Database + "|" + gml.VbDatabase + "|" + gml.SqlLogin, "VBGAMMEL|M3X|F0002|sa1", "eldre tilkoblingsstrenger hentes inn");
+            Er(gml.M3SqlInstans + "|" + gml.M3SqlLogin + "|" + gml.TilSystem, "VBGAMMEL|sa1|VB", "eldre fil: M3 får den felles instansen og login");
+            // Fil fra før 1.57 med felles passord: M3 får samme instans, login og passord
+            var f156 = new Innstillinger { SqlInstans = "SRV", SqlLogin = "sa", SqlPassord = "felles", M3Database = "M3BE", VbDatabase = "F0001" };
+            f156.Lagre(fil);
+            var tekst156 = File.ReadAllText(fil);
+            var raa156 = new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<Dictionary<string, object>>(tekst156);
+            raa156.Remove("M3SqlInstans"); raa156.Remove("M3SqlLogin"); raa156.Remove("M3SqlPassordKryptert"); raa156.Remove("TilSystem"); raa156.Remove("FraSystem");
+            File.WriteAllText(fil, new System.Web.Script.Serialization.JavaScriptSerializer().Serialize(raa156));
+            var l156 = Innstillinger.Les(fil);
+            Er(l156.M3SqlInstans + "|" + l156.M3SqlLogin + "|" + l156.M3SqlPassord + "|" + l156.TilSystem + "|" + l156.FraSystem, "SRV|sa|felles|VB|M3", "fil fra 1.56: M3 arver felles instans, login og passord");
+            // Egen M3-pålogging og NXT lagres og leses, hemmeligheter kryptert
+            var ny = new Innstillinger { SqlInstans = "VBSRV", SqlPassord = "vb-pw", M3SqlInstans = "M3SRV", M3SqlLogin = "m3", M3SqlPassord = "m3-pw",
+                TilSystem = Innstillinger.SystemNXT, NxtFirmaId = "9112233", NxtKlientId = "isv_kf", NxtKlientHemmelighet = "nxt-hemmelig", NxtTenantId = "t-1" };
+            ny.Lagre(fil);
+            string nyTekst = File.ReadAllText(fil);
+            Er(nyTekst.Contains("m3-pw") || nyTekst.Contains("nxt-hemmelig") || nyTekst.Contains("vb-pw"), false, "M3-passord og NXT-hemmelighet ikke i klartekst på disk");
+            var nyLest = Innstillinger.Les(fil);
+            Er(nyLest.M3SqlInstans + "|" + nyLest.M3SqlLogin + "|" + nyLest.M3SqlPassord + "|" + nyLest.SqlInstans + "|" + nyLest.SqlPassord, "M3SRV|m3|m3-pw|VBSRV|vb-pw", "M3 og VB lagres hver for seg");
+            Er(nyLest.TilNxt + "|" + nyLest.NxtFirmaId + "|" + nyLest.NxtKlientId + "|" + nyLest.NxtKlientHemmelighet + "|" + nyLest.NxtTenantId, "True|9112233|isv_kf|nxt-hemmelig|t-1", "Visma NXT lagres og leses");
+            // Fra 1.58: Lagre innstillinger i hver ramme lagrer bare sin del
+            var del = Innstillinger.Les(fil);
+            del.M3SqlInstans = "NYM3"; del.M3SqlPassord = "ny-m3"; del.SqlInstans = "IKKE_LAGRET";
+            del.LagreFraSystem(fil);
+            var etterFra = Innstillinger.Les(fil);
+            Er(etterFra.M3SqlInstans + "|" + etterFra.M3SqlPassord + "|" + etterFra.SqlInstans + "|" + etterFra.NxtKlientHemmelighet, "NYM3|ny-m3|VBSRV|nxt-hemmelig", "Lagre Fra system endrer ikke Til system");
+            Er(File.ReadAllText(fil).Contains("ny-m3"), false, "Lagre Fra system: passord kryptert");
+            etterFra.SqlInstans = "NYVB"; etterFra.TilSystem = Innstillinger.SystemVB; etterFra.M3SqlInstans = "IKKE_LAGRET";
+            etterFra.LagreTilSystem(fil);
+            var etterTil = Innstillinger.Les(fil);
+            Er(etterTil.SqlInstans + "|" + etterTil.TilSystem + "|" + etterTil.M3SqlInstans + "|" + etterTil.SqlPassord, "NYVB|VB|NYM3|vb-pw", "Lagre Til system endrer ikke Fra system");
+            // Fil fra før 1.57: Lagre Til system skriver også M3, så M3 ikke arver den nye VB-instansen
+            File.WriteAllText(fil, "{\"SqlInstans\":\"GAMMEL\",\"SqlLogin\":\"sa\",\"M3Database\":\"M3BE\"}");
+            var gammel = Innstillinger.Les(fil);
+            gammel.SqlInstans = "NYVB2";
+            gammel.LagreTilSystem(fil);
+            var g2 = Innstillinger.Les(fil);
+            Er(g2.SqlInstans + "|" + g2.M3SqlInstans, "NYVB2|GAMMEL", "eldre fil: Lagre Til system beholder M3 på den gamle instansen");
+            ny.Lagre(fil);
+            nyLest = Innstillinger.Les(fil);
+            nyLest.LagreSprak(fil);
+            Er(Innstillinger.Les(fil).NxtKlientHemmelighet, "nxt-hemmelig", "NXT-hemmelighet beholdes når bare språket lagres");
             Er(new Innstillinger().SqlLogin, "sa", "SQL-login er sa som standard");
         }
         finally { Directory.Delete(tmpKf, true); }
+
+        // Visma NXT (fra 1.57): feltsjekk, token-skjema, Basic-header, testspørring og tolking av svaret (uten nett)
+        var nx = new Innstillinger { TilSystem = Innstillinger.SystemNXT };
+        Er(NxtKlient.SjekkFelt(nx) != null, true, "NXT: mangler firma-ID");
+        nx.NxtFirmaId = "abc";
+        Er(NxtKlient.SjekkFelt(nx) != null && NxtKlient.SjekkFelt(nx).Contains("tall"), true, "NXT: firma-ID må være tall");
+        nx.NxtFirmaId = " 9112233 "; nx.NxtKlientId = "isv_kf";
+        Er(NxtKlient.SjekkFelt(nx) != null, true, "NXT: mangler hemmelighet");
+        nx.NxtKlientHemmelighet = "s";
+        Er(NxtKlient.SjekkFelt(nx), null, "NXT: alle felt fylt inn");
+        Er(NxtKlient.TokenSkjema(""), "grant_type=client_credentials&scope=business-graphql-service-api%3Aaccess-group-based", "NXT: token-skjema uten tenant");
+        Er(NxtKlient.TokenSkjema(" t 1 "), "grant_type=client_credentials&scope=business-graphql-service-api%3Aaccess-group-based&tenant_id=t%201", "NXT: token-skjema med tenant");
+        Er(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(NxtKlient.BasicHeader("isv_kf", "a:b").Substring(6))), "isv_kf:a%3Ab", "NXT: Basic-header med URL-kodet hemmelighet");
+        Er(NxtKlient.TestSporring(" 9112233 "), "query { useCompany(no: 9112233) { generalLedgerAccount(first: 1) { totalCount items { accountNo name } } } }", "NXT: testspørring");
+        var nOk = NxtKlient.TolkTestSvar("{\"data\":{\"useCompany\":{\"generalLedgerAccount\":{\"totalCount\":312,\"items\":[{\"accountNo\":1000,\"name\":\"x\"}]}}}}", "9112233");
+        Er(nOk.Ok + "|" + nOk.Tekst.Contains("9112233") + "|" + nOk.Tekst.Contains("312"), "True|True|True", "NXT: svar med kontoer er OK");
+        var nFeil = NxtKlient.TolkTestSvar("{\"errors\":[{\"message\":\"Access denied to company\"}],\"data\":{\"useCompany\":null}}", "9112233");
+        Er(nFeil.Ok + "|" + nFeil.Tekst.Contains("Access denied to company"), "False|True", "NXT: feilmelding fra API-et vises");
+        Er(NxtKlient.TolkTestSvar("<html>", "1").Ok, false, "NXT: ugyldig JSON gir feil");
+        Er(NxtKlient.TolkTestSvar("{\"data\":{\"useCompany\":null}}", "1").Ok, false, "NXT: ingen tilgang uten feilmelding");
 
         // GitHub-arkivering: versjoner, adresse og filer som aldri skal sendes (krever ikke Git)
         Er(GitArkiv.NesteVersjon(null), "v1.0", "første versjon");

@@ -12,8 +12,45 @@ namespace Konverteringsfabrikken
     /// <summary>Innstillinger fra konfig\innstillinger.json.</summary>
     public class Innstillinger
     {
-        /// <summary>SQL Server-instansen der både M3- og Visma Business-databasen ligger, for eksempel SERVER eller SERVER\INSTANS.</summary>
+        /// <summary>Systemet det konverteres til (fra 1.57): <see cref="SystemVB"/> (Visma Business, SQL Server) eller <see cref="SystemNXT"/> (Visma Business NXT, GraphQL-API).</summary>
+        public string TilSystem { get; set; }
+        /// <summary>Systemet det konverteres fra (fra 1.57). Foreløpig bare <see cref="SystemM3"/>.</summary>
+        public string FraSystem { get; set; }
+        public const string SystemVB = "VB", SystemNXT = "NXT", SystemM3 = "M3";
+        /// <summary>true når Til system er Visma Business NXT.</summary>
+        [ScriptIgnore]
+        public bool TilNxt { get { return string.Equals(TilSystem, SystemNXT, StringComparison.OrdinalIgnoreCase); } }
+
+        /// <summary>SQL Server-instansen der Visma Business-databasen ligger, for eksempel SERVER eller SERVER\INSTANS.
+        /// Før 1.57 gjaldt den også M3; nå har M3 sin egen (<see cref="M3SqlInstans"/>).</summary>
         public string SqlInstans { get; set; }
+        /// <summary>SQL Server-instansen der M3-databasen ligger (fra 1.57, Fra system).</summary>
+        public string M3SqlInstans { get; set; }
+        /// <summary>SQL-login mot M3 (fra 1.57).</summary>
+        public string M3SqlLogin { get; set; }
+        /// <summary>M3-passordet kryptert med DPAPI (base64), som <see cref="SqlPassordKryptert"/>.</summary>
+        public string M3SqlPassordKryptert { get; set; }
+        /// <summary>M3-passordet i klartekst. Bare i minnet.</summary>
+        [ScriptIgnore]
+        public string M3SqlPassord { get; set; }
+        /// <summary>true hvis det lagrede M3-passordet ikke kunne dekrypteres.</summary>
+        [ScriptIgnore]
+        public bool M3PassordUlesbart { get; set; }
+
+        /// <summary>Firma-ID i Visma Business NXT (Visma.net company ID, brukes i useCompany(no: …)). Fra 1.57.</summary>
+        public string NxtFirmaId { get; set; }
+        /// <summary>Klient-ID til tjenesteappen i Visma Developer Portal (client credentials).</summary>
+        public string NxtKlientId { get; set; }
+        /// <summary>Klienthemmeligheten kryptert med DPAPI (base64).</summary>
+        public string NxtKlientHemmelighetKryptert { get; set; }
+        /// <summary>Klienthemmeligheten i klartekst. Bare i minnet, logges aldri.</summary>
+        [ScriptIgnore]
+        public string NxtKlientHemmelighet { get; set; }
+        /// <summary>true hvis den lagrede klienthemmeligheten ikke kunne dekrypteres.</summary>
+        [ScriptIgnore]
+        public bool NxtHemmelighetUlesbar { get; set; }
+        /// <summary>Tenant-ID i Visma Connect. Valgfri: sendes som tenant_id ved henting av token når den er fylt inn.</summary>
+        public string NxtTenantId { get; set; }
         public string M3Database { get; set; }
         public string M3Skjema { get; set; }
         public int Firma { get; set; }
@@ -50,7 +87,10 @@ namespace Konverteringsfabrikken
         {
             StegKilder = new List<StegKilde>();
             Sprak = "no";
+            TilSystem = SystemVB; FraSystem = SystemM3;
             SqlInstans = ""; M3Database = ""; VbDatabase = ""; SqlLogin = "sa"; SqlPassord = "";
+            M3SqlInstans = ""; M3SqlLogin = "sa"; M3SqlPassord = "";
+            NxtFirmaId = ""; NxtKlientId = ""; NxtKlientHemmelighet = ""; NxtTenantId = "";
             M3Skjema = "MVXJDTA";
             Divisjon = "";
             FraAar = 2015;
@@ -72,25 +112,54 @@ namespace Konverteringsfabrikken
             var js = new JavaScriptSerializer();
             string tekst = File.ReadAllText(fil, Encoding.UTF8);
             var inn = js.Deserialize<Innstillinger>(tekst);
-            inn.HentGamleTilkoblinger(js.Deserialize<Dictionary<string, object>>(tekst));
+            var raa = js.Deserialize<Dictionary<string, object>>(tekst);
+            inn.HentGamleTilkoblinger(raa);
             inn.SqlPassord = "";
             if (!string.IsNullOrEmpty(inn.SqlPassordKryptert))
             {
                 try { inn.SqlPassord = Dekrypter(inn.SqlPassordKryptert); }
                 catch (Exception) { inn.PassordUlesbart = true; }
             }
+            // Før 1.57 delte M3 og Visma Business instans, login og passord. Mangler M3-oppsettet i filen, hentes det fra det felles.
+            bool harM3 = raa != null && raa.ContainsKey("M3SqlInstans");
+            inn.M3SqlPassord = "";
+            if (!harM3)
+            {
+                inn.M3SqlInstans = inn.SqlInstans; inn.M3SqlLogin = inn.SqlLogin;
+                inn.M3SqlPassord = inn.SqlPassord; inn.M3PassordUlesbart = inn.PassordUlesbart;
+            }
+            else if (!string.IsNullOrEmpty(inn.M3SqlPassordKryptert))
+            {
+                try { inn.M3SqlPassord = Dekrypter(inn.M3SqlPassordKryptert); }
+                catch (Exception) { inn.M3PassordUlesbart = true; }
+            }
+            inn.NxtKlientHemmelighet = "";
+            if (!string.IsNullOrEmpty(inn.NxtKlientHemmelighetKryptert))
+            {
+                try { inn.NxtKlientHemmelighet = Dekrypter(inn.NxtKlientHemmelighetKryptert); }
+                catch (Exception) { inn.NxtHemmelighetUlesbar = true; }
+            }
+            if (string.IsNullOrWhiteSpace(inn.TilSystem)) inn.TilSystem = SystemVB;
+            if (string.IsNullOrWhiteSpace(inn.FraSystem)) inn.FraSystem = SystemM3;
+            if (string.IsNullOrWhiteSpace(inn.M3SqlLogin)) inn.M3SqlLogin = "sa";
+            if (inn.M3SqlInstans == null) inn.M3SqlInstans = "";
+            if (inn.NxtFirmaId == null) inn.NxtFirmaId = "";
+            if (inn.NxtKlientId == null) inn.NxtKlientId = "";
+            if (inn.NxtTenantId == null) inn.NxtTenantId = "";
             return inn;
         }
 
         public void Lagre(string fil)
         {
             SqlPassordKryptert = string.IsNullOrEmpty(SqlPassord) ? "" : Krypter(SqlPassord);
+            M3SqlPassordKryptert = string.IsNullOrEmpty(M3SqlPassord) ? "" : Krypter(M3SqlPassord);
+            NxtKlientHemmelighetKryptert = string.IsNullOrEmpty(NxtKlientHemmelighet) ? "" : Krypter(NxtKlientHemmelighet);
             var js = new JavaScriptSerializer();
             File.WriteAllText(fil, Json.Pen(js.Serialize(this)), Encoding.UTF8);
         }
 
         /// <summary>Tilkoblingsstreng til M3 med SQL-pålogging.</summary>
-        public string M3Tilkobling() { return Tilkobling(M3Database, "M3"); }
+        public string M3Tilkobling() { return Tilkobling(M3SqlInstans, M3SqlLogin, M3SqlPassord, M3Database, "M3"); }
 
         /// <summary>Tilkoblingsstreng til Visma Business med SQL-pålogging.</summary>
         public string VbTilkobling() { return Tilkobling(VbDatabase, "Visma Business"); }
@@ -101,17 +170,19 @@ namespace Konverteringsfabrikken
         /// <summary>Tilkobling til en valgfri database på samme instans, med samme pålogging. Brukes av Data import (fra 1.51).</summary>
         public string DatabaseTilkobling(string database) { return Tilkobling(database, database); }
 
-        private string Tilkobling(string database, string hva)
+        private string Tilkobling(string database, string hva) { return Tilkobling(SqlInstans, SqlLogin, SqlPassord, database, hva); }
+
+        private static string Tilkobling(string instans, string login, string passord, string database, string hva)
         {
-            if (string.IsNullOrWhiteSpace(SqlInstans)) throw new InvalidOperationException(Konverteringsfabrikken.Sprak.T("SQL-instans er ikke fylt inn."));
+            if (string.IsNullOrWhiteSpace(instans)) throw new InvalidOperationException(Konverteringsfabrikken.Sprak.T("SQL-instans for {0} er ikke fylt inn.", hva));
             if (string.IsNullOrWhiteSpace(database)) throw new InvalidOperationException(Konverteringsfabrikken.Sprak.T("Database for {0} er ikke fylt inn.", hva));
-            if (string.IsNullOrWhiteSpace(SqlLogin)) throw new InvalidOperationException(Konverteringsfabrikken.Sprak.T("SQL-login er ikke fylt inn."));
+            if (string.IsNullOrWhiteSpace(login)) throw new InvalidOperationException(Konverteringsfabrikken.Sprak.T("SQL-login for {0} er ikke fylt inn.", hva));
             var b = new SqlConnectionStringBuilder();
-            b.DataSource = SqlInstans.Trim();
+            b.DataSource = instans.Trim();
             b.InitialCatalog = database.Trim();
             b.IntegratedSecurity = false;
-            b.UserID = SqlLogin.Trim();
-            b.Password = SqlPassord ?? "";
+            b.UserID = login.Trim();
+            b.Password = passord ?? "";
             b.ConnectTimeout = 30;
             b.PersistSecurityInfo = false;
             b.ApplicationName = "Konverteringsfabrikken";
@@ -209,6 +280,51 @@ namespace Konverteringsfabrikken
                 { "Tabell", DataImport.Tabell ?? "" }, { "Skript", DataImport.Skript ?? "" }, { "FraFil", DataImport.FraFil },
                 { "Fil", DataImport.Fil ?? "" }, { "Database", DataImport.Database ?? "" },
                 { "KildeTabell", DataImport.KildeTabell ?? "" }, { "Utlesing", DataImport.Utlesing ?? "" } });
+        }
+
+        /// <summary>Lagrer bare Fra system (M3) i innstillingsfilen (fra 1.58, knappen Lagre innstillinger i rammen Fra system).
+        /// Resten av filen, også Til system, beholdes som den er.</summary>
+        public void LagreFraSystem(string fil) { LagreDeler(fil, FraSystemVerdier()); }
+
+        /// <summary>Lagrer bare Til system (Visma Business eller Visma NXT) i innstillingsfilen (fra 1.58). Er filen fra før 1.57
+        /// (uten M3SqlInstans), skrives også M3-oppsettet, så M3 ikke arver den nye Visma Business-instansen ved neste oppstart.</summary>
+        public void LagreTilSystem(string fil)
+        {
+            var d = TilSystemVerdier();
+            if (File.Exists(fil))
+            {
+                var raa = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(File.ReadAllText(fil, Encoding.UTF8));
+                if (raa == null || !raa.ContainsKey("M3SqlInstans"))
+                    foreach (var kv in FraSystemVerdier()) d[kv.Key] = kv.Value;
+            }
+            LagreDeler(fil, d);
+        }
+
+        private Dictionary<string, object> FraSystemVerdier()
+        {
+            return new Dictionary<string, object> {
+                { "FraSystem", FraSystem ?? SystemM3 }, { "M3SqlInstans", M3SqlInstans ?? "" }, { "M3SqlLogin", M3SqlLogin ?? "" },
+                { "M3SqlPassordKryptert", string.IsNullOrEmpty(M3SqlPassord) ? "" : Krypter(M3SqlPassord) },
+                { "M3Database", M3Database ?? "" }, { "M3Skjema", M3Skjema ?? "" }, { "Firma", Firma }, { "Divisjon", Divisjon ?? "" }, { "FraAar", FraAar } };
+        }
+
+        private Dictionary<string, object> TilSystemVerdier()
+        {
+            return new Dictionary<string, object> {
+                { "TilSystem", TilSystem ?? SystemVB }, { "SqlInstans", SqlInstans ?? "" }, { "SqlLogin", SqlLogin ?? "" },
+                { "SqlPassordKryptert", string.IsNullOrEmpty(SqlPassord) ? "" : Krypter(SqlPassord) }, { "VbDatabase", VbDatabase ?? "" },
+                { "KjorTriggere", KjorTriggere },
+                { "NxtFirmaId", NxtFirmaId ?? "" }, { "NxtKlientId", NxtKlientId ?? "" }, { "NxtTenantId", NxtTenantId ?? "" },
+                { "NxtKlientHemmelighetKryptert", string.IsNullOrEmpty(NxtKlientHemmelighet) ? "" : Krypter(NxtKlientHemmelighet) } };
+        }
+
+        private void LagreDeler(string fil, Dictionary<string, object> verdier)
+        {
+            if (!File.Exists(fil)) { Lagre(fil); return; }
+            var js = new JavaScriptSerializer();
+            var raa = js.Deserialize<Dictionary<string, object>>(File.ReadAllText(fil, Encoding.UTF8)) ?? new Dictionary<string, object>();
+            foreach (var kv in verdier) raa[kv.Key] = kv.Value;
+            File.WriteAllText(fil, Json.Pen(js.Serialize(raa)), Encoding.UTF8);
         }
 
         private void LagreDel(string fil, string nokkel, object verdi)

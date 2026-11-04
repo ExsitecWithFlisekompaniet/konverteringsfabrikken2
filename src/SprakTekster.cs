@@ -895,6 +895,212 @@ namespace Konverteringsfabrikken
               "{0} kolumner i datakällan finns inte i {1} (eller kan inte skrivas) och har hoppats över: {2}",
               "{0} kolonner i datakilden findes ikke i {1} (eller kan ikke skrives) og er sprunget over: {2}",
               "{0} columns in the data source do not exist in {1} (or cannot be written) and were skipped: {2}");
+            // ---------------------------------------------------------------- Fra system / Til system og Visma NXT (fra 1.57)
+            L("Den lagrede klienthemmeligheten for Visma NXT kunne ikke leses. Skriv den inn på nytt og lagre.",
+              "Den sparade klienthemligheten för Visma NXT kunde inte läsas. Skriv in den igen och spara.",
+              "Den gemte klienthemmelighed for Visma NXT kunne ikke læses. Indtast den igen, og gem.",
+              "The saved client secret for Visma NXT could not be read. Enter it again and save.");
+            L("Fra system",
+              "Från system",
+              "Fra system",
+              "From system");
+            L("Til system",
+              "Till system",
+              "Til system",
+              "To system");
+            L("Systemet det konverteres fra. Foreløpig kan bare M3 velges.",
+              "Systemet som konverteras från. För närvarande kan bara M3 väljas.",
+              "Systemet, der konverteres fra. Indtil videre kan kun M3 vælges.",
+              "The system to convert from. For now, only M3 can be selected.");
+            L("System",
+              "System",
+              "System",
+              "System");
+            L("SQL Server-instansen der M3-databasen ligger, f.eks. SERVER eller SERVER\\INSTANS. Kan være en annen server enn Visma Business.",
+              "SQL Server-instansen där M3-databasen finns, t.ex. SERVER eller SERVER\\INSTANS. Kan vara en annan server än Visma Business.",
+              "SQL Server-instansen, hvor M3-databasen ligger, f.eks. SERVER eller SERVER\\INSTANS. Kan være en anden server end Visma Business.",
+              "The SQL Server instance where the M3 database is, e.g. SERVER or SERVER\\INSTANCE. Can be a different server than Visma Business.");
+            L("SQL Server-login (SQL-pålogging) mot M3-databasen.",
+              "SQL Server-inloggning (SQL-autentisering) mot M3-databasen.",
+              "SQL Server-login (SQL-godkendelse) til M3-databasen.",
+              "SQL Server login (SQL authentication) for the M3 database.");
+            L("Passordet til SQL-login mot M3. Lagres kryptert (Windows DPAPI) for innlogget Windows-bruker.",
+              "Lösenordet till SQL-inloggningen mot M3. Sparas krypterat (Windows DPAPI) för inloggad Windows-användare.",
+              "Adgangskoden til SQL-login til M3. Gemmes krypteret (Windows DPAPI) for den indloggede Windows-bruger.",
+              "The password for the SQL login to M3. Saved encrypted (Windows DPAPI) for the signed-in Windows user.");
+            L("Systemet det konverteres til: Visma Business (firmadatabase på SQL Server) eller Visma NXT (firma i skyen, via API).",
+              "Systemet som konverteras till: Visma Business (företagsdatabas på SQL Server) eller Visma NXT (företag i molnet, via API).",
+              "Systemet, der konverteres til: Visma Business (firmadatabase på SQL Server) eller Visma NXT (firma i skyen, via API).",
+              "The system to convert to: Visma Business (company database on SQL Server) or Visma NXT (company in the cloud, via API).");
+            L("SQL Server-instansen der Visma Business-databasen ligger, f.eks. SERVER eller SERVER\\INSTANS",
+              "SQL Server-instansen där Visma Business-databasen finns, t.ex. SERVER eller SERVER\\INSTANS",
+              "SQL Server-instansen, hvor Visma Business-databasen ligger, f.eks. SERVER eller SERVER\\INSTANS",
+              "The SQL Server instance where the Visma Business database is, e.g. SERVER or SERVER\\INSTANCE");
+            L("SQL Server-login (SQL-pålogging) mot Visma Business-databasen.",
+              "SQL Server-inloggning (SQL-autentisering) mot Visma Business-databasen.",
+              "SQL Server-login (SQL-godkendelse) til Visma Business-databasen.",
+              "SQL Server login (SQL authentication) for the Visma Business database.");
+            L("Firma-ID",
+              "Företags-ID",
+              "Firma-ID",
+              "Company ID");
+            L("Tenant-ID",
+              "Tenant-ID",
+              "Tenant-ID",
+              "Tenant ID");
+            L("Klient-ID",
+              "Klient-ID",
+              "Klient-ID",
+              "Client ID");
+            L("Klienthemmelighet",
+              "Klienthemlighet",
+              "Klienthemmelighed",
+              "Client secret");
+            L("Pålogging som tjenesteapp (client credentials) fra Visma Developer Portal. Appen må ha tilgang til firmaet i Business NXT (Connect Application Access).\nImport til Visma NXT kommer i en senere versjon. Nå kan tilkoblingen lagres og testes.",
+              "Inloggning som tjänsteapp (client credentials) från Visma Developer Portal. Appen måste ha åtkomst till företaget i Business NXT (Connect Application Access).\nImport till Visma NXT kommer i en senare version. Nu kan anslutningen sparas och testas.",
+              "Login som serviceapp (client credentials) fra Visma Developer Portal. Appen skal have adgang til firmaet i Business NXT (Connect Application Access).\nImport til Visma NXT kommer i en senere version. Nu kan forbindelsen gemmes og testes.",
+              "Sign-in as a service app (client credentials) from the Visma Developer Portal. The app must have access to the company in Business NXT (Connect Application Access).\nImport to Visma NXT will come in a later version. For now, the connection can be saved and tested.");
+            L("Firma-ID i Visma NXT (Visma.net company ID), f.eks. 9112233. Står i Visma.net Admin og i Business NXT under firmaet.",
+              "Företags-ID i Visma NXT (Visma.net company ID), t.ex. 9112233. Finns i Visma.net Admin och i Business NXT under företaget.",
+              "Firma-ID i Visma NXT (Visma.net company ID), f.eks. 9112233. Står i Visma.net Admin og i Business NXT under firmaet.",
+              "Company ID in Visma NXT (Visma.net company ID), e.g. 9112233. Shown in Visma.net Admin and in Business NXT under the company.");
+            L("Klient-ID til tjenesteappen, fra Visma Developer Portal (My Applications → Credentials).",
+              "Klient-ID för tjänsteappen, från Visma Developer Portal (My Applications → Credentials).",
+              "Klient-ID til serviceappen, fra Visma Developer Portal (My Applications → Credentials).",
+              "Client ID of the service app, from the Visma Developer Portal (My Applications → Credentials).");
+            L("Klienthemmeligheten til tjenesteappen. Vises bare én gang når den lages i Visma Developer Portal. Lagres kryptert (Windows DPAPI) for innlogget Windows-bruker.",
+              "Klienthemligheten för tjänsteappen. Visas bara en gång när den skapas i Visma Developer Portal. Sparas krypterad (Windows DPAPI) för inloggad Windows-användare.",
+              "Klienthemmeligheden til serviceappen. Vises kun én gang, når den oprettes i Visma Developer Portal. Gemmes krypteret (Windows DPAPI) for den indloggede Windows-bruger.",
+              "The client secret of the service app. Shown only once when it is created in the Visma Developer Portal. Saved encrypted (Windows DPAPI) for the signed-in Windows user.");
+            L("Tenant-ID (kundens organisasjon i Visma Connect). Fyll inn hvis Visma Connect krever det for tjenesteappen; ellers kan feltet stå tomt.",
+              "Tenant-ID (kundens organisation i Visma Connect). Fyll i om Visma Connect kräver det för tjänsteappen; annars kan fältet lämnas tomt.",
+              "Tenant-ID (kundens organisation i Visma Connect). Udfyld, hvis Visma Connect kræver det for serviceappen; ellers kan feltet stå tomt.",
+              "Tenant ID (the customer's organization in Visma Connect). Fill in if Visma Connect requires it for the service app; otherwise leave it empty.");
+            L("Kobler til Fra system og Til system med feltene over og viser resultatet i aktivitetsvinduet. Endrer ingenting. Gjør dette hver gang tilkoblingen er endret.",
+              "Ansluter till Från system och Till system med fälten ovan och visar resultatet i aktivitetsfönstret. Ändrar ingenting. Gör detta varje gång anslutningen har ändrats.",
+              "Forbinder til Fra system og Til system med felterne ovenfor og viser resultatet i aktivitetsvinduet. Ændrer intet. Gør dette, hver gang forbindelsen er ændret.",
+              "Connects to the From system and To system with the fields above and shows the result in the activity window. Changes nothing. Do this every time the connection is changed.");
+            L("Lagrer feltene over i konfig\\innstillinger.json, så de er fylt inn neste gang. Passord og klienthemmelighet lagres kryptert.",
+              "Sparar fälten ovan i konfig\\innstillinger.json, så att de är ifyllda nästa gång. Lösenord och klienthemlighet sparas krypterade.",
+              "Gemmer felterne ovenfor i konfig\\innstillinger.json, så de er udfyldt næste gang. Adgangskoder og klienthemmelighed gemmes krypteret.",
+              "Saves the fields above in konfig\\innstillinger.json so they are filled in next time. Passwords and the client secret are saved encrypted.");
+            L("Til system er Visma NXT. Import til Visma NXT kommer i en senere versjon, så stegene kan ikke kjøres ennå. Velg Visma Business under Tilkobling og utvalg for å importere til en VB-database.",
+              "Till system är Visma NXT. Import till Visma NXT kommer i en senare version, så stegen kan inte köras än. Välj Visma Business under Anslutning och urval för att importera till en VB-databas.",
+              "Til system er Visma NXT. Import til Visma NXT kommer i en senere version, så trinnene kan ikke køres endnu. Vælg Visma Business under Forbindelse og udvalg for at importere til en VB-database.",
+              "To system is Visma NXT. Import to Visma NXT will come in a later version, so the steps cannot be run yet. Choose Visma Business under Connection and selection to import into a VB database.");
+            L("Bytt Til system på fanen Tilkobling og utvalg.",
+              "Byt Till system på fliken Anslutning och urval.",
+              "Skift Til system på fanen Forbindelse og udvalg.",
+              "Change the To system on the Connection and selection tab.");
+            L("Konverteringsfabrikken {0} – {1} til {2}",
+              "Konverteringsfabrikken {0} – {1} till {2}",
+              "Konverteringsfabrikken {0} – {1} til {2}",
+              "Konverteringsfabrikken {0} – {1} to {2}");
+            L("{0}: Til system er Visma NXT. Import til Visma NXT kommer i en senere versjon. Velg Visma Business under Tilkobling og utvalg.",
+              "{0}: Till system är Visma NXT. Import till Visma NXT kommer i en senare version. Välj Visma Business under Anslutning och urval.",
+              "{0}: Til system er Visma NXT. Import til Visma NXT kommer i en senere version. Vælg Visma Business under Forbindelse og udvalg.",
+              "{0}: To system is Visma NXT. Import to Visma NXT will come in a later version. Choose Visma Business under Connection and selection.");
+            L("SQL-instans for {0} er ikke fylt inn.",
+              "SQL-instans för {0} är inte ifylld.",
+              "SQL-instans for {0} er ikke udfyldt.",
+              "SQL instance for {0} is not filled in.");
+            L("SQL-login for {0} er ikke fylt inn.",
+              "SQL-inloggning för {0} är inte ifylld.",
+              "SQL-login for {0} er ikke udfyldt.",
+              "SQL login for {0} is not filled in.");
+            L("Firma-ID for Visma NXT er ikke fylt inn.",
+              "Företags-ID för Visma NXT är inte ifyllt.",
+              "Firma-ID for Visma NXT er ikke udfyldt.",
+              "Company ID for Visma NXT is not filled in.");
+            L("Firma-ID for Visma NXT skal være et tall, f.eks. 9112233. Den står i Visma.net Admin eller i Business NXT.",
+              "Företags-ID för Visma NXT ska vara ett tal, t.ex. 9112233. Det finns i Visma.net Admin eller i Business NXT.",
+              "Firma-ID for Visma NXT skal være et tal, f.eks. 9112233. Det står i Visma.net Admin eller i Business NXT.",
+              "Company ID for Visma NXT must be a number, e.g. 9112233. It is shown in Visma.net Admin or in Business NXT.");
+            L("Klient-ID for Visma NXT er ikke fylt inn.",
+              "Klient-ID för Visma NXT är inte ifyllt.",
+              "Klient-ID for Visma NXT er ikke udfyldt.",
+              "Client ID for Visma NXT is not filled in.");
+            L("Klienthemmelighet for Visma NXT er ikke fylt inn.",
+              "Klienthemlighet för Visma NXT är inte ifylld.",
+              "Klienthemmelighed for Visma NXT er ikke udfyldt.",
+              "Client secret for Visma NXT is not filled in.");
+            L("Visma NXT: uventet svar fra API-et: {0}",
+              "Visma NXT: oväntat svar från API:et: {0}",
+              "Visma NXT: uventet svar fra API'et: {0}",
+              "Visma NXT: unexpected response from the API: {0}");
+            L("Visma NXT: tomt svar fra API-et.",
+              "Visma NXT: tomt svar från API:et.",
+              "Visma NXT: tomt svar fra API'et.",
+              "Visma NXT: empty response from the API.");
+            L("Visma NXT: firma-ID {0}, {1:N0} kontoer i kontoplanen",
+              "Visma NXT: företags-ID {0}, {1:N0} konton i kontoplanen",
+              "Visma NXT: firma-ID {0}, {1:N0} konti i kontoplanen",
+              "Visma NXT: company ID {0}, {1:N0} accounts in the chart of accounts");
+            L("Fikk ikke tilgang til firmaet. Sjekk at tjenesteappen er lagt inn i Connect Application Access for firmaet.",
+              "Fick inte åtkomst till företaget. Kontrollera att tjänsteappen har lagts in i Connect Application Access för företaget.",
+              "Fik ikke adgang til firmaet. Kontrollér, at serviceappen er tilføjet i Connect Application Access for firmaet.",
+              "Could not access the company. Check that the service app has been added to Connect Application Access for the company.");
+            L("Visma NXT: firma-ID {0}: {1}",
+              "Visma NXT: företags-ID {0}: {1}",
+              "Visma NXT: firma-ID {0}: {1}",
+              "Visma NXT: company ID {0}: {1}");
+            L("sjekk klient-ID og klienthemmelighet",
+              "kontrollera klient-ID och klienthemlighet",
+              "kontrollér klient-ID og klienthemmelighed",
+              "check the client ID and client secret");
+            L("Visma NXT: fikk ikke token fra Visma Connect (HTTP {0}): {1}",
+              "Visma NXT: fick ingen token från Visma Connect (HTTP {0}): {1}",
+              "Visma NXT: fik ikke token fra Visma Connect (HTTP {0}): {1}",
+              "Visma NXT: could not get a token from Visma Connect (HTTP {0}): {1}");
+            L("Visma NXT: API-et avviste tilgangen (HTTP {0}). Sjekk at tjenesteappen er godkjent for Business NXT GraphQL Service API.",
+              "Visma NXT: API:et nekade åtkomst (HTTP {0}). Kontrollera att tjänsteappen är godkänd för Business NXT GraphQL Service API.",
+              "Visma NXT: API'et afviste adgangen (HTTP {0}). Kontrollér, at serviceappen er godkendt til Business NXT GraphQL Service API.",
+              "Visma NXT: the API refused access (HTTP {0}). Check that the service app is approved for the Business NXT GraphQL Service API.");
+            L("Visma NXT: API-et svarte HTTP {0}.",
+              "Visma NXT: API:et svarade HTTP {0}.",
+              "Visma NXT: API'et svarede HTTP {0}.",
+              "Visma NXT: the API returned HTTP {0}.");
+            L("Visma NXT: får ikke kontakt med {0}: {1}",
+              "Visma NXT: får ingen kontakt med {0}: {1}",
+              "Visma NXT: kan ikke få forbindelse til {0}: {1}",
+              "Visma NXT: cannot reach {0}: {1}");
+            // ---------------------------------------------------------------- egne knapper i Fra system og Til system (fra 1.58)
+            L("Test tilkobling",
+              "Testa anslutning",
+              "Test forbindelse",
+              "Test connection");
+            L("Kobler til M3 med feltene i Fra system og viser resultatet i aktivitetsvinduet. Endrer ingenting.",
+              "Ansluter till M3 med fälten i Från system och visar resultatet i aktivitetsfönstret. Ändrar ingenting.",
+              "Forbinder til M3 med felterne i Fra system og viser resultatet i aktivitetsvinduet. Ændrer intet.",
+              "Connects to M3 with the fields in From system and shows the result in the activity window. Changes nothing.");
+            L("Innstillingene for Fra system er lagret",
+              "Inställningarna för Från system har sparats",
+              "Indstillingerne for Fra system er gemt",
+              "The From system settings have been saved");
+            L("Lagrer bare feltene i Fra system i konfig\\innstillinger.json. Passordet lagres kryptert. Til system endres ikke.",
+              "Sparar bara fälten i Från system i konfig\\innstillinger.json. Lösenordet sparas krypterat. Till system ändras inte.",
+              "Gemmer kun felterne i Fra system i konfig\\innstillinger.json. Adgangskoden gemmes krypteret. Til system ændres ikke.",
+              "Saves only the fields in From system in konfig\\innstillinger.json. The password is saved encrypted. To system is not changed.");
+            L("Kobler til Visma Business (SQL) eller Visma NXT (API) med feltene i Til system og viser resultatet i aktivitetsvinduet. Endrer ingenting.",
+              "Ansluter till Visma Business (SQL) eller Visma NXT (API) med fälten i Till system och visar resultatet i aktivitetsfönstret. Ändrar ingenting.",
+              "Forbinder til Visma Business (SQL) eller Visma NXT (API) med felterne i Til system og viser resultatet i aktivitetsvinduet. Ændrer intet.",
+              "Connects to Visma Business (SQL) or Visma NXT (API) with the fields in To system and shows the result in the activity window. Changes nothing.");
+            L("Innstillingene for Til system er lagret",
+              "Inställningarna för Till system har sparats",
+              "Indstillingerne for Til system er gemt",
+              "The To system settings have been saved");
+            L("Lagrer bare feltene i Til system i konfig\\innstillinger.json. Passord og klienthemmelighet lagres kryptert. Fra system endres ikke.",
+              "Sparar bara fälten i Till system i konfig\\innstillinger.json. Lösenord och klienthemlighet sparas krypterade. Från system ändras inte.",
+              "Gemmer kun felterne i Til system i konfig\\innstillinger.json. Adgangskode og klienthemmelighed gemmes krypteret. Fra system ændres ikke.",
+              "Saves only the fields in To system in konfig\\innstillinger.json. The password and client secret are saved encrypted. From system is not changed.");
+            L("Tester tilkoblingen til Fra system",
+              "Testar anslutningen till Från system",
+              "Tester forbindelsen til Fra system",
+              "Testing the connection to From system");
+            L("Tester tilkoblingen til Til system",
+              "Testar anslutningen till Till system",
+              "Tester forbindelsen til Til system",
+              "Testing the connection to To system");
         }
     }
 }

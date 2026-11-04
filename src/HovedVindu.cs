@@ -22,6 +22,10 @@ namespace Konverteringsfabrikken
         private CancellationTokenSource avbryt;
 
         private TextBox tbInstans, tbM3Db, tbVbDb, tbLogin, tbPassord, tbSkjema, tbDivi;
+        private TextBox tbM3Instans, tbM3Login, tbM3Passord, tbNxtFirma, tbNxtKlient, tbNxtHemmelighet, tbNxtTenant;
+        private ComboBox cbFraSystem, cbTilSystem;
+        private TableLayoutPanel vbTabell, nxtTabell;
+        private Label nxtVarsel, undertittel;
         private NumericUpDown nuFirma, nuFraAar;
         private CheckBox cbProve, cbTriggere;
         private ComboBox cbSprak;
@@ -73,7 +77,8 @@ namespace Konverteringsfabrikken
             VisInnstillinger();
             LastMapping();
             Logg.Info(T("Konverteringsfabrikken {0} startet. Loggfil: {1}", Versjon.Nummer, Logg.Fil));
-            if (inn.PassordUlesbart) Logg.Advarsel(T("Det lagrede SQL-passordet kunne ikke leses. Det er lagret av en annen Windows-bruker eller på en annen maskin. Skriv inn passordet på nytt og lagre."));
+            if (inn.PassordUlesbart || inn.M3PassordUlesbart) Logg.Advarsel(T("Det lagrede SQL-passordet kunne ikke leses. Det er lagret av en annen Windows-bruker eller på en annen maskin. Skriv inn passordet på nytt og lagre."));
+            if (inn.NxtHemmelighetUlesbar) Logg.Advarsel(T("Den lagrede klienthemmeligheten for Visma NXT kunne ikke leses. Skriv den inn på nytt og lagre."));
             OppdaterPushStatus();
         }
 
@@ -115,7 +120,6 @@ namespace Konverteringsfabrikken
 
         private void ByggVindu()
         {
-            Text = T("Konverteringsfabrikken {0} – M3 til Visma Business", Versjon.Nummer);
 
             var topp = new Panel { Dock = DockStyle.Top, Height = 58, BackColor = Tema.Navigasjon };
             var tittel = new Label { Text = "Konverteringsfabrikken", ForeColor = Tema.Tekst, Font = Tema.Halvfet(15f), AutoSize = true, Location = new Point(16, 5) };
@@ -125,7 +129,8 @@ namespace Konverteringsfabrikken
             lblPush = new Label { Name = "lblPush", Text = "", ForeColor = Tema.NavDempet, Font = Tema.Skrift(9f), AutoSize = true, Location = new Point(versjon.Right + 6, 16) };
             topp.Controls.Add(lblPush);
             tips.SetToolTip(lblPush, T("Om denne versjonen av programmet er arkivert på GitHub. Se Push til GitHub."));
-            topp.Controls.Add(new Label { Text = "M3  →  Visma Business   ·   " + T("regnskap, reskontro, lager og ordre"), ForeColor = Tema.NavDempet, AutoSize = true, Location = new Point(19, 36) });
+            undertittel = new Label { Name = "undertittel", Text = "", ForeColor = Tema.NavDempet, AutoSize = true, Location = new Point(19, 36) };
+            topp.Controls.Add(undertittel);
 
             // Språkvalg øverst til høyre
             cbSprak = new ComboBox { Name = "cbSprak", DropDownStyle = ComboBoxStyle.DropDownList, Width = 120, Font = Tema.Skrift(9.5f), Anchor = AnchorStyles.Top | AnchorStyles.Right };
@@ -145,54 +150,116 @@ namespace Konverteringsfabrikken
             tips.SetToolTip(cbSprak, T("Velg språk for hele programmet. Valget huskes til neste gang."));
             handlinger.Add(cbSprak);
 
-            var innstillinger = new Panel { Dock = DockStyle.Top, Height = 200, Padding = new Padding(12, 10, 12, 4) };
-            var innSkap = new NxtPanel { Name = "innSkap", Tittel = T("Tilkobling og utvalg"), Dock = DockStyle.Fill, Padding = new Padding(12, 36, 12, 6) };
-            innstillinger.Controls.Add(innSkap);
-            var tl = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 8, RowCount = 4, BackColor = Color.Transparent };
-            for (int i = 0; i < 8; i++) tl.ColumnStyles.Add(new ColumnStyle(i % 2 == 0 ? SizeType.AutoSize : SizeType.Percent, 25f));
-            for (int i = 0; i < 4; i++) tl.RowStyles.Add(new RowStyle(SizeType.Absolute, 32f));
+            // Tilkobling og utvalg (fra 1.57): to rammer side om side, Fra system (M3) og Til system (Visma Business eller Visma NXT).
+            // Hver ramme har sin egen nedtrekksliste og sin egen pålogging, så M3 kan ligge på en annen SQL Server enn Visma Business.
+            var innstillinger = new Panel { Name = "innstillinger", Dock = DockStyle.Top, Height = 268, Padding = new Padding(12, 10, 12, 6) };
+            var rammer = new TableLayoutPanel { Name = "rammer", Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, BackColor = Color.Transparent, Margin = new Padding(0) };
+            rammer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
+            rammer.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50f));
+            rammer.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+            var fraSkap = new NxtPanel { Name = "fraSkap", Tittel = T("Fra system"), Dock = DockStyle.Fill, Padding = new Padding(12, 36, 12, 6), Margin = new Padding(0, 0, 6, 0) };
+            var tilSkap = new NxtPanel { Name = "tilSkap", Tittel = T("Til system"), Dock = DockStyle.Fill, Padding = new Padding(12, 36, 12, 6), Margin = new Padding(6, 0, 0, 0) };
+            rammer.Controls.Add(fraSkap, 0, 0);
+            rammer.Controls.Add(tilSkap, 1, 0);
+            innstillinger.Controls.Add(rammer);
 
-            tbInstans = new TextBox { Dock = DockStyle.Fill };
-            tbM3Db = new TextBox { Dock = DockStyle.Fill };
-            tbVbDb = new TextBox { Dock = DockStyle.Fill };
-            tbLogin = new TextBox { Dock = DockStyle.Fill };
-            tbPassord = new TextBox { Dock = DockStyle.Fill, UseSystemPasswordChar = true };
-            tbSkjema = new TextBox { Dock = DockStyle.Fill };
-            tbDivi = new TextBox { Dock = DockStyle.Fill, MaxLength = 3 };
-            nuFirma = new NumericUpDown { Dock = DockStyle.Fill, Maximum = 999, Minimum = 0 };
-            nuFraAar = new NumericUpDown { Dock = DockStyle.Fill, Minimum = 1990, Maximum = 2100, Value = 2015 };
-
-            tl.Controls.Add(Etikett(T("SQL-instans")), 0, 0); tl.Controls.Add(Felt(tbInstans), 1, 0);
-            tl.Controls.Add(Etikett(T("SQL-login")), 2, 0); tl.Controls.Add(Felt(tbLogin), 3, 0);
-            tl.Controls.Add(Etikett(T("Passord")), 4, 0); tl.Controls.Add(Felt(tbPassord), 5, 0);
-            var fellesTekst = new Label { Text = T("Felles for M3 og Visma Business"), AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(3, 8, 8, 0), ForeColor = Tema.Dempet };
-            tl.Controls.Add(fellesTekst, 6, 0); tl.SetColumnSpan(fellesTekst, 2);
-            tl.Controls.Add(Etikett(T("M3-database")), 0, 1); tl.Controls.Add(Felt(tbM3Db), 1, 1);
-            tl.Controls.Add(Etikett(T("M3-skjema")), 2, 1); tl.Controls.Add(Felt(tbSkjema), 3, 1);
-            tl.Controls.Add(Etikett(T("VB-database")), 4, 1); tl.Controls.Add(Felt(tbVbDb), 5, 1);
-            tl.Controls.Add(Etikett(T("Firma (CONO)")), 0, 2); tl.Controls.Add(Felt(nuFirma), 1, 2);
-            tl.Controls.Add(Etikett(T("Divisjon (DIVI)")), 2, 2); tl.Controls.Add(Felt(tbDivi), 3, 2);
-            tl.Controls.Add(Etikett(T("Hovedbok fra år")), 4, 2); tl.Controls.Add(Felt(nuFraAar), 5, 2);
+            // ---- Fra system: M3 (foreløpig det eneste valget)
+            cbFraSystem = SystemListe("cbFraSystem", new[] { "M3" });
+            cbFraSystem.SelectedIndex = 0;
+            tips.SetToolTip(cbFraSystem, T("Systemet det konverteres fra. Foreløpig kan bare M3 velges."));
+            tbM3Instans = new TextBox { Name = "tbM3Instans", Dock = DockStyle.Fill };
+            tbM3Login = new TextBox { Name = "tbM3Login", Dock = DockStyle.Fill };
+            tbM3Passord = new TextBox { Name = "tbM3Passord", Dock = DockStyle.Fill, UseSystemPasswordChar = true };
+            tbM3Db = new TextBox { Name = "tbM3Db", Dock = DockStyle.Fill };
+            tbSkjema = new TextBox { Name = "tbSkjema", Dock = DockStyle.Fill };
+            tbDivi = new TextBox { Name = "tbDivi", Dock = DockStyle.Fill, MaxLength = 3 };
+            nuFirma = new NumericUpDown { Name = "nuFirma", Dock = DockStyle.Fill, Maximum = 999, Minimum = 0 };
+            nuFraAar = new NumericUpDown { Name = "nuFraAar", Dock = DockStyle.Fill, Minimum = 1990, Maximum = 2100, Value = 2015 };
+            var fraTab = Tabell("fraTabell", 5);
+            fraTab.Controls.Add(Etikett(T("System")), 0, 0); fraTab.Controls.Add(cbFraSystem, 1, 0);
+            fraTab.Controls.Add(Etikett(T("SQL-instans")), 0, 1); fraTab.Controls.Add(Felt(tbM3Instans), 1, 1);
+            fraTab.Controls.Add(Etikett(T("SQL-login")), 2, 1); fraTab.Controls.Add(Felt(tbM3Login), 3, 1);
+            fraTab.Controls.Add(Etikett(T("Passord")), 0, 2); fraTab.Controls.Add(Felt(tbM3Passord), 1, 2);
+            fraTab.Controls.Add(Etikett(T("M3-database")), 2, 2); fraTab.Controls.Add(Felt(tbM3Db), 3, 2);
+            fraTab.Controls.Add(Etikett(T("M3-skjema")), 0, 3); fraTab.Controls.Add(Felt(tbSkjema), 1, 3);
+            fraTab.Controls.Add(Etikett(T("Firma (CONO)")), 2, 3); fraTab.Controls.Add(Felt(nuFirma), 3, 3);
+            fraTab.Controls.Add(Etikett(T("Divisjon (DIVI)")), 0, 4); fraTab.Controls.Add(Felt(tbDivi), 1, 4);
+            fraTab.Controls.Add(Etikett(T("Hovedbok fra år")), 2, 4); fraTab.Controls.Add(Felt(nuFraAar), 3, 4);
+            fraSkap.Controls.Add(fraTab);
             // Verktøytips på alle felt (fra 1.49 også på rammen rundt feltet, så tipset vises uansett hvor musen står)
-            Tips(tbInstans, T("SQL Server-instansen der både M3- og Visma Business-databasen ligger, f.eks. SERVER eller SERVER\\INSTANS"));
-            Tips(tbVbDb, T("Firmadatabasen i Visma Business, f.eks. F0001"));
-            Tips(tbLogin, T("SQL Server-login (SQL-pålogging). Brukes mot både M3 og Visma Business."));
-            Tips(tbPassord, T("Lagres kryptert (Windows DPAPI) for innlogget Windows-bruker. Logger du på som en annen bruker, må passordet skrives inn på nytt."));
+            Tips(tbM3Instans, T("SQL Server-instansen der M3-databasen ligger, f.eks. SERVER eller SERVER\\INSTANS. Kan være en annen server enn Visma Business."));
+            Tips(tbM3Login, T("SQL Server-login (SQL-pålogging) mot M3-databasen."));
+            Tips(tbM3Passord, T("Passordet til SQL-login mot M3. Lagres kryptert (Windows DPAPI) for innlogget Windows-bruker."));
             Tips(tbM3Db, T("Navnet på M3-databasen på SQL Server, f.eks. M3BE. Spør kundens IT hvis du ikke kjenner navnet."));
             Tips(tbSkjema, T("Skjemaet M3-tabellene ligger i. Standard er MVXJDTA."));
             Tips(nuFirma, T("Firmanummeret (CONO) i M3 som skal flyttes, f.eks. 100."));
             Tips(tbDivi, T("Divisjonen (DIVI) i M3 som skal flyttes, tre tegn. Har firmaet flere divisjoner, avklar med kunden hvilken som skal flyttes."));
             Tips(nuFraAar, T("Hovedbokstransaksjoner hentes fra og med 1. januar dette året. Eldre år blir ikke med. Avklar med kunden og revisor hvor mye historikk som trengs."));
 
-            var knapper = new FlowLayoutPanel { Name = "knapper", Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight, Margin = new Padding(0), BackColor = Color.Transparent };
-            var test = Liten(T("Test tilkoblinger"), TestTilkoblinger);
-            tips.SetToolTip(test, T("Kobler til M3 og Visma Business med feltene over og viser resultatet i aktivitetsvinduet. Endrer ingenting. Gjør dette hver gang tilkoblingen er endret."));
-            knapper.Controls.Add(test);
-            var lagreInn = Liten(T("Lagre innstillinger"), (s, e) => { LesInnstillinger(); inn.Lagre(Program.KonfigFil); Logg.Ok(T("Innstillinger lagret")); });
-            tips.SetToolTip(lagreInn, T("Lagrer feltene over i konfig\\innstillinger.json, så de er fylt inn neste gang. Passordet lagres kryptert."));
-            knapper.Controls.Add(lagreInn);
-            tl.Controls.Add(knapper, 0, 3); tl.SetColumnSpan(knapper, 8);
-            innSkap.Controls.Add(tl);
+            // ---- Til system: Visma Business (SQL Server) eller Visma NXT (GraphQL-API)
+            cbTilSystem = SystemListe("cbTilSystem", new[] { "Visma Business", "Visma NXT" });
+            cbTilSystem.SelectedIndex = inn.TilNxt ? 1 : 0;
+            tips.SetToolTip(cbTilSystem, T("Systemet det konverteres til: Visma Business (firmadatabase på SQL Server) eller Visma NXT (firma i skyen, via API)."));
+            var tilTopp = Tabell("tilTopp", 1);
+            tilTopp.Dock = DockStyle.Top; tilTopp.Height = 32;
+            tilTopp.Controls.Add(Etikett(T("System")), 0, 0); tilTopp.Controls.Add(cbTilSystem, 1, 0);
+
+            tbInstans = new TextBox { Name = "tbInstans", Dock = DockStyle.Fill };
+            tbLogin = new TextBox { Name = "tbLogin", Dock = DockStyle.Fill };
+            tbPassord = new TextBox { Name = "tbPassord", Dock = DockStyle.Fill, UseSystemPasswordChar = true };
+            tbVbDb = new TextBox { Name = "tbVbDb", Dock = DockStyle.Fill };
+            vbTabell = Tabell("vbTabell", 4);
+            vbTabell.Controls.Add(Etikett(T("SQL-instans")), 0, 0); vbTabell.Controls.Add(Felt(tbInstans), 1, 0);
+            vbTabell.Controls.Add(Etikett(T("SQL-login")), 2, 0); vbTabell.Controls.Add(Felt(tbLogin), 3, 0);
+            vbTabell.Controls.Add(Etikett(T("Passord")), 0, 1); vbTabell.Controls.Add(Felt(tbPassord), 1, 1);
+            vbTabell.Controls.Add(Etikett(T("VB-database")), 2, 1); vbTabell.Controls.Add(Felt(tbVbDb), 3, 1);
+            Tips(tbInstans, T("SQL Server-instansen der Visma Business-databasen ligger, f.eks. SERVER eller SERVER\\INSTANS"));
+            Tips(tbVbDb, T("Firmadatabasen i Visma Business, f.eks. F0001"));
+            Tips(tbLogin, T("SQL Server-login (SQL-pålogging) mot Visma Business-databasen."));
+            Tips(tbPassord, T("Lagres kryptert (Windows DPAPI) for innlogget Windows-bruker. Logger du på som en annen bruker, må passordet skrives inn på nytt."));
+
+            tbNxtFirma = new TextBox { Name = "tbNxtFirma", Dock = DockStyle.Fill };
+            tbNxtKlient = new TextBox { Name = "tbNxtKlient", Dock = DockStyle.Fill };
+            tbNxtHemmelighet = new TextBox { Name = "tbNxtHemmelighet", Dock = DockStyle.Fill, UseSystemPasswordChar = true };
+            tbNxtTenant = new TextBox { Name = "tbNxtTenant", Dock = DockStyle.Fill };
+            nxtTabell = Tabell("nxtTabell", 4);
+            nxtTabell.Controls.Add(Etikett(T("Firma-ID")), 0, 0); nxtTabell.Controls.Add(Felt(tbNxtFirma), 1, 0);
+            nxtTabell.Controls.Add(Etikett(T("Tenant-ID")), 2, 0); nxtTabell.Controls.Add(Felt(tbNxtTenant), 3, 0);
+            nxtTabell.Controls.Add(Etikett(T("Klient-ID")), 0, 1); nxtTabell.Controls.Add(Felt(tbNxtKlient), 1, 1);
+            nxtTabell.Controls.Add(Etikett(T("Klienthemmelighet")), 2, 1); nxtTabell.Controls.Add(Felt(tbNxtHemmelighet), 3, 1);
+            var nxtInfo = new Label
+            {
+                Name = "nxtInfo", AutoSize = false, Dock = DockStyle.Fill, ForeColor = Tema.Dempet, Margin = new Padding(3, 6, 8, 0),
+                Text = T("Pålogging som tjenesteapp (client credentials) fra Visma Developer Portal. Appen må ha tilgang til firmaet i Business NXT (Connect Application Access).\nImport til Visma NXT kommer i en senere versjon. Nå kan tilkoblingen lagres og testes.")
+            };
+            nxtTabell.Controls.Add(nxtInfo, 0, 2); nxtTabell.SetColumnSpan(nxtInfo, 4); nxtTabell.SetRowSpan(nxtInfo, 2);
+            Tips(tbNxtFirma, T("Firma-ID i Visma NXT (Visma.net company ID), f.eks. 9112233. Står i Visma.net Admin og i Business NXT under firmaet."));
+            Tips(tbNxtKlient, T("Klient-ID til tjenesteappen, fra Visma Developer Portal (My Applications → Credentials)."));
+            Tips(tbNxtHemmelighet, T("Klienthemmeligheten til tjenesteappen. Vises bare én gang når den lages i Visma Developer Portal. Lagres kryptert (Windows DPAPI) for innlogget Windows-bruker."));
+            Tips(tbNxtTenant, T("Tenant-ID (kundens organisasjon i Visma Connect). Fyll inn hvis Visma Connect krever det for tjenesteappen; ellers kan feltet stå tomt."));
+            tilSkap.Controls.Add(vbTabell);
+            tilSkap.Controls.Add(nxtTabell);
+            tilSkap.Controls.Add(tilTopp);
+            cbTilSystem.SelectedIndexChanged += (s, e) => { inn.TilSystem = cbTilSystem.SelectedIndex == 1 ? Innstillinger.SystemNXT : Innstillinger.SystemVB; VisTilSystem(); };
+
+            // Egne knapper for hver ramme (fra 1.58): Test tilkobling og Lagre innstillinger for Fra system og for Til system
+            var knapperFra = Knapperad("knapperFra");
+            var testFra = Liten(T("Test tilkobling"), TestFraSystem);
+            tips.SetToolTip(testFra, T("Kobler til M3 med feltene i Fra system og viser resultatet i aktivitetsvinduet. Endrer ingenting."));
+            var lagreFra = Liten(T("Lagre innstillinger"), (s, e) => { LesInnstillinger(); inn.LagreFraSystem(Program.KonfigFil); Logg.Ok(T("Innstillingene for Fra system er lagret")); });
+            tips.SetToolTip(lagreFra, T("Lagrer bare feltene i Fra system i konfig\\innstillinger.json. Passordet lagres kryptert. Til system endres ikke."));
+            knapperFra.Controls.Add(testFra); knapperFra.Controls.Add(lagreFra);
+            fraSkap.Controls.Add(knapperFra);
+            fraTab.BringToFront();
+
+            var knapperTil = Knapperad("knapperTil");
+            var testTil = Liten(T("Test tilkobling"), TestTilSystem);
+            tips.SetToolTip(testTil, T("Kobler til Visma Business (SQL) eller Visma NXT (API) med feltene i Til system og viser resultatet i aktivitetsvinduet. Endrer ingenting."));
+            var lagreTil = Liten(T("Lagre innstillinger"), (s, e) => { LesInnstillinger(); inn.LagreTilSystem(Program.KonfigFil); Logg.Ok(T("Innstillingene for Til system er lagret")); });
+            tips.SetToolTip(lagreTil, T("Lagrer bare feltene i Til system i konfig\\innstillinger.json. Passord og klienthemmelighet lagres kryptert. Fra system endres ikke."));
+            knapperTil.Controls.Add(testTil); knapperTil.Controls.Add(lagreTil);
+            tilSkap.Controls.Add(knapperTil);
+            vbTabell.BringToFront(); nxtTabell.BringToFront(); tilTopp.SendToBack(); knapperTil.SendToBack();
 
             // Én linje over stegene (fra 1.43): til venstre prøvekjøring, triggere, Valider mapping, Last mapping på nytt og Brukerveiledning;
             // høyrestilt Push til GitHub, Ta backup og Gjenopprett (valg2, forankret til høyre i linjen)
@@ -318,6 +385,15 @@ namespace Konverteringsfabrikken
             var sideImport = new Panel { Name = "sideImport", Dock = DockStyle.Fill, BackColor = Tema.Bakgrunn };
             sideImport.Controls.Add(delt);
             sideImport.Controls.Add(valgRad);
+            // Varsel øverst på Import når Til system er Visma NXT (fra 1.57): stegene skriver bare til Visma Business ennå
+            nxtVarsel = new Label
+            {
+                Name = "nxtVarsel", Dock = DockStyle.Top, Height = 34, AutoSize = false, TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(14, 0, 12, 0),
+                BackColor = Tema.AdvarselFlate, ForeColor = Tema.Tekst, Font = Tema.Halvfet(9f), Visible = false,
+                Text = T("Til system er Visma NXT. Import til Visma NXT kommer i en senere versjon, så stegene kan ikke kjøres ennå. Velg Visma Business under Tilkobling og utvalg for å importere til en VB-database.")
+            };
+            tips.SetToolTip(nxtVarsel, T("Bytt Til system på fanen Tilkobling og utvalg."));
+            sideImport.Controls.Add(nxtVarsel);
             faner = new NxtFaner { Name = "faner", Dock = DockStyle.Top };
             faner.LeggTil(T("Tilkobling og utvalg"), sideTilkobling);
             faner.LeggTil(T("Import"), sideImport);
@@ -328,6 +404,53 @@ namespace Konverteringsfabrikken
             Controls.Add(sideImport);
             Controls.Add(faner);
             Controls.Add(topp);
+            VisTilSystem();
+        }
+
+        /// <summary>Knappelinjen nederst i rammene Fra system og Til system (fra 1.58).</summary>
+        private static FlowLayoutPanel Knapperad(string navn)
+        {
+            return new FlowLayoutPanel { Name = navn, Dock = DockStyle.Bottom, Height = 36, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, Margin = new Padding(0), Padding = new Padding(0, 2, 0, 0), BackColor = Color.Transparent };
+        }
+
+        /// <summary>Nedtrekksliste for Fra system / Til system. Står uten NxtFelt-ramme, som de andre nedtrekkslistene (fra 1.52).</summary>
+        private ComboBox SystemListe(string navn, string[] valg)
+        {
+            var cb = new ComboBox { Name = navn, DropDownStyle = ComboBoxStyle.DropDownList, Width = 180, Font = Tema.Skrift(9.5f), Anchor = AnchorStyles.Left, Margin = new Padding(2, 4, 8, 2) };
+            foreach (var v in valg) cb.Items.Add(v);
+            handlinger.Add(cb);
+            return cb;
+        }
+
+        /// <summary>Tabell med fire kolonner (etikett, felt, etikett, felt) og radene på 32 px, til rammene Fra system og Til system.</summary>
+        private static TableLayoutPanel Tabell(string navn, int rader)
+        {
+            var tl = new TableLayoutPanel { Name = navn, Dock = DockStyle.Fill, ColumnCount = 4, RowCount = rader + 1, BackColor = Color.Transparent, Margin = new Padding(0) };
+            for (int i = 0; i < 4; i++) tl.ColumnStyles.Add(new ColumnStyle(i % 2 == 0 ? SizeType.AutoSize : SizeType.Percent, 50f));
+            for (int i = 0; i < rader; i++) tl.RowStyles.Add(new RowStyle(SizeType.Absolute, 32f));
+            tl.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));   // resten av høyden, så den siste raden ikke strekkes
+            return tl;
+        }
+
+        /// <summary>Viser feltene for valgt Til system (Visma Business eller Visma NXT), og oppdaterer tittelen og varselet på Import.</summary>
+        private void VisTilSystem()
+        {
+            bool nxt = inn.TilNxt;
+            if (vbTabell != null) vbTabell.Visible = !nxt;
+            if (nxtTabell != null) nxtTabell.Visible = nxt;
+            if (nxtVarsel != null) nxtVarsel.Visible = nxt;
+            string til = nxt ? "Visma NXT" : "Visma Business";
+            Text = T("Konverteringsfabrikken {0} – {1} til {2}", Versjon.Nummer, "M3", til);
+            if (undertittel != null) undertittel.Text = "M3  →  " + til + "   ·   " + T("regnskap, reskontro, lager og ordre");
+        }
+
+        /// <summary>Stegene, avstemmingen, backup og Fri Data Import skriver bare til Visma Business. Er Til system Visma NXT,
+        /// stoppes handlingen med en melding (fra 1.57).</summary>
+        private bool StoppForNxt(string hva)
+        {
+            if (!inn.TilNxt) return false;
+            Logg.Advarsel(T("{0}: Til system er Visma NXT. Import til Visma NXT kommer i en senere versjon. Velg Visma Business under Tilkobling og utvalg.", hva));
+            return true;
         }
 
         private void VisProve()
@@ -496,6 +619,10 @@ namespace Konverteringsfabrikken
         {
             tbInstans.Text = inn.SqlInstans; tbM3Db.Text = inn.M3Database; tbVbDb.Text = inn.VbDatabase;
             tbLogin.Text = inn.SqlLogin; tbPassord.Text = inn.SqlPassord;
+            tbM3Instans.Text = inn.M3SqlInstans; tbM3Login.Text = inn.M3SqlLogin; tbM3Passord.Text = inn.M3SqlPassord;
+            tbNxtFirma.Text = inn.NxtFirmaId; tbNxtKlient.Text = inn.NxtKlientId; tbNxtHemmelighet.Text = inn.NxtKlientHemmelighet; tbNxtTenant.Text = inn.NxtTenantId;
+            cbTilSystem.SelectedIndex = inn.TilNxt ? 1 : 0;
+            VisTilSystem();
             tbSkjema.Text = inn.M3Skjema; tbDivi.Text = inn.Divisjon;
             nuFirma.Value = Math.Max(nuFirma.Minimum, Math.Min(nuFirma.Maximum, inn.Firma));
             nuFraAar.Value = Math.Max(nuFraAar.Minimum, Math.Min(nuFraAar.Maximum, inn.FraAar));
@@ -506,6 +633,10 @@ namespace Konverteringsfabrikken
         {
             inn.SqlInstans = tbInstans.Text.Trim(); inn.M3Database = tbM3Db.Text.Trim(); inn.VbDatabase = tbVbDb.Text.Trim();
             inn.SqlLogin = tbLogin.Text.Trim(); inn.SqlPassord = tbPassord.Text;
+            inn.M3SqlInstans = tbM3Instans.Text.Trim(); inn.M3SqlLogin = tbM3Login.Text.Trim(); inn.M3SqlPassord = tbM3Passord.Text;
+            inn.NxtFirmaId = tbNxtFirma.Text.Trim(); inn.NxtKlientId = tbNxtKlient.Text.Trim(); inn.NxtKlientHemmelighet = tbNxtHemmelighet.Text; inn.NxtTenantId = tbNxtTenant.Text.Trim();
+            inn.TilSystem = cbTilSystem.SelectedIndex == 1 ? Innstillinger.SystemNXT : Innstillinger.SystemVB;
+            inn.FraSystem = Innstillinger.SystemM3;
             inn.M3Skjema = tbSkjema.Text.Trim();
             inn.Divisjon = tbDivi.Text.Trim(); inn.Firma = (int)nuFirma.Value; inn.FraAar = (int)nuFraAar.Value;
             inn.KjorTriggere = cbTriggere.Checked;
@@ -779,6 +910,7 @@ namespace Konverteringsfabrikken
 
         private async Task KjorEtt(StegDef s)
         {
+            if (StoppForNxt(s.KnappTekst)) return;
             if (!s.ErAktiv) { Logg.Advarsel(T("{0} er deaktivert. Kryss av for steget for å aktivere det.", s.KnappTekst)); return; }
             if (!BekreftSkarp("«" + s.KnappTekst + "»")) return;
             var motor = NyMotor();
@@ -802,6 +934,8 @@ namespace Konverteringsfabrikken
 
         private async void KjorAlle(object sender, EventArgs e)
         {
+            LesInnstillinger();
+            if (StoppForNxt(T("Kjør alle aktive steg"))) return;
             var aktive = steg.Where(s => s.ErAktiv).ToList();
             if (aktive.Count == 0) { Logg.Advarsel(T("Ingen steg er aktive. Kryss av for stegene som skal kjøres.")); return; }
             if (!BekreftSkarp(T("Alle {0} aktive steg", aktive.Count))) return;
@@ -898,6 +1032,8 @@ namespace Konverteringsfabrikken
 
         private async Task Forhandsvis(StegDef s)
         {
+            LesInnstillinger();
+            if (StoppForNxt(T("Forhåndsviser {0}", s.KnappTekst))) return;
             var motor = NyMotor();
             DataTable dt = null;
             await Utfor(T("Forhåndsviser {0}", s.KnappTekst), ct => { dt = motor.Forhandsvis(s, 200); });
@@ -915,6 +1051,8 @@ namespace Konverteringsfabrikken
         /// <summary>Åpner vinduet Fri Data Import. Tabellene og databasene leses fra SQL Server hver gang vinduet åpnes.</summary>
         private async void ApneDataImport(object sender, EventArgs e)
         {
+            LesInnstillinger();
+            if (StoppForNxt(T("Fri Data Import"))) return;
             if (dataImportVindu != null && !dataImportVindu.IsDisposed) { dataImportVindu.Activate(); return; }
             var motor = NyMotor();
             List<string> tabeller = null, databaser = null;
@@ -985,14 +1123,22 @@ namespace Konverteringsfabrikken
             });
         }
 
-        private async void TestTilkoblinger(object sender, EventArgs e)
+        private async void TestFraSystem(object sender, EventArgs e)
         {
             var motor = NyMotor();
-            await Utfor(T("Tester tilkoblinger"), ct => { foreach (var l in motor.TestTilkoblinger()) (l.Ok ? (Action<string>)Logg.Ok : Logg.Feil)(l.Tekst); });
+            await Utfor(T("Tester tilkoblingen til Fra system"), ct => { foreach (var l in motor.TestFraSystem()) (l.Ok ? (Action<string>)Logg.Ok : Logg.Feil)(l.Tekst); });
+        }
+
+        private async void TestTilSystem(object sender, EventArgs e)
+        {
+            var motor = NyMotor();
+            await Utfor(T("Tester tilkoblingen til Til system"), ct => { foreach (var l in motor.TestTilSystem()) (l.Ok ? (Action<string>)Logg.Ok : Logg.Feil)(l.Tekst); });
         }
 
         private async void Valider(object sender, EventArgs e)
         {
+            LesInnstillinger();
+            if (StoppForNxt(T("Valider mapping"))) return;
             var motor = NyMotor();
             await Utfor(T("Validerer mapping"), ct =>
             {
@@ -1004,6 +1150,8 @@ namespace Konverteringsfabrikken
 
         private async void Avstem(object sender, EventArgs e)
         {
+            LesInnstillinger();
+            if (StoppForNxt(T("Avstem M3 mot Visma Business"))) return;
             var motor = NyMotor();
             DataTable dt = null;
             await Utfor(T("Avstemmer"), ct => { dt = motor.Avstem(avstemming); });
@@ -1013,12 +1161,16 @@ namespace Konverteringsfabrikken
 
         private async void TaBackup(object sender, EventArgs e)
         {
+            LesInnstillinger();
+            if (StoppForNxt(T("Ta backup av VB-databasen"))) return;
             var motor = NyMotor();
             await Utfor(T("Tar backup"), ct => { Logg.Info(T("Tar backup av Visma Business-databasen …")); Logg.Ok(T("Backup lagret på SQL-serveren: {0}", motor.TaBackup())); });
         }
 
         private async void Gjenopprett(object sender, EventArgs e)
         {
+            LesInnstillinger();
+            if (StoppForNxt(T("Gjenopprett VB-databasen"))) return;
             var motor = NyMotor();
             string db = inn.VbDatabase;
             if (string.IsNullOrWhiteSpace(db)) { Logg.Feil(T("VB-database er ikke fylt inn.")); return; }
@@ -1098,7 +1250,8 @@ namespace Konverteringsfabrikken
             base.OnShown(e);
             vist = true;
             // Programmet åpner på Import når tilkoblingen er fylt ut, ellers på Tilkobling og utvalg
-            faner.Velg(string.IsNullOrWhiteSpace(inn.SqlInstans) || string.IsNullOrWhiteSpace(inn.VbDatabase) ? 0 : 1);
+            bool tilKlar = inn.TilNxt ? !string.IsNullOrWhiteSpace(inn.NxtFirmaId) : !string.IsNullOrWhiteSpace(inn.SqlInstans) && !string.IsNullOrWhiteSpace(inn.VbDatabase);
+            faner.Velg(tilKlar && !string.IsNullOrWhiteSpace(inn.M3SqlInstans) ? 1 : 0);
         }
 
         /// <summary>Første gang Import-fanen vises: midtstill linjen med prøvekjøring og sett delelinjen. Gjøres når siden er synlig,

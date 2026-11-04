@@ -14,7 +14,22 @@ Windows-program som kobler seg på M3-databasen (SQL Server) og en tom Visma Bus
 1. Kopier hele mappen til migreringsserveren, for eksempel `C:\Exsitec\Konverteringsfabrikken`.
 2. Start `Konverteringsfabrikken.exe`. Programmet krever .NET Framework 4.8, som er standard på Windows Server. Vil du bygge selv, dobbeltklikker du `build.bat`. Det trengs verken Visual Studio eller internett. Programmet har samme design som Visma Business NXT, med skriften Inter fra mappen `fonter\` (lastes av programmet, trenger ikke installeres; lisens SIL OFL 1.1 i `fonter\LISENS_Inter.txt`).
 3. Dobbeltklikk `lag_snarvei.bat` for å få en snarvei med Exsitec-ikonet på skrivebordet. Kjør den på nytt hvis mappen flyttes.
-4. Vinduet har to faner: **Tilkobling og utvalg** (tilkobling og verktøyknapper) og **Import** (stegene, prøvekjøring og aktivitetsvinduet). Gå til **Tilkobling og utvalg** og fyll inn SQL-instansen, SQL-login (standard `sa`) og passord. M3- og Visma Business-databasen ligger på samme instans og bruker samme SQL Server-pålogging, så dette fylles inn én gang. Fyll deretter inn M3-databasen og Visma Business-databasen. Passordet vises skjult. Passordet lagres kryptert med Windows DPAPI for Windows-brukeren som er logget på. Det kan ikke leses av andre brukere eller på andre maskiner. Fyll også inn M3-skjema (vanligvis `MVXJDTA`), firma (CONO), divisjon (DIVI) og fra hvilket år hovedboken skal hentes. Trykk **Lagre innstillinger**.
+4. Vinduet har to faner: **Tilkobling og utvalg** (tilkobling og verktøyknapper) og **Import** (stegene, prøvekjøring og aktivitetsvinduet). Tilkobling og utvalg har to rammer (fra 1.57): **Fra system** og **Til system**, hver med en nedtrekksliste **System** og sin egen pålogging. I Fra system velges M3 (foreløpig det eneste valget): fyll inn SQL-instansen, SQL-login (standard `sa`), passord, M3-databasen, M3-skjema (vanligvis `MVXJDTA`), firma (CONO), divisjon (DIVI) og fra hvilket år hovedboken skal hentes. I Til system velges Visma Business (SQL-instans, SQL-login, passord og VB-database) eller Visma NXT (se under). M3 og Visma Business kan ligge på hver sin SQL Server. Passordene vises skjult og lagres kryptert med Windows DPAPI for Windows-brukeren som er logget på. De kan ikke leses av andre brukere eller på andre maskiner. Hver ramme har sine egne knapper **Test tilkobling** og **Lagre innstillinger** (fra 1.58), som bare gjelder den rammen: test og lagre Fra system og Til system hver for seg. Innstillinger fra før 1.57, der M3 og Visma Business delte instans og login, leses inn automatisk: Fra system får de samme verdiene.
+
+## Visma NXT som Til system (fra 1.57)
+
+Velg **Visma NXT** under Til system for å koble til et firma i Visma Business NXT. NXT har ingen SQL-tilgang, så programmet bruker GraphQL-API-et (`https://business.visma.net/api/graphql-service`) og logger på som tjenesteapp (client credentials) i Visma Connect (`https://connect.visma.com/connect/token`, scope `business-graphql-service-api:access-group-based`).
+
+| Felt | Innhold |
+|---|---|
+| Firma-ID | Visma.net company ID for firmaet, brukes i `useCompany(no: …)` |
+| Tenant-ID | Valgfri. Sendes som `tenant_id` når den er fylt inn |
+| Klient-ID | Fra Visma Developer Portal (My Applications → Credentials) |
+| Klienthemmelighet | Fra samme sted. Lagres kryptert med DPAPI |
+
+Tjenesteappen må ha integrasjonen *Business NXT GraphQL Service API* (godkjent av Visma), og i Business NXT må klient-ID-en være bruker med «Connect application» og ha tilgang til firmaet i tabellen *Connect Application Access*. **Test tilkobling** i Til system henter token og leser første konto i kontoplanen; OK viser antall kontoer. Hvordan tjenesteappen lages i Visma Developer Portal og gis tilgang i Business NXT, steg for steg, står i kapittel 16 i brukerveiledningen (fra 1.59).
+
+**Import til NXT kommer i en senere versjon.** Når Til system er Visma NXT, står det et gult varsel på fanen Import, og stegene, avstemmingen, backup, gjenoppretting og Fri Data Import gir en melding i stedet for å kjøre.
 
 ## Språk
 

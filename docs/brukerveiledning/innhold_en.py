@@ -20,7 +20,7 @@ def innhold():
     kap = ['About Konverteringsfabrikken', 'Before you start', 'Installing and starting', 'The window', 'Settings',
            'Workflow step by step', 'Trial run and live run', 'Reconciliation', 'After the import in Visma Business',
            'Log and error files', 'Customising the mapping', 'Archiving a tested version on GitHub', 'Troubleshooting', 'Checklist before go-live',
-           'Advice and best practice']
+           'Advice and best practice', 'Creating a service app for Visma NXT']
     s += [P('<font name="Poppins-Medium" color="#5112AD">%d</font>&nbsp;&nbsp;&nbsp;%s' % (i + 1, k), 'lead') for i, k in enumerate(kap)]
     s += [Spacer(1, 6 * mm), boks('Important', 'Always back up the Visma Business database before a live run, and run the whole process in a test company before production. The program writes directly to the database.', ORANSJE, RODLYS)]
 
@@ -91,13 +91,13 @@ def innhold():
     s += [liste([
         'The program opens on the <b>Connection and selection</b> tab, because the connection has not been filled in yet.',
         'Fill in the fields (chapter 5). Hold the mouse over a field to see an explanation.',
-        'Click <b>Test connections</b>. The activity window should show OK for both M3 and Visma Business.',
-        'Click <b>Save settings</b>. Next time, the program opens directly on the Import tab.',
+        'Click <b>Test connection</b> in the From system frame and in the To system frame. The activity window should show OK for both M3 and Visma Business (or Visma NXT).',
+        'Click <b>Save settings</b> in both frames. Next time, the program opens directly on the Import tab.',
         'Double-click <font name="Mono" size="9">lag_snarvei.bat</font> if you want a shortcut on the desktop.',
     ], True)]
     s += [H2('The folders')]
     s += tabell(['Folder or file', 'Contents'], [
-        ['konfig\\innstillinger.json', 'SQL instance, databases, SQL login and encrypted password, company, division, from year, batch size, timeout and number series'],
+        ['konfig\\innstillinger.json', 'From system and To system, SQL instances, databases, SQL logins and encrypted passwords, Visma NXT connection, company, division, from year, batch size, timeout and number series'],
         ['mapping\\', 'One file per step (button), and avstemming.json with the checks'],
         ['kodemapping\\', 'Code translation (M3;Visma Business) and the number maps created during runs'],
         ['logg\\', 'A log for each session, and CSV files with rows that failed'],
@@ -107,14 +107,14 @@ def innhold():
 
     s += [PageBreak()] + H1('4  The window')
     s += [P('The program looks like Visma Business NXT: a light blue-grey background, white panels, white buttons with a grey border that turn peach when you point at them, dark main buttons and the Inter font. The font is in the fonter folder and is used without being installed. Buttons that cannot be used, and inactive steps, are light grey.')]
-    s += [P('The window has two tabs (17). On the <b>Connection and selection</b> tab you fill in the connection and use the toolbar buttons (2 and 3), with its own activity window below. The <b>Import</b> tab has the steps, the trial run and the activity window. The program opens on Import when the SQL instance and VB database are filled in, otherwise on Connection and selection. The window opens with the same size and position as when you last closed the program.')]
+    s += [P('The window has two tabs (17). On the <b>Connection and selection</b> tab you fill in the connection and use the toolbar buttons (2 and 3), with its own activity window below. The <b>Import</b> tab has the steps, the trial run and the activity window. The Connection and selection tab has two frames: <b>From system</b> (2) and <b>To system</b> (20). The program opens on Import when both are filled in, otherwise on Connection and selection. The window opens with the same size and position as when you last closed the program.')]
     s += [boks('Tooltips', 'Hold the mouse over a button, a checkbox or a field, and an explanation of what it does appears. This applies to all buttons and fields in the program, including those that are grey because they cannot be used right now, and the buttons in the dialogs. Over a step button you also see the description, target table and where the data is read from.')]
     s += [bilde('tilkobling_merket'), Spacer(1, 3 * mm)]
     s += [bilde('vindu_merket'), Spacer(1, 4 * mm)]
     s += tabell(['No.', 'Part', 'Function'], [
         ['1', 'Version and GitHub status', 'The program\'s version number, and whether this exact version has been pushed to GitHub: “pushed to GitHub”, “not pushed to GitHub” or “changed after push”.'],
-        ['2', 'Connection and selection', 'SQL instance, SQL login and password (shared by M3 and Visma Business), M3 database and schema, VB database, company (CONO), division (DIVI) and first year for the general ledger.'],
-        ['3', 'Toolbar buttons', 'Test connections and Save settings.'],
+        ['2', 'From system', 'The system to convert from (only M3 for now), with its own SQL instance, SQL login and password, M3 database and schema, company (CONO), division (DIVI) and first year for the general ledger.'],
+        ['3', 'Buttons in From system', 'Test connection and Save settings for M3. Save settings saves only the fields in From system.'],
         ['4', 'Trial run', 'When ticked, everything is rolled back after the run. When unticked, data is saved, and the text turns red.'],
         ['5', 'Database triggers', 'Whether the triggers in the Visma Business database run during the import. Off by default.'],
         ['6', 'User guide (PDF)', 'Opens this document in the selected language.'],
@@ -128,9 +128,11 @@ def innhold():
         ['14', 'Language', 'Chooses the language for the whole program: Norwegian, Swedish, Danish or English. See below.'],
         ['15', 'File/SQL', 'When ticked, the step reads data from M3 with SQL. When unticked, it reads data from a CSV or Excel file. See chapter 6.'],
         ['16', 'View/edit mapping', 'Opens the mapping for the step: which Visma Business fields are taken from which fields in M3 or the import file. Everything can be edited and saved. See chapter 11.'],
-        ['17', 'Tabs', 'Switches between Connection and selection (2 and 3) and Import (the rest). Each tab keeps what you have done there. The activity window is on both tabs and shows the same.'],
+        ['17', 'Tabs', 'Switches between Connection and selection (2, 3, 20 and 21) and Import (the rest). Each tab keeps what you have done there. The activity window is on both tabs and shows the same.'],
         ['18', 'Backup and restore', 'Back up the VB database and Restore the VB database. See chapter 7.'],
         ['19', 'Validate mapping and Reload mapping', 'Checks the mapping files against the databases, or reads them in again after a change. See chapter 11.'],
+        ['20', 'To system', 'The system to convert to: Visma Business (SQL instance, SQL login, password and VB database) or Visma NXT (company ID and service app). See chapter 5.'],
+        ['21', 'Buttons in To system', 'Test connection and Save settings for Visma Business or Visma NXT. Save settings saves only the fields in To system.'],
     ], [6, 22, 72])
     s += [H2('Choosing the language')]
     s += [P('Choose the language at the top right of the window: <b>Norsk</b>, <b>Svenska</b>, <b>Dansk</b> or <b>English</b>. The whole program changes language at once: buttons, fields, tooltips, dialogs, messages, the activity window and error messages. The names of the steps and the reconciliation checks change too.')]
@@ -142,19 +144,44 @@ def innhold():
     ])]
 
     s += H1('5  Settings')
-    s += [P('Fill in the fields at the top of the window and click <b>Save settings</b>. The settings are saved in <font name="Mono" size="9">konfig\\innstillinger.json</font>.')]
+    s += [P('The <b>Connection and selection</b> tab has two frames. <b>From system</b> is the system you convert from, and <b>To system</b> is the system you convert to. Each frame has a <b>System</b> drop-down list and its own sign-in, so M3 can be on a different SQL Server than Visma Business. At the bottom of each frame are the <b>Test connection</b> and <b>Save settings</b> buttons, which apply only to that frame. Fill in the fields, test, and save each frame separately. The settings are saved in <font name="Mono" size="9">konfig\\innstillinger.json</font>.')]
+    s += [H2('From system: M3')]
+    s += [P('For now, only M3 can be selected.')]
     s += tabell(['Field', 'Explanation', 'Example'], [
-        ['SQL instance', 'The SQL Server instance holding both the M3 and the Visma Business database', 'localhost or SERVER\\INSTANCE'],
-        ['SQL login', 'SQL Server login used for both databases', 'sa'],
+        ['SQL instance', 'The SQL Server instance holding the M3 database', 'M3SRV or SERVER\\INSTANCE'],
+        ['SQL login', 'SQL Server login for the M3 database', 'sa'],
         ['Password', 'The password for the SQL login. It is hidden, and stored encrypted for the signed-in Windows user.', '–'],
         ['M3 database', 'The database with the M3 tables', 'M3BE'],
-        ['VB database', 'The empty company database in Visma Business', 'F0001'],
         ['M3 schema', 'The schema the M3 tables are in', 'MVXJDTA'],
         ['Company (CONO)', 'M3 company number', '100'],
         ['Division (DIVI)', 'M3 division for accounting and orders', 'AAA'],
         ['General ledger from year', 'First year read for the general ledger and the customer and supplier ledgers', '2015'],
     ], [24, 40, 36])
-    s += [boks('Password', 'The password is stored encrypted with Windows (DPAPI) and can only be read by the same Windows user on the same computer. If you sign in as another user, you must enter the password again.')]
+    s += [H2('To system: Visma Business')]
+    s += tabell(['Field', 'Explanation', 'Example'], [
+        ['SQL instance', 'The SQL Server instance holding the Visma Business database', 'localhost or SERVER\\INSTANCE'],
+        ['SQL login', 'SQL Server login for the Visma Business database', 'sa'],
+        ['Password', 'The password for the SQL login. It is hidden, and stored encrypted for the signed-in Windows user.', '–'],
+        ['VB database', 'The empty company database in Visma Business', 'F0001'],
+    ], [24, 40, 36])
+    s += [boks('Upgraded from an older version', 'Before version 1.57, M3 and Visma Business used the same SQL instance, login and password. The first time you start the new version, the From system gets the same values as the To system, so everything works as before. Change them if M3 is on a different server.')]
+    s += [H2('To system: Visma NXT')]
+    s += [P('Choose <b>Visma NXT</b> in the drop-down list under To system. The fields are then replaced by the connection to a company in Visma Business NXT. NXT has no SQL access: the program connects to the GraphQL API and signs in as a <b>service app</b> (client credentials) in Visma Connect.')]
+    s += [bilde('tilkobling_nxt'), Spacer(1, 3 * mm)]
+    s += tabell(['Field', 'Explanation', 'Example'], [
+        ['Company ID', 'The Visma.net ID of the company in Business NXT. Shown in Visma.net Admin and in Business NXT.', '9112233'],
+        ['Tenant ID', 'The customer\'s organization in Visma Connect. Fill in only if Visma Connect requires it for the service app.', '–'],
+        ['Client ID', 'The client ID of the service app from the Visma Developer Portal', 'isv_kf'],
+        ['Client secret', 'The secret of the service app. It is hidden, and stored encrypted for the signed-in Windows user.', '–'],
+    ], [24, 52, 24])
+    s += [liste([
+        'Register the service app in the Visma Developer Portal, create a client ID and client secret under Credentials, and add the <b>Business NXT GraphQL Service API</b> integration. Visma must approve it. See chapter 16 for the full procedure.',
+        'In Business NXT, the client ID is added as a user with “Connect application”, and the user is given access to the company in the <b>Connect Application Access</b> table.',
+        'Fill in the fields, click <b>Test connection</b> and then <b>Save settings</b> in the To system frame. The test gets a token from Visma Connect and reads the chart of accounts in the company. OK shows the number of accounts.',
+    ], True)]
+    s += [boks('Import to Visma NXT comes later', 'In this version, the connection to Visma NXT can be saved and tested. The import steps, reconciliation, backup and Free Data Import write only to Visma Business so far. When the To system is Visma NXT, a yellow notice is shown at the top of the Import tab, and the buttons give a message in the activity window instead of running.', ORANSJE, RODLYS)]
+    s += [bilde('import_nxt'), Spacer(1, 3 * mm)]
+    s += [boks('Password', 'The passwords and the client secret are stored encrypted with Windows (DPAPI) and can only be read by the same Windows user on the same computer. If you sign in as another user, you must enter them again.')]
     s += [H2('How to find the values')]
     s += [P('If you do not know what to fill in, you can find it yourself in SQL Server Management Studio, or ask the customer\'s IT department.')]
     s += [liste([
@@ -163,7 +190,7 @@ def innhold():
         '<b>Company and division:</b> Run the query below against the M3 database. It shows which companies and divisions have customers.',
     ])]
     s += [kode('SELECT OKCONO, OKDIVI, COUNT(*) AS Antall FROM MVXJDTA.OCUSMA GROUP BY OKCONO, OKDIVI')]
-    s += [boks('Advice on signing in', 'The program uses the same SQL login for both databases. The sa login always works, but a separate login for the migration is tidier: it needs read access to M3, write access to Visma Business, and sysadmin if you are going to back up and restore from the program. Only save the settings when Test connections shows OK.')]
+    s += [boks('Advice on signing in', 'The From system and the To system each have their own SQL login. The sa login always works, but separate logins for the migration are tidier: M3 needs only read access, Visma Business needs write access, and sysadmin if you are going to back up and restore from the program. Only save the settings in a frame when Test connection in that frame shows OK.')]
     s += [H2('Settings that are only in the file')]
     s += tabell(['Setting', 'Explanation'], [
         ['Batchstorrelse', 'Number of rows written at a time. Default 5000.'],
@@ -178,7 +205,7 @@ def innhold():
     s += [P('Follow this order. Do the whole process in a test company first, and repeat it in production when the test is approved.', 'lead')]
     s += [liste([
         '<b>Back up the VB database.</b> This gives you a point to go back to.',
-        '<b>Test connections.</b> The log should show OK for both M3 and Visma Business, and the number of customers in the company.',
+        '<b>Test connection</b> in From system and in To system. The log should show OK for both M3 and Visma Business, and the number of customers in the company.',
         '<b>Validate mapping.</b> The program checks that all tables and columns exist in both databases, and that the code mapping files are in place. Fix everything reported as ERROR, and click <b>Reload mapping</b>.',
         '<b>Preview</b> each step. Look through the _Error column and check that the values look right.',
         '<b>Trial run</b> each step with Trial run ticked. You get the number of rows and errors without anything being saved.',
@@ -189,7 +216,7 @@ def innhold():
     ], True)]
     s += [H2('What to look for at each stage')]
     s += tabell(['Stage', 'Good result', 'If not'], [
-        ['Test connections', 'OK for M3 with the number of customers in the company, and OK for Visma Business', 'Check the instance, database, login and password. If the number of customers is 0, the company (CONO) is wrong.'],
+        ['Test connection', 'OK for M3 with the number of customers in the company, and OK for Visma Business', 'Check the instance, database, login and password. If the number of customers is 0, the company (CONO) is wrong.'],
         ['Validate mapping', 'No lines with ERROR. Warnings (WARN) should be read, but do not stop anything.', 'Fix the mapping file or the code mapping, click Reload mapping and validate again.'],
         ['Preview', 'The values look right, and the _Error column is empty', 'Read the error in _Error. It says which field and which value is the problem.'],
         ['Trial run', 'The status shows the number written and 0 errors, in blue', 'Click the status to see the errors grouped by cause (chapter 10). Fix them, and do another trial run.'],
@@ -447,7 +474,7 @@ def innhold():
     s += [P('Always start with the activity window: it shows what happened, with timestamps. Errors per row are in the error file for the step (chapter 10). If you cannot find the message in the table below, copy the lines from the activity window and paste them into Claude, or send them to the person who develops the program.')]
     s += tabell(['Message or symptom', 'Cause', 'Action'], [
         ['The connection fails', 'Wrong instance, database name, SQL login or password, or SQL Server authentication is not turned on', 'Test the same login in SQL Server Management Studio. SQL Server must allow SQL Server authentication (mixed mode).'],
-        ['The saved SQL password could not be read', 'The password was saved by another Windows user or on another computer', 'Enter the password and click Save settings'],
+        ['The saved SQL password could not be read', 'The password was saved by another Windows user or on another computer', 'Enter the password and click Save settings in the frame where the password is'],
         ['The target table does not exist', 'Wrong table name in the mapping, or wrong database', 'Check the table name and that the connection goes to the company database'],
         ['The column … does not exist in …', 'The mapping uses a column name that does not exist in Visma Business', 'Fix Maal in the mapping file'],
         ['The source column … is not in the M3 query', 'Kilde is not in the SELECT, or the M3 column has another name', 'Fix KildeSql or Kilde'],
@@ -507,5 +534,87 @@ def innhold():
         '<b>Archive the program version</b> with Push to GitHub, so it is known which version and which mapping were used.',
     ])]
     s += [boks('Security', 'The log, error files and settings contain customer data and server names. They must be kept on the migration server or in the customer\'s project folder, not sent by e-mail or uploaded anywhere else. The password is stored encrypted and is never shown.', ORANSJE, RODLYS)]
+
+    s += [PageBreak()] + H1('16  Creating a service app for Visma NXT')
+    s += [P('Konverteringsfabrikken signs in to Visma Business NXT as a <b>service app</b>: an app without a user, which signs in with a client ID and client secret (client credentials). This chapter shows how to create the app and give it access to the customer’s company. It is done in three places: in the Visma Developer Portal, in Business NXT and in Konverteringsfabrikken.', 'lead')]
+    s += [boks('Allow for waiting time', 'Visma must approve both the app and the integration with Business NXT. Start early, ideally while you agree the rest of the migration with the customer.')]
+    s += [H2('What you need')]
+    s += tabell(['What', 'Why'], [
+        ['A Visma.net user with access to the Visma Developer Portal', 'To register the app and create the client secret'],
+        ['The roles <b>Application access</b> and <b>System supervisor</b> in Visma.net Admin', 'To add the app as a user in Business NXT'],
+        ['The company ID of the company in Business NXT', 'The program uses it to select the company. See step 6.'],
+        ['Network access from the migration server to <font name="Mono" size="9">connect.visma.com</font> and <font name="Mono" size="9">business.visma.net</font> (HTTPS, port 443)', 'The program fetches a token and talks to Business NXT over the network'],
+    ], [50, 50])
+
+    s += [H2('Step 1: Register the app in the Visma Developer Portal')]
+    s += [liste([
+        'Sign in at <font name="Mono" size="9">https://oauth.developers.visma.com</font>.',
+        'Select <b>My Applications</b> in the menu, and click <b>Add applications</b>.',
+        'Select the application type <b>Service</b>.',
+        'Enter a name, a unique client identifier and a description, for example “Konverteringsfabrikken – migration from M3”.',
+        'Click <b>Save as draft</b> and then <b>Send for approval</b>. The app shows <b>Pending approval</b> until Visma has approved it.',
+    ], True)]
+    s += [boks('Client ID: at most 24 characters', 'The client ID becomes the app’s user name in Business NXT, and user names can have at most 24 characters. Use only letters, digits and underscores, for example <font name="Mono" size="9">kf_customername</font>.', ORANSJE, RODLYS)]
+
+    s += [H2('Step 2: Create the client secret')]
+    s += [liste([
+        'Open the app under <b>My Applications</b>, and select the <b>Credentials</b> tab.',
+        'Create a new secret (client secret).',
+        'Copy the secret straight away. <b>It is shown only once.</b>',
+        'Keep it somewhere safe, for example in a password vault. Do not send it by email.',
+    ], True)]
+    s += [boks('Lost the secret?', 'Create a new one under Credentials, delete the old one, and enter the new one in Konverteringsfabrikken (step 7).')]
+
+    s += [H2('Step 3: Add the integration with Business NXT')]
+    s += [P('When the app has been approved:')]
+    s += [liste([
+        'Open the app under <b>My Applications</b>, go to <b>Integrations</b>, and click <b>New integration</b>.',
+        'Search for and select <b>Business NXT GraphQL Service API</b>, and click <b>Continue</b>.',
+        'Select the scope <font name="Mono" size="9">business-graphql-service-api:access-group-based</font> (read and write), and click <b>Continue</b>. Do not select the variant ending in <font name="Mono" size="9">-readonly</font>: the program writes data, and it requests the scope without readonly.',
+        'Review your choices, and click <b>Confirm Integration</b>.',
+        'Wait until Visma has approved the integration. Only then is it active.',
+    ], True)]
+
+    s += [H2('Step 4: Add the app as a user in Business NXT')]
+    s += [P('This is done in the customer’s Business NXT, by a user with the roles Application access and System supervisor. The user is not a Visma.net user and needs no licence. It only links the client ID to a user in Business NXT.')]
+    s += [liste([
+        'Create a new layout, and add the <b>User</b> table.',
+        'Show the <b>Connect Application</b> column. It is hidden by default.',
+        'Add a new user with <b>exactly the same name as the client ID</b>.',
+        'Tick <b>Connect application</b>, and save.',
+    ], True)]
+
+    s += [H2('Step 5: Give the app access to the company')]
+    s += [liste([
+        'Use the same layout or a new one, and add the <b>Connect Application Access</b> table.',
+        'Add a row with the user from step 4, and select the company the app should have access to.',
+        'Select the access group that decides what the app may read and write in the company.',
+        'Save. If the app is to use several companies, add one row per company.',
+    ], True)]
+    s += [boks('Access group', 'The import writes the chart of accounts, customers, suppliers, products, orders and vouchers. The access group must therefore give write access to these tables. In a test company, the simplest choice is a group with full access.')]
+
+    s += [H2('Step 6: Find the company ID')]
+    s += [P('The company ID is the company’s Visma.net ID (Visma.net company ID), a number such as 9112233. It is <b>not</b> the company number in Business NXT (1, 2, 3 …). If you are unsure, ask whoever administers the customer’s Visma.net.')]
+    s += [P('Once the app is ready, you can also fetch the list of companies the app has access to with the query below (for example in Postman). The customer number is the <b>Visma.net Customer ID</b>, found in Visma.net Admin (<font name="Mono" size="9">https://adm.visma.net</font>) on the <b>Configuration</b> tab.')]
+    s += [kode('{\n  availableCompanies(customerNo: 12345678) {\n    items { name vismaNetCompanyId }\n  }\n}')]
+
+    s += [H2('Step 7: Fill in and test in Konverteringsfabrikken')]
+    s += [liste([
+        'Open the <b>Connection and selection</b> tab, and select <b>Visma NXT</b> under To system.',
+        'Fill in <b>Company ID</b>, <b>Client ID</b> and <b>Client secret</b>.',
+        'Leave <b>Tenant ID</b> empty. Visma’s documentation does not use it for service apps. Fill it in only if Visma Connect asks for it.',
+        'Click <b>Test connection</b> at the bottom of the To system frame. OK shows the number of accounts in the chart of accounts.',
+        'Click <b>Save settings</b> in the same frame.',
+    ], True)]
+
+    s += [H2('When the test fails')]
+    s += tabell(['Message or symptom', 'Possible cause', 'What to do'], [
+        ['Token rejected: <font name="Mono" size="9">invalid_client</font> or 401', 'Wrong client ID or secret, or the secret has been deleted', 'Check the client ID. Create a new secret (step 2).'],
+        ['Token rejected: <font name="Mono" size="9">invalid_scope</font> or <font name="Mono" size="9">unauthorized_client</font>', 'The integration is missing or not approved yet', 'Check Integrations in the Developer Portal (step 3).'],
+        ['Token is fetched, but Business NXT answers with an error about access or company', 'The user is missing, Connect application is not ticked, the name is spelled differently from the client ID, or the company is missing in Connect Application Access', 'Go through steps 4 and 5.'],
+        ['The company does not exist', 'The company number was used instead of the Visma.net ID', 'Use the Visma.net company ID (step 6).'],
+        ['Timeout or no contact', 'The migration server cannot reach Visma over the network', 'Ask the customer’s IT to allow HTTPS to connect.visma.com and business.visma.net.'],
+    ], [30, 38, 32])
+    s += [boks('Source', 'The steps are based on Visma’s documentation for the Business NXT API (docs.vismasoftware.no/businessnxtapi, section Authentication → Service), November 2026. The menu names in the Developer Portal and Business NXT are in English and may be changed by Visma.')]
 
     return s

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Lager skjermbildene til brukerveiledningene på alle fire språk (Linux med mono, xvfb og ImageMagick).
 # Kjøres fra programmappen:  sh docs/brukerveiledning/lag_skjermbilder.sh
-# Resultat: docs/brukerveiledning/bilder/vindu_merket_<språk>.png, tilkobling_merket_, pushdialog_, gjenopprett_, mapping_, feilvindu_ og dataimport_<språk>.png
+# Resultat: docs/brukerveiledning/bilder/vindu_merket_<språk>.png, tilkobling_merket_, pushdialog_, gjenopprett_, mapping_, feilvindu_, dataimport_, tilkobling_nxt_ og import_nxt_<språk>.png
 set -e
 A=/usr/lib/mono/4.8-api
 R="-nostdlib -lib:$A -r:$A/mscorlib.dll -r:$A/System.dll -r:$A/System.Xml.dll -r:$A/System.Windows.Forms.dll -r:$A/System.Drawing.dll -r:$A/System.Data.dll -r:$A/System.Data.DataSetExtensions.dll -r:$A/System.Web.Extensions.dll -r:$A/System.Core.dll -r:$A/System.Security.dll -r:$A/System.IO.Compression.dll"

@@ -178,7 +178,16 @@ namespace Konverteringsfabrikken
             return string.Join(".", tabell.Split('.').Select(d => "[" + d.Trim().Trim('[', ']') + "]"));
         }
 
+        /// <summary>Tester både Fra system og Til system.</summary>
         public List<Tilkoblingstest> TestTilkoblinger()
+        {
+            var r = TestFraSystem();
+            r.AddRange(TestTilSystem());
+            return r;
+        }
+
+        /// <summary>Tester Fra system: M3 med SQL (fra 1.58 egen knapp i rammen Fra system).</summary>
+        public List<Tilkoblingstest> TestFraSystem()
         {
             var r = new List<Tilkoblingstest>();
             try
@@ -192,6 +201,15 @@ namespace Konverteringsfabrikken
                 }
             }
             catch (Exception ex) { r.Add(new Tilkoblingstest { Tekst = "M3: " + ex.Message }); }
+            return r;
+        }
+
+        /// <summary>Tester Til system: Visma Business med SQL, eller Visma NXT med API-et (fra 1.58 egen knapp i rammen Til system).</summary>
+        public List<Tilkoblingstest> TestTilSystem()
+        {
+            var r = new List<Tilkoblingstest>();
+            // Til system Visma NXT (fra 1.57): token fra Visma Connect og en liten GraphQL-spørring mot firmaet
+            if (inn.TilNxt) { r.Add(new NxtKlient(inn).Test()); return r; }
             try
             {
                 using (var c = Vb())

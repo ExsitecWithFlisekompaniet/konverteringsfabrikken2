@@ -23,10 +23,10 @@ public static class Skjermbilder
     // Nummer i veiledningen → navnet på kontrollen i HovedVindu
     static readonly string[][] Merker =
     {
-        new[] { "1", "lblPush" }, new[] { "2", "innSkap" }, new[] { "3", "knapper" }, new[] { "4", "cbProve" },
+        new[] { "1", "lblPush" }, new[] { "2", "fraSkap" }, new[] { "3", "knapperFra" }, new[] { "4", "cbProve" },
         new[] { "5", "cbTriggere" }, new[] { "6", "veiledning" }, new[] { "7", "github" }, new[] { "8", "sitat" },
         new[] { "9", "steg" }, new[] { "10", "vis" }, new[] { "11", "status" }, new[] { "12", "bunn" }, new[] { "13", "aktivitet" },
-        new[] { "14", "cbSprak" }, new[] { "15", "kilde" }, new[] { "16", "mapping" }, new[] { "17", "faner" }, new[] { "18", "backup" }, new[] { "19", "valider" }
+        new[] { "14", "cbSprak" }, new[] { "15", "kilde" }, new[] { "16", "mapping" }, new[] { "17", "faner" }, new[] { "18", "backup" }, new[] { "19", "valider" }, new[] { "20", "tilSkap" }, new[] { "21", "knapperTil" }
     };
 
     [STAThread]
@@ -65,7 +65,25 @@ public static class Skjermbilder
             faner.Velg(0); Pump(400);
             Lagre(f, Path.Combine(ut, "tilkobling_" + kode + ".png"));
             if (i == 0) SjekkTips(f);
-            File.WriteAllText(Path.Combine(ut, "tilkobling_" + kode + ".json"), Plasseringer(f, new[] { "2", "3" }), Encoding.UTF8);
+            File.WriteAllText(Path.Combine(ut, "tilkobling_" + kode + ".json"), Plasseringer(f, new[] { "2", "3", "20", "21" }), Encoding.UTF8);
+            // Til system = Visma NXT (fra 1.57): feltene for tjenesteappen, med oppdiktede verdier
+            var tilSystem = (ComboBox)typeof(HovedVindu).GetField("cbTilSystem", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(f);
+            var nxtFelt = new[] { new[] { "tbNxtFirma", "9112233" }, new[] { "tbNxtKlient", "isv_konverteringsfabrikken" }, new[] { "tbNxtHemmelighet", "eksempel" }, new[] { "tbNxtTenant", "" } };
+            var gamle = new List<string>();
+            foreach (var nf in nxtFelt)
+            {
+                var tb = (TextBox)typeof(HovedVindu).GetField(nf[0], BindingFlags.NonPublic | BindingFlags.Instance).GetValue(f);
+                gamle.Add(tb.Text); tb.Text = nf[1];
+            }
+            tilSystem.SelectedIndex = 1; Pump(400);
+            Lagre(f, Path.Combine(ut, "tilkobling_nxt_" + kode + ".png"));
+            if (i == 0) SjekkTips(f);
+            faner.Velg(1); Pump(400);
+            Lagre(f, Path.Combine(ut, "import_nxt_" + kode + ".png"));
+            faner.Velg(0);
+            tilSystem.SelectedIndex = 0;
+            for (int k = 0; k < nxtFelt.Length; k++) ((TextBox)typeof(HovedVindu).GetField(nxtFelt[k][0], BindingFlags.NonPublic | BindingFlags.Instance).GetValue(f)).Text = gamle[k];
+            Pump(300);
             faner.Velg(1); Pump(300);
 
             var status = new GitStatus { ErRepo = true, HarBruker = true, Gren = "main", SisteVersjon = "v1.22", Endringer = 7, RepoUrl = GitArkiv.StandardRepo };
