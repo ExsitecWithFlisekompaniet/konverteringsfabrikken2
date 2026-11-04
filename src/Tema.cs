@@ -58,6 +58,7 @@ namespace Konverteringsfabrikken
         public static readonly Color NavTekst = Farge("#1B2A2C");
         public static readonly Color NavDempet = Farge("#4A5A5E");
         public static readonly Color Bakgrunn = Farge("#F2F3F5");       // sidebakgrunn
+        public static readonly Color DialogBakgrunn = Farge("#E1E5E8");  // litt mørkere bakgrunn i Fri Data Import, så vinduet skiller seg fra hovedvinduet (1.54)
         public static readonly Color Flate = Color.White;                // paneler, tabeller, felt
         public static readonly Color FlateSvak = Farge("#F7F8F9");      // faner som ikke er valgt, rader i filterlinje
         public static readonly Color Stripe = Farge("#E8EBED");         // bakgrunnen i fanelinjen
@@ -336,7 +337,8 @@ namespace Konverteringsfabrikken
             var nu = felt as NumericUpDown;
             if (nu != null) nu.BorderStyle = BorderStyle.None;
             Controls.Add(felt);
-            felt.Click += (s, e) => felt.Focus();
+            // Ikke på nedtrekkslister: Focus() ved klikk lukker listen med en gang (fra 1.52)
+            if (!(felt is ComboBox)) felt.Click += (s, e) => felt.Focus();
             felt.Enter += (s, e) => Invalidate();
             felt.Leave += (s, e) => Invalidate();
         }

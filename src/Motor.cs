@@ -68,7 +68,7 @@ namespace Konverteringsfabrikken
         public string Tekst;
     }
 
-    public class Motor
+    public partial class Motor
     {
         private static string T(string tekst, params object[] a) { return Sprak.T(tekst, a); }
 

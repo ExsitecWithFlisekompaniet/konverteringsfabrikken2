@@ -43,6 +43,8 @@ namespace Konverteringsfabrikken
         public List<StegKilde> StegKilder { get; set; }
         /// <summary>Størrelse og plassering på hovedvinduet sist programmet ble lukket. null før første lukking.</summary>
         public VinduPlass Vindu { get; set; }
+        /// <summary>Siste valg i vinduet Data import (fra 1.51): tabell, skript og datakilde. null før første bruk.</summary>
+        public DataImportValg DataImport { get; set; }
 
         public Innstillinger()
         {
@@ -95,6 +97,9 @@ namespace Konverteringsfabrikken
 
         /// <summary>Tilkobling til master på samme instans. Brukes ved gjenoppretting, der Visma Business-databasen ikke kan være i bruk.</summary>
         public string MasterTilkobling() { return Tilkobling("master", "master"); }
+
+        /// <summary>Tilkobling til en valgfri database på samme instans, med samme pålogging. Brukes av Data import (fra 1.51).</summary>
+        public string DatabaseTilkobling(string database) { return Tilkobling(database, database); }
 
         private string Tilkobling(string database, string hva)
         {
@@ -194,6 +199,16 @@ namespace Konverteringsfabrikken
             if (Vindu == null) return;
             LagreDel(fil, "Vindu", new Dictionary<string, object> {
                 { "X", Vindu.X }, { "Y", Vindu.Y }, { "Bredde", Vindu.Bredde }, { "Hoyde", Vindu.Hoyde }, { "Maksimert", Vindu.Maksimert } });
+        }
+
+        /// <summary>Lagrer bare valgene i Data import i innstillingsfilen, på samme måte som <see cref="LagreStegKilder"/>.</summary>
+        public void LagreDataImport(string fil)
+        {
+            if (DataImport == null) return;
+            LagreDel(fil, "DataImport", new Dictionary<string, object> {
+                { "Tabell", DataImport.Tabell ?? "" }, { "Skript", DataImport.Skript ?? "" }, { "FraFil", DataImport.FraFil },
+                { "Fil", DataImport.Fil ?? "" }, { "Database", DataImport.Database ?? "" },
+                { "KildeTabell", DataImport.KildeTabell ?? "" }, { "Utlesing", DataImport.Utlesing ?? "" } });
         }
 
         private void LagreDel(string fil, string nokkel, object verdi)

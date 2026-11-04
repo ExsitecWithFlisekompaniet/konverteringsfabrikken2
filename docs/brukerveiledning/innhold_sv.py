@@ -120,10 +120,10 @@ def innhold():
         ['6', 'Användarhandbok (PDF)', 'Öppnar det här dokumentet på valt språk.'],
         ['7', 'Pusha till GitHub', 'Arkiverar en testad version av programmet i GitHub-repot. Se kapitel 12.'],
         ['8', 'Dagens citat', 'Ett nytt citat från en känd person varje gång programmet startas. Citaten finns i konfig\\sitater.txt, och du kan lägga till egna.'],
-        ['9', 'Stegknappar', 'En knapp per del, grupperade och i ordning. Grupperna har varannan vit och ljusgrå bakgrund. Kryssrutan Aktiv/Inaktiv längst till vänster slår av och på steget: bara ikryssade steg körs med Kör alla aktiva steg. Håll muspekaren över en knapp för att se beskrivning, måltabell och källa.'],
+        ['9', 'Stegknappar', 'Efter rubriken Importsteg står status: Klar, eller steget som körs och hur många rader som har lästs. En knapp per del, grupperade och i ordning. Grupperna har varannan vit och ljusgrå bakgrund. Kryssrutan Aktiv/Inaktiv längst till vänster slår av och på steget: bara ikryssade steg körs med Kör alla aktiva steg. Håll muspekaren över en knapp för att se beskrivning, måltabell och källa.'],
         ['10', 'Förhandsgranska', 'Visar de första 200 raderna så som de blir i Visma Business. Inget skrivs.'],
         ['11', 'Status', 'Resultatet av den senaste körningen: antal skrivna och fel. Blått betyder testkörning, grönt betyder sparat, orange betyder fel och rött betyder att steget misslyckades. Har steget fel är texten understruken: klicka på den för att se felen grupperade efter orsak (kapitel 10).'],
-        ['12', 'Kör alla, Stäm av, Stoppa och Visa felfil', 'Kör alla aktiva steg i ordning, jämför M3 med Visma Business, stoppar pågående körning, eller öppnar en felfil från mappen logg (kapitel 10).'],
+        ['12', 'Kör alla, Stäm av, Stoppa, Fri dataimport och Visa felfil', 'Kör alla aktiva steg i ordning, jämför M3 med Visma Business, stoppar pågående körning, importerar till valfri tabell med eget SQL-skript (kapitel 11), eller öppnar en felfil från mappen logg (kapitel 10).'],
         ['13', 'Aktivitetsfönstret', 'Allt som händer, med klockslag. Samma sak skrivs till en fil i mappen logg. Kopiera fel och brister härifrån och klistra in dem till Claude när något ska rättas.'],
         ['14', 'Språk', 'Väljer språk för hela programmet: norska, svenska, danska eller engelska. Se nedan.'],
         ['15', 'Fil/SQL', 'Ikryssad hämtar steget data från M3 med SQL. Utan kryss hämtas data från en CSV- eller Excel-fil. Se kapitel 6.'],
@@ -210,14 +210,14 @@ def innhold():
     s += [P('Kryssrutan <b>Fil/SQL</b> framför varje stegknapp väljer var steget hämtar data från. Ikryssad (standard) läses M3 med SQL. Utan kryss läses en CSV- eller Excel-fil, till exempel ett uttag som kunden har gjort, eller en fil som har rättats för hand.')]
     s += [liste([
         'Ta bort krysset för <b>Fil/SQL</b>. Ett filfönster öppnas.',
-        'Välj filen (.csv, .txt eller .xlsx). Föregående fil för steget är förvald.',
+        'Välj filen (.csv, .txt, .xlsx eller .xlsb). Föregående fil för steget är förvald.',
         'Statusfältet till höger visar filnamnet. Valet och filen sparas i <font name="Mono" size="9">konfig\\innstillinger.json</font> och gäller även nästa gång.',
         'Kryssa i igen för att gå tillbaka till M3. Filen sparas, så den föreslås om du tar bort krysset på nytt. Så byter du också till en annan fil.',
     ], True)]
     s += tabell(['Krav på filen', 'Förklaring'], [
         ['Rubriker', 'Första raden är rubriker, och de måste heta som M3-kolumnerna i mapping-filen för steget (till exempel OKCUNO, OKCUNM). Stora och små bokstäver spelar ingen roll. Extra kolumner ignoreras.'],
         ['CSV', 'Semikolon, komma eller tabb, upptäcks automatiskt. Text med avgränsare eller radbrytningar sätts inom citattecken. UTF-8 eller ANSI (Windows-1252), som Excel sparar.'],
-        ['Excel', 'Bara .xlsx. Första bladet läses. Formler ger värdet som senast beräknades i Excel. Spara det gamla .xls-formatet som .xlsx.'],
+        ['Excel', '.xlsx, .xlsm och .xlsb (binär Excel-arbetsbok, vanligt för stora exporter). Första bladet läses. Formler ger värdet som senast beräknades i Excel. Programmet tittar på innehållet i filen, inte bara filändelsen. Det gamla .xls-formatet och lösenordsskyddade filer stöds inte: spara dem som .xlsx, .xlsb eller CSV utan lösenord.'],
         ['Värden', 'Läses som text och går igenom samma transformationer och kodmappningar som data från M3. Datum ska vara tal på formen yyyymmdd, som i M3.'],
         ['Stora filer', 'Filen läses rad för rad, så även mycket stora uttag, till exempel hela huvudboken, kan importeras. Excel har en gräns på drygt 1 miljon rader per blad; använd CSV för större uttag.'],
         ['Avstämning', 'Stäm av M3 mot Visma Business jämför med filen för steg som har importerats från fil. Se kapitel 8.'],
@@ -381,6 +381,16 @@ def innhold():
     s += [H2('Kodmappning och nummerserier')]
     s += [P('Kodmappningsfilerna är CSV-filer med två kolumner åtskilda med semikolon: M3-värde och Visma Business-värde. Första raden är rubrik, och rader som börjar med # är kommentarer.')]
     s += [P('Nummerserierna översätter M3-nycklar till heltal. Rena tal under seriens startvärde behålls. Andra värden får nytt nummer från startvärdet. Kartan sparas i <font name="Mono" size="9">kodemapping\\nummerkart_SERIE.csv</font> efter skarp körning, så att order och reskontra får samma nummer som kunden. Radera nummerkartorna om du återställer Visma Business-databasen från en säkerhetskopia.')]
+
+    s += [CondPageBreak(90 * mm), H2('Fri dataimport: valfri tabell med eget SQL-skript')]
+    s += [P('Med knappen <b>Fri dataimport</b> (mellan Stoppa och Visa felfil) importerar du till valfri tabell i Visma Business, utanför mappningsfilerna. Använd den för data som inte har ett eget steg, till exempel priser, e-postadresser eller en extra tabell från kunden. Kan du inte SQL-skript, fråga Claude.')]
+    s += [bilde('dataimport', 125 * mm), Spacer(1, 3 * mm)]
+    s += [liste(['<b>Tabell i Visma Business</b> överst till vänster: listrutan visar alla tabeller i Visma Business-databasen, lästa varje gång fönstret öppnas. Skriv för att söka. Bredvid står antal fält, hur många som är obligatoriska och hur många rader tabellen har nu (orange om den inte är tom). <b>Skapa SELECT-mall</b> skapar ett skript med alla fält, obligatoriska fält först.',
+                 '<b>SQL-skript för importen</b> under tabellen. Datakällan heter <font name="Mono" size="9">#Kilde</font> i skriptet. Börjar skriptet med SELECT eller WITH skrivs raderna till tabellen, och kolumnnamnen måste heta som fälten i tabellen (använd AS). Värdena kontrolleras som i importstegen, obligatoriska fält som saknas får 0, tom text eller 1900-01-01, och rader med fel går till en felfil. Tomt skript skriver in #Kilde direkt; kolumner som inte finns i tabellen hoppas då över och visas i aktivitetsfönstret. Andra skript (INSERT, UPDATE, MERGE …) körs som de är i Visma Business-databasen.',
+                 '<b>Datakälla</b> överst till höger: en <b>fil</b> (CSV eller Excel, alla kolumner som text), eller en <b>databas på samma server (SQL)</b>. Fönstret öppnas med databas (SQL) som datakälla. Väljer du databas visas en listruta med tabellerna i den databasen och ett eget skriptfält för <b>utläsningen</b> (SELECT) nedanför, bredvid importskriptet. Med fil går importskriptet över hela bredden. När du väljer en tabell fylls utläsningen i med kolumnerna. Tom utläsning läser hela tabellen. Resultatet blir #Kilde, med kolumntyperna från databasen.'])]
+    s += [P('Fönstret lägger sig överst, kant i kant med huvudfönstret, och har lite mörkare bakgrund, så att det är lätt att skilja från huvudfönstret. Allt skrivs i en transaktion. <b>Testkörning</b> i fönstret rullar tillbaka till slut, precis som för stegen. Följ med i aktivitetsfönstret; <b>Stoppa</b> i huvudfönstret avbryter och rullar tillbaka. <b>Förhandsgranska</b> visar de första 200 raderna med fel markerade, utan att skriva något. Valen sparas till nästa gång. Exempel på importskript från en kundtabell:')]
+    s += [kode('SELECT\n    k.Kundenr  AS CustNo,\n    k.Kundenr  AS ActNo,\n    k.Navn     AS Nm,\n    k.Postnr   AS PNo\nFROM #Kilde k')]
+    s += [boks('Kom ihåg', 'Ta backup före skarp körning. Fri dataimport skriver direkt i tabellen, utanför stegen, nummerkartorna och avstämningen. I skriptet byts {VB} mot Visma Business-databasen och {KILDE} mot källdatabasen, och @CONO, @DIVI och @FROMYEAR fylls i från Anslutning och urval.', ORANSJE, RODLYS)]
 
     s += [PageBreak()] + H1('12  Arkivera en testad version på GitHub')
     s += [P('När en version av programmet är testad arkiveras den i GitHub-repot med knappen <b>Pusha till GitHub</b>. Då finns varje godkänd version med versionsnummer och beskrivning, och den kan hämtas fram igen senare.', 'lead')]

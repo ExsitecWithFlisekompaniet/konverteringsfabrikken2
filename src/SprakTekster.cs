@@ -302,13 +302,22 @@ namespace Konverteringsfabrikken
             L("Kunne ikke sette databasen tilbake til flerbruker: {0}", "Kunde inte återställa databasen till fleranvändarläge: {0}", "Kunne ikke sætte databasen tilbage til flerbrugertilstand: {0}", "Could not set the database back to multi-user: {0}");
 
             // ---------------------------------------------------------------- fil som kilde
-            L("CSV eller Excel (*.csv;*.txt;*.xlsx)|*.csv;*.txt;*.xlsx|CSV (*.csv;*.txt)|*.csv;*.txt|Excel (*.xlsx)|*.xlsx|Alle filer (*.*)|*.*",
-              "CSV eller Excel (*.csv;*.txt;*.xlsx)|*.csv;*.txt;*.xlsx|CSV (*.csv;*.txt)|*.csv;*.txt|Excel (*.xlsx)|*.xlsx|Alla filer (*.*)|*.*",
-              "CSV eller Excel (*.csv;*.txt;*.xlsx)|*.csv;*.txt;*.xlsx|CSV (*.csv;*.txt)|*.csv;*.txt|Excel (*.xlsx)|*.xlsx|Alle filer (*.*)|*.*",
-              "CSV or Excel (*.csv;*.txt;*.xlsx)|*.csv;*.txt;*.xlsx|CSV (*.csv;*.txt)|*.csv;*.txt|Excel (*.xlsx)|*.xlsx|All files (*.*)|*.*");
+            L("CSV eller Excel (*.csv;*.txt;*.xlsx;*.xlsb)|*.csv;*.txt;*.xlsx;*.xlsm;*.xlsb|CSV (*.csv;*.txt)|*.csv;*.txt|Excel (*.xlsx;*.xlsb)|*.xlsx;*.xlsm;*.xlsb|Alle filer (*.*)|*.*",
+              "CSV eller Excel (*.csv;*.txt;*.xlsx;*.xlsb)|*.csv;*.txt;*.xlsx;*.xlsm;*.xlsb|CSV (*.csv;*.txt)|*.csv;*.txt|Excel (*.xlsx;*.xlsb)|*.xlsx;*.xlsm;*.xlsb|Alla filer (*.*)|*.*",
+              "CSV eller Excel (*.csv;*.txt;*.xlsx;*.xlsb)|*.csv;*.txt;*.xlsx;*.xlsm;*.xlsb|CSV (*.csv;*.txt)|*.csv;*.txt|Excel (*.xlsx;*.xlsb)|*.xlsx;*.xlsm;*.xlsb|Alle filer (*.*)|*.*",
+              "CSV or Excel (*.csv;*.txt;*.xlsx;*.xlsb)|*.csv;*.txt;*.xlsx;*.xlsm;*.xlsb|CSV (*.csv;*.txt)|*.csv;*.txt|Excel (*.xlsx;*.xlsb)|*.xlsx;*.xlsm;*.xlsb|All files (*.*)|*.*");
+            L("{0} er en Excel-fil i det gamle formatet .xls, eller den er passordbeskyttet. Lagre den som .xlsx, .xlsb eller CSV uten passord.",
+              "{0} är en Excel-fil i det gamla formatet .xls, eller så är den lösenordsskyddad. Spara den som .xlsx, .xlsb eller CSV utan lösenord.",
+              "{0} er en Excel-fil i det gamle format .xls, eller den er adgangskodebeskyttet. Gem den som .xlsx, .xlsb eller CSV uden adgangskode.",
+              "{0} is an Excel file in the old .xls format, or it is password protected. Save it as .xlsx, .xlsb or CSV without a password.");
+            L("{0} er ikke en gyldig .xlsb-fil.", "{0} är inte en giltig .xlsb-fil.", "{0} er ikke en gyldig .xlsb-fil.", "{0} is not a valid .xlsb file.");
+            L("Filen mangler xl/workbook.bin og er ikke en gyldig .xlsb-fil.", "Filen saknar xl/workbook.bin och är inte en giltig .xlsb-fil.", "Filen mangler xl/workbook.bin og er ikke en gyldig .xlsb-fil.", "The file has no xl/workbook.bin and is not a valid .xlsb file.");
+            L("{0} slutter midt i en post etter rad {1}. Filen er skadet eller ikke ferdig lagret.",
+              "{0} slutar mitt i en post efter rad {1}. Filen är skadad eller inte färdigsparad.",
+              "{0} slutter midt i en post efter række {1}. Filen er beskadiget eller ikke færdiggemt.",
+              "{0} ends in the middle of a record after row {1}. The file is damaged or was not fully saved.");
             L("Ingen fil er valgt.", "Ingen fil är vald.", "Ingen fil er valgt.", "No file selected.");
             L("Finner ikke filen {0}. Kryss av for SQL og fjern krysset igjen for å velge filen på nytt.", "Hittar inte filen {0}. Kryssa i SQL och ta bort krysset igen för att välja filen på nytt.", "Kan ikke finde filen {0}. Sæt kryds ved SQL, og fjern krydset igen for at vælge filen på ny.", "Cannot find the file {0}. Tick SQL and untick it again to choose the file again.");
-            L("Det gamle Excel-formatet .xls støttes ikke. Lagre filen som .xlsx eller CSV.", "Det gamla Excel-formatet .xls stöds inte. Spara filen som .xlsx eller CSV.", "Det gamle Excel-format .xls understøttes ikke. Gem filen som .xlsx eller CSV.", "The old Excel format .xls is not supported. Save the file as .xlsx or CSV.");
             L("Kunne ikke lese {0}. Er den åpen i Excel? {1}", "Kunde inte läsa {0}. Är den öppen i Excel? {1}", "Kunne ikke læse {0}. Er den åben i Excel? {1}", "Could not read {0}. Is it open in Excel? {1}");
             L("{0} er tom. Første rad skal være overskrifter med M3-kolonnenavnene.", "{0} är tom. Första raden ska vara rubriker med M3-kolumnnamnen.", "{0} er tom. Første række skal være overskrifter med M3-kolonnenavnene.", "{0} is empty. The first row must be headers with the M3 column names.");
             L("Kolonnen «{0}» finnes to ganger i overskriftsraden i {1}.", "Kolumnen ”{0}” finns två gånger i rubrikraden i {1}.", "Kolonnen »{0}« findes to gange i overskriftsrækken i {1}.", "The column “{0}” appears twice in the header row of {1}.");
@@ -602,6 +611,290 @@ namespace Konverteringsfabrikken
               "Behandling av värdet, kedjat med |, t.ex. trim|lookup:land. Tomt = värdet kopieras som det är.",
               "Behandling af værdien, kædet med |, f.eks. trim|lookup:land. Tom = værdien kopieres, som den er.",
               "Processing of the value, chained with |, e.g. trim|lookup:land. Empty = the value is copied as it is.");
+            // Fri Data Import (1.51)
+            L("Fri Data Import",
+              "Fri dataimport",
+              "Fri dataimport",
+              "Free Data Import");
+            L("Importer til en valgfri tabell i Visma Business med ditt eget SQL-skript, fra en fil eller en database på samme server. Utenom mapping-filene.",
+              "Importera till valfri tabell i Visma Business med ditt eget SQL-skript, från en fil eller en databas på samma server. Utanför mappningsfilerna.",
+              "Importér til en valgfri tabel i Visma Business med dit eget SQL-script, fra en fil eller en database på samme server. Uden om mapping-filerne.",
+              "Import into any table in Visma Business with your own SQL script, from a file or a database on the same server. Outside the mapping files.");
+            L("Leser tabellene i Visma Business",
+              "Läser tabellerna i Visma Business",
+              "Læser tabellerne i Visma Business",
+              "Reading the tables in Visma Business");
+            L("Fri Data Import: {0:N0} tabeller i {1}, {2:N0} databaser på serveren",
+              "Fri dataimport: {0:N0} tabeller i {1}, {2:N0} databaser på servern",
+              "Fri dataimport: {0:N0} tabeller i {1}, {2:N0} databaser på serveren",
+              "Free Data Import: {0:N0} tables in {1}, {2:N0} databases on the server");
+            L("Kunne ikke lagre valgene for Fri Data Import: {0}",
+              "Kunde inte spara valen för fri dataimport: {0}",
+              "Kunne ikke gemme valgene for fri dataimport: {0}",
+              "Could not save the choices for Free Data Import: {0}");
+            L("Forhåndsviser Fri Data Import til {0}",
+              "Förhandsgranskar fri dataimport till {0}",
+              "Forhåndsviser fri dataimport til {0}",
+              "Previewing Free Data Import to {0}");
+            L("databasen {0}",
+              "databasen {0}",
+              "databasen {0}",
+              "the database {0}");
+            L("Forhåndsvisning – Fri Data Import → {0}",
+              "Förhandsgranskning – fri dataimport → {0}",
+              "Forhåndsvisning – fri dataimport → {0}",
+              "Preview – Free Data Import → {0}");
+            L("Fri Data Import skriver til tabellen {0} i Visma Business-databasen «{1}».\n\nHar du tatt backup? Fortsette?",
+              "Fri dataimport skriver till tabellen {0} i Visma Business-databasen «{1}».\n\nHar du tagit backup? Fortsätta?",
+              "Fri dataimport skriver til tabellen {0} i Visma Business-databasen »{1}«.\n\nHar du taget backup? Fortsæt?",
+              "Free Data Import writes to the table {0} in the Visma Business database “{1}”.\n\nHave you taken a backup? Continue?");
+            L("Fri Data Import til {0}",
+              "Fri dataimport till {0}",
+              "Fri dataimport til {0}",
+              "Free Data Import to {0}");
+            L("Fri Data Import: {0:N0} rader lest",
+              "Fri dataimport: {0:N0} rader lästa",
+              "Fri dataimport: {0:N0} rækker læst",
+              "Free Data Import: {0:N0} rows read");
+            L("Trykk «Vis feilfil» for å se feilene gruppert etter årsak.",
+              "Tryck på «Visa felfil» för att se felen grupperade efter orsak.",
+              "Tryk på »Vis fejlfil« for at se fejlene grupperet efter årsag.",
+              "Press “Show error file” to see the errors grouped by cause.");
+            L("Skriptet bruker {0}, men ingen database er valgt som datakilde.",
+              "Skriptet använder {0}, men ingen databas är vald som datakälla.",
+              "Scriptet bruger {0}, men ingen database er valgt som datakilde.",
+              "The script uses {0}, but no database is selected as data source.");
+            L("Fri Data Import til {0}. Slett feltene du ikke trenger, og bytt NULL med kolonnen eller uttrykket fra kilden.",
+              "Fri dataimport till {0}. Ta bort fälten du inte behöver och ersätt NULL med kolumnen eller uttrycket från källan.",
+              "Fri dataimport til {0}. Slet de felter, du ikke skal bruge, og erstat NULL med kolonnen eller udtrykket fra kilden.",
+              "Free Data Import to {0}. Delete the fields you do not need, and replace NULL with the column or expression from the source.");
+            L("Påkrevde felt står først. De får 0, tom tekst eller 1900-01-01 hvis de ikke er med.",
+              "Obligatoriska fält står först. De får 0, tom text eller 1900-01-01 om de inte är med.",
+              "Obligatoriske felter står først. De får 0, tom tekst eller 1900-01-01, hvis de ikke er med.",
+              "Required fields come first. They get 0, empty text or 1900-01-01 if they are left out.");
+            L("påkrevd",
+              "obligatoriskt",
+              "obligatorisk",
+              "required");
+            L("Velg tabellen i Visma Business som dataene skal importeres til.",
+              "Välj tabellen i Visma Business som data ska importeras till.",
+              "Vælg tabellen i Visma Business, som data skal importeres til.",
+              "Select the table in Visma Business to import the data into.");
+            L("Velg filen som er datakilde.",
+              "Välj filen som är datakälla.",
+              "Vælg filen, der er datakilde.",
+              "Choose the file used as data source.");
+            L("Velg databasen som er datakilde.",
+              "Välj databasen som är datakälla.",
+              "Vælg databasen, der er datakilde.",
+              "Select the database used as data source.");
+            L("Velg en tabell i kildedatabasen, eller skriv utlesingsskriptet.",
+              "Välj en tabell i källdatabasen, eller skriv utläsningsskriptet.",
+              "Vælg en tabel i kildedatabasen, eller skriv udlæsningsscriptet.",
+              "Select a table in the source database, or write the read-out script.");
+            L("Kolonne {0} i utlesingen har ikke navn. Gi den et navn med AS.",
+              "Kolumn {0} i utläsningen saknar namn. Ge den ett namn med AS.",
+              "Kolonne {0} i udlæsningen har intet navn. Giv den et navn med AS.",
+              "Column {0} in the read-out has no name. Give it a name with AS.");
+            L("Disse kolonnene står mer enn én gang i resultatet: {0}",
+              "Dessa kolumner finns mer än en gång i resultatet: {0}",
+              "Disse kolonner står mere end én gang i resultatet: {0}",
+              "These columns appear more than once in the result: {0}");
+            L("{0:N0} rader fra {1} er lagt i {2}",
+              "{0:N0} rader från {1} har lagts i {2}",
+              "{0:N0} rækker fra {1} er lagt i {2}",
+              "{0:N0} rows from {1} were loaded into {2}");
+            L("(uten navn, kolonne {0})",
+              "(utan namn, kolumn {0})",
+              "(uden navn, kolonne {0})",
+              "(no name, column {0})");
+            L("Disse kolonnene finnes ikke i {0}: {1}. Kolonnenavnene i resultatet må hete som feltene i tabellen (bruk AS).",
+              "Dessa kolumner finns inte i {0}: {1}. Kolumnnamnen i resultatet måste heta som fälten i tabellen (använd AS).",
+              "Disse kolonner findes ikke i {0}: {1}. Kolonnenavnene i resultatet skal hedde som felterne i tabellen (brug AS).",
+              "These columns do not exist in {0}: {1}. The column names in the result must match the fields in the table (use AS).");
+            L("Disse feltene i {0} kan ikke skrives (identitet, beregnet eller tidsstempel): {1}",
+              "Dessa fält i {0} kan inte skrivas (identitet, beräknat eller tidsstämpel): {1}",
+              "Disse felter i {0} kan ikke skrives (identitet, beregnet eller tidsstempel): {1}",
+              "These fields in {0} cannot be written (identity, computed or timestamp): {1}");
+            L("Starter «{0}» fra {1}",
+              "Startar «{0}» från {1}",
+              "Starter »{0}« fra {1}",
+              "Starting “{0}” from {1}");
+            L("Tabellen {0} finnes ikke i Visma Business-databasen.",
+              "Tabellen {0} finns inte i Visma Business-databasen.",
+              "Tabellen {0} findes ikke i Visma Business-databasen.",
+              "The table {0} does not exist in the Visma Business database.");
+            L("Skriptet er kjørt i Visma Business-databasen: {0:N0} rader endret",
+              "Skriptet har körts i Visma Business-databasen: {0:N0} rader ändrade",
+              "Scriptet er kørt i Visma Business-databasen: {0:N0} rækker ændret",
+              "The script has run in the Visma Business database: {0:N0} rows changed");
+            L("Påkrevde felt som ikke er med, får 0, tom tekst eller 1900-01-01: {0}",
+              "Obligatoriska fält som inte är med får 0, tom text eller 1900-01-01: {0}",
+              "Obligatoriske felter, der ikke er med, får 0, tom tekst eller 1900-01-01: {0}",
+              "Required fields that are not included get 0, empty text or 1900-01-01: {0}");
+            L("Forhåndsvisning virker bare for skript som starter med SELECT eller WITH. Bruk prøvekjøring for andre skript.",
+              "Förhandsgranskning fungerar bara för skript som börjar med SELECT eller WITH. Använd testkörning för andra skript.",
+              "Forhåndsvisning virker kun for scripts, der starter med SELECT eller WITH. Brug prøvekørsel til andre scripts.",
+              "Preview only works for scripts that start with SELECT or WITH. Use a trial run for other scripts.");
+            L("{0}: kuttet til {1} tegn",
+              "{0}: kortad till {1} tecken",
+              "{0}: forkortet til {1} tegn",
+              "{0}: cut to {1} characters");
+            L("Tabell i Visma Business",
+              "Tabell i Visma Business",
+              "Tabel i Visma Business",
+              "Table in Visma Business");
+            L("Lag SELECT-mal",
+              "Skapa SELECT-mall",
+              "Lav SELECT-skabelon",
+              "Create SELECT template");
+            L("{0} tabeller lest fra Visma Business-databasen nå. Skriv for å søke.",
+              "{0} tabeller lästa från Visma Business-databasen nu. Skriv för att söka.",
+              "{0} tabeller læst fra Visma Business-databasen nu. Skriv for at søge.",
+              "{0} tables read from the Visma Business database just now. Type to search.");
+            L("Tabellen i Visma Business som dataene skal skrives til. Listen leses fra databasen hver gang vinduet åpnes. Skriv for å søke, f.eks. Actor eller Prod.",
+              "Tabellen i Visma Business som data ska skrivas till. Listan läses från databasen varje gång fönstret öppnas. Skriv för att söka, t.ex. Actor eller Prod.",
+              "Tabellen i Visma Business, som data skal skrives til. Listen læses fra databasen, hver gang vinduet åbnes. Skriv for at søge, f.eks. Actor eller Prod.",
+              "The table in Visma Business the data is written to. The list is read from the database every time the window opens. Type to search, e.g. Actor or Prod.");
+            L("Lager en SELECT fra #Kilde med alle feltene i tabellen (påkrevde felt først, med type og navn i Visma Business). Erstatter teksten i importskriptet etter at du har bekreftet.",
+              "Skapar en SELECT från #Kilde med alla fält i tabellen (obligatoriska fält först, med typ och namn i Visma Business). Ersätter texten i importskriptet efter att du bekräftat.",
+              "Laver en SELECT fra #Kilde med alle felter i tabellen (obligatoriske felter først, med type og navn i Visma Business). Erstatter teksten i importscriptet, når du har bekræftet.",
+              "Creates a SELECT from #Kilde with all the fields in the table (required fields first, with type and name in Visma Business). Replaces the text in the import script after you confirm.");
+            L("SQL-skript for importen",
+              "SQL-skript för importen",
+              "SQL-script til importen",
+              "SQL script for the import");
+            L("Kan du ikke SQL-skript, spør Claude",
+              "Kan du inte SQL-skript, fråga Claude",
+              "Kan du ikke SQL-script, så spørg Claude",
+              "Don't know SQL scripts? Ask Claude");
+            L("Datakilden (filen eller utlesingen fra databasen) heter #Kilde i skriptet. SELECT eller WITH: radene skrives til tabellen, og kolonnenavnene må hete som feltene (bruk AS). Tomt skript: #Kilde skrives rett inn. Andre skript (INSERT, UPDATE …) kjøres som de er i Visma Business-databasen.",
+              "Datakällan (filen eller utläsningen från databasen) heter #Kilde i skriptet. SELECT eller WITH: raderna skrivs till tabellen, och kolumnnamnen måste heta som fälten (använd AS). Tomt skript: #Kilde skrivs in direkt. Andra skript (INSERT, UPDATE …) körs som de är i Visma Business-databasen.",
+              "Datakilden (filen eller udlæsningen fra databasen) hedder #Kilde i scriptet. SELECT eller WITH: rækkerne skrives til tabellen, og kolonnenavnene skal hedde som felterne (brug AS). Tomt script: #Kilde skrives direkte ind. Andre scripts (INSERT, UPDATE …) køres, som de er, i Visma Business-databasen.",
+              "The data source (the file or the read-out from the database) is called #Kilde in the script. SELECT or WITH: the rows are written to the table, and the column names must match the fields (use AS). Empty script: #Kilde is written straight in. Other scripts (INSERT, UPDATE …) run as they are in the Visma Business database.");
+            L("Importskriptet leser fra #Kilde og skriver til tabellen. Alt kjøres i én transaksjon i Visma Business, og prøvekjøring ruller tilbake.\n@CONO, @DIVI og @FROMYEAR fylles inn fra Tilkobling og utvalg. {0} = Visma Business-databasen, {1} = kildedatabasen.",
+              "Importskriptet läser från #Kilde och skriver till tabellen. Allt körs i en transaktion i Visma Business, och testkörning rullar tillbaka.\n@CONO, @DIVI och @FROMYEAR fylls i från Anslutning och urval. {0} = Visma Business-databasen, {1} = källdatabasen.",
+              "Importscriptet læser fra #Kilde og skriver til tabellen. Alt køres i én transaktion i Visma Business, og prøvekørsel ruller tilbage.\n@CONO, @DIVI og @FROMYEAR udfyldes fra Forbindelse og udvalg. {0} = Visma Business-databasen, {1} = kildedatabasen.",
+              "The import script reads from #Kilde and writes to the table. Everything runs in one transaction in Visma Business, and a trial run rolls back.\n@CONO, @DIVI and @FROMYEAR are filled in from Connection and selection. {0} = the Visma Business database, {1} = the source database.");
+            L("Datakilde",
+              "Datakälla",
+              "Datakilde",
+              "Data source");
+            L("Fil (CSV eller Excel)",
+              "Fil (CSV eller Excel)",
+              "Fil (CSV eller Excel)",
+              "File (CSV or Excel)");
+            L("Database på samme server (SQL)",
+              "Databas på samma server (SQL)",
+              "Database på samme server (SQL)",
+              "Database on the same server (SQL)");
+            L("Velg fil …",
+              "Välj fil …",
+              "Vælg fil …",
+              "Choose file …");
+            L("Tabell i kildedatabasen",
+              "Tabell i källdatabasen",
+              "Tabel i kildedatabasen",
+              "Table in the source database");
+            L("Dataene hentes fra en CSV- eller Excel-fil (.csv, .txt, .xlsx, .xlsb). I importskriptet heter filen #Kilde, med overskriftene som kolonnenavn.",
+              "Data hämtas från en CSV- eller Excel-fil (.csv, .txt, .xlsx, .xlsb). I importskriptet heter filen #Kilde, med rubrikerna som kolumnnamn.",
+              "Data hentes fra en CSV- eller Excel-fil (.csv, .txt, .xlsx, .xlsb). I importscriptet hedder filen #Kilde, med overskrifterne som kolonnenavne.",
+              "The data is read from a CSV or Excel file (.csv, .txt, .xlsx, .xlsb). In the import script the file is called #Kilde, with the headings as column names.");
+            L("Dataene leses ut fra en annen database på samme SQL Server, med samme pålogging: velg tabellen, eller skriv et eget utlesingsskript. Resultatet heter #Kilde i importskriptet.",
+              "Data läses ut från en annan databas på samma SQL Server, med samma inloggning: välj tabellen, eller skriv ett eget utläsningsskript. Resultatet heter #Kilde i importskriptet.",
+              "Data læses ud fra en anden database på samme SQL Server, med samme login: vælg tabellen, eller skriv et eget udlæsningsscript. Resultatet hedder #Kilde i importscriptet.",
+              "The data is read out of another database on the same SQL Server, with the same login: select the table, or write your own read-out script. The result is called #Kilde in the import script.");
+            L("Filen som er datakilde. Første rad er overskrifter.",
+              "Filen som är datakälla. Första raden är rubriker.",
+              "Filen, der er datakilde. Første række er overskrifter.",
+              "The file used as data source. The first row holds the headings.");
+            L("Databasen på samme SQL Server som dataene leses ut fra. Listen viser databasene innloggingen har tilgang til.",
+              "Databasen på samma SQL Server som data läses ut från. Listan visar de databaser inloggningen har åtkomst till.",
+              "Databasen på samme SQL Server, som data læses ud fra. Listen viser de databaser, login'et har adgang til.",
+              "The database on the same SQL Server that the data is read out of. The list shows the databases the login has access to.");
+            L("Tabellene og visningene i kildedatabasen, lest når databasen velges. Velger du en tabell, fylles utlesingsskriptet ut med kolonnene.",
+              "Tabellerna och vyerna i källdatabasen, lästa när databasen väljs. Väljer du en tabell fylls utläsningsskriptet i med kolumnerna.",
+              "Tabellerne og visningerne i kildedatabasen, læst når databasen vælges. Vælger du en tabel, udfyldes udlæsningsscriptet med kolonnerne.",
+              "The tables and views in the source database, read when the database is selected. Selecting a table fills in the read-out script with its columns.");
+            L("SELECT-skriptet som leser dataene ut av kildedatabasen. Det kjøres i den databasen, og resultatet heter #Kilde i importskriptet. Tomt = hele tabellen som er valgt over.",
+              "SELECT-skriptet som läser ut data ur källdatabasen. Det körs i den databasen, och resultatet heter #Kilde i importskriptet. Tomt = hela tabellen som är vald ovan.",
+              "SELECT-scriptet, der læser data ud af kildedatabasen. Det køres i den database, og resultatet hedder #Kilde i importscriptet. Tomt = hele tabellen, der er valgt ovenfor.",
+              "The SELECT script that reads the data out of the source database. It runs in that database, and the result is called #Kilde in the import script. Empty = the whole table selected above.");
+            L("Kjør import",
+              "Kör import",
+              "Kør import",
+              "Run import");
+            L("Lukk",
+              "Stäng",
+              "Luk",
+              "Close");
+            L("Avkrysset: importen kjøres helt, men alt rulles tilbake til slutt, så ingenting lagres. Uten kryss lagres dataene i Visma Business (ta backup først).",
+              "Markerad: importen körs helt, men allt rullas tillbaka till slut, så ingenting sparas. Utan markering sparas data i Visma Business (ta backup först).",
+              "Markeret: importen køres helt, men alt rulles tilbage til sidst, så intet gemmes. Uden markering gemmes data i Visma Business (tag backup først).",
+              "Checked: the import runs in full, but everything is rolled back at the end, so nothing is saved. Unchecked, the data is saved in Visma Business (take a backup first).");
+            L("Viser de første 200 radene importskriptet gir, med feil merket. Ingenting skrives. Virker når importskriptet er tomt eller starter med SELECT eller WITH.",
+              "Visar de första 200 raderna importskriptet ger, med fel markerade. Ingenting skrivs. Fungerar när importskriptet är tomt eller börjar med SELECT eller WITH.",
+              "Viser de første 200 rækker, importscriptet giver, med fejl markeret. Intet skrives. Virker, når importscriptet er tomt eller starter med SELECT eller WITH.",
+              "Shows the first 200 rows the import script returns, with errors marked. Nothing is written. Works when the import script is empty or starts with SELECT or WITH.");
+            L("Kjører importen til den valgte tabellen. Følg med i aktivitetsvinduet i hovedvinduet; Stopp der avbryter og ruller tilbake. Valgene huskes til neste gang.",
+              "Kör importen till den valda tabellen. Följ med i aktivitetsfönstret i huvudfönstret; Stoppa där avbryter och rullar tillbaka. Valen sparas till nästa gång.",
+              "Kører importen til den valgte tabel. Følg med i aktivitetsvinduet i hovedvinduet; Stop dér afbryder og ruller tilbage. Valgene huskes til næste gang.",
+              "Runs the import into the selected table. Follow it in the activity window in the main window; Stop there cancels and rolls back. The choices are remembered for next time.");
+            L("Lukker vinduet. Valgene er lagret fra siste kjøring eller forhåndsvisning.",
+              "Stänger fönstret. Valen sparades vid senaste körning eller förhandsgranskning.",
+              "Lukker vinduet. Valgene blev gemt ved sidste kørsel eller forhåndsvisning.",
+              "Closes the window. The choices were saved at the last run or preview.");
+            L("Erstatte utlesingsskriptet med en SELECT fra {0}?",
+              "Ersätta utläsningsskriptet med en SELECT från {0}?",
+              "Erstat udlæsningsscriptet med en SELECT fra {0}?",
+              "Replace the read-out script with a SELECT from {0}?");
+            L("Finnes ikke i Visma Business-databasen",
+              "Finns inte i Visma Business-databasen",
+              "Findes ikke i Visma Business-databasen",
+              "Does not exist in the Visma Business database");
+            L("{0:N0} felt, {1:N0} påkrevde · {2:N0} rader i tabellen nå",
+              "{0:N0} fält, {1:N0} obligatoriska · {2:N0} rader i tabellen nu",
+              "{0:N0} felter, {1:N0} obligatoriske · {2:N0} rækker i tabellen nu",
+              "{0:N0} fields, {1:N0} required · {2:N0} rows in the table now");
+            L("Erstatte skriptet med en mal for {0}?",
+              "Ersätta skriptet med en mall för {0}?",
+              "Erstat scriptet med en skabelon for {0}?",
+              "Replace the script with a template for {0}?");
+            L("Velg fil for Fri Data Import",
+              "Välj fil för fri dataimport",
+              "Vælg fil til fri dataimport",
+              "Choose file for Free Data Import");
+            // Fri Data Import, nytt oppsett (1.52)
+            L("Utlesing fra kildedatabasen (SELECT)",
+              "Utläsning från källdatabasen (SELECT)",
+              "Udlæsning fra kildedatabasen (SELECT)",
+              "Read-out from the source database (SELECT)");
+            L("Kjøres i kildedatabasen. Resultatet heter #Kilde i importskriptet. Tomt skript leser hele tabellen som er valgt under Datakilde.",
+              "Körs i källdatabasen. Resultatet heter #Kilde i importskriptet. Tomt skript läser hela tabellen som är vald under Datakälla.",
+              "Køres i kildedatabasen. Resultatet hedder #Kilde i importscriptet. Tomt script læser hele tabellen, der er valgt under Datakilde.",
+              "Runs in the source database. The result is called #Kilde in the import script. An empty script reads the whole table selected under Data source.");
+            // Statusfeltet etter Importsteg (1.55)
+            L("Hva programmet gjør nå: Klar, eller steget som kjører og hvor mange rader som er lest.",
+              "Vad programmet gör nu: Klar, eller steget som körs och hur många rader som har lästs.",
+              "Hvad programmet gør nu: Klar, eller trinnet der køres, og hvor mange rækker der er læst.",
+              "What the program is doing now: Ready, or the step that is running and how many rows have been read.");
+            // Fri Data Import: kolonner som hoppes over og forslag til tabell (1.56)
+            L("og {0} til",
+              "och {0} till",
+              "og {0} mere",
+              "and {0} more");
+            L("Kolonnene passer best til tabellen {0} ({1} av {2} kolonner). Er det riktig tabell?",
+              "Kolumnerna passar bäst till tabellen {0} ({1} av {2} kolumner). Är det rätt tabell?",
+              "Kolonnerne passer bedst til tabellen {0} ({1} af {2} kolonner). Er det den rigtige tabel?",
+              "The columns best match the table {0} ({1} of {2} columns). Is that the right table?");
+            L("Ingen av kolonnene i datakilden finnes i {0}.",
+              "Ingen av kolumnerna i datakällan finns i {0}.",
+              "Ingen af kolonnerne i datakilden findes i {0}.",
+              "None of the columns in the data source exist in {0}.");
+            L("{0} kolonner i datakilden finnes ikke i {1} (eller kan ikke skrives) og er hoppet over: {2}",
+              "{0} kolumner i datakällan finns inte i {1} (eller kan inte skrivas) och har hoppats över: {2}",
+              "{0} kolonner i datakilden findes ikke i {1} (eller kan ikke skrives) og er sprunget over: {2}",
+              "{0} columns in the data source do not exist in {1} (or cannot be written) and were skipped: {2}");
         }
     }
 }

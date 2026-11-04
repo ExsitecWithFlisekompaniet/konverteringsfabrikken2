@@ -67,13 +67,23 @@ Krav til filen:
 
 - **Overskrifter:** Første rad er overskrifter som heter som M3-kolonnene i mappingen (`OKCUNO`, `OKCUNM` …). Mapping, transformasjoner og kodemapping brukes uendret.
 - **CSV:** Semikolon, komma eller tabulator oppdages automatisk. UTF-8 eller ANSI.
-- **Excel:** `.xlsx`, første ark. Det gamle `.xls`-formatet støttes ikke.
+- **Excel:** `.xlsx`, `.xlsm` og `.xlsb` (Excel binær arbeidsbok, vanlig for store eksporter), første ark. Programmet ser på innholdet i filen, ikke bare filendelsen, så en Excel-fil blir aldri lest som CSV. Det gamle `.xls`-formatet og passordbeskyttede filer støttes ikke: lagre dem som `.xlsx`, `.xlsb` eller CSV uten passord.
 - **Store filer:** Filen leses rad for rad, så også svært store uttrekk (for eksempel hele hovedboken som CSV) går fint uten å fylle minnet.
 - **Utvalg:** Hele filen importeres i filens rekkefølge. Filteret i `KildeSql` (firma, divisjon, år, status) og `Sortering` gjelder ikke.
 
 **Avstemming:** For steg som er importert fra fil, avstemmes Visma Business mot filen i stedet for M3. Hver kontroll i `mapping\avstemming.json` har `Steg` (importsteget), `FilVerdi` (`antall` eller en kolonne med transformasjoner, for eksempel `EGACAM|decimal|positiv`) og eventuelt `FilNokkel` (for eksempel `EGACDT|year`), som tilsvarer `KildeSql` mot M3. Resultatvinduet viser kilden i kolonnen **Kilde**. Mangler en kontroll `FilVerdi` når steget er importert fra fil, står det **IKKE KONTROLLERT**.
 
 **Forhåndsvis**, **Valider mapping** og prøvekjøring virker som for M3. Valideringen sjekker at filen finnes og har alle kolonnene.
+
+## Fri Data Import: valgfri tabell med eget SQL-skript
+
+Knappen **Fri Data Import** står mellom **Stopp** og **Vis feilfil**. Den importerer til en hvilken som helst tabell i Visma Business, utenom mapping-filene, for data som ikke har et eget steg. Kan du ikke SQL-skript, spør Claude.
+
+- **Tabell i Visma Business** (øverst til venstre): nedtrekkslisten viser alle tabellene i Visma Business-databasen, lest hver gang vinduet åpnes. Ved siden av står antall felt, påkrevde felt og rader i tabellen nå. **Lag SELECT-mal** lager et skript med alle feltene, påkrevde felt først.
+- **SQL-skript for importen** (under tabellen): datakilden heter `#Kilde`. SELECT eller WITH: radene skrives til tabellen, og kolonnenavnene må hete som feltene (bruk `AS`). Verdiene kontrolleres som i stegene, påkrevde felt som mangler får 0, tom tekst eller 1900-01-01, og rader med feil går til `logg\feil_dataimport_<tabell>_<tid>.csv`. Tomt skript skriver `#Kilde` rett inn; kolonner som ikke finnes i tabellen, hoppes da over og står i aktivitetsvinduet. Andre skript (INSERT, UPDATE, MERGE …) kjøres som de er i Visma Business-databasen.
+- **Datakilde** (øverst til høyre, database (SQL) er valgt når vinduet åpnes): en fil (CSV, .xlsx eller .xlsb; alle kolonner tekst) eller en database på samme server (SQL). Med database vises en nedtrekksliste med tabellene i den databasen og et eget skriptfelt for utlesingen (SELECT) under, ved siden av importskriptet. Med fil går importskriptet over hele bredden. Velger du en tabell, fylles utlesingen ut med kolonnene; tom utlesing leser hele tabellen. Resultatet blir `#Kilde` med kolonnetypene fra databasen.
+
+Alt skrives i én transaksjon; **Prøvekjøring** ruller tilbake. **Stopp** i hovedvinduet avbryter. **Forhåndsvis** viser de første 200 radene med feil merket. `{VB}` byttes med Visma Business-databasen, `{KILDE}` med kildedatabasen, og `@CONO`, `@DIVI` og `@FROMYEAR` fylles inn. Valgene huskes i `konfig\innstillinger.json` (`DataImport`).
 
 ## Arkivere en testet versjon på GitHub
 

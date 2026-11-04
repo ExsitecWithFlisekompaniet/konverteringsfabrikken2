@@ -43,6 +43,6 @@ def merk(navn, kode, ut):
 for kode in ('no', 'sv', 'da', 'en'):
     merk('vindu', kode, 'vindu_merket_%s.png')
     merk('tilkobling', kode, 'tilkobling_merket_%s.png')
-    for navn in ('pushdialog', 'gjenopprett', 'mapping', 'feilvindu'):
+    for navn in ('pushdialog', 'gjenopprett', 'mapping', 'feilvindu', 'dataimport'):
         shutil.copy(os.path.join(RAA, '%s_%s.png' % (navn, kode)), os.path.join(UT, '%s_%s.png' % (navn, kode)))
     print('ok', kode)

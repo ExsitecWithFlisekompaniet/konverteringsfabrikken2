@@ -29,10 +29,11 @@ namespace Konverteringsfabrikken
         private TextBox loggBoks, loggBoks2;
         private Label sitat;
         private string sitatTekst;
-        private ToolStripStatusLabel statusTekst;
+        private Label statusTekst;
         private Label lblPush;
         private FlowLayoutPanel valgLinje, valgLinje2;
         private Button btnStopp;
+        private DataImportVindu dataImportVindu;
         private SplitContainer delt;
         private NxtFaner faner;
         private bool importKlar;
@@ -246,6 +247,23 @@ namespace Konverteringsfabrikken
             delt.Panel1.Padding = new Padding(12, 4, 6, 10);
 
             var stegSkap = new NxtPanel { Tittel = T("Importsteg"), Dock = DockStyle.Fill, Padding = new Padding(12, 38, 6, 8) };
+            // Statusfeltet («Klar», «Kjører …») står på tittellinjen etter «Importsteg» (fra 1.55; lå før i en statuslinje nederst i vinduet)
+            int tittelBredde, tittelHoyde;
+            using (var ft = Tema.Halvfet(11.5f))
+            {
+                var mt = TextRenderer.MeasureText(stegSkap.Tittel, ft);
+                tittelBredde = TextRenderer.MeasureText(stegSkap.Tittel, ft, Size.Empty, TextFormatFlags.NoPadding).Width;
+                tittelHoyde = mt.Height;
+            }
+            statusTekst = new Label
+            {
+                Name = "statusTekst", Text = T("Klar"), AutoSize = false, AutoEllipsis = true, ForeColor = Tema.Tekst, BackColor = Tema.Flate,
+                Font = Tema.Halvfet(9f), TextAlign = ContentAlignment.BottomLeft, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                Location = new Point(16 + tittelBredde + 18, 10), Size = new Size(Math.Max(50, stegSkap.Width - (16 + tittelBredde + 18) - 12), tittelHoyde - 2)
+            };
+            stegSkap.Controls.Add(statusTekst);
+            stegSkap.SizeChanged += (o, e) => statusTekst.Width = Math.Max(50, stegSkap.ClientSize.Width - statusTekst.Left - 12);
+            tips.SetToolTip(statusTekst, T("Hva programmet gjør nå: Klar, eller steget som kjører og hvor mange rader som er lest."));
             stegPanel = new FlowLayoutPanel { Name = "stegPanel", Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true, BackColor = Tema.Flate, Padding = new Padding(0) };
             stegPanel.SizeChanged += (o, e) => TilpassGruppeBredde();
             // Tynn mørk grå ramme rundt stegene og rullefeltet (1.38, mørk grå fra 1.39): panel med rammefarge og 1 px innvendig marg
@@ -260,6 +278,13 @@ namespace Konverteringsfabrikken
             tips.SetToolTip(avstem, T("Sammenligner antall og summer i M3 (eller importfilen) med det som ligger i Visma Business, og viser avvikene. Endrer ingenting."));
             tips.SetToolTip(btnStopp, T("Stopper kjøringen. Steget som pågår, rulles tilbake. Knappen kan bare brukes mens noe kjører."));
             bunn.Controls.Add(kjorAlle); bunn.Controls.Add(avstem); bunn.Controls.Add(btnStopp);
+            // Fri Data Import står mellom Stopp og Vis feilfil (fra 1.51): import til en valgfri tabell med eget SQL-skript
+            var dataImport = new NxtKnapp(KnappStil.Vanlig) { Name = "dataImport", Text = T("Fri Data Import"), Height = 36 };
+            dataImport.Width = Math.Max(130, TextRenderer.MeasureText(dataImport.Text, dataImport.Font).Width + 36);
+            dataImport.Click += ApneDataImport;
+            handlinger.Add(dataImport);
+            tips.SetToolTip(dataImport, T("Importer til en valgfri tabell i Visma Business med ditt eget SQL-skript, fra en fil eller en database på samme server. Utenom mapping-filene."));
+            bunn.Controls.Add(dataImport);
             // Vis feilfil står ved siden av Stopp (fra 1.48, var blant verktøyknappene på Tilkobling-fanen)
             var visFeil = new NxtKnapp(KnappStil.Vanlig) { Name = "visFeil", Text = T("Vis feilfil"), Height = 36 };
             visFeil.Width = Math.Max(110, TextRenderer.MeasureText(visFeil.Text, visFeil.Font).Width + 36);
@@ -279,9 +304,6 @@ namespace Konverteringsfabrikken
             delt.Panel2.Controls.Add(aktivitet);
             delt.Panel2.Padding = new Padding(6, 4, 12, 10);
 
-            var status = new StatusStrip { RenderMode = ToolStripRenderMode.System, BackColor = Tema.Flate, SizingGrip = false };
-            statusTekst = new ToolStripStatusLabel(T("Klar")) { ForeColor = Tema.Tekst, Font = Tema.Halvfet(9f) };
-            status.Items.Add(statusTekst);
 
             // Fanene (fra 1.37): «Tilkobling og utvalg» og «Import» (resten av vinduet)
             var sideTilkobling = new Panel { Name = "sideTilkobling", Dock = DockStyle.Fill, BackColor = Tema.Bakgrunn };
@@ -306,7 +328,6 @@ namespace Konverteringsfabrikken
             Controls.Add(sideImport);
             Controls.Add(faner);
             Controls.Add(topp);
-            Controls.Add(status);
         }
 
         private void VisProve()
@@ -326,6 +347,7 @@ namespace Konverteringsfabrikken
             int splitt = delt.SplitterDistance, fane = faner.Valgt;
             bool varKlar = importKlar;
 
+            if (dataImportVindu != null && !dataImportVindu.IsDisposed) dataImportVindu.Close();
             Sprak.Sett(Sprak.Koder[indeks]);
             inn.Sprak = Sprak.Kode;
             try { inn.LagreSprak(Program.KonfigFil); }
@@ -886,6 +908,81 @@ namespace Konverteringsfabrikken
                 new Tabellvindu(T("Forhåndsvisning – {0} → {1}", s.KnappTekst, s.MaalTabell),
                     T("De første {0} radene fra {2}, slik de blir i Visma Business. {1} rader har merknader i kolonnen _Feil. Ingenting er skrevet.", dt.Rows.Count, feil, fra), dt).Show(this);
             }
+        }
+
+        // ================================================================ Fri Data Import (fra 1.51)
+
+        /// <summary>Åpner vinduet Fri Data Import. Tabellene og databasene leses fra SQL Server hver gang vinduet åpnes.</summary>
+        private async void ApneDataImport(object sender, EventArgs e)
+        {
+            if (dataImportVindu != null && !dataImportVindu.IsDisposed) { dataImportVindu.Activate(); return; }
+            var motor = NyMotor();
+            List<string> tabeller = null, databaser = null;
+            await Utfor(T("Leser tabellene i Visma Business"), ct => { tabeller = motor.ListTabeller(); databaser = motor.ListDatabaser(); });
+            if (tabeller == null) return;
+            Logg.Info(T("Fri Data Import: {0:N0} tabeller i {1}, {2:N0} databaser på serveren", tabeller.Count, inn.VbDatabase, databaser.Count));
+            var v = new DataImportVindu(inn.DataImport, tabeller, databaser, cbProve.Checked);
+            v.HentTabell = t => { long rader; var k = NyMotor().TabellKolonner(t, out rader); return Tuple.Create(k, rader); };
+            v.HentKildeTabeller = db => NyMotor().ListTabeller(db);
+            v.HentKildeKolonner = (db, t) => NyMotor().KildeKolonner(db, t);
+            v.Forhandsvis = ForhandsvisDataImport;
+            v.Kjor = KjorDataImport;
+            v.FormClosed += (s, a) => { if (dataImportVindu == v) dataImportVindu = null; };
+            dataImportVindu = v;
+            PlasserDataImport(v);
+            v.Show(this);
+        }
+
+        /// <summary>Fri Data Import legger seg kant i kant med hovedvinduets øvre kant, midt over hovedvinduet (fra 1.54),
+        /// og holdes innenfor skjermen hovedvinduet står på (blir lavere hvis skjermen ikke har plass).</summary>
+        private void PlasserDataImport(Form v)
+        {
+            var skjerm = Screen.FromControl(this).WorkingArea;
+            var hoved = WindowState == FormWindowState.Maximized ? skjerm : Bounds;
+            int b = Math.Min(v.Width, skjerm.Width), h = Math.Min(v.Height, skjerm.Bottom - Math.Max(hoved.Top, skjerm.Top));
+            int x = hoved.Left + (hoved.Width - b) / 2;
+            x = Math.Max(skjerm.Left, Math.Min(x, skjerm.Right - b));
+            int y = Math.Max(skjerm.Top, hoved.Top);
+            v.StartPosition = FormStartPosition.Manual;
+            v.Bounds = new Rectangle(x, y, b, Math.Max(v.MinimumSize.Height, h));
+        }
+
+        private void HuskDataImport(DataImportValg valg)
+        {
+            inn.DataImport = valg.Kopi();
+            try { inn.LagreDataImport(Program.KonfigFil); } catch (Exception ex) { Logg.Advarsel(T("Kunne ikke lagre valgene for Fri Data Import: {0}", ex.Message)); }
+        }
+
+        private async Task ForhandsvisDataImport(DataImportValg valg)
+        {
+            HuskDataImport(valg);
+            var motor = NyMotor();
+            DataTable dt = null;
+            string merknad = null;
+            await Utfor(T("Forhåndsviser Fri Data Import til {0}", valg.Tabell), ct => { dt = motor.ForhandsvisDataImport(valg, 200, ct, out merknad); });
+            if (dt == null) return;
+            int feil = dt.AsEnumerable().Count(r => !string.IsNullOrEmpty(r.Field<string>("_Feil")));
+            string fra = valg.FraFil ? T("filen {0}", Path.GetFileName(valg.Fil)) : T("databasen {0}", valg.Database);
+            new Tabellvindu(T("Forhåndsvisning – Fri Data Import → {0}", valg.Tabell),
+                T("De første {0} radene fra {2}, slik de blir i Visma Business. {1} rader har merknader i kolonnen _Feil. Ingenting er skrevet.", dt.Rows.Count, feil, fra)
+                + (string.IsNullOrEmpty(merknad) ? "" : " " + merknad), dt).Show(dataImportVindu ?? (IWin32Window)this);
+        }
+
+        private async Task KjorDataImport(DataImportValg valg, bool prove)
+        {
+            HuskDataImport(valg);
+            if (!prove)
+            {
+                string db = T("{0} på {1}", tbVbDb.Text.Trim(), tbInstans.Text.Trim());
+                if (MessageBox.Show(dataImportVindu ?? (IWin32Window)this, T("Fri Data Import skriver til tabellen {0} i Visma Business-databasen «{1}».\n\nHar du tatt backup? Fortsette?", valg.Tabell, db),
+                    T("Skarp kjøring"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+            }
+            var motor = NyMotor();
+            await Utfor(T("Fri Data Import til {0}", valg.Tabell), ct =>
+            {
+                var r = motor.KjorDataImport(valg, prove, ct, n => BeginInvoke((Action)(() => statusTekst.Text = T("Fri Data Import: {0:N0} rader lest", n))));
+                if (r.Feil > 0 && r.FeilFil != null) Logg.Advarsel("  " + T("Trykk «Vis feilfil» for å se feilene gruppert etter årsak."));
+            });
         }
 
         private async void TestTilkoblinger(object sender, EventArgs e)

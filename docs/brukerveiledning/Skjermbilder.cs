@@ -105,6 +105,24 @@ public static class Skjermbilder
                 if (i == 0) SjekkTips(d);
                 d.Close();
             }
+            // Fri Data Import (fra 1.51) med en oppdiktet kildedatabase: kunder fra en annen database til Actor, utlesing og importskript
+            var tabeller = new List<string> { "Ac", "AcTr", "Actor", "Ctry", "Cur", "CustTr", "Ord", "OrdLn", "Prod", "Stc", "StcBal", "SupTr" };
+            var valg = new DataImportValg
+            {
+                Tabell = "Actor", FraFil = false, Database = "Kunderegister", KildeTabell = "dbo.Kunde",
+                Utlesing = "SELECT Kundenr, Navn, Adresse, Postnr, Poststed, Land\nFROM dbo.Kunde\nWHERE Aktiv = 1",
+                Skript = "SELECT\n    k.Kundenr  AS CustNo,\n    k.Kundenr  AS ActNo,\n    k.Navn     AS Nm,\n    k.Adresse  AS Ad1,\n    k.Postnr   AS PNo,\n    k.Poststed AS PArea\nFROM #Kilde k"
+            };
+            using (var d = new DataImportVindu(valg, tabeller, new List<string> { "Kunderegister", "M3BE", "Lagerdata" }, true) { StartPosition = FormStartPosition.Manual, Location = new Point(0, 0), Size = new Size(1200, 780) })
+            {
+                d.HentTabell = t => Tuple.Create(new List<MaalKolonne> { new MaalKolonne { Navn = "ActNo", Type = "int" }, new MaalKolonne { Navn = "CustNo", Type = "int" }, new MaalKolonne { Navn = "Nm", Type = "nvarchar", Lengde = 50, Nullbar = true } }, 0L);
+                d.HentKildeTabeller = db => new List<string> { "dbo.Kunde", "dbo.Leverandor", "dbo.Vare" };
+                d.HentKildeKolonner = (db, t) => new List<string> { "Kundenr", "Navn", "Adresse", "Postnr", "Poststed", "Land", "Aktiv" };
+                d.Show(); Pump(700);
+                Lagre(d, Path.Combine(ut, "dataimport_" + kode + ".png"));
+                if (i == 0) SjekkTips(d);
+                d.Close();
+            }
             Console.WriteLine("OK " + kode);
         }
         // Tilbake til norsk, så programmappens innstillinger står som før

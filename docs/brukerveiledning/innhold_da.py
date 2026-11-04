@@ -120,10 +120,10 @@ def innhold():
         ['6', 'Brugervejledning (PDF)', 'Åbner dette dokument på det valgte sprog.'],
         ['7', 'Push til GitHub', 'Arkiverer en testet version af programmet i GitHub-repoet. Se kapitel 12.'],
         ['8', 'Dagens citat', 'Et nyt citat fra en kendt person, hver gang programmet startes. Citaterne ligger i konfig\\sitater.txt, og du kan tilføje dine egne.'],
-        ['9', 'Trinknapper', 'Én knap pr. del, grupperet og i rækkefølge. Grupperne har skiftevis hvid og lysegrå baggrund. Afkrydsningsfeltet Aktiv/Deaktiveret helt til venstre slår trinnet til og fra: kun trin med kryds køres med Kør alle aktive trin. Hold musen over en knap for at se beskrivelse, måltabel og kilde.'],
+        ['9', 'Trinknapper', 'Efter overskriften Importtrin står status: Klar, eller trinnet der køres, og hvor mange rækker der er læst. Én knap pr. del, grupperet og i rækkefølge. Grupperne har skiftevis hvid og lysegrå baggrund. Afkrydsningsfeltet Aktiv/Deaktiveret helt til venstre slår trinnet til og fra: kun trin med kryds køres med Kør alle aktive trin. Hold musen over en knap for at se beskrivelse, måltabel og kilde.'],
         ['10', 'Vis eksempel', 'Viser de første 200 rækker, som de bliver i Visma Business. Intet skrives.'],
         ['11', 'Status', 'Resultatet af seneste kørsel: antal skrevet og fejl. Blå betyder prøvekørsel, grøn betyder gemt, orange betyder fejl, og rød betyder, at trinnet mislykkedes. Har trinnet fejl, er teksten understreget: klik på den for at se fejlene grupperet efter årsag (kapitel 10).'],
-        ['12', 'Kør alle, Afstem, Stop og Vis fejlfil', 'Kører alle aktive trin i rækkefølge, sammenligner M3 med Visma Business, stopper en igangværende kørsel eller åbner en fejlfil fra mappen logg (kapitel 10).'],
+        ['12', 'Kør alle, Afstem, Stop, Fri dataimport og Vis fejlfil', 'Kører alle aktive trin i rækkefølge, sammenligner M3 med Visma Business, stopper en igangværende kørsel, importerer til en valgfri tabel med eget SQL-script (kapitel 11) eller åbner en fejlfil fra mappen logg (kapitel 10).'],
         ['13', 'Aktivitetsvinduet', 'Alt, hvad der sker, med klokkeslæt. Det samme skrives til en fil i mappen logg. Kopiér fejl og mangler herfra, og indsæt dem til Claude, når noget skal rettes.'],
         ['14', 'Sprog', 'Vælger sprog for hele programmet: norsk, svensk, dansk eller engelsk. Se nedenfor.'],
         ['15', 'Fil/SQL', 'Med kryds henter trinnet data fra M3 med SQL. Uden kryds hentes data fra en CSV- eller Excel-fil. Se kapitel 6.'],
@@ -210,14 +210,14 @@ def innhold():
     s += [P('Afkrydsningsfeltet <b>Fil/SQL</b> foran hver trinknap vælger, hvor trinnet henter data fra. Med kryds (standard) læses M3 med SQL. Uden kryds læses en CSV- eller Excel-fil, for eksempel et udtræk, som kunden har lavet, eller en fil, der er rettet i hånden.')]
     s += [liste([
         'Fjern krydset ved <b>Fil/SQL</b>. Et filvindue åbnes.',
-        'Vælg filen (.csv, .txt eller .xlsx). Den forrige fil for trinnet er valgt på forhånd.',
+        'Vælg filen (.csv, .txt, .xlsx eller .xlsb). Den forrige fil for trinnet er valgt på forhånd.',
         'Statusfeltet til højre viser filnavnet. Valget og filen gemmes i <font name="Mono" size="9">konfig\\innstillinger.json</font> og huskes til næste gang.',
         'Sæt kryds igen for at gå tilbage til M3. Filen huskes, så den foreslås, hvis du fjerner krydset igen. Sådan skifter du også til en anden fil.',
     ], True)]
     s += tabell(['Krav til filen', 'Forklaring'], [
         ['Overskrifter', 'Første række er overskrifter, og de skal hedde som M3-kolonnerne i mapping-filen for trinnet (for eksempel OKCUNO, OKCUNM). Store og små bogstaver er ligegyldige. Ekstra kolonner ignoreres.'],
         ['CSV', 'Semikolon, komma eller tabulator, genkendes automatisk. Tekst med skilletegn eller linjeskift sættes i anførselstegn. UTF-8 eller ANSI (Windows-1252), som Excel gemmer.'],
-        ['Excel', 'Kun .xlsx. Første ark læses. Formler giver den værdi, der sidst blev beregnet i Excel. Gem det gamle .xls-format som .xlsx.'],
+        ['Excel', '.xlsx, .xlsm og .xlsb (binær Excel-projektmappe, almindelig ved store eksporter). Første ark læses. Formler giver den værdi, der sidst blev beregnet i Excel. Programmet ser på indholdet i filen, ikke kun filtypenavnet. Det gamle .xls-format og adgangskodebeskyttede filer understøttes ikke: gem dem som .xlsx, .xlsb eller CSV uden adgangskode.'],
         ['Værdier', 'Læses som tekst og går gennem de samme transformationer og kodemappinger som data fra M3. Datoer skal være tal på formen yyyymmdd, som i M3.'],
         ['Store filer', 'Filen læses række for række, så også meget store udtræk, for eksempel alle finansposteringer, kan importeres. Excel har en grænse på godt 1 million rækker pr. ark; brug CSV til større udtræk.'],
         ['Afstemning', 'Afstem M3 mod Visma Business sammenligner med filen for trin, der er importeret fra fil. Se kapitel 8.'],
@@ -382,6 +382,16 @@ def innhold():
     s += [H2('Kodemapping og nummerserier')]
     s += [P('Kodemapping-filerne er CSV-filer med to kolonner adskilt af semikolon: M3-værdi og Visma Business-værdi. Første linje er overskrift, og linjer, der starter med #, er kommentarer.')]
     s += [P('Nummerserierne oversætter M3-nøgler til heltal. Rene tal under seriens startværdi bevares. Andre værdier får et nyt nummer fra startværdien. Tabellen gemmes i <font name="Mono" size="9">kodemapping\\nummerkart_SERIE.csv</font> efter skarp kørsel, så ordrer, debitorer og kreditorer får samme nummer som kunden eller leverandøren. Slet nummertabellerne, hvis du gendanner Visma Business-databasen fra backup.')]
+
+    s += [CondPageBreak(90 * mm), H2('Fri dataimport: valgfri tabel med eget SQL-script')]
+    s += [P('Med knappen <b>Fri dataimport</b> (mellem Stop og Vis fejlfil) importerer du til en hvilken som helst tabel i Visma Business, uden om mapping-filerne. Brug den til data, der ikke har et eget trin, for eksempel priser, e-mailadresser eller en ekstra tabel fra kunden. Kan du ikke SQL-script, så spørg Claude.')]
+    s += [bilde('dataimport', 125 * mm), Spacer(1, 3 * mm)]
+    s += [liste(['<b>Tabel i Visma Business</b> øverst til venstre: rullelisten viser alle tabeller i Visma Business-databasen, læst hver gang vinduet åbnes. Skriv for at søge. Ved siden af står antal felter, hvor mange der er obligatoriske, og hvor mange rækker tabellen har nu (orange, hvis den ikke er tom). <b>Lav SELECT-skabelon</b> laver et script med alle felterne, obligatoriske felter først.',
+                 '<b>SQL-script til importen</b> under tabellen. Datakilden hedder <font name="Mono" size="9">#Kilde</font> i scriptet. Starter scriptet med SELECT eller WITH, skrives rækkerne til tabellen, og kolonnenavnene skal hedde som felterne i tabellen (brug AS). Værdierne kontrolleres som i importtrinnene, obligatoriske felter, der mangler, får 0, tom tekst eller 1900-01-01, og rækker med fejl går til en fejlfil. Tomt script skriver #Kilde direkte ind; kolonner, der ikke findes i tabellen, springes da over og vises i aktivitetsvinduet. Andre scripts (INSERT, UPDATE, MERGE …) køres, som de er, i Visma Business-databasen.',
+                 '<b>Datakilde</b> øverst til højre: en <b>fil</b> (CSV eller Excel, alle kolonner som tekst) eller en <b>database på samme server (SQL)</b>. Vinduet åbnes med database (SQL) som datakilde. Vælger du database, kommer der en rulleliste med tabellerne i den database og et eget scriptfelt til <b>udlæsningen</b> (SELECT) nedenunder, ved siden af importscriptet. Med fil går importscriptet over hele bredden. Når du vælger en tabel, udfyldes udlæsningen med kolonnerne. Tom udlæsning læser hele tabellen. Resultatet bliver #Kilde, med kolonnetyperne fra databasen.'])]
+    s += [P('Vinduet lægger sig øverst, kant i kant med hovedvinduet, og har en lidt mørkere baggrund, så det er let at skelne fra hovedvinduet. Alt skrives i én transaktion. <b>Prøvekørsel</b> i vinduet ruller tilbage til sidst, præcis som for trinnene. Følg med i aktivitetsvinduet; <b>Stop</b> i hovedvinduet afbryder og ruller tilbage. <b>Forhåndsvis</b> viser de første 200 rækker med fejl markeret, uden at skrive noget. Valgene huskes til næste gang. Eksempel på et importscript fra en kundetabel:')]
+    s += [kode('SELECT\n    k.Kundenr  AS CustNo,\n    k.Kundenr  AS ActNo,\n    k.Navn     AS Nm,\n    k.Postnr   AS PNo\nFROM #Kilde k')]
+    s += [boks('Husk', 'Tag backup før skarp kørsel. Fri dataimport skriver direkte i tabellen, uden om trinnene, nummerkortene og afstemningen. I scriptet erstattes {VB} af Visma Business-databasen og {KILDE} af kildedatabasen, og @CONO, @DIVI og @FROMYEAR udfyldes fra Forbindelse og udvalg.', ORANSJE, RODLYS)]
 
     s += [PageBreak()] + H1('12  Arkivere en testet version på GitHub')
     s += [P('Når en version af programmet er testet, arkiveres den i GitHub-repoet med knappen <b>Push til GitHub</b>. Så findes hver godkendt version med versionsnummer og beskrivelse, og den kan hentes frem igen senere.', 'lead')]

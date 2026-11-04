@@ -91,6 +91,47 @@ public static class Test
             File.WriteAllText(Path.Combine(mappe, "ikke.xlsx"), "tull");
             Kaster(() => FilKilde.Les(Path.Combine(mappe, "ikke.xlsx"), 0), "ugyldig xlsx kaster");
 
+            // Excel binær arbeidsbok (.xlsb): delte tekster, RK-tall, flyttall, tekst i cellen, lang tekst (posten over 127 byte),
+            // sannhetsverdi, feil, formler, tom rad og hull i radnumrene
+            string xlsb = Path.Combine(mappe, "kunder.xlsb");
+            LagXlsb(xlsb, 0, false);
+            Er(FilKilde.FinnFormat(xlsb), FilKilde.Format.Xlsb, "xlsb gjenkjennes");
+            var xb = FilKilde.Les(xlsb, 0);
+            Er(string.Join(",", xb.Columns.Cast<System.Data.DataColumn>().Select(c => c.ColumnName)), "OKCUNO,OKCUNM,OKCUA1,OKTEPY", "xlsb overskrifter");
+            Er(xb.Rows.Count, 3, "xlsb rader (tom rad hoppet over)");
+            Er(string.Join("|", xb.Rows[0].ItemArray), "10023|Exsitec AS||30", "xlsb RK-heltall, delt tekst, tom celle og flyttall");
+            Er(string.Join("|", xb.Rows[1].ItemArray), "00042|" + new string('Ø', 200) + "|1|12.34", "xlsb tekst, lang tekst, sannhetsverdi og RK delt på 100");
+            Er(string.Join("|", xb.Rows[2].ItemArray), "0.3|#N/A|Formel|7.5", "xlsb flyttall rundes, feil og formler");
+            Er(XlsbLeser.RkTekst(0x3FE00000) + "|" + XlsbLeser.RkTekst(0x3FF80000 | 1) + "|" + XlsbLeser.RkTekst((-5 << 2) | 2), "0.5|0.015|-5", "xlsb RK-flyttall og negative heltall");
+            using (var l = FilKilde.Apne(xlsb, 0)) { l.Read(); l.Read(); Er(l.RadNr, 5L, "xlsb radnummer med hull"); }
+            Er(FilKilde.Les(xlsb, 1).Rows.Count, 1, "xlsb maks rader");
+            using (var l = FilKilde.Apne(xlsb, -1)) Er(l.FieldCount + "|" + l.Read(), "4|False", "xlsb bare overskrifter");
+            // Feil filendelse: innholdet avgjør, så en .xlsb med navnet .csv leses ikke som CSV (feilen fra 30.10.2026)
+            string feilNavn = Path.Combine(mappe, "kunder_xlsb.csv");
+            File.Copy(xlsb, feilNavn);
+            Er(FilKilde.FinnFormat(feilNavn) + "|" + FilKilde.Les(feilNavn, 0).Rows.Count, "Xlsb|3", "xlsb med feil filendelse");
+            File.Copy(xlsx, Path.Combine(mappe, "kunder_xlsx.csv"));
+            Er(FilKilde.FinnFormat(Path.Combine(mappe, "kunder_xlsx.csv")), FilKilde.Format.Xlsx, "xlsx med feil filendelse");
+            File.WriteAllBytes(Path.Combine(mappe, "gammel.xls"), new byte[] { 0xD0, 0xCF, 0x11, 0xE0, 0xA1, 0xB1, 0x1A, 0xE1, 0, 0 });
+            Kaster(() => FilKilde.Les(Path.Combine(mappe, "gammel.xls"), 0), "gammel .xls eller passordbeskyttet kaster");
+            File.WriteAllText(Path.Combine(mappe, "ikke.xlsb"), "tull");
+            Kaster(() => FilKilde.Les(Path.Combine(mappe, "ikke.xlsb"), 0), "ugyldig xlsb kaster");
+            string forMange = Path.Combine(mappe, "formange.xlsb");
+            LagXlsb(forMange, 0, true);
+            try { FilKilde.Les(forMange, 0); Er("kastet ikke", "kastet", "xlsb for mange kolonner kaster"); }
+            catch (InvalidDataException ex) { Er(ex.Message.Contains("Rad 7"), true, "xlsb radnummer i feilmelding: " + ex.Message); }
+            // Stor .xlsb (200 000 rader) leses rad for rad uten å fylle minnet
+            string storXlsb = Path.Combine(mappe, "stor.xlsb");
+            LagXlsb(storXlsb, 200000, false);
+            GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
+            long forXlsb = GC.GetTotalMemory(true), antallXlsb = 0;
+            string sisteXlsb = null;
+            using (var l = FilKilde.Apne(storXlsb, 0)) while (l.Read()) { antallXlsb++; sisteXlsb = l.GetString(0) + "|" + l.GetString(1) + "|" + l.GetString(3); }
+            Er(antallXlsb, 200003L, "alle rader i stor xlsb");
+            Er(sisteXlsb, "1199999|Kunde 199999 æøå|199999.5", "siste rad i stor xlsb");
+            GC.Collect();
+            Er(GC.GetTotalMemory(true) - forXlsb < 20L * 1048576, true, "minnet er ikke fylt opp etter stor xlsb");
+
             // Valget Fil/SQL: SQL er standard, filen huskes, og bare StegKilder endres i innstillingsfilen
             var inn = new Innstillinger { SqlInstans = "SRV", VbDatabase = "F0001" };
             Er(inn.FraFil("kunder"), false, "SQL er standard");
@@ -155,6 +196,162 @@ public static class Test
 
             using (var k = motor.ApneKilde(kunder, -1))
                 Er(k.Leser.FieldCount + "|" + k.Leser.Read(), "4|False", "validering leser bare overskrifter");
+        }
+        finally { Directory.Delete(mappe, true); }
+    }
+
+    /// <summary>Skriver én post i .xlsb-format: type og lengde som 7-bits tall med fortsettelsesbit, deretter innholdet.</summary>
+    static void XlsbPost(Stream s, int type, byte[] data)
+    {
+        if (type < 0x80) s.WriteByte((byte)type);
+        else { s.WriteByte((byte)((type & 0x7F) | 0x80)); s.WriteByte((byte)(type >> 7)); }
+        int n = data.Length;
+        do { int b = n & 0x7F; n >>= 7; s.WriteByte((byte)(n > 0 ? b | 0x80 : b)); } while (n > 0);
+        s.Write(data, 0, data.Length);
+    }
+    static byte[] XlsbTekst(string t)
+    {
+        var b = System.Text.Encoding.Unicode.GetBytes(t);
+        return BitConverter.GetBytes((uint)t.Length).Concat(b).ToArray();
+    }
+    /// <summary>Cellepost: kolonne (4 byte), stil og flagg (4 byte) og verdien.</summary>
+    static void XlsbCelle(Stream s, int type, int kol, byte[] verdi)
+    {
+        XlsbPost(s, type, BitConverter.GetBytes((uint)kol).Concat(new byte[4]).Concat(verdi).ToArray());
+    }
+    static void XlsbRad(Stream s, int rad)
+    {
+        XlsbPost(s, XlsbLeser.BrtRowHdr, BitConverter.GetBytes((uint)rad).Concat(new byte[13]).ToArray());
+    }
+
+    /// <summary>Lager en .xlsb-fil som Excel gjør det: workbook.bin med arket (BrtBundleSh), rels, sharedStrings.bin og arket.
+    /// ekstra = antall ekstra kunderader, forMange = en rad med verdi utenfor overskriftene.</summary>
+    static void LagXlsb(string fil, int ekstra, bool forMange)
+    {
+        using (var strom = new FileStream(fil, FileMode.Create))
+        using (var z = new System.IO.Compression.ZipArchive(strom, System.IO.Compression.ZipArchiveMode.Create))
+        {
+            Action<string, string> skriv = (navn, innhold) =>
+            {
+                using (var w = new StreamWriter(z.CreateEntry(navn).Open(), new System.Text.UTF8Encoding(false))) w.Write(innhold);
+            };
+            skriv("[Content_Types].xml", "<?xml version=\"1.0\"?><Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"/>");
+            using (var s = z.CreateEntry("xl/workbook.bin").Open())
+            {
+                XlsbPost(s, 131, new byte[0]);                         // BrtBeginBook
+                XlsbPost(s, 143, new byte[0]);                         // BrtBeginBundleShs
+                XlsbPost(s, XlsbLeser.BrtBundleSh, new byte[8].Concat(XlsbTekst("rId3")).Concat(XlsbTekst("Kunder")).ToArray());
+                XlsbPost(s, XlsbLeser.BrtBundleSh, new byte[8].Concat(XlsbTekst("rId4")).Concat(XlsbTekst("Annet")).ToArray());
+                XlsbPost(s, 144, new byte[0]);
+                XlsbPost(s, 132, new byte[0]);
+            }
+            skriv("xl/_rels/workbook.bin.rels", "<?xml version=\"1.0\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId4\" Type=\"x\" Target=\"worksheets/sheet1.bin\"/><Relationship Id=\"rId3\" Type=\"x\" Target=\"worksheets/kundeark.bin\"/></Relationships>");
+            var delte = new[] { "OKCUNO", "OKCUNM", "OKCUA1", "OKTEPY", "Exsitec AS" };
+            using (var s = z.CreateEntry("xl/sharedStrings.bin").Open())
+            {
+                XlsbPost(s, 159, new byte[8]);                         // BrtBeginSst
+                foreach (var t in delte) XlsbPost(s, XlsbLeser.BrtSstItem, new byte[] { 0 }.Concat(XlsbTekst(t)).ToArray());
+                XlsbPost(s, 160, new byte[0]);
+            }
+            using (var s = new BufferedStream(z.CreateEntry("xl/worksheets/kundeark.bin").Open(), 1 << 16))
+            {
+                XlsbPost(s, 129, new byte[0]);                         // BrtBeginSheet
+                XlsbPost(s, 148, BitConverter.GetBytes(0).Concat(BitConverter.GetBytes(5 + ekstra)).Concat(BitConverter.GetBytes(0)).Concat(BitConverter.GetBytes(forMange ? 5 : 3)).ToArray());   // BrtWsDim
+                XlsbPost(s, 145, new byte[0]);                         // BrtBeginSheetData
+                XlsbRad(s, 0);
+                for (int k = 0; k < 4; k++) XlsbCelle(s, XlsbLeser.BrtCellIsst, k, BitConverter.GetBytes(k));
+                XlsbRad(s, 1);
+                XlsbCelle(s, XlsbLeser.BrtCellRk, 0, BitConverter.GetBytes((10023 << 2) | 2));
+                XlsbCelle(s, XlsbLeser.BrtCellIsst, 1, BitConverter.GetBytes(4));
+                XlsbCelle(s, XlsbLeser.BrtCellReal, 3, BitConverter.GetBytes(30.0));
+                XlsbRad(s, 2);
+                XlsbCelle(s, XlsbLeser.BrtCellBlank, 0, new byte[0]);
+                XlsbRad(s, 4);
+                XlsbCelle(s, XlsbLeser.BrtCellSt, 0, XlsbTekst("00042"));
+                XlsbCelle(s, XlsbLeser.BrtCellSt, 1, XlsbTekst(new string('Ø', 200)));
+                XlsbCelle(s, XlsbLeser.BrtCellBool, 2, new byte[] { 1 });
+                XlsbCelle(s, XlsbLeser.BrtCellRk, 3, BitConverter.GetBytes((1234 << 2) | 3));
+                XlsbRad(s, 5);
+                XlsbCelle(s, XlsbLeser.BrtCellReal, 0, BitConverter.GetBytes(0.30000000000000004));
+                XlsbCelle(s, XlsbLeser.BrtCellError, 1, new byte[] { 0x2A });
+                XlsbCelle(s, XlsbLeser.BrtFmlaString, 2, XlsbTekst("Formel").Concat(new byte[] { 0, 0, 9, 0, 0, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 }).ToArray());
+                XlsbCelle(s, XlsbLeser.BrtFmlaNum, 3, BitConverter.GetBytes(7.5).Concat(new byte[] { 0, 0, 3, 0, 0, 0, 1, 2, 3 }).ToArray());
+                if (forMange)
+                {
+                    XlsbRad(s, 6);
+                    XlsbCelle(s, XlsbLeser.BrtCellRk, 0, BitConverter.GetBytes((1 << 2) | 2));
+                    XlsbCelle(s, XlsbLeser.BrtCellRk, 5, BitConverter.GetBytes((9 << 2) | 2));
+                }
+                for (int n = 0; n < ekstra; n++)
+                {
+                    XlsbRad(s, 6 + n);
+                    XlsbCelle(s, XlsbLeser.BrtCellRk, 0, BitConverter.GetBytes(((1000000 + n) << 2) | 2));
+                    XlsbCelle(s, XlsbLeser.BrtCellSt, 1, XlsbTekst("Kunde " + n + " æøå"));
+                    XlsbCelle(s, XlsbLeser.BrtCellIsst, 2, BitConverter.GetBytes(4));
+                    XlsbCelle(s, XlsbLeser.BrtCellReal, 3, BitConverter.GetBytes(n + 0.5));
+                }
+                XlsbPost(s, XlsbLeser.BrtEndSheetData, new byte[0]);
+                XlsbPost(s, 130, new byte[0]);                         // BrtEndSheet
+            }
+        }
+    }
+
+    /// <summary>Fri Data Import (fra 1.51): tolking av skriptene, tokens, maler, typer i #Kilde og lagring av valgene. Ingen database.</summary>
+    static void TestDataImport()
+    {
+        Er(DataImportSkript.ErUtvalg("SELECT 1"), true, "data import: SELECT er spørring");
+        Er(DataImportSkript.ErUtvalg("  -- kommentar\n/* blokk\n */ ( with q AS (SELECT 1) SELECT * FROM q"), true, "data import: WITH etter kommentarer og parentes");
+        Er(DataImportSkript.ErUtvalg("INSERT INTO Actor (ActNo) SELECT 1"), false, "data import: INSERT kjøres som skript");
+        Er(DataImportSkript.ErUtvalg("UPDATE Actor SET Nm = ''"), false, "data import: UPDATE kjøres som skript");
+        Er(DataImportSkript.ForsteOrd("/* uten slutt"), "", "data import: kommentar uten slutt");
+        Er(DataImportSkript.ErTomt("  -- bare kommentar\n /* og blokk */ ;"), true, "data import: bare kommentarer er tomt");
+        Er(DataImportSkript.ErTomt(null) && DataImportSkript.ErTomt(""), true, "data import: null og tom tekst er tomt");
+        Er(DataImportSkript.ErTomt("#Kilde"), false, "data import: tekst som ikke starter med bokstav er ikke tomt");
+        Er(DataImportSkript.ByttTokens("SELECT * FROM {KILDE}.dbo.Kunde k JOIN {VB}.dbo.Actor a ON 1=1", "M3 Kopi", "F0001"),
+            "SELECT * FROM [M3 Kopi].dbo.Kunde k JOIN [F0001].dbo.Actor a ON 1=1", "data import: {KILDE} og {VB}");
+        Kaster(() => DataImportSkript.ByttTokens("SELECT * FROM {KILDE}.dbo.X", null, "F0001"), "data import: {KILDE} uten database kaster");
+        Er(DataImportSkript.Sitér("dbo.Kunde]x") + "|" + DataImportSkript.Sitér("[Actor]"), "[dbo].[Kunde]]x]|[Actor]", "data import: sitering av navn");
+        var v = new DataImportValg { FraFil = false, Database = "M3", KildeTabell = "MVXJDTA.OCUSMA", Utlesing = "  -- tom\n" };
+        Er(DataImportSkript.Utlesing(v), "SELECT * FROM [MVXJDTA].[OCUSMA]", "data import: tom utlesing gir hele kildetabellen");
+        v.Utlesing = "SELECT OKCUNO FROM MVXJDTA.OCUSMA";
+        Er(DataImportSkript.Utlesing(v), v.Utlesing, "data import: utlesingsskriptet brukes når det finnes");
+        v.Utlesing = ""; v.KildeTabell = "";
+        Er(DataImportSkript.Utlesing(v), "", "data import: ingen tabell og ingen utlesing");
+        Er(DataImportSkript.UtlesingMal("dbo.Kunde", new[] { "Nr", "Navn" }), "SELECT\n    [Nr],\n    [Navn]\nFROM [dbo].[Kunde]", "data import: utlesingsmal med kolonner");
+        Er(DataImportSkript.SqlType(typeof(int), 10, 0) + "|" + DataImportSkript.SqlType(typeof(decimal), 15, 2) + "|" + DataImportSkript.SqlType(typeof(decimal), 0, -1)
+            + "|" + DataImportSkript.SqlType(typeof(DateTime), 0, 0) + "|" + DataImportSkript.SqlType(typeof(string), 0, 0),
+            "INT|DECIMAL(15,2)|DECIMAL(38,10)|DATETIME2|NVARCHAR(MAX)", "data import: typer i #Kilde");
+        var kol = new List<MaalKolonne>
+        {
+            new MaalKolonne { Navn = "Nm", Type = "nvarchar", Lengde = 50, Nullbar = true },
+            new MaalKolonne { Navn = "ActNo", Type = "int", Nullbar = false },
+            new MaalKolonne { Navn = "CustNo", Type = "int", Nullbar = false, HarStandard = true },
+            new MaalKolonne { Navn = "Id", Type = "int", Identitet = true },
+        };
+        string mal = DataImportSkript.Mal("Actor", kol);
+        Er(DataImportSkript.ErUtvalg(mal), true, "data import: malen er en spørring");
+        Er(mal.IndexOf("[ActNo]") < mal.IndexOf("[Nm]") && mal.IndexOf("[ActNo]") < mal.IndexOf("[CustNo]"), true, "data import: påkrevde felt først i malen");
+        Er(mal.Contains("[Id]"), false, "data import: identitet er ikke med i malen");
+        Er(mal.Contains("nvarchar(50)") && mal.TrimEnd().EndsWith("FROM #Kilde"), true, "data import: type i kommentar og FROM #Kilde");
+
+        // Valgene lagres i innstillingsfilen uten å røre resten
+        string mappe = Path.Combine(Path.GetTempPath(), "kf_data_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(mappe);
+        try
+        {
+            string innFil = Path.Combine(mappe, "innstillinger.json");
+            File.WriteAllText(innFil, "{\"SqlInstans\":\"SRV\",\"Firma\":7}");
+            var inn = new Innstillinger { DataImport = new DataImportValg { Tabell = "Actor", Skript = "SELECT [Nr] AS ActNo\nFROM #Kilde", FraFil = false, Database = "M3", KildeTabell = "dbo.Kunde", Utlesing = "SELECT * FROM dbo.Kunde" } };
+            inn.LagreDataImport(innFil);
+            var lest = Innstillinger.Les(innFil);
+            Er(lest.SqlInstans + "|" + lest.Firma, "SRV|7", "data import: andre innstillinger urørt");
+            var d = lest.DataImport;
+            Er(d != null && d.Tabell == "Actor" && d.Skript == "SELECT [Nr] AS ActNo\nFROM #Kilde" && !d.FraFil && d.Database == "M3" && d.KildeTabell == "dbo.Kunde" && d.Utlesing == "SELECT * FROM dbo.Kunde",
+                true, "data import: valgene lest tilbake");
+            Er(new Innstillinger().DataImport, null, "data import: ingen valg som standard");
+            Er(new DataImportValg().FraFil, false, "data import: database (SQL) er standard datakilde");
+            Er(Motor.Kort(new List<string> { "A", "B" }), "A, B", "data import: kort liste");
+            Er(Motor.Kort(Enumerable.Range(1, 25).Select(n => "K" + n).ToList()), "K1, K2, K3, K4, K5, K6, K7, K8, K9, K10 og 15 til", "data import: lang liste kortes ned");
         }
         finally { Directory.Delete(mappe, true); }
     }
@@ -633,6 +830,7 @@ public static class Test
         Er(Motor.ErLokalInstans("tcp:10.0.0.5,1433"), false, "IP-adresse er ikke lokal");
 
         TestFilKilde(steg);
+        TestDataImport();
         TestSprak(rot, steg);
         TestMappingRedigering(rot, steg);
         TestFeilRapport(steg);

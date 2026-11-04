@@ -120,10 +120,10 @@ def innhold():
         ['6', 'User guide (PDF)', 'Opens this document in the selected language.'],
         ['7', 'Push to GitHub', 'Archives a tested version of the program in the GitHub repository. See chapter 12.'],
         ['8', 'Quote of the day', 'A new quote from a well-known person each time the program starts. The quotes are in konfig\\sitater.txt, and you can add your own.'],
-        ['9', 'Step buttons', 'One button per part, grouped and in order. The groups alternate between a white and a light grey background. The Active/Inactive checkbox on the far left turns the step on and off: only ticked steps run with Run all active steps. Hold the mouse over a button to see its description, target table and source.'],
+        ['9', 'Step buttons', 'After the Import steps heading the status is shown: Ready, or the step that is running and how many rows have been read. One button per part, grouped and in order. The groups alternate between a white and a light grey background. The Active/Inactive checkbox on the far left turns the step on and off: only ticked steps run with Run all active steps. Hold the mouse over a button to see its description, target table and source.'],
         ['10', 'Preview', 'Shows the first 200 rows as they will be in Visma Business. Nothing is written.'],
         ['11', 'Status', 'The result of the last run: number written and errors. Blue means trial run, green means saved, orange means errors and red means the step failed. If the step has errors, the text is underlined: click it to see the errors grouped by cause (chapter 10).'],
-        ['12', 'Run all, Reconcile, Stop and Show error file', 'Runs all active steps in order, compares M3 with Visma Business, stops the current run, or opens an error file from the logg folder (chapter 10).'],
+        ['12', 'Run all, Reconcile, Stop, Free Data Import and Show error file', 'Runs all active steps in order, compares M3 with Visma Business, stops the current run, imports into any table with your own SQL script (chapter 11), or opens an error file from the logg folder (chapter 10).'],
         ['13', 'Activity window', 'Everything that happens, with timestamps. The same is written to a file in the logg folder. Copy errors and gaps from here and paste them into Claude when something needs fixing.'],
         ['14', 'Language', 'Chooses the language for the whole program: Norwegian, Swedish, Danish or English. See below.'],
         ['15', 'File/SQL', 'When ticked, the step reads data from M3 with SQL. When unticked, it reads data from a CSV or Excel file. See chapter 6.'],
@@ -210,14 +210,14 @@ def innhold():
     s += [P('The <b>File/SQL</b> checkbox in front of each step button chooses where the step reads data from. When ticked (default), M3 is read with SQL. When unticked, a CSV or Excel file is read, for example an extract the customer has made, or a file corrected by hand.')]
     s += [liste([
         'Untick <b>File/SQL</b>. A file window opens.',
-        'Choose the file (.csv, .txt or .xlsx). The previous file for the step is already selected.',
+        'Choose the file (.csv, .txt, .xlsx or .xlsb). The previous file for the step is already selected.',
         'The status field on the right shows the file name. The choice and the file are saved in <font name="Mono" size="9">konfig\\innstillinger.json</font> and remembered next time.',
         'Tick it again to go back to M3. The file is remembered, so it is suggested if you untick it again. This is also how you change to another file.',
     ], True)]
     s += tabell(['File requirements', 'Explanation'], [
         ['Headers', 'The first row is headers, and they must be named like the M3 columns in the mapping file for the step (for example OKCUNO, OKCUNM). Upper and lower case do not matter. Extra columns are ignored.'],
         ['CSV', 'Semicolon, comma or tab, detected automatically. Text with separators or line breaks is put in quotation marks. UTF-8 or ANSI (Windows-1252), as Excel saves it.'],
-        ['Excel', 'Only .xlsx. The first sheet is read. Formulas give the value last calculated in Excel. Save the old .xls format as .xlsx.'],
+        ['Excel', '.xlsx, .xlsm and .xlsb (Excel binary workbook, common for large exports). The first sheet is read. Formulas give the value last calculated in Excel. The program looks at the file content, not just the file extension. The old .xls format and password-protected files are not supported: save them as .xlsx, .xlsb or CSV without a password.'],
         ['Values', 'Read as text and go through the same transformations and code mappings as data from M3. Dates must be numbers in the form yyyymmdd, as in M3.'],
         ['Large files', 'The file is read row by row, so even very large extracts, for example the whole general ledger, can be imported. Excel has a limit of just over 1 million rows per sheet; use CSV for larger extracts.'],
         ['Reconciliation', 'Reconcile M3 with Visma Business compares with the file for steps imported from a file. See chapter 8.'],
@@ -381,6 +381,16 @@ def innhold():
     s += [H2('Code mapping and number series')]
     s += [P('The code mapping files are CSV files with two columns separated by a semicolon: the M3 value and the Visma Business value. The first line is a header, and lines starting with # are comments.')]
     s += [P('The number series translate M3 keys into whole numbers. Plain numbers below the start value of the series are kept. Other values get a new number from the start value. The map is saved in <font name="Mono" size="9">kodemapping\\nummerkart_SERIE.csv</font> after a live run, so orders and ledger entries get the same number as the customer. Delete the number maps if you restore the Visma Business database from a backup.')]
+
+    s += [CondPageBreak(90 * mm), H2('Free Data Import: any table with your own SQL script')]
+    s += [P('With the <b>Free Data Import</b> button (between Stop and Show error file) you import into any table in Visma Business, outside the mapping files. Use it for data that has no step of its own, such as prices, e-mail addresses or an extra table from the customer. Don’t know SQL scripts? Ask Claude.')]
+    s += [bilde('dataimport', 125 * mm), Spacer(1, 3 * mm)]
+    s += [liste(['<b>Table in Visma Business</b> at the top left: the drop-down lists all the tables in the Visma Business database, read every time the window opens. Type to search. Next to it you see the number of fields, how many are required, and how many rows the table has now (orange if it is not empty). <b>Create SELECT template</b> creates a script with all the fields, required fields first.',
+                 '<b>SQL script for the import</b> below the table. The data source is called <font name="Mono" size="9">#Kilde</font> in the script. If the script starts with SELECT or WITH, the rows are written to the table, and the column names must match the fields in the table (use AS). The values are checked as in the import steps, missing required fields get 0, empty text or 1900-01-01, and rows with errors go to an error file. An empty script writes #Kilde straight in; columns that do not exist in the table are then skipped and listed in the activity window. Other scripts (INSERT, UPDATE, MERGE …) run as they are in the Visma Business database.',
+                 '<b>Data source</b> at the top right: a <b>file</b> (CSV or Excel, all columns as text), or a <b>database on the same server (SQL)</b>. The window opens with a database (SQL) as the data source. If you choose a database, a drop-down with the tables in that database appears, with its own script box for the <b>read-out</b> (SELECT) below it, next to the import script. With a file, the import script uses the full width. Selecting a table fills in the read-out with its columns. An empty read-out reads the whole table. The result becomes #Kilde, with the column types from the database.'])]
+    s += [P('The window opens at the top, edge to edge with the main window, with a slightly darker background so it stands out from the main window. Everything is written in one transaction. <b>Trial run</b> in the window rolls back at the end, just as for the steps. Follow it in the activity window; <b>Stop</b> in the main window cancels and rolls back. <b>Preview</b> shows the first 200 rows with errors marked, without writing anything. The choices are remembered for next time. Example of an import script from a customer table:')]
+    s += [kode('SELECT\n    k.Kundenr  AS CustNo,\n    k.Kundenr  AS ActNo,\n    k.Navn     AS Nm,\n    k.Postnr   AS PNo\nFROM #Kilde k')]
+    s += [boks('Remember', 'Take a backup before a live run. Free Data Import writes directly to the table, outside the steps, the number maps and the reconciliation. In the script {VB} is replaced with the Visma Business database and {KILDE} with the source database, and @CONO, @DIVI and @FROMYEAR are filled in from Connection and selection.', ORANSJE, RODLYS)]
 
     s += [PageBreak()] + H1('12  Archiving a tested version on GitHub')
     s += [P('When a version of the program has been tested, it is archived in the GitHub repository with the <b>Push to GitHub</b> button. Every approved version is then kept with its version number and description, and can be retrieved later.', 'lead')]
