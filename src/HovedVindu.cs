@@ -22,8 +22,9 @@ namespace Konverteringsfabrikken
         private CancellationTokenSource avbryt;
 
         private TextBox tbInstans, tbM3Db, tbVbDb, tbLogin, tbPassord, tbSkjema, tbDivi;
-        private TextBox tbM3Instans, tbM3Login, tbM3Passord, tbNxtFirma, tbNxtKlient, tbNxtHemmelighet, tbNxtTenant;
+        private TextBox tbM3Instans, tbM3Login, tbM3Passord, tbNxtFirma, tbNxtKlient, tbNxtHemmelighet;
         private ComboBox cbFraSystem, cbTilSystem;
+        private Label lblTilSystem;
         private TableLayoutPanel vbTabell, nxtTabell;
         private Label nxtVarsel, undertittel;
         private NumericUpDown nuFirma, nuFraAar;
@@ -200,19 +201,20 @@ namespace Konverteringsfabrikken
             cbTilSystem = SystemListe("cbTilSystem", new[] { "Visma Business", "Visma NXT" });
             cbTilSystem.SelectedIndex = inn.TilNxt ? 1 : 0;
             tips.SetToolTip(cbTilSystem, T("Systemet det konverteres til: Visma Business (firmadatabase på SQL Server) eller Visma NXT (firma i skyen, via API)."));
-            var tilTopp = Tabell("tilTopp", 1);
-            tilTopp.Dock = DockStyle.Top; tilTopp.Height = 32;
-            tilTopp.Controls.Add(Etikett(T("System")), 0, 0); tilTopp.Controls.Add(cbTilSystem, 1, 0);
+            // Raden med System står øverst i tabellen som vises (vbTabell eller nxtTabell), så nedtrekkslisten får samme
+            // kolonne og bredde som feltene under. VisTilSystem flytter den mellom tabellene (fra 1.61; 1.60 synket
+            // kolonnebreddene fra en egen tabell, og det ga en endeløs layout-løkke på Windows).
+            lblTilSystem = Etikett(T("System"));
 
             tbInstans = new TextBox { Name = "tbInstans", Dock = DockStyle.Fill };
             tbLogin = new TextBox { Name = "tbLogin", Dock = DockStyle.Fill };
             tbPassord = new TextBox { Name = "tbPassord", Dock = DockStyle.Fill, UseSystemPasswordChar = true };
             tbVbDb = new TextBox { Name = "tbVbDb", Dock = DockStyle.Fill };
-            vbTabell = Tabell("vbTabell", 4);
-            vbTabell.Controls.Add(Etikett(T("SQL-instans")), 0, 0); vbTabell.Controls.Add(Felt(tbInstans), 1, 0);
-            vbTabell.Controls.Add(Etikett(T("SQL-login")), 2, 0); vbTabell.Controls.Add(Felt(tbLogin), 3, 0);
-            vbTabell.Controls.Add(Etikett(T("Passord")), 0, 1); vbTabell.Controls.Add(Felt(tbPassord), 1, 1);
-            vbTabell.Controls.Add(Etikett(T("VB-database")), 2, 1); vbTabell.Controls.Add(Felt(tbVbDb), 3, 1);
+            vbTabell = Tabell("vbTabell", 5);
+            vbTabell.Controls.Add(Etikett(T("SQL-instans")), 0, 1); vbTabell.Controls.Add(Felt(tbInstans), 1, 1);
+            vbTabell.Controls.Add(Etikett(T("SQL-login")), 2, 1); vbTabell.Controls.Add(Felt(tbLogin), 3, 1);
+            vbTabell.Controls.Add(Etikett(T("Passord")), 0, 2); vbTabell.Controls.Add(Felt(tbPassord), 1, 2);
+            vbTabell.Controls.Add(Etikett(T("VB-database")), 2, 2); vbTabell.Controls.Add(Felt(tbVbDb), 3, 2);
             Tips(tbInstans, T("SQL Server-instansen der Visma Business-databasen ligger, f.eks. SERVER eller SERVER\\INSTANS"));
             Tips(tbVbDb, T("Firmadatabasen i Visma Business, f.eks. F0001"));
             Tips(tbLogin, T("SQL Server-login (SQL-pålogging) mot Visma Business-databasen."));
@@ -221,25 +223,23 @@ namespace Konverteringsfabrikken
             tbNxtFirma = new TextBox { Name = "tbNxtFirma", Dock = DockStyle.Fill };
             tbNxtKlient = new TextBox { Name = "tbNxtKlient", Dock = DockStyle.Fill };
             tbNxtHemmelighet = new TextBox { Name = "tbNxtHemmelighet", Dock = DockStyle.Fill, UseSystemPasswordChar = true };
-            tbNxtTenant = new TextBox { Name = "tbNxtTenant", Dock = DockStyle.Fill };
-            nxtTabell = Tabell("nxtTabell", 4);
-            nxtTabell.Controls.Add(Etikett(T("Firma-ID")), 0, 0); nxtTabell.Controls.Add(Felt(tbNxtFirma), 1, 0);
-            nxtTabell.Controls.Add(Etikett(T("Tenant-ID")), 2, 0); nxtTabell.Controls.Add(Felt(tbNxtTenant), 3, 0);
-            nxtTabell.Controls.Add(Etikett(T("Klient-ID")), 0, 1); nxtTabell.Controls.Add(Felt(tbNxtKlient), 1, 1);
-            nxtTabell.Controls.Add(Etikett(T("Klienthemmelighet")), 2, 1); nxtTabell.Controls.Add(Felt(tbNxtHemmelighet), 3, 1);
+            nxtTabell = Tabell("nxtTabell", 5);
+            nxtTabell.Controls.Add(Etikett(T("Firma-ID")), 0, 1); nxtTabell.Controls.Add(Felt(tbNxtFirma), 1, 1);
+            nxtTabell.Controls.Add(Etikett(T("ISV-bruker")), 0, 2); nxtTabell.Controls.Add(Felt(tbNxtKlient), 1, 2);
+            nxtTabell.Controls.Add(Etikett(T("Klienthemmelighet")), 2, 2); nxtTabell.Controls.Add(Felt(tbNxtHemmelighet), 3, 2);
             var nxtInfo = new Label
             {
                 Name = "nxtInfo", AutoSize = false, Dock = DockStyle.Fill, ForeColor = Tema.Dempet, Margin = new Padding(3, 6, 8, 0),
                 Text = T("Pålogging som tjenesteapp (client credentials) fra Visma Developer Portal. Appen må ha tilgang til firmaet i Business NXT (Connect Application Access).\nImport til Visma NXT kommer i en senere versjon. Nå kan tilkoblingen lagres og testes.")
             };
-            nxtTabell.Controls.Add(nxtInfo, 0, 2); nxtTabell.SetColumnSpan(nxtInfo, 4); nxtTabell.SetRowSpan(nxtInfo, 2);
+            nxtTabell.Controls.Add(nxtInfo, 0, 3); nxtTabell.SetColumnSpan(nxtInfo, 4); nxtTabell.SetRowSpan(nxtInfo, 2);
             Tips(tbNxtFirma, T("Firma-ID i Visma NXT (Visma.net company ID), f.eks. 9112233. Står i Visma.net Admin og i Business NXT under firmaet."));
-            Tips(tbNxtKlient, T("Klient-ID til tjenesteappen, fra Visma Developer Portal (My Applications → Credentials)."));
+            Tips(tbNxtKlient, T("ISV-brukeren: klient-ID-en til tjenesteappen fra Visma Developer Portal. Samme navn som brukeren med Connect application i Business NXT."));
             Tips(tbNxtHemmelighet, T("Klienthemmeligheten til tjenesteappen. Vises bare én gang når den lages i Visma Developer Portal. Lagres kryptert (Windows DPAPI) for innlogget Windows-bruker."));
-            Tips(tbNxtTenant, T("Tenant-ID (kundens organisasjon i Visma Connect). Fyll inn hvis Visma Connect krever det for tjenesteappen; ellers kan feltet stå tomt."));
             tilSkap.Controls.Add(vbTabell);
             tilSkap.Controls.Add(nxtTabell);
-            tilSkap.Controls.Add(tilTopp);
+            // Raden med System står i en egen tabell over feltene. Kolonnene følger tabellen som vises, så nedtrekkslisten
+            // står rett over og er like bred som feltene under (fra 1.60).
             cbTilSystem.SelectedIndexChanged += (s, e) => { inn.TilSystem = cbTilSystem.SelectedIndex == 1 ? Innstillinger.SystemNXT : Innstillinger.SystemVB; VisTilSystem(); };
 
             // Egne knapper for hver ramme (fra 1.58): Test tilkobling og Lagre innstillinger for Fra system og for Til system
@@ -259,7 +259,7 @@ namespace Konverteringsfabrikken
             tips.SetToolTip(lagreTil, T("Lagrer bare feltene i Til system i konfig\\innstillinger.json. Passord og klienthemmelighet lagres kryptert. Fra system endres ikke."));
             knapperTil.Controls.Add(testTil); knapperTil.Controls.Add(lagreTil);
             tilSkap.Controls.Add(knapperTil);
-            vbTabell.BringToFront(); nxtTabell.BringToFront(); tilTopp.SendToBack(); knapperTil.SendToBack();
+            vbTabell.BringToFront(); nxtTabell.BringToFront(); knapperTil.SendToBack();
 
             // Én linje over stegene (fra 1.43): til venstre prøvekjøring, triggere, Valider mapping, Last mapping på nytt og Brukerveiledning;
             // høyrestilt Push til GitHub, Ta backup og Gjenopprett (valg2, forankret til høyre i linjen)
@@ -416,10 +416,37 @@ namespace Konverteringsfabrikken
         /// <summary>Nedtrekksliste for Fra system / Til system. Står uten NxtFelt-ramme, som de andre nedtrekkslistene (fra 1.52).</summary>
         private ComboBox SystemListe(string navn, string[] valg)
         {
-            var cb = new ComboBox { Name = navn, DropDownStyle = ComboBoxStyle.DropDownList, Width = 180, Font = Tema.Skrift(9.5f), Anchor = AnchorStyles.Left, Margin = new Padding(2, 4, 8, 2) };
+            // Like bred som feltene i samme kolonne (fra 1.60): forankret til begge sider med samme marg som Felt (2 + 8 px)
+            // og like høy (28 px, som NxtFelt i en rad på 32 px): egentegnet med ItemHeight, se TegnValg
+            var cb = new ComboBox { Name = navn, DropDownStyle = ComboBoxStyle.DropDownList, Font = Tema.Skrift(9.5f), Anchor = AnchorStyles.Left | AnchorStyles.Right, Margin = new Padding(2, 2, 8, 2),
+                DrawMode = DrawMode.OwnerDrawFixed, ItemHeight = 22, BackColor = Tema.Flate, ForeColor = Tema.Tekst };
+            cb.DrawItem += TegnValg;
             foreach (var v in valg) cb.Items.Add(v);
             handlinger.Add(cb);
             return cb;
+        }
+
+        /// <summary>Tegner et valg i nedtrekkslistene for System: tekst midtstilt i høyden, mintgrønn bak valgt rad i listen.</summary>
+        private static void TegnValg(object sender, DrawItemEventArgs e)
+        {
+            var cb = (ComboBox)sender;
+            if (e.Index < 0) return;
+            bool valgt = (e.State & DrawItemState.Selected) != 0 && (e.State & DrawItemState.ComboBoxEdit) == 0;
+            using (var b = new SolidBrush(valgt ? Tema.BlaaSvak : Tema.Flate)) e.Graphics.FillRectangle(b, e.Bounds);
+            var r = new Rectangle(e.Bounds.X + 4, e.Bounds.Y, e.Bounds.Width - 6, e.Bounds.Height);
+            TextRenderer.DrawText(e.Graphics, cb.Items[e.Index].ToString(), cb.Font, r, Tema.Tekst,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+        }
+
+        /// <summary>Flytter System-raden i Til system (etikett og nedtrekksliste) til første rad i tabellen som vises.
+        /// Ingen hendelser og ingen layout-synking: bare et bytte av forelder når valget endres.</summary>
+        private void PlasserTilSystem()
+        {
+            if (cbTilSystem == null || lblTilSystem == null || vbTabell == null || nxtTabell == null) return;
+            var mal = inn.TilNxt ? nxtTabell : vbTabell;
+            if (cbTilSystem.Parent == mal) return;
+            mal.Controls.Add(lblTilSystem, 0, 0);
+            mal.Controls.Add(cbTilSystem, 1, 0);
         }
 
         /// <summary>Tabell med fire kolonner (etikett, felt, etikett, felt) og radene på 32 px, til rammene Fra system og Til system.</summary>
@@ -438,6 +465,11 @@ namespace Konverteringsfabrikken
             bool nxt = inn.TilNxt;
             if (vbTabell != null) vbTabell.Visible = !nxt;
             if (nxtTabell != null) nxtTabell.Visible = nxt;
+            // Når brukeren bytter i listen, flyttes listen etter at hendelsen er ferdig (ikke midt i sin egen hendelse)
+            // BeginInvoke går via hovedvinduet, så det er hovedvinduets handle som må finnes (1.61 sjekket listens handle,
+            // som på Windows lages tidligere – da feilet oppstarten med InvalidOperationException)
+            if (IsHandleCreated && !IsDisposed) BeginInvoke((Action)PlasserTilSystem);
+            else PlasserTilSystem();
             if (nxtVarsel != null) nxtVarsel.Visible = nxt;
             string til = nxt ? "Visma NXT" : "Visma Business";
             Text = T("Konverteringsfabrikken {0} – {1} til {2}", Versjon.Nummer, "M3", til);
@@ -620,7 +652,7 @@ namespace Konverteringsfabrikken
             tbInstans.Text = inn.SqlInstans; tbM3Db.Text = inn.M3Database; tbVbDb.Text = inn.VbDatabase;
             tbLogin.Text = inn.SqlLogin; tbPassord.Text = inn.SqlPassord;
             tbM3Instans.Text = inn.M3SqlInstans; tbM3Login.Text = inn.M3SqlLogin; tbM3Passord.Text = inn.M3SqlPassord;
-            tbNxtFirma.Text = inn.NxtFirmaId; tbNxtKlient.Text = inn.NxtKlientId; tbNxtHemmelighet.Text = inn.NxtKlientHemmelighet; tbNxtTenant.Text = inn.NxtTenantId;
+            tbNxtFirma.Text = inn.NxtFirmaId; tbNxtKlient.Text = inn.NxtKlientId; tbNxtHemmelighet.Text = inn.NxtKlientHemmelighet;
             cbTilSystem.SelectedIndex = inn.TilNxt ? 1 : 0;
             VisTilSystem();
             tbSkjema.Text = inn.M3Skjema; tbDivi.Text = inn.Divisjon;
@@ -634,7 +666,7 @@ namespace Konverteringsfabrikken
             inn.SqlInstans = tbInstans.Text.Trim(); inn.M3Database = tbM3Db.Text.Trim(); inn.VbDatabase = tbVbDb.Text.Trim();
             inn.SqlLogin = tbLogin.Text.Trim(); inn.SqlPassord = tbPassord.Text;
             inn.M3SqlInstans = tbM3Instans.Text.Trim(); inn.M3SqlLogin = tbM3Login.Text.Trim(); inn.M3SqlPassord = tbM3Passord.Text;
-            inn.NxtFirmaId = tbNxtFirma.Text.Trim(); inn.NxtKlientId = tbNxtKlient.Text.Trim(); inn.NxtKlientHemmelighet = tbNxtHemmelighet.Text; inn.NxtTenantId = tbNxtTenant.Text.Trim();
+            inn.NxtFirmaId = tbNxtFirma.Text.Trim(); inn.NxtKlientId = tbNxtKlient.Text.Trim(); inn.NxtKlientHemmelighet = tbNxtHemmelighet.Text;
             inn.TilSystem = cbTilSystem.SelectedIndex == 1 ? Innstillinger.SystemNXT : Innstillinger.SystemVB;
             inn.FraSystem = Innstillinger.SystemM3;
             inn.M3Skjema = tbSkjema.Text.Trim();

@@ -944,14 +944,10 @@ namespace Konverteringsfabrikken
               "Företags-ID",
               "Firma-ID",
               "Company ID");
-            L("Tenant-ID",
-              "Tenant-ID",
-              "Tenant-ID",
-              "Tenant ID");
-            L("Klient-ID",
-              "Klient-ID",
-              "Klient-ID",
-              "Client ID");
+            L("ISV-bruker",
+              "ISV-användare",
+              "ISV-bruger",
+              "ISV user");
             L("Klienthemmelighet",
               "Klienthemlighet",
               "Klienthemmelighed",
@@ -964,18 +960,14 @@ namespace Konverteringsfabrikken
               "Företags-ID i Visma NXT (Visma.net company ID), t.ex. 9112233. Finns i Visma.net Admin och i Business NXT under företaget.",
               "Firma-ID i Visma NXT (Visma.net company ID), f.eks. 9112233. Står i Visma.net Admin og i Business NXT under firmaet.",
               "Company ID in Visma NXT (Visma.net company ID), e.g. 9112233. Shown in Visma.net Admin and in Business NXT under the company.");
-            L("Klient-ID til tjenesteappen, fra Visma Developer Portal (My Applications → Credentials).",
-              "Klient-ID för tjänsteappen, från Visma Developer Portal (My Applications → Credentials).",
-              "Klient-ID til serviceappen, fra Visma Developer Portal (My Applications → Credentials).",
-              "Client ID of the service app, from the Visma Developer Portal (My Applications → Credentials).");
+            L("ISV-brukeren: klient-ID-en til tjenesteappen fra Visma Developer Portal. Samme navn som brukeren med Connect application i Business NXT.",
+              "ISV-användaren: tjänsteappens klient-ID från Visma Developer Portal. Samma namn som användaren med Connect application i Business NXT.",
+              "ISV-brugeren: serviceappens klient-ID fra Visma Developer Portal. Samme navn som brugeren med Connect application i Business NXT.",
+              "The ISV user: the client ID of the service app from the Visma Developer Portal. Same name as the user with Connect application in Business NXT.");
             L("Klienthemmeligheten til tjenesteappen. Vises bare én gang når den lages i Visma Developer Portal. Lagres kryptert (Windows DPAPI) for innlogget Windows-bruker.",
               "Klienthemligheten för tjänsteappen. Visas bara en gång när den skapas i Visma Developer Portal. Sparas krypterad (Windows DPAPI) för inloggad Windows-användare.",
               "Klienthemmeligheden til serviceappen. Vises kun én gang, når den oprettes i Visma Developer Portal. Gemmes krypteret (Windows DPAPI) for den indloggede Windows-bruger.",
               "The client secret of the service app. Shown only once when it is created in the Visma Developer Portal. Saved encrypted (Windows DPAPI) for the signed-in Windows user.");
-            L("Tenant-ID (kundens organisasjon i Visma Connect). Fyll inn hvis Visma Connect krever det for tjenesteappen; ellers kan feltet stå tomt.",
-              "Tenant-ID (kundens organisation i Visma Connect). Fyll i om Visma Connect kräver det för tjänsteappen; annars kan fältet lämnas tomt.",
-              "Tenant-ID (kundens organisation i Visma Connect). Udfyld, hvis Visma Connect kræver det for serviceappen; ellers kan feltet stå tomt.",
-              "Tenant ID (the customer's organization in Visma Connect). Fill in if Visma Connect requires it for the service app; otherwise leave it empty.");
             L("Kobler til Fra system og Til system med feltene over og viser resultatet i aktivitetsvinduet. Endrer ingenting. Gjør dette hver gang tilkoblingen er endret.",
               "Ansluter till Från system och Till system med fälten ovan och visar resultatet i aktivitetsfönstret. Ändrar ingenting. Gör detta varje gång anslutningen har ändrats.",
               "Forbinder til Fra system og Til system med felterne ovenfor og viser resultatet i aktivitetsvinduet. Ændrer intet. Gør dette, hver gang forbindelsen er ændret.",
@@ -1016,10 +1008,10 @@ namespace Konverteringsfabrikken
               "Företags-ID för Visma NXT ska vara ett tal, t.ex. 9112233. Det finns i Visma.net Admin eller i Business NXT.",
               "Firma-ID for Visma NXT skal være et tal, f.eks. 9112233. Det står i Visma.net Admin eller i Business NXT.",
               "Company ID for Visma NXT must be a number, e.g. 9112233. It is shown in Visma.net Admin or in Business NXT.");
-            L("Klient-ID for Visma NXT er ikke fylt inn.",
-              "Klient-ID för Visma NXT är inte ifyllt.",
-              "Klient-ID for Visma NXT er ikke udfyldt.",
-              "Client ID for Visma NXT is not filled in.");
+            L("ISV-bruker for Visma NXT er ikke fylt inn.",
+              "ISV-användare för Visma NXT är inte ifylld.",
+              "ISV-bruger for Visma NXT er ikke udfyldt.",
+              "ISV user for Visma NXT is not filled in.");
             L("Klienthemmelighet for Visma NXT er ikke fylt inn.",
               "Klienthemlighet för Visma NXT är inte ifylld.",
               "Klienthemmelighed for Visma NXT er ikke udfyldt.",
@@ -1044,10 +1036,10 @@ namespace Konverteringsfabrikken
               "Visma NXT: företags-ID {0}: {1}",
               "Visma NXT: firma-ID {0}: {1}",
               "Visma NXT: company ID {0}: {1}");
-            L("sjekk klient-ID og klienthemmelighet",
-              "kontrollera klient-ID och klienthemlighet",
-              "kontrollér klient-ID og klienthemmelighed",
-              "check the client ID and client secret");
+            L("sjekk ISV-bruker og klienthemmelighet",
+              "kontrollera ISV-användare och klienthemlighet",
+              "kontrollér ISV-bruger og klienthemmelighed",
+              "check the ISV user and client secret");
             L("Visma NXT: fikk ikke token fra Visma Connect (HTTP {0}): {1}",
               "Visma NXT: fick ingen token från Visma Connect (HTTP {0}): {1}",
               "Visma NXT: fik ikke token fra Visma Connect (HTTP {0}): {1}",

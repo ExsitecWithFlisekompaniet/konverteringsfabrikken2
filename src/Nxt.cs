@@ -33,17 +33,15 @@ namespace Konverteringsfabrikken
             if (string.IsNullOrWhiteSpace(inn.NxtFirmaId)) return T("Firma-ID for Visma NXT er ikke fylt inn.");
             long n;
             if (!long.TryParse(inn.NxtFirmaId.Trim(), out n) || n <= 0) return T("Firma-ID for Visma NXT skal være et tall, f.eks. 9112233. Den står i Visma.net Admin eller i Business NXT.");
-            if (string.IsNullOrWhiteSpace(inn.NxtKlientId)) return T("Klient-ID for Visma NXT er ikke fylt inn.");
+            if (string.IsNullOrWhiteSpace(inn.NxtKlientId)) return T("ISV-bruker for Visma NXT er ikke fylt inn.");
             if (string.IsNullOrEmpty(inn.NxtKlientHemmelighet)) return T("Klienthemmelighet for Visma NXT er ikke fylt inn.");
             return null;
         }
 
         /// <summary>Skjemaet som sendes til Visma Connect for å få token. Klient-ID og hemmelighet går i Basic-headeren, ikke her.</summary>
-        public static string TokenSkjema(string tenantId)
+        public static string TokenSkjema()
         {
-            string s = "grant_type=client_credentials&scope=" + Uri.EscapeDataString(Scope);
-            if (!string.IsNullOrWhiteSpace(tenantId)) s += "&tenant_id=" + Uri.EscapeDataString(tenantId.Trim());
-            return s;
+            return "grant_type=client_credentials&scope=" + Uri.EscapeDataString(Scope);
         }
 
         /// <summary>Basic-headeren med klient-ID og hemmelighet (RFC 6749 2.3.1: URL-kodet før base64).</summary>
@@ -95,7 +93,7 @@ namespace Konverteringsfabrikken
         public string HentToken()
         {
             string tekst;
-            int status = Post(TokenAdresse, "application/x-www-form-urlencoded", TokenSkjema(inn.NxtTenantId),
+            int status = Post(TokenAdresse, "application/x-www-form-urlencoded", TokenSkjema(),
                 BasicHeader(inn.NxtKlientId, inn.NxtKlientHemmelighet), out tekst);
             Dictionary<string, object> svar = null;
             try { svar = new JavaScriptSerializer().Deserialize<Dictionary<string, object>>(tekst); } catch (Exception) { }
@@ -104,7 +102,7 @@ namespace Konverteringsfabrikken
             object feil, beskrivelse;
             string grunn = svar != null && svar.TryGetValue("error", out feil) && feil != null ? feil.ToString() : Kort(tekst);
             if (svar != null && svar.TryGetValue("error_description", out beskrivelse) && beskrivelse != null) grunn += " – " + beskrivelse;
-            if (grunn == "invalid_client") grunn += " – " + T("sjekk klient-ID og klienthemmelighet");
+            if (grunn == "invalid_client") grunn += " – " + T("sjekk ISV-bruker og klienthemmelighet");
             throw new InvalidOperationException(T("Visma NXT: fikk ikke token fra Visma Connect (HTTP {0}): {1}", status, grunn));
         }
 

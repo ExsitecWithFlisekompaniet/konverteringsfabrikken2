@@ -16,7 +16,7 @@ namespace Konverteringsfabrikken
 {
     public static class Versjon
     {
-        public const string Nummer = "1.59";
+        public const string Nummer = "1.62";
 
         /// <summary>Versjonsmerket på GitHub, for eksempel v1.0.</summary>
         public static string Tag { get { return "v" + Nummer; } }

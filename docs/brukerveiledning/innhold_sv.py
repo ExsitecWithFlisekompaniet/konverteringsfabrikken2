@@ -170,8 +170,7 @@ def innhold():
     s += [bilde('tilkobling_nxt'), Spacer(1, 3 * mm)]
     s += tabell(['Fält', 'Förklaring', 'Exempel'], [
         ['Företags-ID', 'Företagets Visma.net-ID i Business NXT. Finns i Visma.net Admin och i Business NXT.', '9112233'],
-        ['Tenant-ID', 'Kundens organisation i Visma Connect. Fyll bara i om Visma Connect kräver det för tjänsteappen.', '–'],
-        ['Klient-ID', 'Tjänsteappens klient-ID från Visma Developer Portal', 'isv_kf'],
+        ['ISV-användare', 'Tjänsteappens klient-ID från Visma Developer Portal. Samma namn som användaren i Business NXT.', 'isv_kf'],
         ['Klienthemlighet', 'Tjänsteappens hemlighet. Visas dold och sparas krypterad för inloggad Windows-användare.', '–'],
     ], [24, 52, 24])
     s += [liste([
@@ -554,7 +553,7 @@ def innhold():
         'Fyll i namn, ett unikt klient-ID (client identifier) och en beskrivning, till exempel ”Konverteringsfabrikken – migrering från M3”.',
         'Klicka på <b>Save as draft</b> och sedan <b>Send for approval</b>. Appen står som <b>Pending approval</b> tills Visma har godkänt den.',
     ], True)]
-    s += [boks('Klient-ID: högst 24 tecken', 'Klient-ID:t blir appens användarnamn i Business NXT, och användarnamn får ha högst 24 tecken. Använd bara bokstäver, siffror och understreck, till exempel <font name="Mono" size="9">kf_kundnamn</font>.', ORANSJE, RODLYS)]
+    s += [boks('Klient-ID: högst 24 tecken', 'Klient-ID:t blir appens användarnamn i Business NXT, och användarnamn får ha högst 24 tecken. Använd bara bokstäver, siffror och understreck, till exempel <font name="Mono" size="9">kf_kundnamn</font>. I Konverteringsfabrikken fylls klient-ID:t i fältet <b>ISV-användare</b>.', ORANSJE, RODLYS)]
 
     s += [H2('Steg 2: Skapa klienthemligheten')]
     s += [liste([
@@ -601,15 +600,14 @@ def innhold():
     s += [H2('Steg 7: Fyll i och testa i Konverteringsfabrikken')]
     s += [liste([
         'Öppna fliken <b>Anslutning och urval</b> och välj <b>Visma NXT</b> under Till system.',
-        'Fyll i <b>Företags-ID</b>, <b>Klient-ID</b> och <b>Klienthemlighet</b>.',
-        'Lämna <b>Tenant-ID</b> tomt. Vismas dokumentation använder det inte för tjänsteappar. Fyll bara i det om Visma Connect begär det.',
+        'Fyll i <b>Företags-ID</b>, <b>ISV-användare</b> (klient-ID:t från steg 1) och <b>Klienthemlighet</b>.',
         'Klicka på <b>Testa anslutning</b> längst ner i ramen Till system. OK visar antalet konton i kontoplanen.',
         'Klicka på <b>Spara inställningar</b> i samma ram.',
     ], True)]
 
     s += [H2('När testet misslyckas')]
     s += tabell(['Meddelande eller symptom', 'Möjlig orsak', 'Åtgärd'], [
-        ['Token avvisas: <font name="Mono" size="9">invalid_client</font> eller 401', 'Fel klient-ID eller hemlighet, eller hemligheten är borttagen', 'Kontrollera klient-ID:t. Skapa en ny hemlighet (steg 2).'],
+        ['Token avvisas: <font name="Mono" size="9">invalid_client</font> eller 401', 'Fel ISV-användare (klient-ID) eller hemlighet, eller hemligheten är borttagen', 'Kontrollera klient-ID:t. Skapa en ny hemlighet (steg 2).'],
         ['Token avvisas: <font name="Mono" size="9">invalid_scope</font> eller <font name="Mono" size="9">unauthorized_client</font>', 'Integrationen saknas eller är inte godkänd ännu', 'Kontrollera Integrations i Developer Portal (steg 3).'],
         ['Token hämtas, men Business NXT svarar med fel om åtkomst eller företag', 'Användaren saknas, Connect application är inte ikryssat, namnet är stavat annorlunda än klient-ID:t, eller företaget saknas i Connect Application Access', 'Gå igenom steg 4 och 5.'],
         ['Företaget finns inte', 'Företagsnumret har använts i stället för Visma.net-ID:t', 'Använd Visma.net company ID (steg 6).'],

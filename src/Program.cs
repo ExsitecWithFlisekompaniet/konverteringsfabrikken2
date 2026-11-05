@@ -21,7 +21,17 @@ namespace Konverteringsfabrikken
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.ThreadException += (s, e) => { Logg.Feil(e.Exception.ToString()); MessageBox.Show(e.Exception.Message, "Feil", MessageBoxButtons.OK, MessageBoxIcon.Error); };
-            Application.Run(new HovedVindu());
+            // Fra 1.61: feil under oppstart (før vinduet vises) logges og vises i stedet for at programmet bare lukker seg
+            AppDomain.CurrentDomain.UnhandledException += (s, e) => { try { Logg.Feil(e.ExceptionObject.ToString()); } catch (Exception) { } };
+            HovedVindu vindu;
+            try { vindu = new HovedVindu(); }
+            catch (Exception ex)
+            {
+                try { Logg.Feil(ex.ToString()); } catch (Exception) { }
+                MessageBox.Show(ex.ToString(), "Konverteringsfabrikken", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+            Application.Run(vindu);
         }
     }
 }

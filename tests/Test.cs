@@ -778,13 +778,21 @@ public static class Test
             Er(l156.M3SqlInstans + "|" + l156.M3SqlLogin + "|" + l156.M3SqlPassord + "|" + l156.TilSystem + "|" + l156.FraSystem, "SRV|sa|felles|VB|M3", "fil fra 1.56: M3 arver felles instans, login og passord");
             // Egen M3-pålogging og NXT lagres og leses, hemmeligheter kryptert
             var ny = new Innstillinger { SqlInstans = "VBSRV", SqlPassord = "vb-pw", M3SqlInstans = "M3SRV", M3SqlLogin = "m3", M3SqlPassord = "m3-pw",
-                TilSystem = Innstillinger.SystemNXT, NxtFirmaId = "9112233", NxtKlientId = "isv_kf", NxtKlientHemmelighet = "nxt-hemmelig", NxtTenantId = "t-1" };
+                TilSystem = Innstillinger.SystemNXT, NxtFirmaId = "9112233", NxtKlientId = "isv_kf", NxtKlientHemmelighet = "nxt-hemmelig" };
             ny.Lagre(fil);
             string nyTekst = File.ReadAllText(fil);
             Er(nyTekst.Contains("m3-pw") || nyTekst.Contains("nxt-hemmelig") || nyTekst.Contains("vb-pw"), false, "M3-passord og NXT-hemmelighet ikke i klartekst på disk");
             var nyLest = Innstillinger.Les(fil);
             Er(nyLest.M3SqlInstans + "|" + nyLest.M3SqlLogin + "|" + nyLest.M3SqlPassord + "|" + nyLest.SqlInstans + "|" + nyLest.SqlPassord, "M3SRV|m3|m3-pw|VBSRV|vb-pw", "M3 og VB lagres hver for seg");
-            Er(nyLest.TilNxt + "|" + nyLest.NxtFirmaId + "|" + nyLest.NxtKlientId + "|" + nyLest.NxtKlientHemmelighet + "|" + nyLest.NxtTenantId, "True|9112233|isv_kf|nxt-hemmelig|t-1", "Visma NXT lagres og leses");
+            Er(nyLest.TilNxt + "|" + nyLest.NxtFirmaId + "|" + nyLest.NxtKlientId + "|" + nyLest.NxtKlientHemmelighet, "True|9112233|isv_kf|nxt-hemmelig", "Visma NXT lagres og leses");
+            // Fra 1.60: Tenant-ID er fjernet. En fil fra 1.57–1.59 med NxtTenantId leses som før, og Lagre i Til system fjerner nøkkelen
+            var jsT = new System.Web.Script.Serialization.JavaScriptSerializer();
+            var raaT = jsT.Deserialize<Dictionary<string, object>>(File.ReadAllText(fil)); raaT["NxtTenantId"] = "t-1";
+            File.WriteAllText(fil, jsT.Serialize(raaT));
+            var lestT = Innstillinger.Les(fil);
+            Er(lestT.NxtFirmaId + "|" + lestT.NxtKlientId + "|" + lestT.NxtKlientHemmelighet, "9112233|isv_kf|nxt-hemmelig", "fil med NxtTenantId (1.57–1.59) leses");
+            lestT.LagreTilSystem(fil);
+            Er(File.ReadAllText(fil).Contains("NxtTenantId"), false, "Lagre i Til system fjerner NxtTenantId");
             // Fra 1.58: Lagre innstillinger i hver ramme lagrer bare sin del
             var del = Innstillinger.Les(fil);
             del.M3SqlInstans = "NYM3"; del.M3SqlPassord = "ny-m3"; del.SqlInstans = "IKKE_LAGRET";
@@ -820,8 +828,7 @@ public static class Test
         Er(NxtKlient.SjekkFelt(nx) != null, true, "NXT: mangler hemmelighet");
         nx.NxtKlientHemmelighet = "s";
         Er(NxtKlient.SjekkFelt(nx), null, "NXT: alle felt fylt inn");
-        Er(NxtKlient.TokenSkjema(""), "grant_type=client_credentials&scope=business-graphql-service-api%3Aaccess-group-based", "NXT: token-skjema uten tenant");
-        Er(NxtKlient.TokenSkjema(" t 1 "), "grant_type=client_credentials&scope=business-graphql-service-api%3Aaccess-group-based&tenant_id=t%201", "NXT: token-skjema med tenant");
+        Er(NxtKlient.TokenSkjema(), "grant_type=client_credentials&scope=business-graphql-service-api%3Aaccess-group-based", "NXT: token-skjema (uten tenant_id fra 1.60)");
         Er(System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(NxtKlient.BasicHeader("isv_kf", "a:b").Substring(6))), "isv_kf:a%3Ab", "NXT: Basic-header med URL-kodet hemmelighet");
         Er(NxtKlient.TestSporring(" 9112233 "), "query { useCompany(no: 9112233) { generalLedgerAccount(first: 1) { totalCount items { accountNo name } } } }", "NXT: testspørring");
         var nOk = NxtKlient.TolkTestSvar("{\"data\":{\"useCompany\":{\"generalLedgerAccount\":{\"totalCount\":312,\"items\":[{\"accountNo\":1000,\"name\":\"x\"}]}}}}", "9112233");

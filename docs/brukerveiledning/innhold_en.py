@@ -170,8 +170,7 @@ def innhold():
     s += [bilde('tilkobling_nxt'), Spacer(1, 3 * mm)]
     s += tabell(['Field', 'Explanation', 'Example'], [
         ['Company ID', 'The Visma.net ID of the company in Business NXT. Shown in Visma.net Admin and in Business NXT.', '9112233'],
-        ['Tenant ID', 'The customer\'s organization in Visma Connect. Fill in only if Visma Connect requires it for the service app.', '–'],
-        ['Client ID', 'The client ID of the service app from the Visma Developer Portal', 'isv_kf'],
+        ['ISV user', 'The client ID of the service app from the Visma Developer Portal. Same name as the user in Business NXT.', 'isv_kf'],
         ['Client secret', 'The secret of the service app. It is hidden, and stored encrypted for the signed-in Windows user.', '–'],
     ], [24, 52, 24])
     s += [liste([
@@ -554,7 +553,7 @@ def innhold():
         'Enter a name, a unique client identifier and a description, for example “Konverteringsfabrikken – migration from M3”.',
         'Click <b>Save as draft</b> and then <b>Send for approval</b>. The app shows <b>Pending approval</b> until Visma has approved it.',
     ], True)]
-    s += [boks('Client ID: at most 24 characters', 'The client ID becomes the app’s user name in Business NXT, and user names can have at most 24 characters. Use only letters, digits and underscores, for example <font name="Mono" size="9">kf_customername</font>.', ORANSJE, RODLYS)]
+    s += [boks('Client ID: at most 24 characters', 'The client ID becomes the app’s user name in Business NXT, and user names can have at most 24 characters. Use only letters, digits and underscores, for example <font name="Mono" size="9">kf_customername</font>. In Konverteringsfabrikken, the client ID goes in the <b>ISV user</b> field.', ORANSJE, RODLYS)]
 
     s += [H2('Step 2: Create the client secret')]
     s += [liste([
@@ -601,15 +600,14 @@ def innhold():
     s += [H2('Step 7: Fill in and test in Konverteringsfabrikken')]
     s += [liste([
         'Open the <b>Connection and selection</b> tab, and select <b>Visma NXT</b> under To system.',
-        'Fill in <b>Company ID</b>, <b>Client ID</b> and <b>Client secret</b>.',
-        'Leave <b>Tenant ID</b> empty. Visma’s documentation does not use it for service apps. Fill it in only if Visma Connect asks for it.',
+        'Fill in <b>Company ID</b>, <b>ISV user</b> (the client ID from step 1) and <b>Client secret</b>.',
         'Click <b>Test connection</b> at the bottom of the To system frame. OK shows the number of accounts in the chart of accounts.',
         'Click <b>Save settings</b> in the same frame.',
     ], True)]
 
     s += [H2('When the test fails')]
     s += tabell(['Message or symptom', 'Possible cause', 'What to do'], [
-        ['Token rejected: <font name="Mono" size="9">invalid_client</font> or 401', 'Wrong client ID or secret, or the secret has been deleted', 'Check the client ID. Create a new secret (step 2).'],
+        ['Token rejected: <font name="Mono" size="9">invalid_client</font> or 401', 'Wrong ISV user (client ID) or secret, or the secret has been deleted', 'Check the client ID. Create a new secret (step 2).'],
         ['Token rejected: <font name="Mono" size="9">invalid_scope</font> or <font name="Mono" size="9">unauthorized_client</font>', 'The integration is missing or not approved yet', 'Check Integrations in the Developer Portal (step 3).'],
         ['Token is fetched, but Business NXT answers with an error about access or company', 'The user is missing, Connect application is not ticked, the name is spelled differently from the client ID, or the company is missing in Connect Application Access', 'Go through steps 4 and 5.'],
         ['The company does not exist', 'The company number was used instead of the Visma.net ID', 'Use the Visma.net company ID (step 6).'],

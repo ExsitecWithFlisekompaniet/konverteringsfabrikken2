@@ -49,8 +49,6 @@ namespace Konverteringsfabrikken
         /// <summary>true hvis den lagrede klienthemmeligheten ikke kunne dekrypteres.</summary>
         [ScriptIgnore]
         public bool NxtHemmelighetUlesbar { get; set; }
-        /// <summary>Tenant-ID i Visma Connect. Valgfri: sendes som tenant_id ved henting av token når den er fylt inn.</summary>
-        public string NxtTenantId { get; set; }
         public string M3Database { get; set; }
         public string M3Skjema { get; set; }
         public int Firma { get; set; }
@@ -90,7 +88,7 @@ namespace Konverteringsfabrikken
             TilSystem = SystemVB; FraSystem = SystemM3;
             SqlInstans = ""; M3Database = ""; VbDatabase = ""; SqlLogin = "sa"; SqlPassord = "";
             M3SqlInstans = ""; M3SqlLogin = "sa"; M3SqlPassord = "";
-            NxtFirmaId = ""; NxtKlientId = ""; NxtKlientHemmelighet = ""; NxtTenantId = "";
+            NxtFirmaId = ""; NxtKlientId = ""; NxtKlientHemmelighet = "";
             M3Skjema = "MVXJDTA";
             Divisjon = "";
             FraAar = 2015;
@@ -145,7 +143,6 @@ namespace Konverteringsfabrikken
             if (inn.M3SqlInstans == null) inn.M3SqlInstans = "";
             if (inn.NxtFirmaId == null) inn.NxtFirmaId = "";
             if (inn.NxtKlientId == null) inn.NxtKlientId = "";
-            if (inn.NxtTenantId == null) inn.NxtTenantId = "";
             return inn;
         }
 
@@ -297,7 +294,7 @@ namespace Konverteringsfabrikken
                 if (raa == null || !raa.ContainsKey("M3SqlInstans"))
                     foreach (var kv in FraSystemVerdier()) d[kv.Key] = kv.Value;
             }
-            LagreDeler(fil, d);
+            LagreDeler(fil, d, "NxtTenantId");   // Tenant-ID er fjernet fra 1.60 (brukes ikke av tjenesteapper)
         }
 
         private Dictionary<string, object> FraSystemVerdier()
@@ -314,16 +311,18 @@ namespace Konverteringsfabrikken
                 { "TilSystem", TilSystem ?? SystemVB }, { "SqlInstans", SqlInstans ?? "" }, { "SqlLogin", SqlLogin ?? "" },
                 { "SqlPassordKryptert", string.IsNullOrEmpty(SqlPassord) ? "" : Krypter(SqlPassord) }, { "VbDatabase", VbDatabase ?? "" },
                 { "KjorTriggere", KjorTriggere },
-                { "NxtFirmaId", NxtFirmaId ?? "" }, { "NxtKlientId", NxtKlientId ?? "" }, { "NxtTenantId", NxtTenantId ?? "" },
+                { "NxtFirmaId", NxtFirmaId ?? "" }, { "NxtKlientId", NxtKlientId ?? "" },
                 { "NxtKlientHemmelighetKryptert", string.IsNullOrEmpty(NxtKlientHemmelighet) ? "" : Krypter(NxtKlientHemmelighet) } };
         }
 
-        private void LagreDeler(string fil, Dictionary<string, object> verdier)
+        /// <summary>Skriver bare nøklene i verdier (resten av filen urørt), og fjerner nøklene i fjern (utgåtte innstillinger).</summary>
+        private void LagreDeler(string fil, Dictionary<string, object> verdier, params string[] fjern)
         {
             if (!File.Exists(fil)) { Lagre(fil); return; }
             var js = new JavaScriptSerializer();
             var raa = js.Deserialize<Dictionary<string, object>>(File.ReadAllText(fil, Encoding.UTF8)) ?? new Dictionary<string, object>();
             foreach (var kv in verdier) raa[kv.Key] = kv.Value;
+            foreach (var k in fjern) raa.Remove(k);
             File.WriteAllText(fil, Json.Pen(js.Serialize(raa)), Encoding.UTF8);
         }
 

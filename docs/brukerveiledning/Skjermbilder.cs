@@ -68,7 +68,7 @@ public static class Skjermbilder
             File.WriteAllText(Path.Combine(ut, "tilkobling_" + kode + ".json"), Plasseringer(f, new[] { "2", "3", "20", "21" }), Encoding.UTF8);
             // Til system = Visma NXT (fra 1.57): feltene for tjenesteappen, med oppdiktede verdier
             var tilSystem = (ComboBox)typeof(HovedVindu).GetField("cbTilSystem", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(f);
-            var nxtFelt = new[] { new[] { "tbNxtFirma", "9112233" }, new[] { "tbNxtKlient", "isv_konverteringsfabrikken" }, new[] { "tbNxtHemmelighet", "eksempel" }, new[] { "tbNxtTenant", "" } };
+            var nxtFelt = new[] { new[] { "tbNxtFirma", "9112233" }, new[] { "tbNxtKlient", "isv_konverteringsfabrikken" }, new[] { "tbNxtHemmelighet", "eksempel" } };
             var gamle = new List<string>();
             foreach (var nf in nxtFelt)
             {

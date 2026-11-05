@@ -23,8 +23,7 @@ Velg **Visma NXT** under Til system for å koble til et firma i Visma Business N
 | Felt | Innhold |
 |---|---|
 | Firma-ID | Visma.net company ID for firmaet, brukes i `useCompany(no: …)` |
-| Tenant-ID | Valgfri. Sendes som `tenant_id` når den er fylt inn |
-| Klient-ID | Fra Visma Developer Portal (My Applications → Credentials) |
+| ISV-bruker | Klient-ID-en til tjenesteappen fra Visma Developer Portal (samme navn som brukeren i Business NXT) |
 | Klienthemmelighet | Fra samme sted. Lagres kryptert med DPAPI |
 
 Tjenesteappen må ha integrasjonen *Business NXT GraphQL Service API* (godkjent av Visma), og i Business NXT må klient-ID-en være bruker med «Connect application» og ha tilgang til firmaet i tabellen *Connect Application Access*. **Test tilkobling** i Til system henter token og leser første konto i kontoplanen; OK viser antall kontoer. Hvordan tjenesteappen lages i Visma Developer Portal og gis tilgang i Business NXT, steg for steg, står i kapittel 16 i brukerveiledningen (fra 1.59).

@@ -15,7 +15,6 @@
   "NxtFirmaId": "",
   "NxtKlientId": "",
   "NxtKlientHemmelighetKryptert": "",
-  "NxtTenantId": "",
   "FraAar": 2015,
   "Batchstorrelse": 5000,
   "KommandoTimeoutSek": 3600,
