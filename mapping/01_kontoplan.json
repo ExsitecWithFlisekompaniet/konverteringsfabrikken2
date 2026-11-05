@@ -11,6 +11,7 @@
   "KildeSql": "SELECT EAAITM AS Konto, EATX40 AS Navn, CASE LEFT(LTRIM(EAAITM),1) WHEN '1' THEN 1 WHEN '2' THEN 3 WHEN '3' THEN 4 ELSE 2 END AS Kontoart, CASE WHEN LEFT(LTRIM(EAAITM),1) IN ('1','2') THEN 0 ELSE 1 END AS Resultatkonto FROM {M3}FCHACC WHERE EACONO = @CONO AND EADIVI = @DIVI AND EAAITP = 1",
   "Sortering": "EAAITM",
   "MaalTabell": "Ac",
+  "NxtTabell": "GeneralLedgerAccount",
   "Nokkel": [
     "AcNo"
   ],

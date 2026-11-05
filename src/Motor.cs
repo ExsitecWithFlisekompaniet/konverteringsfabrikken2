@@ -16,11 +16,13 @@ namespace Konverteringsfabrikken
         public int Lest, Skrevet, Hoppet, Feil;
         public TimeSpan Tid;
         public bool Provekjoring;
+        /// <summary>Kjørt mot Visma NXT (fra 1.63). Prøvekjøring sender da ingenting, og Skrevet er radene som ville blitt sendt.</summary>
+        public bool Nxt;
         public string FeilFil;
         public override string ToString()
         {
             return Sprak.T("lest {0:N0}, skrevet {1:N0}, hoppet over {2:N0}, feil {3:N0} ({4:mm\\:ss})", Lest, Skrevet, Hoppet, Feil, Tid)
-                + (Provekjoring ? " – " + Sprak.T("PRØVEKJØRING, rullet tilbake") : "");
+                + (Provekjoring ? " – " + (Nxt ? Sprak.T("PRØVEKJØRING, ingenting sendt til Visma NXT") : Sprak.T("PRØVEKJØRING, rullet tilbake")) : "");
         }
     }
 

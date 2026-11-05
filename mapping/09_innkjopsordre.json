@@ -11,6 +11,7 @@
   "KildeSql": "SELECT IAPUNO, IASUNO, IAPUDT, IADWDT, IACUCD FROM {M3}MPHEAD WHERE IACONO = @CONO AND IADIVI = @DIVI AND IAPUSL < '75'",
   "Sortering": "IAPUNO",
   "MaalTabell": "Ord",
+  "NxtTabell": "Order",
   "Nokkel": [
     "OrdNo"
   ],

@@ -178,7 +178,19 @@ def innhold():
         'I Business NXT oprettes klient-ID\'et som bruger med «Connect application», og brugeren får adgang til firmaet i tabellen <b>Connect Application Access</b>.',
         'Udfyld felterne, tryk på <b>Test forbindelse</b> og derefter <b>Gem indstillinger</b> i rammen Til system. Testen henter et token fra Visma Connect og læser kontoplanen i firmaet. OK viser antallet af konti.',
     ], True)]
-    s += [boks('Import til Visma NXT kommer senere', 'I denne version kan forbindelsen til Visma NXT gemmes og testes. Importtrinnene, afstemningen, backup og Fri dataimport skriver indtil videre kun til Visma Business. Når Til system er Visma NXT, står der en gul advarsel øverst på fanen Import, og knapperne giver en meddelelse i aktivitetsvinduet i stedet for at køre.', ORANSJE, RODLYS)]
+    s += [H2('Import til Visma NXT')]
+    s += [P('Når Til system er Visma NXT, viser fanen Import de samme trin som til Visma Business: kontoplan, kunder, leverandører, lagre, varer, lagerbeholdning, kunde- og indkøbsordrer med linjer, finans og reskontro. En grøn linje øverst viser firma-ID’et. Knapperne til databasetriggere, backup, gendannelse, afstemning og Fri dataimport findes kun til Visma Business og er skjult.')]
+    s += [liste([
+        '<b>Samme mapping som til Visma Business.</b> Programmet slår selv feltnavnene op i NXT (datamodellen i NXT kobler SQL-navnene, f.eks. CustNo, til felterne i API’et, f.eks. customerNo). Kolonner, der ikke findes i NXT, eller som NXT selv tildeler (aktørnummeret), sendes ikke og vises i aktivitetsvinduet.',
+        '<b>Valider mapping</b> viser, hvilke felter der sendes til NXT for hvert trin, og om kildekolonnerne findes. Kør den først.',
+        '<b>Forhåndsvis</b> viser rækkerne, som de sendes til NXT, med feltnavnene i NXT.',
+        '<b>Prøvekørsel sender intet.</b> NXT kan ikke rulle tilbage, så prøvekørslen læser og kontrollerer alle rækker (kodemapping, tal og nøgler) og viser, hvor mange der ville være blevet sendt. Fejl havner i fejlfilen som sædvanligt.',
+        '<b>Skarp kørsel</b> sender rækkerne i portioner på 100. Rækker, som NXT afviser, skrives til fejlfilen med meddelelsen fra NXT. De øvrige gemmes. Rækker, der allerede findes (samme kontonummer, kundenummer, leverandørnummer eller varenummer), springes over, så trinnet kan køres igen, når fejlene er rettet.',
+        '<b>Ordrenummer tildeles af NXT.</b> Kør ordrehovedet før ordrelinjerne. Nummeret, NXT giver hver ordre, gemmes i <font name="Mono" size="9">kodemapping\\nummerkart_nxt_kundeordre.csv</font> (og <font name="Mono" size="9">_innkjop</font>), og linjerne kobles til den rigtige ordre med det. Ordrer, der står i filen, er sendt før og springes over.',
+        '<b>Finans og reskontro</b> skrives direkte i transaktionstabellerne i NXT, som i Visma Business, og kun når tabellen er tom. Regenerér saldiene i NXT bagefter (kapitel 9).',
+        '<b>Slet i NXT</b> (rød knap i trinrækken) sletter de rækker, som den seneste skarpe kørsel af trinnet oprettede – intet andet. Programmet gemmer primærnøglen for hver række, det opretter (<font name="Mono" size="9">logg\\nxt_siste_&lt;steg&gt;.json</font>), og en ny skarp kørsel erstatter listen. Du skal bekræfte, før noget slettes, og med Prøvekørsel vises kun antallet. Slet i omvendt rækkefølge af importen: linjer før hoved, reskontro og finans før kunder og kontoplan. Slettede ordrer fjernes fra nummerkortet, så de kan importeres igen.',
+    ])]
+    s += [boks('Vigtigt', 'NXT har ingen tilbagerulning: det, der er sendt, bliver liggende – også hvis du stopper kørslen. Det, den seneste skarpe kørsel af et trin oprettede, kan slettes igen med »Slet i NXT«. Kør prøvekørsel først, og kør gerne mod et testfirma før produktionsfirmaet.', ORANSJE, RODLYS)]
     s += [bilde('import_nxt'), Spacer(1, 3 * mm)]
     s += [boks('Adgangskode', 'Adgangskoderne og klienthemmeligheden gemmes krypteret med Windows (DPAPI) og kan kun læses af samme Windows-bruger på samme maskine. Logger du på som en anden bruger, skal de indtastes igen.')]
     s += [H2('Sådan finder du værdierne')]

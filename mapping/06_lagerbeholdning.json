@@ -1,5 +1,5 @@
 {
-  "Aktiv": true,
+  "Aktiv": false,
   "Modus": "hoppOverEksisterende",
   "StoppVedFeil": false,
   "KunHvisTom": false,
@@ -11,6 +11,7 @@
   "KildeSql": "SELECT MBITNO, MBWHLO, MBSTQT FROM {M3}MITBAL WHERE MBCONO = @CONO AND MBSTQT <> 0",
   "Sortering": "MBITNO, MBWHLO",
   "MaalTabell": "StcBal",
+  "NxtTabell": "WarehouseBalance|StockBalance|ProductInWarehouse|ProductWarehouse",
   "Nokkel": [
     "ProdNo",
     "StcNo"

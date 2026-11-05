@@ -1093,6 +1093,246 @@ namespace Konverteringsfabrikken
               "Testar anslutningen till Till system",
               "Tester forbindelsen til Til system",
               "Testing the connection to To system");
+            // Import til Visma NXT (fra 1.63)
+            L("Til system velges på fanen Tilkobling og utvalg. Bare stegene som kan sendes til Visma NXT, vises.",
+              "Till system väljs på fliken Anslutning och urval. Bara stegen som kan skickas till Visma NXT visas.",
+              "Til system vælges på fanen Forbindelse og udvalg. Kun de trin, der kan sendes til Visma NXT, vises.",
+              "To system is selected on the Connection and selection tab. Only the steps that can be sent to Visma NXT are shown.");
+            L("Til system er Visma NXT (firma-ID {0}). Stegene under sendes til Visma NXT med API-et. Prøvekjøring kontrollerer radene uten å sende noe. Det siste en skarp kjøring laget, kan slettes med «Slett i NXT».",
+              "Till system är Visma NXT (företags-ID {0}). Stegen nedan skickas till Visma NXT via API:et. Testkörning kontrollerar raderna utan att skicka något. Det som den senaste skarpa körningen skapade kan raderas med ”Radera i NXT”.",
+              "Til system er Visma NXT (firma-ID {0}). Trinnene nedenfor sendes til Visma NXT via API'et. Prøvekørsel kontrollerer rækkerne uden at sende noget. Det, den seneste skarpe kørsel oprettede, kan slettes med »Slet i NXT«.",
+              "To system is Visma NXT (company ID {0}). The steps below are sent to Visma NXT through the API. A trial run checks the rows without sending anything. What the last live run created can be deleted with “Delete in NXT”.");
+            L("{0}: finnes bare for Visma Business. Til system er Visma NXT.",
+              "{0}: finns bara för Visma Business. Till system är Visma NXT.",
+              "{0}: findes kun for Visma Business. Til system er Visma NXT.",
+              "{0}: only available for Visma Business. To system is Visma NXT.");
+            L("Prøvekjøring – radene kontrolleres, ingenting sendes til Visma NXT",
+              "Testkörning – raderna kontrolleras, inget skickas till Visma NXT",
+              "Prøvekørsel – rækkerne kontrolleres, intet sendes til Visma NXT",
+              "Trial run – the rows are checked, nothing is sent to Visma NXT");
+            L("SKARP KJØRING – data sendes til Visma NXT",
+              "SKARP KÖRNING – data skickas till Visma NXT",
+              "SKARP KØRSEL – data sendes til Visma NXT",
+              "LIVE RUN – data is sent to Visma NXT");
+            L("Viser de første radene slik de sendes til Visma NXT, med feltnavnene i NXT, etter transformasjonene. Sender ingenting.",
+              "Visar de första raderna så som de skickas till Visma NXT, med fältnamnen i NXT, efter transformationerna. Skickar ingenting.",
+              "Viser de første rækker, som de sendes til Visma NXT, med feltnavnene i NXT, efter transformationerne. Sender intet.",
+              "Shows the first rows as they will be sent to Visma NXT, with the NXT field names, after the transformations. Sends nothing.");
+            L("Stoppet av bruker. Rader som alt er sendt til Visma NXT, er lagret der og kan slettes med «Slett i NXT».",
+              "Stoppat av användaren. Rader som redan skickats till Visma NXT är sparade där och kan raderas med ”Radera i NXT”.",
+              "Stoppet af brugeren. Rækker, der allerede er sendt til Visma NXT, er gemt der og kan slettes med »Slet i NXT«.",
+              "Stopped by user. Rows already sent to Visma NXT are saved there and can be deleted with “Delete in NXT”.");
+            L("{0} sendes til Visma NXT, firma-ID {1}.\n\nNXT har ingen tilbakerulling, men radene denne kjøringen lager, kan slettes igjen med knappen «Slett i NXT» i stegraden. Har du kjørt prøvekjøring først? Fortsette?",
+              "{0} skickas till Visma NXT, företags-ID {1}.\n\nNXT har ingen återställning, men raderna som den här körningen skapar kan raderas igen med knappen ”Radera i NXT” på stegraden. Har du testkört först? Fortsätta?",
+              "{0} sendes til Visma NXT, firma-ID {1}.\n\nNXT har ingen tilbagerulning, men rækkerne, som denne kørsel opretter, kan slettes igen med knappen »Slet i NXT« i trinrækken. Har du kørt prøvekørsel først? Fortsæt?",
+              "{0} will be sent to Visma NXT, company ID {1}.\n\nNXT has no rollback, but the rows this run creates can be deleted again with the “Delete in NXT” button on the step row. Have you done a trial run first? Continue?");
+            L("Forhåndsvisning – {0} → Visma NXT {1}",
+              "Förhandsvisning – {0} → Visma NXT {1}",
+              "Forhåndsvisning – {0} → Visma NXT {1}",
+              "Preview – {0} → Visma NXT {1}");
+            L("De første {0} radene fra {2}, slik de sendes til Visma NXT (kolonnene har feltnavnene i NXT). {1} rader har merknader i kolonnen _Feil. Ingenting er sendt.",
+              "De första {0} raderna från {2}, så som de skickas till Visma NXT (kolumnerna har fältnamnen i NXT). {1} rader har anmärkningar i kolumnen _Fel. Inget har skickats.",
+              "De første {0} rækker fra {2}, som de sendes til Visma NXT (kolonnerne har feltnavnene i NXT). {1} rækker har bemærkninger i kolonnen _Fejl. Intet er sendt.",
+              "The first {0} rows from {2}, as they will be sent to Visma NXT (the columns have the NXT field names). {1} rows have notes in the _Error column. Nothing has been sent.");
+            L("Validerer mapping mot M3 og Visma NXT …",
+              "Validerar mappningen mot M3 och Visma NXT …",
+              "Validerer mapping mod M3 og Visma NXT …",
+              "Validating the mapping against M3 and Visma NXT …");
+            L("PRØVEKJØRING, ingenting sendt til Visma NXT",
+              "TESTKÖRNING, inget skickat till Visma NXT",
+              "PRØVEKØRSEL, intet sendt til Visma NXT",
+              "TRIAL RUN, nothing sent to Visma NXT");
+            L("finnes ikke i {0} i Visma NXT",
+              "finns inte i {0} i Visma NXT",
+              "findes ikke i {0} i Visma NXT",
+              "does not exist in {0} in Visma NXT");
+            L("kan ikke skrives via API-et ({0} er ikke i {1})",
+              "kan inte skrivas via API:et ({0} finns inte i {1})",
+              "kan ikke skrives via API'et ({0} er ikke i {1})",
+              "cannot be written through the API ({0} is not in {1})");
+            L("«{0}» er ikke et tall ({1} er {2})",
+              "”{0}” är inte ett tal ({1} är {2})",
+              "»{0}« er ikke et tal ({1} er {2})",
+              "“{0}” is not a number ({1} is {2})");
+            L("{0} må være et heltall, fikk {1}",
+              "{0} måste vara ett heltal, fick {1}",
+              "{0} skal være et heltal, fik {1}",
+              "{0} must be a whole number, got {1}");
+            L("uventet svar fra Visma NXT: {0}",
+              "oväntat svar från Visma NXT: {0}",
+              "uventet svar fra Visma NXT: {0}",
+              "unexpected response from Visma NXT: {0}");
+            L("Visma NXT lagret ingen rader og ga ingen feilmelding.",
+              "Visma NXT sparade inga rader och gav inget felmeddelande.",
+              "Visma NXT gemte ingen rækker og gav ingen fejlmeddelelse.",
+              "Visma NXT saved no rows and gave no error message.");
+            L("Visma NXT lagret ingen rader.",
+              "Visma NXT sparade inga rader.",
+              "Visma NXT gemte ingen rækker.",
+              "Visma NXT saved no rows.");
+            L("Raden ble ikke lagret i Visma NXT.",
+              "Raden sparades inte i Visma NXT.",
+              "Rækken blev ikke gemt i Visma NXT.",
+              "The row was not saved in Visma NXT.");
+            L("Visma NXT: API-et svarte HTTP {0}: {1}",
+              "Visma NXT: API:et svarade HTTP {0}: {1}",
+              "Visma NXT: API'et svarede HTTP {0}: {1}",
+              "Visma NXT: the API responded HTTP {0}: {1}");
+            L("Visma NXT: kunne ikke lese tabellene i datamodellen: {0}",
+              "Visma NXT: kunde inte läsa tabellerna i datamodellen: {0}",
+              "Visma NXT: kunne ikke læse tabellerne i datamodellen: {0}",
+              "Visma NXT: could not read the tables in the data model: {0}");
+            L("Tabellen {0} finnes ikke i datamodellen i Visma NXT. Sjekk NxtTabell i mapping-filen.",
+              "Tabellen {0} finns inte i datamodellen i Visma NXT. Kontrollera NxtTabell i mappningsfilen.",
+              "Tabellen {0} findes ikke i datamodellen i Visma NXT. Tjek NxtTabell i mapping-filen.",
+              "The table {0} does not exist in the Visma NXT data model. Check NxtTabell in the mapping file.");
+            L("Visma NXT: kunne ikke lese kolonnene i {0}: {1}",
+              "Visma NXT: kunde inte läsa kolumnerna i {0}: {1}",
+              "Visma NXT: kunne ikke læse kolonnerne i {0}: {1}",
+              "Visma NXT: could not read the columns in {0}: {1}");
+            L("Visma NXT ga ikke feltlisten for {0}. Feltnavnene utledes fra datamodellen.",
+              "Visma NXT gav inte fältlistan för {0}. Fältnamnen härleds från datamodellen.",
+              "Visma NXT gav ikke feltlisten for {0}. Feltnavnene udledes af datamodellen.",
+              "Visma NXT did not return the field list for {0}. The field names are derived from the data model.");
+            L("Visma NXT ga ikke feltlisten for {0} ({1}). Feltnavnene utledes fra datamodellen.",
+              "Visma NXT gav inte fältlistan för {0} ({1}). Fältnamnen härleds från datamodellen.",
+              "Visma NXT gav ikke feltlisten for {0} ({1}). Feltnavnene udledes af datamodellen.",
+              "Visma NXT did not return the field list for {0} ({1}). The field names are derived from the data model.");
+            L("{0} (sekvens – NXT tildeler nummeret selv)",
+              "{0} (sekvens – NXT tilldelar numret själv)",
+              "{0} (sekvens – NXT tildeler selv nummeret)",
+              "{0} (sequence – NXT assigns the number itself)");
+            L("{0} (skrives allerede til {1})",
+              "{0} (skrivs redan till {1})",
+              "{0} (skrives allerede til {1})",
+              "{0} (already written to {1})");
+            L("Visma NXT: kunne ikke lese {0}: {1}",
+              "Visma NXT: kunde inte läsa {0}: {1}",
+              "Visma NXT: kunne ikke læse {0}: {1}",
+              "Visma NXT: could not read {0}: {1}");
+            L("«{0}» har ingen NxtTabell i mapping\\{1} og kan ikke kjøres mot Visma NXT ennå.",
+              "”{0}” har ingen NxtTabell i mapping\\{1} och kan inte köras mot Visma NXT ännu.",
+              "»{0}« har ingen NxtTabell i mapping\\{1} og kan ikke køres mod Visma NXT endnu.",
+              "“{0}” has no NxtTabell in mapping\\{1} and cannot be run against Visma NXT yet.");
+            L("Starter «{0}» → Visma NXT {1}, firma-ID {2}",
+              "Startar ”{0}” → Visma NXT {1}, företags-ID {2}",
+              "Starter »{0}« → Visma NXT {1}, firma-ID {2}",
+              "Starting “{0}” → Visma NXT {1}, company ID {2}");
+            L("prøvekjøring – ingenting sendes",
+              "testkörning – inget skickas",
+              "prøvekørsel – intet sendes",
+              "trial run – nothing is sent");
+            L("Ingen av kolonnene i «{0}» kan skrives til {1} i Visma NXT.",
+              "Ingen av kolumnerna i ”{0}” kan skrivas till {1} i Visma NXT.",
+              "Ingen af kolonnerne i »{0}« kan skrives til {1} i Visma NXT.",
+              "None of the columns in “{0}” can be written to {1} in Visma NXT.");
+            L("Sendes ikke til Visma NXT: {0}",
+              "Skickas inte till Visma NXT: {0}",
+              "Sendes ikke til Visma NXT: {0}",
+              "Not sent to Visma NXT: {0}");
+            L("Nøkkelen {0} sendes ikke til Visma NXT, så rader som finnes fra før blir ikke hoppet over.",
+              "Nyckeln {0} skickas inte till Visma NXT, så rader som redan finns hoppas inte över.",
+              "Nøglen {0} sendes ikke til Visma NXT, så rækker, der allerede findes, springes ikke over.",
+              "The key {0} is not sent to Visma NXT, so rows that already exist are not skipped.");
+            L("{0} har allerede {1:N0} rader. Steget kjøres bare mot en tom tabell, for å hindre dobbel import.",
+              "{0} har redan {1:N0} rader. Steget körs bara mot en tom tabell, för att förhindra dubbel import.",
+              "{0} har allerede {1:N0} rækker. Trinnet køres kun mod en tom tabel for at undgå dobbelt import.",
+              "{0} already has {1:N0} rows. The step only runs against an empty table, to prevent a double import.");
+            L("{0:N0} rader er allerede lagret i Visma NXT. De kan slettes med «Slett i NXT».",
+              "{0:N0} rader är redan sparade i Visma NXT. De kan raderas med ”Radera i NXT”.",
+              "{0:N0} rækker er allerede gemt i Visma NXT. De kan slettes med »Slet i NXT«.",
+              "{0:N0} rows are already saved in Visma NXT. They can be deleted with “Delete in NXT”.");
+            L("får ikke kontakt med Visma NXT: {0}",
+              "får ingen kontakt med Visma NXT: {0}",
+              "får ikke forbindelse til Visma NXT: {0}",
+              "cannot reach Visma NXT: {0}");
+            L("Visma NXT avviste rad {0}–{1}: {2}",
+              "Visma NXT avvisade rad {0}–{1}: {2}",
+              "Visma NXT afviste række {0}–{1}: {2}",
+              "Visma NXT rejected rows {0}–{1}: {2}");
+            L("{0} → {1}: {2} felt sendes ({3})",
+              "{0} → {1}: {2} fält skickas ({3})",
+              "{0} → {1}: {2} felter sendes ({3})",
+              "{0} → {1}: {2} fields are sent ({3})");
+            // Import til Visma NXT: ordre, lager og regnskap (fra 1.64)
+            L("«{0}» finnes ikke i Visma NXT ennå (nummerkart_nxt_{1}.csv). Kjør steget som lager dem, først.",
+              "”{0}” finns inte i Visma NXT ännu (nummerkart_nxt_{1}.csv). Kör steget som skapar dem först.",
+              "»{0}« findes ikke i Visma NXT endnu (nummerkart_nxt_{1}.csv). Kør det trin, der opretter dem, først.",
+              "“{0}” does not exist in Visma NXT yet (nummerkart_nxt_{1}.csv). Run the step that creates them first.");
+            L("Lignende tabeller i NXT: {0}",
+              "Liknande tabeller i NXT: {0}",
+              "Lignende tabeller i NXT: {0}",
+              "Similar tables in NXT: {0}");
+            L("{0} (tildeles av NXT – lagres i nummerkart_nxt_{1}.csv)",
+              "{0} (tilldelas av NXT – sparas i nummerkart_nxt_{1}.csv)",
+              "{0} (tildeles af NXT – gemmes i nummerkart_nxt_{1}.csv)",
+              "{0} (assigned by NXT – saved in nummerkart_nxt_{1}.csv)");
+            L("{0} tildeles av Visma NXT. Rader som finnes i nummerkart_nxt_{1}.csv, er sendt før og hoppes over.",
+              "{0} tilldelas av Visma NXT. Rader som finns i nummerkart_nxt_{1}.csv har skickats tidigare och hoppas över.",
+              "{0} tildeles af Visma NXT. Rækker, der findes i nummerkart_nxt_{1}.csv, er sendt før og springes over.",
+              "{0} is assigned by Visma NXT. Rows found in nummerkart_nxt_{1}.csv were sent before and are skipped.");
+            L("nummer fra NXT",
+              "nummer från NXT",
+              "nummer fra NXT",
+              "number from NXT");
+            // Slett i NXT (fra 1.65)
+            L("Slett i NXT",
+              "Radera i NXT",
+              "Slet i NXT",
+              "Delete in NXT");
+            L("Sletter i Visma NXT radene som siste skarpe kjøring av dette steget laget. Ingenting annet røres. Med Prøvekjøring vises bare hvor mange rader det gjelder.",
+              "Raderar i Visma NXT de rader som den senaste skarpa körningen av detta steg skapade. Inget annat påverkas. Med Testkörning visas bara hur många rader det gäller.",
+              "Sletter i Visma NXT de rækker, som den seneste skarpe kørsel af dette trin oprettede. Intet andet berøres. Med Prøvekørsel vises kun, hvor mange rækker det drejer sig om.",
+              "Deletes in Visma NXT the rows that the last live run of this step created. Nothing else is touched. With Trial run, it only shows how many rows are affected.");
+            L("«{0}» har ingen import til Visma NXT å slette.",
+              "”{0}” har ingen import till Visma NXT att radera.",
+              "»{0}« har ingen import til Visma NXT at slette.",
+              "“{0}” has no import to Visma NXT to delete.");
+            L("Slette {0:N0} rader i Visma NXT (firma-ID {1}, tabell {2}) som «{3}» laget {4:g}?\n\nDette kan ikke angres.",
+              "Radera {0:N0} rader i Visma NXT (företags-ID {1}, tabell {2}) som ”{3}” skapade {4:g}?\n\nDetta kan inte ångras.",
+              "Slette {0:N0} rækker i Visma NXT (firma-ID {1}, tabel {2}), som »{3}« oprettede {4:g}?\n\nDette kan ikke fortrydes.",
+              "Delete {0:N0} rows in Visma NXT (company ID {1}, table {2}) that “{3}” created {4:g}?\n\nThis cannot be undone.");
+            L("Sletter {0} i Visma NXT",
+              "Raderar {0} i Visma NXT",
+              "Sletter {0} i Visma NXT",
+              "Deleting {0} in Visma NXT");
+            L("{0:N0} rader er husket til «Slett i NXT» ({1}).",
+              "{0:N0} rader har sparats för ”Radera i NXT” ({1}).",
+              "{0:N0} rækker er gemt til »Slet i NXT« ({1}).",
+              "{0:N0} rows are remembered for “Delete in NXT” ({1}).");
+            L("Kunne ikke lagre listen over importerte rader: {0}",
+              "Kunde inte spara listan över importerade rader: {0}",
+              "Kunne ikke gemme listen over importerede rækker: {0}",
+              "Could not save the list of imported rows: {0}");
+            L("Siste import av «{0}» gikk til firma-ID {1}, men Til system er firma-ID {2}. Ingenting er slettet.",
+              "Senaste importen av ”{0}” gick till företags-ID {1}, men Till system är företags-ID {2}. Inget har raderats.",
+              "Seneste import af »{0}« gik til firma-ID {1}, men Til system er firma-ID {2}. Intet er slettet.",
+              "The last import of “{0}” went to company ID {1}, but To system is company ID {2}. Nothing has been deleted.");
+            L("Sletter siste import av «{0}» i Visma NXT {1}, firma-ID {2}: {3:N0} rader fra {4:g}",
+              "Raderar senaste importen av ”{0}” i Visma NXT {1}, företags-ID {2}: {3:N0} rader från {4:g}",
+              "Sletter seneste import af »{0}« i Visma NXT {1}, firma-ID {2}: {3:N0} rækker fra {4:g}",
+              "Deleting the last import of “{0}” in Visma NXT {1}, company ID {2}: {3:N0} rows from {4:g}");
+            L("prøvekjøring – ingenting slettes",
+              "testkörning – inget raderas",
+              "prøvekørsel – intet slettes",
+              "trial run – nothing is deleted");
+            L("«{0}»: {1:N0} rader ville blitt slettet i Visma NXT.",
+              "”{0}”: {1:N0} rader skulle ha raderats i Visma NXT.",
+              "»{0}«: {1:N0} rækker ville være blevet slettet i Visma NXT.",
+              "“{0}”: {1:N0} rows would have been deleted in Visma NXT.");
+            L("Visma NXT: {0}",
+              "Visma NXT: {0}",
+              "Visma NXT: {0}",
+              "Visma NXT: {0}");
+            L("«{0}»: {1:N0} rader slettet i Visma NXT, {2:N0} står igjen.",
+              "”{0}”: {1:N0} rader raderade i Visma NXT, {2:N0} återstår.",
+              "»{0}«: {1:N0} rækker slettet i Visma NXT, {2:N0} står tilbage.",
+              "“{0}”: {1:N0} rows deleted in Visma NXT, {2:N0} remain.");
+            // Fra 1.66
+            L("Visma NXT: {0} er {1}. Verdiene gjøres om, og radene sendes på nytt.",
+              "Visma NXT: {0} är {1}. Värdena konverteras och raderna skickas igen.",
+              "Visma NXT: {0} er {1}. Værdierne konverteres, og rækkerne sendes igen.",
+              "Visma NXT: {0} is {1}. The values are converted and the rows are sent again.");
         }
     }
 }

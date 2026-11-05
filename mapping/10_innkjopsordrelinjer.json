@@ -11,6 +11,7 @@
   "KildeSql": "SELECT l.IBPUNO, l.IBPNLI, l.IBITNO, l.IBPITD, h.IAWHLO, l.IBORQA, l.IBORQA - l.IBRVQA AS Restantall, l.IBPUPR, l.IBDWDT FROM {M3}MPLINE l JOIN {M3}MPHEAD h ON h.IACONO = l.IBCONO AND h.IAPUNO = l.IBPUNO WHERE l.IBCONO = @CONO AND h.IADIVI = @DIVI AND h.IAPUSL < '75' AND l.IBPUST < '75'",
   "Sortering": "l.IBPUNO, l.IBPNLI",
   "MaalTabell": "OrdLn",
+  "NxtTabell": "OrderLine",
   "Nokkel": [
     "OrdNo",
     "LnNo"

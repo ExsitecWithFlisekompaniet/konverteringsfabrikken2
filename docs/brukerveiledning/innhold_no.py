@@ -178,7 +178,19 @@ def innhold():
         'I Business NXT legges klient-ID-en inn som bruker med «Connect application», og brukeren gis tilgang til firmaet i tabellen <b>Connect Application Access</b>.',
         'Fyll inn feltene, trykk <b>Test tilkobling</b> og så <b>Lagre innstillinger</b> i rammen Til system. Testen henter token fra Visma Connect og leser kontoplanen i firmaet. OK viser antall kontoer.',
     ], True)]
-    s += [boks('Import til Visma NXT kommer senere', 'I denne versjonen kan tilkoblingen til Visma NXT lagres og testes. Importstegene, avstemmingen, backup og Fri Data Import skriver bare til Visma Business ennå. Når Til system er Visma NXT, står det et gult varsel øverst på fanen Import, og knappene gir en melding i aktivitetsvinduet i stedet for å kjøre.', ORANSJE, RODLYS)]
+    s += [H2('Import til Visma NXT')]
+    s += [P('Når Til system er Visma NXT, viser fanen Import de samme stegene som for Visma Business: kontoplan, kunder, leverandører, lagre, artikler, lagerbeholdning, kunde- og innkjøpsordre med linjer, hovedbok og reskontro. En grønn linje øverst viser firma-ID-en. Knappene for databasetriggere, backup, gjenoppretting, avstemming og Fri Data Import finnes bare for Visma Business og er skjult.')]
+    s += [liste([
+        '<b>Samme mapping som for Visma Business.</b> Programmet slår opp feltnavnene i NXT selv (datamodellen i NXT kobler SQL-navnene, f.eks. CustNo, til feltene i API-et, f.eks. customerNo). Kolonner som ikke finnes i NXT, eller som NXT tildeler selv (aktørnummeret), sendes ikke og listes i aktivitetsvinduet.',
+        '<b>Valider mapping</b> viser hvilke felt som sendes til NXT for hvert steg, og om kildekolonnene finnes. Kjør den først.',
+        '<b>Forhåndsvis</b> viser radene slik de sendes til NXT, med feltnavnene i NXT.',
+        '<b>Prøvekjøring sender ingenting.</b> NXT kan ikke rulle tilbake, så prøvekjøringen leser og kontrollerer alle radene (kodemapping, tall og nøkler) og viser hvor mange som ville blitt sendt. Feil havner i feilfilen som vanlig.',
+        '<b>Skarp kjøring</b> sender radene i porsjoner på 100. Rader som NXT avviser, skrives til feilfilen med meldingen fra NXT. De andre lagres. Rader som finnes fra før (samme kontonummer, kundenummer, leverandørnummer eller artikkelnummer), hoppes over, så steget kan kjøres på nytt etter at feilene er rettet.',
+        '<b>Ordrenummer tildeles av NXT.</b> Kjør ordrehodet før ordrelinjene. Nummeret NXT gir hver ordre, lagres i <font name="Mono" size="9">kodemapping\\nummerkart_nxt_kundeordre.csv</font> (og <font name="Mono" size="9">_innkjop</font>), og linjene kobles til riktig ordre med det. Ordre som står i filen, er sendt før og hoppes over.',
+        '<b>Hovedbok og reskontro</b> skrives rett i transaksjonstabellene i NXT, som i Visma Business, og bare når tabellen er tom. Regenerer saldoene i NXT etterpå (kapittel 9).',
+        '<b>Slett i NXT</b> (rød knapp i stegraden) sletter radene som siste skarpe kjøring av steget laget – ikke noe annet. Programmet husker primærnøkkelen til hver rad det lager (<font name="Mono" size="9">logg\\nxt_siste_&lt;steg&gt;.json</font>), og en ny skarp kjøring erstatter listen. Du må bekrefte før noe slettes, og med Prøvekjøring vises bare antallet. Slett i motsatt rekkefølge av importen: linjer før hode, reskontro og hovedbok før kunder og kontoplan. Slettede ordre fjernes fra nummerkartet, så de kan importeres på nytt.',
+    ])]
+    s += [boks('Viktig', 'NXT har ingen tilbakerulling: det som er sendt, blir liggende – også om du stopper kjøringen. Det siste en skarp kjøring av et steg laget, kan slettes igjen med «Slett i NXT». Kjør prøvekjøring først, og kjør gjerne mot et testfirma før produksjonsfirmaet.', ORANSJE, RODLYS)]
     s += [bilde('import_nxt'), Spacer(1, 3 * mm)]
     s += [boks('Passord', 'Passordene og klienthemmeligheten lagres kryptert med Windows (DPAPI) og kan bare leses av samme Windows-bruker på samme maskin. Logger du på som en annen bruker, må de skrives inn på nytt.')]
     s += [H2('Slik finner du verdiene')]

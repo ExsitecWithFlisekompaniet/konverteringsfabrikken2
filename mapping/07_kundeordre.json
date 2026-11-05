@@ -1,5 +1,5 @@
 {
-  "Aktiv": true,
+  "Aktiv": false,
   "Modus": "hoppOverEksisterende",
   "StoppVedFeil": false,
   "KunHvisTom": false,
@@ -11,6 +11,7 @@
   "KildeSql": "SELECT OAORNO, OACUNO, OAORDT, OARLDT, OACUOR, OAYREF, OACUCD FROM {M3}OOHEAD WHERE OACONO = @CONO AND OADIVI = @DIVI AND OAORSL < '77'",
   "Sortering": "OAORNO",
   "MaalTabell": "Ord",
+  "NxtTabell": "Order",
   "Nokkel": [
     "OrdNo"
   ],

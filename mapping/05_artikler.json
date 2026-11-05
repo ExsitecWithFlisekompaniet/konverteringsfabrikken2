@@ -1,5 +1,5 @@
 {
-  "Aktiv": true,
+  "Aktiv": false,
   "Modus": "hoppOverEksisterende",
   "StoppVedFeil": false,
   "KunHvisTom": false,
@@ -11,6 +11,7 @@
   "KildeSql": "SELECT MMITNO, MMITDS, MMUNMS, MMITGR, MMITTY, MMSTAT FROM {M3}MITMAS WHERE MMCONO = @CONO",
   "Sortering": "MMITNO",
   "MaalTabell": "Prod",
+  "NxtTabell": "Product",
   "Nokkel": [
     "ProdNo"
   ],

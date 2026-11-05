@@ -382,6 +382,10 @@ namespace Konverteringsfabrikken
         /// <summary>Nekter å kjøre hvis måltabellen allerede har rader (vern mot dobbel import av historikk).</summary>
         public bool KunHvisTom { get; set; }
         public List<KolonneDef> Kolonner { get; set; }
+        /// <summary>Tabellen i Visma NXT (identifier i datamodellen, f.eks. Associate). Bare steg med NxtTabell vises når Til system er Visma NXT (fra 1.63).</summary>
+        public string NxtTabell { get; set; }
+        /// <summary>Valgfritt: feltnavn i NXT per Visma Business-kolonne (Maal → identifier), når det ikke kan finnes fra sqlName i NXT-modellen.</summary>
+        public Dictionary<string, string> NxtFelter { get; set; }
         public string Merknad { get; set; }
         public string Fil { get; set; }
         /// <summary>Oversettelser per språkkode (sv, da, en) av Knapp, Gruppe, Beskrivelse og Merknad. Mangler en, vises den norske teksten.</summary>

@@ -178,7 +178,19 @@ def innhold():
         'I Business NXT läggs klient-ID:t in som användare med «Connect application», och användaren får åtkomst till företaget i tabellen <b>Connect Application Access</b>.',
         'Fyll i fälten, klicka på <b>Testa anslutning</b> och sedan <b>Spara inställningar</b> i ramen Till system. Testet hämtar en token från Visma Connect och läser kontoplanen i företaget. OK visar antalet konton.',
     ], True)]
-    s += [boks('Import till Visma NXT kommer senare', 'I den här versionen kan anslutningen till Visma NXT sparas och testas. Importstegen, avstämningen, säkerhetskopieringen och Fri dataimport skriver bara till Visma Business än så länge. När Till system är Visma NXT visas en gul varning överst på fliken Import, och knapparna ger ett meddelande i aktivitetsfönstret i stället för att köras.', ORANSJE, RODLYS)]
+    s += [H2('Import till Visma NXT')]
+    s += [P('När Till system är Visma NXT visar fliken Import samma steg som för Visma Business: kontoplan, kunder, leverantörer, lager, artiklar, lagersaldo, kund- och inköpsorder med rader, huvudbok och reskontra. En grön rad överst visar företags-ID:t. Knapparna för databasutlösare, säkerhetskopiering, återställning, avstämning och Fri dataimport finns bara för Visma Business och är dolda.')]
+    s += [liste([
+        '<b>Samma mappning som för Visma Business.</b> Programmet slår själv upp fältnamnen i NXT (datamodellen i NXT kopplar SQL-namnen, t.ex. CustNo, till fälten i API:et, t.ex. customerNo). Kolumner som inte finns i NXT, eller som NXT tilldelar själv (aktörsnumret), skickas inte och listas i aktivitetsfönstret.',
+        '<b>Validera mappning</b> visar vilka fält som skickas till NXT för varje steg och om källkolumnerna finns. Kör den först.',
+        '<b>Förhandsvisa</b> visar raderna så som de skickas till NXT, med fältnamnen i NXT.',
+        '<b>Testkörning skickar ingenting.</b> NXT kan inte rulla tillbaka, så testkörningen läser och kontrollerar alla rader (kodmappning, tal och nycklar) och visar hur många som skulle ha skickats. Fel hamnar i felfilen som vanligt.',
+        '<b>Skarp körning</b> skickar raderna i omgångar om 100. Rader som NXT avvisar skrivs till felfilen med meddelandet från NXT. Övriga sparas. Rader som redan finns (samma kontonummer, kundnummer, leverantörsnummer eller artikelnummer) hoppas över, så steget kan köras igen när felen är rättade.',
+        '<b>Ordernummer tilldelas av NXT.</b> Kör orderhuvudet före orderraderna. Numret NXT ger varje order sparas i <font name="Mono" size="9">kodemapping\\nummerkart_nxt_kundeordre.csv</font> (och <font name="Mono" size="9">_innkjop</font>), och raderna kopplas till rätt order med det. Order som finns i filen har skickats tidigare och hoppas över.',
+        '<b>Huvudbok och reskontra</b> skrivs direkt i transaktionstabellerna i NXT, som i Visma Business, och bara när tabellen är tom. Regenerera saldona i NXT efteråt (kapitel 9).',
+        '<b>Radera i NXT</b> (röd knapp på stegraden) raderar de rader som den senaste skarpa körningen av steget skapade – inget annat. Programmet sparar primärnyckeln för varje rad det skapar (<font name="Mono" size="9">logg\\nxt_siste_&lt;steg&gt;.json</font>), och en ny skarp körning ersätter listan. Du måste bekräfta innan något raderas, och med Testkörning visas bara antalet. Radera i omvänd ordning mot importen: rader före huvud, reskontra och huvudbok före kunder och kontoplan. Raderade order tas bort från nummerkartan så att de kan importeras igen.',
+    ])]
+    s += [boks('Viktigt', 'NXT har ingen återställning: det som har skickats blir kvar – även om du stoppar körningen. Det som den senaste skarpa körningen av ett steg skapade kan raderas igen med ”Radera i NXT”. Testkör först, och kör gärna mot ett testföretag före produktionsföretaget.', ORANSJE, RODLYS)]
     s += [bilde('import_nxt'), Spacer(1, 3 * mm)]
     s += [boks('Lösenord', 'Lösenorden och klienthemligheten sparas krypterade med Windows (DPAPI) och kan bara läsas av samma Windows-användare på samma dator. Loggar du in som en annan användare måste de skrivas in igen.')]
     s += [H2('Så hittar du värdena')]

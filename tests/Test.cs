@@ -838,6 +838,114 @@ public static class Test
         Er(NxtKlient.TolkTestSvar("<html>", "1").Ok, false, "NXT: ugyldig JSON gir feil");
         Er(NxtKlient.TolkTestSvar("{\"data\":{\"useCompany\":null}}", "1").Ok, false, "NXT: ingen tilgang uten feilmelding");
 
+        // Import til Visma NXT (fra 1.63): steg, feltplan, typer, mutasjon, svar per rad og nøkkelsider (uten nett)
+        {
+            var fN = new List<string>();
+            var stegN = MappingLaster.LesSteg(Path.Combine(rot, "mapping"), fN);
+            Er(string.Join(",", stegN.Where(NxtImport.StoetterNxt).Select(x => x.Id + "=" + x.NxtTabell)),
+                "kontoplan=GeneralLedgerAccount,kunder=Associate,leverandorer=Associate,lagre=Warehouse|Stock,artikler=Product,lagerbeholdning=WarehouseBalance|StockBalance|ProductInWarehouse|ProductWarehouse,"
+                + "kundeordre=Order,kundeordrelinjer=OrderLine,innkjopsordre=Order,innkjopsordrelinjer=OrderLine,hovedbok=GeneralLedgerTransaction,kundereskontro=CustomerTransaction,leverandorreskontro=SupplierTransaction",
+                "NXT: alle 13 steg har NxtTabell (fra 1.64)");
+            Er(NxtImport.SmaaForbokstav("AssociateNo"), "associateNo", "NXT: feltnavn fra identifier");
+            var tAs = new NxtTabell { Identifikator = "Associate", TabellNr = 152 };
+            foreach (var p in new[] { "ActNo=AssociateNo", "CustNo=CustomerNo", "Nm=Name", "Ad1=AddressLine1", "Ctry=CountryNo", "Phone=Phone", "BsNo=CompanyNo" })
+                tAs.SqlTilIdentifikator[p.Split('=')[0]] = p.Split('=')[1];
+            tAs.Input = new Dictionary<string, NxtInputFelt>(StringComparer.OrdinalIgnoreCase);
+            foreach (var p in new[] { "customerNo=Int", "name=String", "addressLine1=String", "countryNo=Int", "phone=String", "companyNo=String" })
+                tAs.Input[p.Split('=')[0]] = new NxtInputFelt { Navn = p.Split('=')[0], Type = p.Split('=')[1] };
+            Er(tAs.Felt + "|" + tAs.InputType, "associate|Associate_Input", "NXT: tabellnavn og input-type");
+            var kunderN = stegN.First(x => x.Id == "kunder");
+            var hoppetN = new List<string>();
+            var plan = new NxtImport(new Innstillinger(), null).Plan(kunderN, tAs, hoppetN);
+            Er(plan[0].Key.Maal + "=" + plan[0].Value.Navn, "CustNo=customerNo", "NXT: nøkkelen sendes først (NXT fyller standardverdier fra kundenummeret)");
+            Er(plan.Any(p => p.Key.Maal == "ActNo"), false, "NXT: sekvens (aktørnr) sendes ikke");
+            Er(hoppetN.Any(h => h.StartsWith("ActNo")) && hoppetN.Any(h => h.StartsWith("PNo")), true, "NXT: kolonner som ikke finnes i NXT, listes");
+            Er(string.Join(",", plan.Select(p => p.Value.Navn)), "customerNo,name,addressLine1,countryNo,phone,companyNo", "NXT: feltplan for kunder");
+            var kfInt = new NxtInputFelt { Navn = "customerNo", Type = "Int" };
+            Er(NxtImport.TilNxt("10023", kfInt), 10023L, "NXT: tekst til heltall");
+            Er(NxtImport.TilNxt("  ", kfInt), null, "NXT: tomt tall sendes ikke");
+            Er(NxtImport.TilNxt(12.0m, kfInt), 12L, "NXT: desimal uten brøk til heltall");
+            bool kastet = false; try { NxtImport.TilNxt("12,5", kfInt); } catch (FormatException) { kastet = true; }
+            Er(kastet, true, "NXT: brøk til heltallsfelt gir feil");
+            kastet = false; try { NxtImport.TilNxt("ABC", kfInt); } catch (FormatException) { kastet = true; }
+            Er(kastet, true, "NXT: tekst til heltallsfelt gir feil");
+            Er(NxtImport.TilNxt("12,50", new NxtInputFelt { Navn = "x", Type = "Decimal" }), 12.50m, "NXT: desimal med komma");
+            Er(NxtImport.TilNxt(1234, new NxtInputFelt { Navn = "x", Type = "String" }), "1234", "NXT: tall til tekstfelt");
+            Er(NxtImport.TilNxt("1", new NxtInputFelt { Navn = "x", Type = "Boolean" }), true, "NXT: 1 til Boolean");
+            Er(NxtImport.TilNxt(new DateTime(2026, 11, 5), new NxtInputFelt { Navn = "x", Type = "Int" }), 20261105L, "NXT: dato til yyyymmdd");
+            Er(NxtImport.Mutasjon(tAs, "customerNo"),
+                "mutation ($cid: Int!, $v: [Associate_Input!]!) { useCompany(no: $cid) { associate_create(values: $v, onError: FAIL_ROW) { affectedRows items { customerNo } } } }", "NXT: mutasjon");
+            Er(NxtImport.NokkelSporring(tAs, new List<string> { "customerNo" }, 9112233, null),
+                "query { useCompany(no: 9112233) { associate(first: 5000) { pageInfo { hasNextPage endCursor } items { customerNo } } } }", "NXT: første side med nøkler");
+            Er(NxtImport.NokkelSporring(tAs, new List<string> { "customerNo" }, 1, "NQ==").Contains("after: \"NQ==\""), true, "NXT: neste side med markør");
+            var sv1 = NxtImport.TolkBatchSvar("{\"data\":{\"useCompany\":{\"associate_create\":{\"affectedRows\":2,\"items\":[{\"customerNo\":1},null,{\"customerNo\":3}]}}},"
+                + "\"errors\":[{\"message\":\"Invalid country\",\"path\":[\"useCompany\",\"associate_create\",\"values/1\",\"countryNo\"]}]}", "associate", 3);
+            Er(sv1.Lagret + "|" + string.Join(",", sv1.Feil.Keys) + "|" + sv1.Feil[1] + "|" + sv1.FeilFelt[1] + "|" + (sv1.Felles == null), "2|1|Invalid country|countryNo|True", "NXT: feil per rad fra path values/1");
+            var sv2 = NxtImport.TolkBatchSvar("{\"data\":{\"useCompany\":{\"associate_create\":{\"affectedRows\":1,\"items\":[{\"customerNo\":1},null]}}}}", "associate", 2);
+            Er(string.Join(",", sv2.Feil.Keys), "1", "NXT: null i items = raden feilet");
+            var sv3 = NxtImport.TolkBatchSvar("{\"errors\":[{\"message\":\"Unknown argument onError\"}],\"data\":null}", "associate", 2);
+            Er(sv3.Lagret + "|" + sv3.Felles, "0|Unknown argument onError", "NXT: hele forespørselen feilet");
+            Er(NxtImport.TolkBatchSvar("<html>", "associate", 1).Felles != null, true, "NXT: ugyldig svar");
+            Er(NxtImport.Normaliser(10023L) + "|" + NxtImport.Normaliser(10023.0m) + "|" + NxtImport.Normaliser(" ab "), "10023|10023|AB", "NXT: nøkler sammenlignes likt fra NXT og kilden");
+            var dtR = new System.Data.DataTable(); dtR.Columns.Add("OKCUNO"); dtR.Columns.Add("OKCUNM"); dtR.Rows.Add("10023", "Kunde");
+            RadKopi kopi;
+            using (var rdR = dtR.CreateDataReader()) { rdR.Read(); kopi = new RadKopi(rdR); }
+            Er(kopi.FieldCount + "|" + kopi.GetName(1) + "|" + kopi.GetValue(0) + "|" + kopi["okcunm"], "2|OKCUNM|10023|Kunde", "NXT: kopi av kilderaden til feilfilen");
+            var tUten = new NxtTabell { Identifikator = "Product" };
+            tUten.SqlTilIdentifikator["ProdNo"] = "ProductNo";
+            string grunnU;
+            Er(tUten.FeltFor("ProdNo", null, out grunnU).Navn + "|" + (tUten.FeltFor("Descr", null, out grunnU) == null), "productNo|True", "NXT: uten introspeksjon brukes identifier");
+            Er(tAs.FeltFor("Nm", "CompanyNo", out grunnU).Navn, "companyNo", "NXT: NxtFelter overstyrer feltet");
+
+            // Fra 1.64: numre som NXT tildeler selv (ordrenummer) og alternativer for tabellnavn
+            Er(NxtImport.Serie("trim|nummer:kundeordre") + "|" + (NxtImport.Serie("trim|int") == null), "kundeordre|True", "NXT: nummerserien i kjeden");
+            Er(NxtImport.ByttSerie("trim|nummer:kundeordre", "kundeordre", false), "trim|nxtnummer:kundeordre", "NXT: linjene bruker nummeret fra NXT");
+            Er(NxtImport.ByttSerie("trim|nummer:kundeordre", "kundeordre", true), "trim", "NXT: M3-nøkkelen er delen før nummer:");
+            Er(string.Join(",", NxtImport.Lignende("WarehouseBalance|StockBalance", new[] { "Warehouse", "Product", "StockTransaction", "Associate" })), "StockTransaction,Warehouse", "NXT: lignende tabeller i feilmeldingen");
+            var tOrd = new NxtTabell { Identifikator = "Order" };
+            foreach (var p in new[] { "OrdNo=OrderNo", "CustNo=CustomerNo", "OrdDt=OrderDate" }) tOrd.SqlTilIdentifikator[p.Split('=')[0]] = p.Split('=')[1];
+            tOrd.Input = new Dictionary<string, NxtInputFelt>(StringComparer.OrdinalIgnoreCase);
+            foreach (var p in new[] { "customerNo=Int", "orderDate=Int" }) tOrd.Input[p.Split('=')[0]] = new NxtInputFelt { Navn = p.Split('=')[0], Type = p.Split('=')[1] };
+            Er(tOrd.TildelesAvNxt("OrdNo") + "|" + tOrd.TildelesAvNxt("CustNo") + "|" + tOrd.TildelesAvNxt("Ukjent"), "True|False|False", "NXT: ordrenummeret tildeles av NXT");
+            ReturNokkel returN;
+            var hoppetO = new List<string>();
+            var planO = new NxtImport(new Innstillinger(), null, stegN).Plan(stegN.First(x => x.Id == "kundeordre"), tOrd, hoppetO, out returN);
+            Er(returN != null ? returN.Kolonne.Maal + "|" + returN.Serie + "|" + returN.Felt + "|" + returN.ForKjede : "null", "OrdNo|kundeordre|orderNo|trim", "NXT: ordrehodet får nummeret fra NXT");
+            Er(planO.Any(p => p.Key.Maal == "OrdNo"), false, "NXT: ordrenummeret sendes ikke");
+            var kartMappe = Path.Combine(Path.GetTempPath(), "kf_nxtkart_" + Guid.NewGuid().ToString("N"));
+            Directory.CreateDirectory(kartMappe);
+            var tfK = new Transformasjoner(kartMappe, new Innstillinger());
+            bool kastetK = false; try { tfK.Bruk("A100", "trim|nxtnummer:kundeordre"); } catch (ArgumentException) { kastetK = true; }
+            Er(kastetK, true, "NXT: linje uten hode i NXT gir feil");
+            tfK.NxtKart("kundeordre").Sett("A100", 439);
+            Er(tfK.Bruk(" A100 ", "trim|nxtnummer:kundeordre"), 439, "NXT: linjen får ordrenummeret NXT ga hodet");
+            tfK.LagreNummerkart();
+            int lestK;
+            Er(new Transformasjoner(kartMappe, new Innstillinger()).NxtKart("kundeordre").Finnes("A100", out lestK) + "|" + lestK, "True|439", "NXT: nummerkart_nxt_kundeordre.csv lagres og leses");
+            // Fra 1.65: «Slett i NXT» – listen over rader siste kjøring laget, filteret og nummerkartet
+            var sist = new SisteImport { Steg = "kundeordre", Tabell = "Order", FirmaId = 9112233, Tid = new DateTime(2026, 11, 5, 9, 30, 0), Felt = new List<string> { "orderNo" }, Serie = "kundeordre", SerieFelt = "orderNo" };
+            sist.Rader.Add(new List<object> { 439L }); sist.Rader.Add(new List<object> { 440L });
+            string sistFil = Path.Combine(kartMappe, "nxt_siste_kundeordre.json");
+            sist.Lagre(sistFil);
+            var sistL = SisteImport.Les(sistFil);
+            Er(sistL.Tabell + "|" + sistL.FirmaId + "|" + sistL.Rader.Count + "|" + sistL.Rader[1][0] + "|" + sistL.Serie + "|" + sistL.Tid.ToString("yyyy-MM-dd HH:mm"), "Order|9112233|2|440|kundeordre|2026-11-05 09:30", "NXT: siste import lagres og leses");
+            var js1 = new System.Web.Script.Serialization.JavaScriptSerializer();
+            Er(js1.Serialize(SisteImport.Filter(sist.Felt, sist.Rader)), "{\"orderNo\":{\"_in\":[439,440]}}", "NXT: slettefilter med én nøkkel");
+            Er(js1.Serialize(SisteImport.Filter(new List<string> { "orderNo", "lineNo" }, new[] { new List<object> { 439, 1 } })),
+                "{\"_or\":[{\"_and\":[{\"orderNo\":{\"_eq\":439}},{\"lineNo\":{\"_eq\":1}}]}]}", "NXT: slettefilter med to nøkler");
+            var kartF = new Transformasjoner(kartMappe, new Innstillinger()).NxtKart("kundeordre");
+            kartF.FjernNummer(439);
+            int fF;
+            Er(kartF.Finnes("A100", out fF), false, "NXT: slettet ordre fjernes fra nummerkartet");
+            Er(SisteImport.Les(Path.Combine(kartMappe, "finnes_ikke.json")) == null, true, "NXT: ingen import å slette");
+            // Fra 1.66: typen læres av NXTs feilmelding (Toms kundeimport 05.11.2026: countryNo sendt som tekst)
+            string tfF, tfT;
+            Er(NxtImport.LesTypeFeil("Variable '$v[0].countryNo' is invalid. Unable to convert '578' to 'Int'", out tfF, out tfT) + "|" + tfF + "|" + tfT, "True|countryNo|Int", "NXT: felt og type fra feilmeldingen");
+            Er(NxtImport.LesTypeFeil("Access denied", out tfF, out tfT), false, "NXT: andre feil er ikke typefeil");
+            Er(NxtImport.TilNxt("578", new NxtInputFelt { Navn = "countryNo", Type = "Int" }), 578L, "NXT: landkoden sendes som tall når typen er kjent");
+            Directory.Delete(kartMappe, true);
+        }
+
         // GitHub-arkivering: versjoner, adresse og filer som aldri skal sendes (krever ikke Git)
         Er(GitArkiv.NesteVersjon(null), "v1.0", "første versjon");
         Er(GitArkiv.NesteVersjon("v1.0"), "v1.1", "neste versjon");

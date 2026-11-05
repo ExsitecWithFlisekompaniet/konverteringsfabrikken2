@@ -1,5 +1,5 @@
 {
-  "Aktiv": true,
+  "Aktiv": false,
   "Modus": "hoppOverEksisterende",
   "StoppVedFeil": false,
   "KunHvisTom": false,
@@ -11,6 +11,7 @@
   "KildeSql": "SELECT m.IDSUNO, m.IDSUNM, a.SAADR1, a.SAADR2, a.SAPONO, a.SATOWN, m.IDCSCD, m.IDPHNO, m.IDVRNO, v.IITEPY, v.IICUCD FROM {M3}CIDMAS m LEFT JOIN {M3}CIDVEN v ON v.IICONO = m.IDCONO AND v.IISUNO = m.IDSUNO OUTER APPLY (SELECT TOP 1 SAADR1, SAADR2, SAPONO, SATOWN FROM {M3}CIDADR x WHERE x.SACONO = m.IDCONO AND x.SASUNO = m.IDSUNO AND x.SAADTE = 1 ORDER BY x.SASTDT DESC) a WHERE m.IDCONO = @CONO",
   "Sortering": "m.IDSUNO",
   "MaalTabell": "Actor",
+  "NxtTabell": "Associate",
   "Nokkel": [
     "SupNo"
   ],

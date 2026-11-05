@@ -18,6 +18,10 @@ namespace Konverteringsfabrikken
 
         private Innstillinger inn;
         private List<StegDef> steg = new List<StegDef>();
+        /// <summary>Om stegknappene sist ble bygget for Visma NXT (null = ikke bygget ennå). Fra 1.63.</summary>
+        private bool? stegForNxt;
+        /// <summary>Stegene som vises: alle for Visma Business, og bare de med NxtTabell for Visma NXT (fra 1.63).</summary>
+        private List<StegDef> VisteSteg { get { return inn.TilNxt ? steg.Where(NxtImport.StoetterNxt).ToList() : steg; } }
         private AvstemmingFil avstemming = new AvstemmingFil();
         private CancellationTokenSource avbryt;
 
@@ -339,6 +343,7 @@ namespace Konverteringsfabrikken
             var bunn = new FlowLayoutPanel { Name = "bunn", Dock = DockStyle.Bottom, Height = 52, FlowDirection = FlowDirection.LeftToRight, Padding = new Padding(0, 8, 0, 0), BackColor = Tema.Flate };
             var kjorAlle = Stor(T("Kjør alle aktive steg"), KjorAlle, 190);
             var avstem = Stor(T("Avstem M3 mot Visma Business"), Avstem, 230);
+            avstem.Name = "avstem";
             btnStopp = new NxtKnapp(KnappStil.Fare) { Text = T("Stopp"), Width = 90, Height = 36, Enabled = false };
             btnStopp.Click += (s, e) => { if (avbryt != null) { avbryt.Cancel(); Logg.Advarsel(T("Stopp forespurt …")); } };
             tips.SetToolTip(kjorAlle, T("Kjører alle avkryssede (aktive) steg ovenfra og ned. Følger valget Prøvekjøring. Ved skarp kjøring spør programmet først."));
@@ -389,10 +394,10 @@ namespace Konverteringsfabrikken
             nxtVarsel = new Label
             {
                 Name = "nxtVarsel", Dock = DockStyle.Top, Height = 34, AutoSize = false, TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(14, 0, 12, 0),
-                BackColor = Tema.AdvarselFlate, ForeColor = Tema.Tekst, Font = Tema.Halvfet(9f), Visible = false,
-                Text = T("Til system er Visma NXT. Import til Visma NXT kommer i en senere versjon, så stegene kan ikke kjøres ennå. Velg Visma Business under Tilkobling og utvalg for å importere til en VB-database.")
+                BackColor = Tema.BlaaSvak, ForeColor = Tema.Tekst, Font = Tema.Halvfet(9f), Visible = false,
+                Text = ""
             };
-            tips.SetToolTip(nxtVarsel, T("Bytt Til system på fanen Tilkobling og utvalg."));
+            tips.SetToolTip(nxtVarsel, T("Til system velges på fanen Tilkobling og utvalg. Bare stegene som kan sendes til Visma NXT, vises."));
             sideImport.Controls.Add(nxtVarsel);
             faner = new NxtFaner { Name = "faner", Dock = DockStyle.Top };
             faner.LeggTil(T("Tilkobling og utvalg"), sideTilkobling);
@@ -470,7 +475,16 @@ namespace Konverteringsfabrikken
             // som på Windows lages tidligere – da feilet oppstarten med InvalidOperationException)
             if (IsHandleCreated && !IsDisposed) BeginInvoke((Action)PlasserTilSystem);
             else PlasserTilSystem();
-            if (nxtVarsel != null) nxtVarsel.Visible = nxt;
+            if (nxtVarsel != null)
+            {
+                nxtVarsel.Visible = nxt;
+                nxtVarsel.Text = T("Til system er Visma NXT (firma-ID {0}). Stegene under sendes til Visma NXT med API-et. Prøvekjøring kontrollerer radene uten å sende noe. Det siste en skarp kjøring laget, kan slettes med «Slett i NXT».", tbNxtFirma != null ? tbNxtFirma.Text.Trim() : inn.NxtFirmaId);
+            }
+            // Visma NXT har ingen databasetriggere, backup, gjenoppretting, avstemming mot SQL eller Fri Data Import (fra 1.63)
+            foreach (var navn in new[] { "cbTriggere", "backup", "gjenopprett", "avstem", "dataImport" })
+                foreach (var c in Controls.Find(navn, true)) c.Visible = !nxt;
+            if (cbProve != null) VisProve();
+            if (stegPanel != null && stegForNxt.HasValue && stegForNxt.Value != nxt) ByggStegKnapper();
             string til = nxt ? "Visma NXT" : "Visma Business";
             Text = T("Konverteringsfabrikken {0} – {1} til {2}", Versjon.Nummer, "M3", til);
             if (undertittel != null) undertittel.Text = "M3  →  " + til + "   ·   " + T("regnskap, reskontro, lager og ordre");
@@ -481,14 +495,15 @@ namespace Konverteringsfabrikken
         private bool StoppForNxt(string hva)
         {
             if (!inn.TilNxt) return false;
-            Logg.Advarsel(T("{0}: Til system er Visma NXT. Import til Visma NXT kommer i en senere versjon. Velg Visma Business under Tilkobling og utvalg.", hva));
+            Logg.Advarsel(T("{0}: finnes bare for Visma Business. Til system er Visma NXT.", hva));
             return true;
         }
 
         private void VisProve()
         {
             cbProve.ForeColor = cbProve.Checked ? Tema.Tekst : Tema.Feil;
-            cbProve.Text = cbProve.Checked ? T("Prøvekjøring – alt rulles tilbake etter kjøring") : T("SKARP KJØRING – data lagres i Visma Business");
+            if (inn.TilNxt) cbProve.Text = cbProve.Checked ? T("Prøvekjøring – radene kontrolleres, ingenting sendes til Visma NXT") : T("SKARP KJØRING – data sendes til Visma NXT");
+            else cbProve.Text = cbProve.Checked ? T("Prøvekjøring – alt rulles tilbake etter kjøring") : T("SKARP KJØRING – data lagres i Visma Business");
         }
 
         /// <summary>Bytter språk: lagrer valget i innstillinger.json og bygger vinduet på nytt. Utfylte felt, loggen, prøvekjøring
@@ -708,7 +723,8 @@ namespace Konverteringsfabrikken
             bool forste = true;
             FlowLayoutPanel felt = null;
             int nr = 0;
-            foreach (var s in steg)
+            stegForNxt = inn.TilNxt;
+            foreach (var s in VisteSteg)
             {
                 if (forste || s.GruppeTekst != gruppe)
                 {
@@ -723,7 +739,8 @@ namespace Konverteringsfabrikken
                     felt.Controls.Add(new Label { Text = (gruppe ?? T("Øvrig")).ToUpper(Sprak.Kultur), AutoSize = true, ForeColor = Tema.Dempet, Font = Tema.Halvfet(8.5f), Margin = new Padding(2, 10, 0, 2) });
                     stegPanel.Controls.Add(felt);
                 }
-                var rad = new Panel { Name = "rad_" + s.Id, Width = 892, Height = 42, Margin = new Padding(0, 2, 0, 2) };
+                // Med Visma NXT står knappen «Slett i NXT» etter Forhåndsvis (fra 1.65), og raden er 108 px bredere
+                var rad = new Panel { Name = "rad_" + s.Id, Width = inn.TilNxt ? 1000 : 892, Height = 42, Margin = new Padding(0, 2, 0, 2) };
                 // Begge avkrysningsboksene har samme høyde som stegknappen og ruten midtstilt, så de står på linje med hverandre og knappen.
                 // Fra 1.45 har Aktiv/Deaktivert følgetekst som Fil/SQL, og det er 18 px luft mellom boksene og foran stegknappen, så det er tydelig hvilken rute teksten hører til.
                 var aktiv = new NxtAvkrysning { Name = "aktiv", Text = T("Aktiv/Deaktivert"), Checked = s.ErAktiv, AutoSize = false, Size = new Size(126, 38), Location = new Point(2, 2), CheckAlign = ContentAlignment.MiddleLeft, TextAlign = ContentAlignment.MiddleLeft };
@@ -739,8 +756,17 @@ namespace Konverteringsfabrikken
                 mapping.Click += (o, e) => SeEndreMapping(lokalt, b);
                 var vis = new NxtKnapp(KnappStil.Vanlig) { Name = "vis", Text = T("Forhåndsvis"), Width = 122, Height = 38, Location = new Point(620, 2) };
                 vis.Click += async (o, e) => await Forhandsvis(lokalt);
-                tips.SetToolTip(vis, T("Viser de første radene slik de blir i Visma Business, etter transformasjonene. Endrer ingenting."));
-                var st = new Label { Name = "status", Text = "–", AutoSize = false, Width = 140, Height = 36, Location = new Point(748, 3), TextAlign = ContentAlignment.MiddleLeft, ForeColor = Tema.Dempet, AutoEllipsis = true };
+                tips.SetToolTip(vis, inn.TilNxt ? T("Viser de første radene slik de sendes til Visma NXT, med feltnavnene i NXT, etter transformasjonene. Sender ingenting.")
+                    : T("Viser de første radene slik de blir i Visma Business, etter transformasjonene. Endrer ingenting."));
+                var st = new Label { Name = "status", Text = "–", AutoSize = false, Width = 140, Height = 36, Location = new Point(inn.TilNxt ? 856 : 748, 3), TextAlign = ContentAlignment.MiddleLeft, ForeColor = Tema.Dempet, AutoEllipsis = true };
+                if (inn.TilNxt)
+                {
+                    var slett = new NxtKnapp(KnappStil.Fare) { Name = "slett", Text = T("Slett i NXT"), Width = 100, Height = 38, Location = new Point(748, 2) };
+                    slett.Click += async (o, e) => await SlettINxt(lokalt);
+                    tips.SetToolTip(slett, T("Sletter i Visma NXT radene som siste skarpe kjøring av dette steget laget. Ingenting annet røres. Med Prøvekjøring vises bare hvor mange rader det gjelder."));
+                    rad.Controls.Add(slett);
+                    handlinger.Add(slett);
+                }
                 st.Text = HvileTekst(s);
                 st.Click += (o, e) => VisFeilForSteg(lokalt);
                 tips.SetToolTip(st, T("Når steget har feil: klikk her for å se radene som feilet, gruppert etter årsak."));
@@ -922,7 +948,11 @@ namespace Konverteringsfabrikken
                 await Task.Run(() => arbeid(token));
                 statusTekst.Text = T("Klar");
             }
-            catch (OperationCanceledException) { Logg.Advarsel(T("Stoppet av bruker. Steget ble rullet tilbake.")); statusTekst.Text = T("Stoppet"); }
+            catch (OperationCanceledException)
+            {
+                Logg.Advarsel(inn.TilNxt ? T("Stoppet av bruker. Rader som alt er sendt til Visma NXT, er lagret der og kan slettes med «Slett i NXT».") : T("Stoppet av bruker. Steget ble rullet tilbake."));
+                statusTekst.Text = T("Stoppet");
+            }
             catch (Exception ex) { Logg.Feil(ex.Message); statusTekst.Text = T("Feil – se logg"); }
             finally
             {
@@ -935,6 +965,9 @@ namespace Konverteringsfabrikken
         private bool BekreftSkarp(string hva)
         {
             if (cbProve.Checked) return true;
+            if (inn.TilNxt)
+                return MessageBox.Show(this, T("{0} sendes til Visma NXT, firma-ID {1}.\n\nNXT har ingen tilbakerulling, men radene denne kjøringen lager, kan slettes igjen med knappen «Slett i NXT» i stegraden. Har du kjørt prøvekjøring først? Fortsette?", hva, inn.NxtFirmaId),
+                    T("Skarp kjøring"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
             string db = T("{0} på {1}", tbVbDb.Text.Trim(), tbInstans.Text.Trim());
             return MessageBox.Show(this, T("{0} skrives til Visma Business-databasen «{1}».\n\nHar du tatt backup? Fortsette?", hva, db),
                 T("Skarp kjøring"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
@@ -942,20 +975,28 @@ namespace Konverteringsfabrikken
 
         private async Task KjorEtt(StegDef s)
         {
-            if (StoppForNxt(s.KnappTekst)) return;
+            LesInnstillinger();
             if (!s.ErAktiv) { Logg.Advarsel(T("{0} er deaktivert. Kryss av for steget for å aktivere det.", s.KnappTekst)); return; }
             if (!BekreftSkarp("«" + s.KnappTekst + "»")) return;
-            var motor = NyMotor();
+            var kjorer = NyKjorer();
             bool prove = cbProve.Checked;
-            await Utfor(s.KnappTekst, ct => KjorOgVis(motor, s, prove, ct));
+            await Utfor(s.KnappTekst, ct => KjorOgVis(kjorer, s, prove, ct));
         }
 
-        private void KjorOgVis(Motor motor, StegDef s, bool prove, CancellationToken ct)
+        /// <summary>Kjører ett steg mot Til system: Visma Business (Motor) eller Visma NXT (NxtImport, fra 1.63).</summary>
+        private Func<StegDef, bool, CancellationToken, Action<int>, StegResultat> NyKjorer()
+        {
+            if (inn.TilNxt) { var nxt = new NxtImport(inn, new Transformasjoner(Program.KodeMappe, inn), steg); return nxt.KjorSteg; }
+            var motor = NyMotor();
+            return motor.KjorSteg;
+        }
+
+        private void KjorOgVis(Func<StegDef, bool, CancellationToken, Action<int>, StegResultat> kjorer, StegDef s, bool prove, CancellationToken ct)
         {
             SettStatus(s.Id, new StegStatus { Tilstand = Tilstand.Kjorer });
             try
             {
-                var r = motor.KjorSteg(s, prove, ct, n => BeginInvoke((Action)(() => statusTekst.Text = T("{0}: {1:N0} rader lest", s.KnappTekst, n))));
+                var r = kjorer(s, prove, ct, n => BeginInvoke((Action)(() => statusTekst.Text = T("{0}: {1:N0} rader lest", s.KnappTekst, n))));
                 SettStatus(s.Id, new StegStatus { Tilstand = Tilstand.Ferdig, Resultat = r });
                 if (r.Feil > 0 && r.FeilFil != null)
                     Logg.Advarsel("  " + T("Klikk på «{0}» i stegraden for å se feilene gruppert etter årsak.", T("{0:N0} feil", r.Feil)));
@@ -967,11 +1008,10 @@ namespace Konverteringsfabrikken
         private async void KjorAlle(object sender, EventArgs e)
         {
             LesInnstillinger();
-            if (StoppForNxt(T("Kjør alle aktive steg"))) return;
-            var aktive = steg.Where(s => s.ErAktiv).ToList();
+            var aktive = VisteSteg.Where(s => s.ErAktiv).ToList();
             if (aktive.Count == 0) { Logg.Advarsel(T("Ingen steg er aktive. Kryss av for stegene som skal kjøres.")); return; }
             if (!BekreftSkarp(T("Alle {0} aktive steg", aktive.Count))) return;
-            var motor = NyMotor();
+            var kjorer = NyKjorer();
             bool prove = cbProve.Checked;
             await Utfor(T("Kjører alle steg"), ct =>
             {
@@ -979,7 +1019,7 @@ namespace Konverteringsfabrikken
                 foreach (var s in aktive)
                 {
                     ct.ThrowIfCancellationRequested();
-                    KjorOgVis(motor, s, prove, ct);
+                    KjorOgVis(kjorer, s, prove, ct);
                 }
                 Logg.Ok(T("Alle steg er kjørt."));
             });
@@ -1062,12 +1102,38 @@ namespace Konverteringsfabrikken
             catch (Exception ex) { Logg.Feil(T("Kunne ikke vise feilfilen {0}: {1}", Path.GetFileName(fil), ex.Message)); }
         }
 
+        /// <summary>«Slett i NXT» (fra 1.65): sletter radene siste skarpe kjøring av steget laget i Visma NXT, etter bekreftelse.</summary>
+        private async Task SlettINxt(StegDef s)
+        {
+            LesInnstillinger();
+            SisteImport sist = null;
+            try { sist = SisteImport.Les(SisteImport.Fil(s.Id)); } catch (Exception ex) { Logg.Feil(ex.Message); return; }
+            if (sist == null || sist.Rader.Count == 0) { Logg.Advarsel(T("«{0}» har ingen import til Visma NXT å slette.", s.KnappTekst)); return; }
+            bool prove = cbProve.Checked;
+            if (!prove && MessageBox.Show(this, T("Slette {0:N0} rader i Visma NXT (firma-ID {1}, tabell {2}) som «{3}» laget {4:g}?\n\nDette kan ikke angres.", sist.Rader.Count, sist.FirmaId, sist.Tabell, s.KnappTekst, sist.Tid),
+                    T("Slett i NXT"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+            var nxt = new NxtImport(inn, new Transformasjoner(Program.KodeMappe, inn), steg);
+            await Utfor(T("Sletter {0} i Visma NXT", s.KnappTekst), ct => nxt.SlettSiste(s, prove, ct));
+        }
+
         private async Task Forhandsvis(StegDef s)
         {
             LesInnstillinger();
-            if (StoppForNxt(T("Forhåndsviser {0}", s.KnappTekst))) return;
-            var motor = NyMotor();
             DataTable dt = null;
+            if (inn.TilNxt)
+            {
+                var nxt = new NxtImport(inn, new Transformasjoner(Program.KodeMappe, inn), steg);
+                await Utfor(T("Forhåndsviser {0}", s.KnappTekst), ct => { dt = nxt.Forhandsvis(s, 200); });
+                if (dt != null)
+                {
+                    int f = dt.AsEnumerable().Count(r => !string.IsNullOrEmpty(r.Field<string>("_Feil")));
+                    string kilde = inn.FraFil(s.Id) ? T("filen {0}", Path.GetFileName(inn.Kilde(s.Id).Fil)) : "M3";
+                    new Tabellvindu(T("Forhåndsvisning – {0} → Visma NXT {1}", s.KnappTekst, s.NxtTabell),
+                        T("De første {0} radene fra {2}, slik de sendes til Visma NXT (kolonnene har feltnavnene i NXT). {1} rader har merknader i kolonnen _Feil. Ingenting er sendt.", dt.Rows.Count, f, kilde), dt).Show(this);
+                }
+                return;
+            }
+            var motor = NyMotor();
             await Utfor(T("Forhåndsviser {0}", s.KnappTekst), ct => { dt = motor.Forhandsvis(s, 200); });
             if (dt != null)
             {
@@ -1170,7 +1236,17 @@ namespace Konverteringsfabrikken
         private async void Valider(object sender, EventArgs e)
         {
             LesInnstillinger();
-            if (StoppForNxt(T("Valider mapping"))) return;
+            if (inn.TilNxt)
+            {
+                var nxt = new NxtImport(inn, new Transformasjoner(Program.KodeMappe, inn), steg);
+                await Utfor(T("Validerer mapping"), ct =>
+                {
+                    Logg.Info(T("Validerer mapping mot M3 og Visma NXT …"));
+                    int f = nxt.Valider(steg);
+                    if (f == 0) Logg.Ok(T("Alle steg er validert uten feil.")); else Logg.Advarsel(T("Validering fant {0} feil. Rett mapping-filene og trykk «Last mapping på nytt».", f));
+                });
+                return;
+            }
             var motor = NyMotor();
             await Utfor(T("Validerer mapping"), ct =>
             {
@@ -1295,7 +1371,7 @@ namespace Konverteringsfabrikken
             if (importKlar) return;
             importKlar = true;
             delt.Panel1MinSize = 400;
-            delt.SplitterDistance = Math.Min(970, Math.Max(400, ClientSize.Width - 420));
+            delt.SplitterDistance = Math.Min(inn.TilNxt ? 1080 : 970, Math.Max(400, ClientSize.Width - 420));
         }
 
         /// <summary>Åpner vinduet med størrelsen og plasseringen det hadde da programmet sist ble lukket (fra 1.44),

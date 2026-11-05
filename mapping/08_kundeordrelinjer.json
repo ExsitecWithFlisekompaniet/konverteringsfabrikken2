@@ -11,6 +11,7 @@
   "KildeSql": "SELECT l.OBORNO, l.OBPONR, l.OBITNO, m.MMITDS, l.OBWHLO, l.OBORQT, l.OBORQT - l.OBDLQT AS Restantall, l.OBSAPR, l.OBDWDT FROM {M3}OOLINE l JOIN {M3}OOHEAD h ON h.OACONO = l.OBCONO AND h.OAORNO = l.OBORNO LEFT JOIN {M3}MITMAS m ON m.MMCONO = l.OBCONO AND m.MMITNO = l.OBITNO WHERE l.OBCONO = @CONO AND h.OADIVI = @DIVI AND h.OAORSL < '77' AND l.OBORST < '77'",
   "Sortering": "l.OBORNO, l.OBPONR",
   "MaalTabell": "OrdLn",
+  "NxtTabell": "OrderLine",
   "Nokkel": [
     "OrdNo",
     "LnNo"

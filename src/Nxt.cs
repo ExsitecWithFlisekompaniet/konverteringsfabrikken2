@@ -133,6 +133,14 @@ namespace Konverteringsfabrikken
             catch (Exception ex) { return new Tilkoblingstest { Tekst = ex.Message.StartsWith("Visma NXT") ? ex.Message : "Visma NXT: " + ex.Message }; }
         }
 
+        /// <summary>Sender en GraphQL-forespørsel med variabler (fra 1.63, til importen). Gir HTTP-status og svaret som tekst.</summary>
+        public int Post(string sporring, Dictionary<string, object> variabler, string token, out string svar)
+        {
+            var d = new Dictionary<string, object> { { "query", sporring } };
+            if (variabler != null) d["variables"] = variabler;
+            return Post(GraphQlAdresse, "application/json", new JavaScriptSerializer { MaxJsonLength = int.MaxValue }.Serialize(d), "Bearer " + token, out svar);
+        }
+
         private int Post(string adresse, string type, string kropp, string autorisasjon, out string svar)
         {
             // .NET 4.8 bruker operativsystemets standard, men eldre Windows Server kan mangle TLS 1.2 som standard

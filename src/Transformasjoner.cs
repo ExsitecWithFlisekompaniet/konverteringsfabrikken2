@@ -86,6 +86,15 @@ namespace Konverteringsfabrikken
                 case "lookup": return Slaa(arg, v, false);
                 case "lookupellersamme": return Slaa(arg, v, true);
                 case "nummer": return Kart(arg).Nummer(Tekst(v).Trim());
+                case "nxtnummer":
+                    {
+                        // Fra 1.63: nummer som Visma NXT tildelte (f.eks. ordrenummer), lagret i nummerkart_nxt_SERIE.csv da hodet ble importert
+                        string m3 = Tekst(v).Trim();
+                        if (m3 == "") return 0;
+                        int n;
+                        if (NxtKart(arg).Finnes(m3, out n)) return n;
+                        throw new ArgumentException(Sprak.T("«{0}» finnes ikke i Visma NXT ennå (nummerkart_nxt_{1}.csv). Kjør steget som lager dem, først.", m3, arg));
+                    }
                 default:
                     throw new ArgumentException(Sprak.T("Ukjent transformasjon: {0}", navn));
             }
@@ -172,6 +181,19 @@ namespace Konverteringsfabrikken
             return k;
         }
 
+        /// <summary>Nummerkartet for numre som Visma NXT tildeler selv (fra 1.63): M3-nøkkel → nummeret NXT ga. Lagres i nummerkart_nxt_SERIE.csv.</summary>
+        public Nummerkart NxtKart(string serie)
+        {
+            Nummerkart k;
+            string navn = "nxt_" + serie;
+            if (!nummerkart.TryGetValue(navn, out k))
+            {
+                k = new Nummerkart(Path.Combine(kodeMappe, "nummerkart_" + navn + ".csv"), 1, false);
+                nummerkart[navn] = k;
+            }
+            return k;
+        }
+
         public void LagreNummerkart() { foreach (var k in nummerkart.Values) k.Lagre(); }
         public void ForkastNummerkart() { nummerkart.Clear(); }
     }
@@ -220,6 +242,24 @@ namespace Konverteringsfabrikken
             n = neste++;
             kart[m3] = n; brukt.Add(n); endret = true;
             return n;
+        }
+
+        /// <summary>Om M3-nøkkelen allerede har et nummer i kartet.</summary>
+        public bool Finnes(string m3, out int n) { return kart.TryGetValue(m3, out n); }
+
+        /// <summary>Fjerner M3-nøklene som har fått dette nummeret (når raden er slettet i Visma NXT, fra 1.65).</summary>
+        public void FjernNummer(int n)
+        {
+            foreach (var k in kart.Where(x => x.Value == n).Select(x => x.Key).ToList()) { kart.Remove(k); endret = true; }
+            brukt.Remove(n);
+        }
+
+        /// <summary>Setter nummeret for en M3-nøkkel (brukes for numre som Visma NXT tildeler).</summary>
+        public void Sett(string m3, int n)
+        {
+            int gml;
+            if (kart.TryGetValue(m3, out gml) && gml == n) return;
+            kart[m3] = n; brukt.Add(n); endret = true;
         }
 
         public void Lagre()

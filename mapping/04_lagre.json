@@ -11,6 +11,7 @@
   "KildeSql": "SELECT MWWHLO, MWWHNM FROM {M3}MITWHL WHERE MWCONO = @CONO",
   "Sortering": "MWWHLO",
   "MaalTabell": "Stc",
+  "NxtTabell": "Warehouse|Stock",
   "Nokkel": [
     "StcNo"
   ],

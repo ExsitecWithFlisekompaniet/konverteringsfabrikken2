@@ -11,6 +11,7 @@
   "KildeSql": "SELECT OKCUNO, OKCUNM, OKCUA1, OKCUA2, OKPONO, OKTOWN, OKCSCD, OKPHNO, OKVRNO, OKTEPY, OKCUCD, OKSTAT FROM {M3}OCUSMA WHERE OKCONO = @CONO",
   "Sortering": "OKCUNO",
   "MaalTabell": "Actor",
+  "NxtTabell": "Associate",
   "Nokkel": [
     "CustNo"
   ],

@@ -11,6 +11,7 @@
   "KildeSql": "SELECT (EGYEA4 % 100) * 10000000 + EGJRNO AS JNo, EGJSNO, EGYEA4, EGVONO, EGACDT, EGAIT1, EGAIT2, EGAIT3, EGACAM, EGCUAM, EGCUCD, EGVTXT, EGVTCD FROM {M3}FGLEDG WHERE EGCONO = @CONO AND EGDIVI = @DIVI AND EGYEA4 >= @FROMYEAR",
   "Sortering": "EGYEA4, EGJRNO, EGJSNO",
   "MaalTabell": "AcTr",
+  "NxtTabell": "GeneralLedgerTransaction",
   "Nokkel": [
     "JNo",
     "EntNo"
