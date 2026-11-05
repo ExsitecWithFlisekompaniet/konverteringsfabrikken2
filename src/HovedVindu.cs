@@ -261,7 +261,10 @@ namespace Konverteringsfabrikken
             tips.SetToolTip(testTil, T("Kobler til Visma Business (SQL) eller Visma NXT (API) med feltene i Til system og viser resultatet i aktivitetsvinduet. Endrer ingenting."));
             var lagreTil = Liten(T("Lagre innstillinger"), (s, e) => { LesInnstillinger(); inn.LagreTilSystem(Program.KonfigFil); Logg.Ok(T("Innstillingene for Til system er lagret")); });
             tips.SetToolTip(lagreTil, T("Lagrer bare feltene i Til system i konfig\\innstillinger.json. Passord og klienthemmelighet lagres kryptert. Fra system endres ikke."));
-            knapperTil.Controls.Add(testTil); knapperTil.Controls.Add(lagreTil);
+            var hentKoder = Liten(T("Hent land og valuta fra VB"), HentLandOgValuta);
+            hentKoder.Name = "hentKoder";
+            tips.SetToolTip(hentKoder, T("Leser tabellene Land (Ctry) og Valuta (Cur) i Visma Business-databasen og oppdaterer kodemapping\\land.csv og valuta.csv: M3-koden (ISO, f.eks. NO og NOK) får nummeret i Visma Business.\nDatabasen endres ikke. De gamle filene lagres som .bak."));
+            knapperTil.Controls.Add(testTil); knapperTil.Controls.Add(lagreTil); knapperTil.Controls.Add(hentKoder);
             tilSkap.Controls.Add(knapperTil);
             vbTabell.BringToFront(); nxtTabell.BringToFront(); knapperTil.SendToBack();
 
@@ -481,7 +484,7 @@ namespace Konverteringsfabrikken
                 nxtVarsel.Text = T("Til system er Visma NXT (firma-ID {0}). Stegene under sendes til Visma NXT med API-et. Prøvekjøring kontrollerer radene uten å sende noe. Det siste en skarp kjøring laget, kan slettes med «Slett i NXT».", tbNxtFirma != null ? tbNxtFirma.Text.Trim() : inn.NxtFirmaId);
             }
             // Visma NXT har ingen databasetriggere, backup, gjenoppretting, avstemming mot SQL eller Fri Data Import (fra 1.63)
-            foreach (var navn in new[] { "cbTriggere", "backup", "gjenopprett", "avstem", "dataImport" })
+            foreach (var navn in new[] { "cbTriggere", "backup", "gjenopprett", "avstem", "dataImport", "hentKoder" })
                 foreach (var c in Controls.Find(navn, true)) c.Visible = !nxt;
             if (cbProve != null) VisProve();
             if (stegPanel != null && stegForNxt.HasValue && stegForNxt.Value != nxt) ByggStegKnapper();
@@ -1231,6 +1234,15 @@ namespace Konverteringsfabrikken
         {
             var motor = NyMotor();
             await Utfor(T("Tester tilkoblingen til Til system"), ct => { foreach (var l in motor.TestTilSystem()) (l.Ok ? (Action<string>)Logg.Ok : Logg.Feil)(l.Tekst); });
+        }
+
+        /// <summary>Oppdaterer kodemapping\land.csv og valuta.csv fra Visma Business-databasen (fra 1.70).</summary>
+        private async void HentLandOgValuta(object sender, EventArgs e)
+        {
+            LesInnstillinger();
+            if (StoppForNxt(T("Hent land og valuta fra VB"))) return;
+            var motor = NyMotor();
+            await Utfor(T("Henter land og valuta fra Visma Business"), ct => motor.HentLandOgValutaFraVb(Program.KodeMappe));
         }
 
         private async void Valider(object sender, EventArgs e)

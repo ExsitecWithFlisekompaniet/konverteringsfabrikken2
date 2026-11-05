@@ -132,7 +132,7 @@ def innhold():
         ['18', 'Backup og gjenoppretting', 'Ta backup av VB-databasen og Gjenopprett VB-databasen. Se kapittel 7.'],
         ['19', 'Valider mapping og Last mapping på nytt', 'Sjekker mapping-filene mot databasene, eller leser dem inn på nytt etter en endring. Se kapittel 11.'],
         ['20', 'Til system', 'Systemet det konverteres til: Visma Business (SQL-instans, SQL-login, passord og VB-database) eller Visma NXT (firma-ID og tjenesteapp). Se kapittel 5.'],
-        ['21', 'Knappene i Til system', 'Test tilkobling og Lagre innstillinger for Visma Business eller Visma NXT. Lagre innstillinger lagrer bare feltene i Til system.'],
+        ['21', 'Knappene i Til system', 'Test tilkobling og Lagre innstillinger for Visma Business eller Visma NXT. Lagre innstillinger lagrer bare feltene i Til system. For Visma Business står også Hent land og valuta fra VB her.'],
     ], [6, 22, 72])
     s += [H2('Velge språk')]
     s += [P('Øverst til høyre i vinduet velger du språk: <b>Norsk</b>, <b>Svenska</b>, <b>Dansk</b> eller <b>English</b>. Hele programmet bytter språk med en gang: knapper, felt, verktøytips, dialoger, meldinger, aktivitetsvinduet og feilmeldinger. Navnene på stegene og avstemmingskontrollene byttes også.')]
@@ -253,7 +253,7 @@ def innhold():
         'Kryss av igjen for å gå tilbake til M3. Filen huskes, så den foreslås hvis du fjerner krysset på nytt. Slik bytter du også til en annen fil.',
     ], True)]
     s += tabell(['Krav til filen', 'Forklaring'], [
-        ['Overskrifter', 'Første rad er overskrifter, og de må hete som M3-kolonnene i mapping-filen for steget (for eksempel OKCUNO, OKCUNM). Store og små bokstaver spiller ingen rolle. Ekstra kolonner ignoreres.'],
+        ['Overskrifter', 'Første rad er overskrifter, og de må hete som M3-kolonnene i mapping-filen for steget (for eksempel OKCUNO, OKCUNM). Store og små bokstaver spiller ingen rolle. Ekstra kolonner ignoreres. Er første rad informasjon (for eksempel en tittel fra M3), hoppes den over, og overskriftene hentes fra raden under. Aktivitetsvinduet viser hvilken rad som er brukt.'],
         ['CSV', 'Semikolon, komma eller tabulator, oppdages automatisk. Tekst med skilletegn eller linjeskift settes i anførselstegn. UTF-8 eller ANSI (Windows-1252), som Excel lagrer.'],
         ['Excel', '.xlsx, .xlsm og .xlsb (Excel binær arbeidsbok, vanlig for store eksporter). Første ark leses. Formler gir verdien som sist ble beregnet i Excel. Programmet ser på innholdet i filen, ikke bare filendelsen. Det gamle .xls-formatet og passordbeskyttede filer støttes ikke: lagre dem som .xlsx, .xlsb eller CSV uten passord.'],
         ['Verdier', 'Leses som tekst og går gjennom de samme transformasjonene og kodemappingene som data fra M3. Datoer skal være tall på formen yyyymmdd, som i M3.'],
@@ -357,6 +357,7 @@ def innhold():
         'Lagre filen, og lukk den hvis den er åpen i Excel.',
         'Kjør steget på nytt med prøvekjøring, og deretter skarpt. Rader som er lagret fra før, hoppes over, så bare de 38 radene som feilet, kommer med.',
     ], True)]
+    s += [boks('Land og valuta fra Visma Business', 'Knappen <b>Hent land og valuta fra VB</b> nederst i rammen Til system leser tabellene Land (Ctry) og Valuta (Cur) i Visma Business-databasen og skriver alle kodene til <font name="Mono" size="9">land.csv</font> og <font name="Mono" size="9">valuta.csv</font>. M3-koden er ISO-koden (for eksempel NO og NOK), og verdien er nummeret i Visma Business. Koder som ikke finnes i Visma Business, for eksempel den tomme koden, beholdes. Databasen endres ikke, og de gamle filene lagres som .bak. Aktivitetsvinduet viser hvilke numre som er endret.')]
     s += [boks('Rette i filen og importere den', 'Fordi M3-kolonnene har sine egne kolonner, kan du rette verdiene i feilfilen i Excel, lagre den og bruke den som importfil for steget med Fil/SQL (kapittel 6). Bare radene i filen importeres. Sett steget tilbake til SQL etterpå.')]
 
     s += H1('11  Tilpasse mapping')
@@ -418,7 +419,7 @@ def innhold():
     ], [28, 72])
     s += [H2('Kodemapping og nummerserier')]
     s += [P('Kodemapping-filene er CSV-filer med to kolonner skilt med semikolon: M3-verdi og Visma Business-verdi. Første linje er overskrift, og linjer som starter med # er kommentarer.')]
-    s += [P('Nummerseriene oversetter M3-nøkler til heltall. Rene tall under seriens startverdi beholdes. Andre verdier får nytt nummer fra startverdien. Kartet lagres i <font name="Mono" size="9">kodemapping\\nummerkart_SERIE.csv</font> etter skarp kjøring, så ordre og reskontro får samme nummer som kunden. Slett nummerkartene hvis du gjenoppretter Visma Business-databasen fra backup.')]
+    s += [P('Nummerseriene oversetter M3-nøkler til heltall. Rene tall under seriens startverdi beholdes. For kunder beholdes alle kundenumre fra M3 som er rene tall, også over startverdien, så kundene får samme nummer i Visma Business som i M3 (fra 1.69). Andre verdier får nytt nummer fra startverdien. Kartet lagres i <font name="Mono" size="9">kodemapping\\nummerkart_SERIE.csv</font> etter skarp kjøring, så ordre og reskontro får samme nummer som kunden. Slett nummerkartene hvis du gjenoppretter Visma Business-databasen fra backup.')]
 
     s += [CondPageBreak(90 * mm), H2('Fri Data Import: valgfri tabell med eget SQL-skript')]
     s += [P('Med knappen <b>Fri Data Import</b> (mellom Stopp og Vis feilfil) importerer du til en hvilken som helst tabell i Visma Business, utenom mapping-filene. Bruk den for data som ikke har et eget steg, for eksempel priser, e-postadresser eller en ekstra tabell fra kunden. Kan du ikke SQL-skript, spør Claude.')]

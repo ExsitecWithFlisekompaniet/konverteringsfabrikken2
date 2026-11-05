@@ -361,6 +361,9 @@ namespace Konverteringsfabrikken
         public int Start { get; set; }
         /// <summary>true = rene tall fra M3 under startverdien beholdes. false = alle får nytt nummer fra Start.</summary>
         public bool? BeholdTall { get; set; }
+        /// <summary>true = alle M3-nøkler som er rene tall (som passer i et heltall), beholdes – også over startverdien. Bare nøkler med bokstaver
+        /// får nytt nummer fra Start. Standard er true for serien «kunde» (Tom 05.11.2026: kundenummeret fra M3 skal beholdes) og false for de andre.</summary>
+        public bool? BeholdAlleTall { get; set; }
     }
 
     /// <summary>Ett konverteringssteg = én knapp i fabrikken. Lastes fra mapping\*.json.</summary>

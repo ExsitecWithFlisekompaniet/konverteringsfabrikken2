@@ -88,6 +88,26 @@ public static class Test
             Er(FilKilde.Tall("20261025"), "20261025", "Excel heltall beholdes");
             Er(FilKilde.Tall("1.5E-3"), "0.0015", "Excel eksponent");
             Er(FilKilde.KolonneIndeks("AB12"), 27, "kolonnebokstaver");
+            // Fra 1.71: informasjonsrad over overskriftene hoppes over
+            string info = Path.Combine(mappe, "info.xlsx");
+            LagXlsxRader(info, new[] { new[] { "CRS610" }, new[] { "OKCUNO", "OKCUNM" }, new[] { "10023", "Exsitec AS" }, new[] { "10024", "Visma" } });
+            using (var l = FilKilde.Apne(info, 0))
+            {
+                Er(l.HoppetOver + "|" + l.OverskriftRad + "|" + l.GetName(0), "1|2|OKCUNO", "informasjonsrad hoppet over");
+                l.Read(); Er(l.GetString(0) + "|" + l.RadNr, "10023|3", "første datarad etter informasjonsrad");
+                l.Read(); Er(l.GetString(1), "Visma", "andre datarad");
+                Er(l.Read(), false, "ingen flere rader");
+            }
+            // Som Toms CRS610-fil (1.72): norske feltnavn i rad 1 (med ett ord som ligner et M3-navn), M3-navnene i rad 2, flere kolonner i rad 2
+            LagXlsxRader(info, new[] { new[] { "FELTNAVN", "", "Kundenr", "Kundenavn" }, new[] { "FELTKODE M3", "OKCONO", "OKCUNO", "OKCUNM", "OKCUA1" }, new[] { "", "100", "20000001", "ENGDAL", "Gate 1" } });
+            using (var l = FilKilde.Apne(info, 0))
+            {
+                Er(l.HoppetOver + "|" + l.FieldCount + "|" + l.GetName(2), "1|5|OKCUNO", "norske feltnavn i rad 1 hoppes over");
+                l.Read(); Er(l.GetString(2) + "|" + l.GetString(4) + "|" + l.RadNr, "20000001|Gate 1|3", "data etter M3-navnene");
+            }
+            LagXlsxRader(info, new[] { new[] { "OKCUNO", "OKCUNM" }, new[] { "OKCUNO2", "OKCUNM2" } });
+            using (var l = FilKilde.Apne(info, 0)) Er(l.HoppetOver + "|" + l.GetName(0), "0|OKCUNO", "overskrift i første rad brukes som før");
+            Er(FilKilde.Les(info, 0).Rows.Count, 1, "rad 2 er data når rad 1 er overskrift");
             File.WriteAllText(Path.Combine(mappe, "ikke.xlsx"), "tull");
             Kaster(() => FilKilde.Les(Path.Combine(mappe, "ikke.xlsx"), 0), "ugyldig xlsx kaster");
 
@@ -356,6 +376,32 @@ public static class Test
         finally { Directory.Delete(mappe, true); }
     }
 
+    /// <summary>Lager en enkel .xlsx med tekstceller (inlineStr), én rad per tabell.</summary>
+    static void LagXlsxRader(string fil, string[][] rader)
+    {
+        if (File.Exists(fil)) File.Delete(fil);
+        using (var strom = new FileStream(fil, FileMode.Create))
+        using (var z = new System.IO.Compression.ZipArchive(strom, System.IO.Compression.ZipArchiveMode.Create))
+        {
+            Action<string, string> skriv = (navn, innhold) =>
+            {
+                using (var w = new StreamWriter(z.CreateEntry(navn).Open(), new System.Text.UTF8Encoding(false))) w.Write(innhold);
+            };
+            skriv("[Content_Types].xml", "<?xml version=\"1.0\"?><Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\"/>");
+            skriv("xl/workbook.xml", "<?xml version=\"1.0\"?><workbook xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\" xmlns:r=\"http://schemas.openxmlformats.org/officeDocument/2006/relationships\"><sheets><sheet name=\"Ark1\" sheetId=\"1\" r:id=\"rId1\"/></sheets></workbook>");
+            skriv("xl/_rels/workbook.xml.rels", "<?xml version=\"1.0\"?><Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\"><Relationship Id=\"rId1\" Type=\"x\" Target=\"worksheets/sheet1.xml\"/></Relationships>");
+            var sb = new System.Text.StringBuilder("<?xml version=\"1.0\"?><worksheet xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"><sheetData>");
+            for (int r = 0; r < rader.Length; r++)
+            {
+                sb.Append("<row r=\"" + (r + 1) + "\">");
+                for (int c = 0; c < rader[r].Length; c++)
+                    sb.Append("<c r=\"" + (char)('A' + c) + (r + 1) + "\" t=\"inlineStr\"><is><t>" + System.Security.SecurityElement.Escape(rader[r][c]) + "</t></is></c>");
+                sb.Append("</row>");
+            }
+            skriv("xl/worksheets/sheet1.xml", sb.Append("</sheetData></worksheet>").ToString());
+        }
+    }
+
     static void LagXlsx(string fil)
     {
         using (var strom = new FileStream(fil, FileMode.Create))
@@ -376,6 +422,34 @@ public static class Test
                 "<row r=\"4\"><c r=\"A4\" t=\"s\"><v>6</v></c><c r=\"B4\" t=\"s\"><v>5</v></c><c r=\"C4\" t=\"inlineStr\"><is><t>Inline</t></is></c><c r=\"D4\"><v>0.30000000000000004</v></c></row>" +
                 "</sheetData></worksheet>");
         }
+    }
+
+    /// <summary>Land og valuta fra Visma Business (fra 1.70): ISO-kolonnen finnes ut fra innholdet, og den gamle filen slås sammen.</summary>
+    static void TestKoderFraVb()
+    {
+        var dt = new System.Data.DataTable();
+        dt.Columns.Add("CtryNo", typeof(int)); dt.Columns.Add("Nm", typeof(string)); dt.Columns.Add("Abbr", typeof(string)); dt.Columns.Add("ISOCtry", typeof(string));
+        dt.Rows.Add(47, "Norge", "NO", "NO"); dt.Rows.Add(46, "Sverige", "SE", "se"); dt.Rows.Add(45, "Danmark", "DK", "DK"); dt.Rows.Add(99, "Norge 2", "NX", "NO"); dt.Rows.Add(1, "Ukjent", "XX", "");
+        System.Data.DataColumn kode, nummer;
+        KodemappingFraVb.FinnKolonner(dt, 2, "CtryNo", out kode, out nummer);
+        Er(kode.ColumnName, "ISOCtry", "ISO-kolonnen går foran");
+        Er(nummer.ColumnName, "CtryNo", "nummerkolonnen");
+        var doble = new List<string>();
+        var koder = KodemappingFraVb.Koder(dt, kode, nummer, doble);
+        Er(string.Join(",", koder.Select(p => p.Key + "=" + p.Value)), "DK=45,NO=47,SE=46", "kodene fra VB, sortert, store bokstaver");
+        Er(string.Join(",", doble), "NO (99)", "dobbel ISO-kode");
+        var gammel = new[] { "M3;VB", "# kommentar", "NO;578", "SE;752", "DK;45", "XY;1", ";578" };
+        var r = KodemappingFraVb.SlaaSammen(gammel, koder, "F0001");
+        Er(r.Linjer[0], "M3;VB", "overskriften");
+        Er(r.Linjer[1], "# kommentar", "kommentaren beholdes");
+        Er(r.Linjer.Contains("NO;47") && r.Linjer.Contains("SE;46") && r.Linjer.Contains("DK;45"), true, "nye numre fra VB");
+        Er(r.Linjer.Contains("XY;1"), true, "kode som ikke finnes i VB beholdes");
+        Er(r.Linjer[r.Linjer.Count - 1], ";47", "tom kode følger nummeret NO fikk");
+        Er(r.Uendret, 1, "uendret");
+        Er(r.Endret.Count, 3, "endret (NO, SE og tom)");
+        var r2 = KodemappingFraVb.SlaaSammen(r.Linjer.ToArray(), koder, "F0001");
+        Er(r2.Linjer.Count(l => l.StartsWith("# Hentet")), 1, "kildelinjen skrives ikke dobbelt");
+        Er(r2.Endret.Count, 0, "andre kjøring endrer ingenting");
     }
 
     /// <summary>Fire språk: alle tekster i koden finnes på norsk, svensk, dansk og engelsk med samme plassholdere,
@@ -717,12 +791,12 @@ public static class Test
         Er(tf.Bruk("K-77", "trim|nummer:kunde"), 900000, "kunde med bokstav får nytt");
         Er(tf.Bruk("K-78", "trim|nummer:kunde"), 900001, "neste nye kunde");
         Er(tf.Bruk("K-77", "trim|nummer:kunde"), 900000, "samme kunde samme nummer");
-        Er(tf.Bruk("950000", "trim|nummer:kunde"), 900002, "tall over serien får nytt");
+        Er(tf.Bruk("950000", "trim|nummer:kunde"), 950000, "kunde: tall over serien beholdes også (fra 1.69)");
         Er(tf.Bruk("123", "trim|nummer:innkjop"), 9500000, "innkjop beholder ikke tall");
         tf.LagreNummerkart();
         var tf2 = new Transformasjoner(tmp, inn);
         Er(tf2.Bruk("K-78", "nummer:kunde"), 900001, "nummerkart lest fra fil");
-        Er(tf2.Bruk("K-99", "nummer:kunde"), 900003, "ny etter innlesing hopper over brukte");
+        Er(tf2.Bruk("K-99", "nummer:kunde"), 900002, "ny etter innlesing hopper over brukte");
         Er(tf2.Bruk("123", "nummer:innkjop"), 9500000, "innkjop fra fil");
         Console.WriteLine(File.ReadAllText(Path.Combine(tmp, "nummerkart_kunde.csv")));
 
@@ -943,6 +1017,17 @@ public static class Test
             Er(NxtImport.LesTypeFeil("Variable '$v[0].countryNo' is invalid. Unable to convert '578' to 'Int'", out tfF, out tfT) + "|" + tfF + "|" + tfT, "True|countryNo|Int", "NXT: felt og type fra feilmeldingen");
             Er(NxtImport.LesTypeFeil("Access denied", out tfF, out tfT), false, "NXT: andre feil er ikke typefeil");
             Er(NxtImport.TilNxt("578", new NxtInputFelt { Navn = "countryNo", Type = "Int" }), 578L, "NXT: landkoden sendes som tall når typen er kjent");
+            // Fra 1.69: kundenummeret fra M3 beholdes (BeholdAlleTall, standard for serien «kunde»)
+            var kAlle = new Nummerkart(Path.Combine(kartMappe, "nummerkart_kunde.csv"), 900000, true, true);
+            Er(kAlle.Nummer("20040778") + "|" + kAlle.Nummer("100") + "|" + kAlle.Nummer("K1") + "|" + kAlle.Nummer("20040778"), "20040778|100|900000|20040778", "kunde: M3-nummeret beholdes, også over startverdien");
+            var kGml = new Nummerkart(Path.Combine(kartMappe, "x.csv"), 900000, true);
+            Er(kGml.Nummer("20040778") + "|" + kGml.Nummer("100"), "900000|100", "andre serier: bare tall under startverdien beholdes");
+            kAlle.Lagre();
+            var kAlle2 = new Nummerkart(Path.Combine(kartMappe, "nummerkart_kunde.csv"), 900000, true, true);
+            Er(kAlle2.Nummer("K2") + "|" + kAlle2.Omnummerert, "900001|0", "kunde: beholdte numre lagres, og serien fortsetter etter");
+            File.WriteAllText(Path.Combine(kartMappe, "nummerkart_gml.csv"), "M3;VB\r\n20040778;900000\r\nK1;900001\r\n");
+            Er(new Nummerkart(Path.Combine(kartMappe, "nummerkart_gml.csv"), 900000, true, true).Omnummerert, 1, "kunde: gammelt kart med omnummererte M3-numre oppdages");
+            Er(new Innstillinger().Serie("kunde").BeholdAlleTall == null, true, "BeholdAlleTall er ikke satt i innstillingene som standard");
             Directory.Delete(kartMappe, true);
         }
 
@@ -1011,6 +1096,7 @@ public static class Test
 
         TestFilKilde(steg);
         TestDataImport();
+        TestKoderFraVb();
         TestSprak(rot, steg);
         TestMappingRedigering(rot, steg);
         TestFeilRapport(steg);

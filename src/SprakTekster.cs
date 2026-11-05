@@ -1333,6 +1333,39 @@ namespace Konverteringsfabrikken
               "Visma NXT: {0} är {1}. Värdena konverteras och raderna skickas igen.",
               "Visma NXT: {0} er {1}. Værdierne konverteres, og rækkerne sendes igen.",
               "Visma NXT: {0} is {1}. The values are converted and the rows are sent again.");
+            // Fra 1.69: kundenummeret fra M3 beholdes
+            L("nummerkart_{0}.csv gir {1:N0} M3-numre et annet nummer fra en tidligere kjøring. Skal M3-numrene beholdes, må filen slettes (og databasen gjenopprettes fra backup) før ny kjøring.",
+              "nummerkart_{0}.csv ger {1:N0} M3-nummer ett annat nummer från en tidigare körning. Om M3-numren ska behållas måste filen tas bort (och databasen återställas från säkerhetskopia) före ny körning.",
+              "nummerkart_{0}.csv giver {1:N0} M3-numre et andet nummer fra en tidligere kørsel. Skal M3-numrene beholdes, skal filen slettes (og databasen gendannes fra backup) før ny kørsel.",
+              "nummerkart_{0}.csv gives {1:N0} M3 numbers a different number from an earlier run. To keep the M3 numbers, delete the file (and restore the database from backup) before the next run.");
+            // Fra 1.70: land og valuta fra Visma Business
+            L("Hent land og valuta fra VB", "Hämta land och valuta från VB", "Hent lande og valuta fra VB", "Get countries and currencies from VB");
+            L("Henter land og valuta fra Visma Business", "Hämtar land och valuta från Visma Business", "Henter lande og valuta fra Visma Business", "Getting countries and currencies from Visma Business");
+            L("Leser tabellene Land (Ctry) og Valuta (Cur) i Visma Business-databasen og oppdaterer kodemapping\\land.csv og valuta.csv: M3-koden (ISO, f.eks. NO og NOK) får nummeret i Visma Business.\nDatabasen endres ikke. De gamle filene lagres som .bak.",
+              "Läser tabellerna Land (Ctry) och Valuta (Cur) i Visma Business-databasen och uppdaterar kodmappning\\land.csv och valuta.csv: M3-koden (ISO, t.ex. NO och NOK) får numret i Visma Business.\nDatabasen ändras inte. De gamla filerna sparas som .bak.",
+              "Læser tabellerne Land (Ctry) og Valuta (Cur) i Visma Business-databasen og opdaterer kodemapping\\land.csv og valuta.csv: M3-koden (ISO, f.eks. NO og NOK) får nummeret i Visma Business.\nDatabasen ændres ikke. De gamle filer gemmes som .bak.",
+              "Reads the Country (Ctry) and Currency (Cur) tables in the Visma Business database and updates code mapping\\land.csv and valuta.csv: the M3 code (ISO, e.g. NO and NOK) gets the number in Visma Business.\nThe database is not changed. The old files are saved as .bak.");
+            L("{0}: fant ingen kolonne med ISO-koder i dbo.{1}. Kolonnene er: {2}. Filen er ikke endret.",
+              "{0}: hittade ingen kolumn med ISO-koder i dbo.{1}. Kolumnerna är: {2}. Filen har inte ändrats.",
+              "{0}: fandt ingen kolonne med ISO-koder i dbo.{1}. Kolonnerne er: {2}. Filen er ikke ændret.",
+              "{0}: found no column with ISO codes in dbo.{1}. The columns are: {2}. The file has not been changed.");
+            L("{0}: dbo.{1} har ingen rader med ISO-kode. Filen er ikke endret.",
+              "{0}: dbo.{1} har inga rader med ISO-kod. Filen har inte ändrats.",
+              "{0}: dbo.{1} har ingen rækker med ISO-kode. Filen er ikke ændret.",
+              "{0}: dbo.{1} has no rows with an ISO code. The file has not been changed.");
+            L("{0}: {1:N0} koder fra dbo.{2} (ISO-kode i kolonnen {3}). {4:N0} nye, {5:N0} endret, {6:N0} uendret. Den gamle filen er lagret som {0}.bak.",
+              "{0}: {1:N0} koder från dbo.{2} (ISO-kod i kolumnen {3}). {4:N0} nya, {5:N0} ändrade, {6:N0} oförändrade. Den gamla filen har sparats som {0}.bak.",
+              "{0}: {1:N0} koder fra dbo.{2} (ISO-kode i kolonnen {3}). {4:N0} nye, {5:N0} ændret, {6:N0} uændret. Den gamle fil er gemt som {0}.bak.",
+              "{0}: {1:N0} codes from dbo.{2} (ISO code in the column {3}). {4:N0} new, {5:N0} changed, {6:N0} unchanged. The old file has been saved as {0}.bak.");
+            L("Endret: {0}", "Ändrad: {0}", "Ændret: {0}", "Changed: {0}");
+            L("… og {0:N0} til", "… och {0:N0} till", "… og {0:N0} mere", "… and {0:N0} more");
+            L("Finnes ikke i Visma Business, beholdt: {0}", "Finns inte i Visma Business, behållen: {0}", "Findes ikke i Visma Business, beholdt: {0}", "Not in Visma Business, kept: {0}");
+            L("Samme ISO-kode på flere rader i dbo.{0}, laveste nummer er brukt: {1}", "Samma ISO-kod på flera rader i dbo.{0}, lägsta numret används: {1}", "Samme ISO-kode på flere rækker i dbo.{0}, laveste nummer er brugt: {1}", "The same ISO code on several rows in dbo.{0}, the lowest number is used: {1}");
+            // Fra 1.71: informasjonsrad over overskriftene i importfilen
+            L("{0}: overskriftene står i rad {1}. Radene over er informasjon og importeres ikke.",
+              "{0}: rubrikerna står på rad {1}. Raderna ovanför är information och importeras inte.",
+              "{0}: overskrifterne står i række {1}. Rækkerne ovenover er information og importeres ikke.",
+              "{0}: the headings are in row {1}. The rows above are information and are not imported.");
         }
     }
 }

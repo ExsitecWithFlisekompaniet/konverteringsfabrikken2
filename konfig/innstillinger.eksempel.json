@@ -24,7 +24,8 @@
     {
       "Navn": "kunde",
       "Start": 900000,
-      "BeholdTall": true
+      "BeholdTall": true,
+      "BeholdAlleTall": true
     },
     {
       "Navn": "leverandor",

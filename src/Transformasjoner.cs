@@ -175,7 +175,10 @@ namespace Konverteringsfabrikken
             if (!nummerkart.TryGetValue(serie, out k))
             {
                 var def = inn.Serie(serie);
-                k = new Nummerkart(Path.Combine(kodeMappe, "nummerkart_" + serie + ".csv"), def.Start, def.BeholdTall != false);
+                bool beholdAlle = def.BeholdAlleTall ?? string.Equals(serie, "kunde", StringComparison.OrdinalIgnoreCase);
+                k = new Nummerkart(Path.Combine(kodeMappe, "nummerkart_" + serie + ".csv"), def.Start, def.BeholdTall != false, beholdAlle);
+                if (beholdAlle && k.Omnummerert > 0)
+                    Logg.Advarsel("  " + Sprak.T("nummerkart_{0}.csv gir {1:N0} M3-numre et annet nummer fra en tidligere kjøring. Skal M3-numrene beholdes, må filen slettes (og databasen gjenopprettes fra backup) før ny kjøring.", serie, k.Omnummerert));
                 nummerkart[serie] = k;
             }
             return k;
@@ -210,12 +213,17 @@ namespace Konverteringsfabrikken
         private readonly HashSet<int> brukt = new HashSet<int>();
         private int neste;
         private bool endret;
-        private readonly bool beholdTall;
+        private readonly bool beholdTall, beholdAlle;
+        /// <summary>Antall M3-nøkler som er rene tall, men har fått et annet nummer i kartet (fra en kjøring før BeholdAlleTall).</summary>
+        public int Omnummerert { get; private set; }
 
-        public Nummerkart(string fil, int start, bool beholdTall)
+        public Nummerkart(string fil, int start, bool beholdTall) : this(fil, start, beholdTall, false) { }
+
+        public Nummerkart(string fil, int start, bool beholdTall, bool beholdAlle)
         {
             this.fil = fil;
-            this.beholdTall = beholdTall;
+            this.beholdTall = beholdTall || beholdAlle;
+            this.beholdAlle = beholdAlle;
             neste = start;
             if (File.Exists(fil))
             {
@@ -223,7 +231,12 @@ namespace Konverteringsfabrikken
                 {
                     var d = linje.Split(';');
                     int n;
-                    if (d.Length >= 2 && int.TryParse(d[1], out n)) { kart[d[0]] = n; brukt.Add(n); }
+                    if (d.Length >= 2 && int.TryParse(d[1], out n))
+                    {
+                        kart[d[0]] = n; brukt.Add(n);
+                        int m3;
+                        if (int.TryParse(d[0], NumberStyles.None, CultureInfo.InvariantCulture, out m3) && m3 > 0 && m3 != n) Omnummerert++;
+                    }
                 }
             }
         }
@@ -233,10 +246,15 @@ namespace Konverteringsfabrikken
             if (m3 == "") return 0;
             int n;
             if (kart.TryGetValue(m3, out n)) return n;
-            if (beholdTall && int.TryParse(m3, NumberStyles.None, CultureInfo.InvariantCulture, out n) && n > 0 && n < neste)
+            if (beholdTall && int.TryParse(m3, NumberStyles.None, CultureInfo.InvariantCulture, out n) && n > 0 && (beholdAlle || n < neste))
             {
-                kart[m3] = n; brukt.Add(n);   // rent tall under serien: behold
-                return n;
+                // Rent tall: beholdes (under serien, eller alle med BeholdAlleTall). Er nummeret alt gitt til en annen nøkkel, får raden nytt nummer.
+                if (!brukt.Contains(n))
+                {
+                    kart[m3] = n; brukt.Add(n);
+                    if (beholdAlle) endret = true;   // lagres, så serien aldri gir det samme nummeret til en annen nøkkel
+                    return n;
+                }
             }
             while (brukt.Contains(neste)) neste++;
             n = neste++;
@@ -266,7 +284,7 @@ namespace Konverteringsfabrikken
         {
             if (!endret) return;
             var sb = new StringBuilder("M3;VB\r\n");
-            foreach (var kv in kart.Where(k => !beholdTall || k.Key != k.Value.ToString(CultureInfo.InvariantCulture)).OrderBy(k => k.Value))
+            foreach (var kv in kart.Where(k => !beholdTall || beholdAlle || k.Key != k.Value.ToString(CultureInfo.InvariantCulture)).OrderBy(k => k.Value))
                 sb.AppendFormat("{0};{1}\r\n", kv.Key, kv.Value);
             File.WriteAllText(fil, sb.ToString(), Encoding.UTF8);
             endret = false;

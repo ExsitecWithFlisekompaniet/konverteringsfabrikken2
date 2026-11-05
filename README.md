@@ -198,7 +198,11 @@ Transformasjoner kjedes med `|` og brukes fra venstre mot høyre.
 
 ### Nummerserier
 
-M3-nøkler kan inneholde bokstaver, mens Visma Business bruker heltall. `nummer:kunde` beholder rene tall under seriens `Start`, og gir andre verdier nytt nummer fra `Start`. Kartet lagres i `kodemapping\nummerkart_kunde.csv` etter skarp kjøring. Ordre og reskontro bruker samme kart og får derfor samme kundenummer.
+**Informasjonsrad i importfilen (fra 1.71):** står M3-kolonnenavnene ikke i første rad, men i en av de neste fem, hoppes radene over dem over (for eksempel en tittel fra M3). Aktivitetsvinduet viser hvilken rad som er brukt som overskrifter.
+
+**Land og valuta fra Visma Business (fra 1.70):** knappen **Hent land og valuta fra VB** i rammen Til system leser tabellene `Ctry` og `Cur` i VB-databasen og skriver alle ISO-kodene med VB-nummeret til `kodemapping\land.csv` og `valuta.csv`. Koder som ikke finnes i VB, beholdes. Databasen endres ikke, og de gamle filene lagres som `.bak`.
+
+M3-nøkler kan inneholde bokstaver, mens Visma Business bruker heltall. `nummer:SERIE` beholder rene tall under seriens `Start`, og gir andre verdier nytt nummer fra `Start`. **Kunder (fra 1.69):** med `"BeholdAlleTall": true` – standard for serien `kunde` – beholdes alle M3-numre som er rene tall, også over `Start` (f.eks. 20040778); bare nøkler med bokstaver får nytt nummer. Har `nummerkart_kunde.csv` fra en tidligere kjøring gitt M3-numre andre numre, varsler programmet: slett filen og gjenopprett databasen før ny kjøring. Kartet lagres i `kodemapping\nummerkart_kunde.csv` etter skarp kjøring. Ordre og reskontro bruker samme kart og får derfor samme kundenummer.
 
 Kunde- og leverandørnumre må ligge innenfor seriene i Visma Business-tabellen Kontonr-serie (AcInt). Ellers må kontotype oppgis ved bilagsføring. Sett `Start` for seriene `kunde` og `leverandor` inne i riktig intervall.
 

@@ -172,21 +172,56 @@ namespace Konverteringsfabrikken
         /// <summary>Leser neste rå rad i filen. false ved slutten av filen.</summary>
         protected abstract bool LesRad(List<string> rad);
 
-        /// <summary>Kalles av underklassen når filen er åpnet: leser første rad som ikke er tom, som overskrifter.</summary>
+        /// <summary>Rader som ble lest før overskriftene ble valgt, og som er data (radnummer og verdier).</summary>
+        private readonly Queue<KeyValuePair<long, List<string>>> ventende = new Queue<KeyValuePair<long, List<string>>>();
+        /// <summary>Antall rader over overskriftsraden som er hoppet over som informasjon (fra 1.71).</summary>
+        public int HoppetOver { get; private set; }
+        /// <summary>Radnummeret i filen for overskriftsraden.</summary>
+        public long OverskriftRad { get; private set; }
+
+        private static readonly System.Text.RegularExpressions.Regex M3Navn = new System.Text.RegularExpressions.Regex("^[A-Z][A-Z0-9_]{3,9}$");
+
+        private static int AntallM3Navn(IList<string> rad) { return rad.Count(v => v != null && M3Navn.IsMatch(v.Trim().Trim('\uFEFF'))); }
+
+        /// <summary>Ser raden ut som M3-kolonnenavn (OKCUNO, OKCUNM …)? Minst to celler, og over halvparten av de utfylte.</summary>
+        public static bool ErM3Overskrift(IList<string> rad)
+        {
+            var fylt = rad.Where(v => !string.IsNullOrWhiteSpace(v)).Select(v => v.Trim().Trim('\uFEFF')).ToList();
+            int treff = fylt.Count(v => M3Navn.IsMatch(v));
+            return treff >= 2 && treff * 2 > fylt.Count;
+        }
+
+        /// <summary>Kalles av underklassen når filen er åpnet: leser overskriftene.
+        /// Fra 1.71: første rad kan være informasjon (f.eks. en tittel eller norske feltnavn). Står det flere M3-kolonnenavn i en av de
+        /// neste fem radene enn i første rad, brukes den raden som overskrifter, og radene over hoppes over. Ellers er første rad som ikke er tom, overskriftene.</summary>
         protected void LesOverskrifter()
         {
-            while (true)
+            var rader = new List<KeyValuePair<long, List<string>>>();
+            while (rader.Count < 6)
             {
-                rad.Clear();
-                if (!LesRad(rad)) throw new InvalidDataException(Sprak.T("{0} er tom. Første rad skal være overskrifter med M3-kolonnenavnene.", Path.GetFileName(Fil)));
-                if (rad.Any(v => !string.IsNullOrWhiteSpace(v))) break;
+                var r = new List<string>();
+                if (!LesRad(r)) break;
+                if (r.Any(v => !string.IsNullOrWhiteSpace(v))) rader.Add(new KeyValuePair<long, List<string>>(RadNr, r));
             }
+            if (rader.Count == 0) throw new InvalidDataException(Sprak.T("{0} er tom. Første rad skal være overskrifter med M3-kolonnenavnene.", Path.GetFileName(Fil)));
+            // Overskriftsraden er raden med flest M3-kolonnenavn (fra 1.72). Første rad brukes, med mindre en senere rad har flere
+            // M3-navn og selv er en overskriftsrad. Toms CRS610-fil har norske feltnavn i rad 1 (FELTNAVN, Kundenr …) og M3-navnene i rad 2.
+            int valgt = 0, best = AntallM3Navn(rader[0].Value);
+            for (int i = 1; i < rader.Count; i++)
+            {
+                int n = AntallM3Navn(rader[i].Value);
+                if (n > best && ErM3Overskrift(rader[i].Value)) { valgt = i; best = n; }
+            }
+            HoppetOver = valgt;
+            OverskriftRad = rader[valgt].Key;
+            for (int i = valgt + 1; i < rader.Count; i++) ventende.Enqueue(rader[i]);
+            rad.Clear(); rad.AddRange(rader[valgt].Value);
             while (rad.Count > 0 && string.IsNullOrWhiteSpace(rad[rad.Count - 1])) rad.RemoveAt(rad.Count - 1);
             navn = new string[rad.Count];
             indeks = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
             for (int i = 0; i < rad.Count; i++)
             {
-                string n = (rad[i] ?? "").Trim().Trim('﻿');
+                string n = (rad[i] ?? "").Trim().Trim('\uFEFF');
                 if (n.Length == 0) n = "Kolonne" + (i + 1);
                 if (indeks.ContainsKey(n))
                     throw new InvalidDataException(Sprak.T("Kolonnen «{0}» finnes to ganger i overskriftsraden i {1}.", n, Path.GetFileName(Fil)));
@@ -195,13 +230,20 @@ namespace Konverteringsfabrikken
             }
         }
 
+        /// <summary>Neste rå rad: først radene som ble lest mens overskriftene ble valgt, så resten av filen.</summary>
+        private bool NesteRad(List<string> r)
+        {
+            if (ventende.Count > 0) { var v = ventende.Dequeue(); r.AddRange(v.Value); RadNr = v.Key; return true; }
+            return LesRad(r);
+        }
+
         public bool Read()
         {
             if (lukket || MaksRader < 0 || (MaksRader > 0 && Antall >= MaksRader)) return false;
             while (true)
             {
                 rad.Clear();
-                if (!LesRad(rad)) { verdier = null; return false; }
+                if (!NesteRad(rad)) { verdier = null; return false; }
                 if (rad.All(t => string.IsNullOrWhiteSpace(t))) continue;   // tomme rader hoppes over
                 for (int i = navn.Length; i < rad.Count; i++)
                     if (!string.IsNullOrWhiteSpace(rad[i]))

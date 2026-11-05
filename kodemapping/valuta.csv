@@ -1,10 +1,12 @@
 M3;VB
 # M3 valutakode ; Visma Business valutanr (Cur.CurNo, heltall).
 # Visma anbefaler ISO-numerisk kode. Sjekk tabellen Valuta (Cur) i kundens base, særlig hvilket nummer egen valuta (NOK) har.
-NOK;578
-SEK;752
-DKK;208
-EUR;978
-USD;840
-GBP;826
-;578
+# Hentet fra Visma Business F0001 (dbo.Cur.CurNo, ISO-kode fra kolonnen ISO) 05.11.2026.
+DKK;45
+EUR;999
+GBP;44
+NOK;47
+SEK;46
+USD;1
+# Ikke i Visma Business (beholdt fra før):
+;47

@@ -144,7 +144,9 @@ namespace Konverteringsfabrikken
                     string fil = inn.Kilde(s.Id).Fil;
                     k.FraFil = true;
                     k.Navn = string.IsNullOrEmpty(fil) ? T("(ingen fil valgt)") : System.IO.Path.GetFileName(fil);
-                    k.Leser = FilKilde.Apne(fil, topp);   // leses rad for rad, ikke inn i minnet
+                    var fl = FilKilde.Apne(fil, topp);   // leses rad for rad, ikke inn i minnet
+                    k.Leser = fl;
+                    if (fl.HoppetOver > 0) Logg.Info("  " + T("{0}: overskriftene står i rad {1}. Radene over er informasjon og importeres ikke.", k.Navn, fl.OverskriftRad));
                 }
                 else
                 {

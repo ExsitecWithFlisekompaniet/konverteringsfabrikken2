@@ -132,7 +132,7 @@ def innhold():
         ['18', 'Backup and restore', 'Back up the VB database and Restore the VB database. See chapter 7.'],
         ['19', 'Validate mapping and Reload mapping', 'Checks the mapping files against the databases, or reads them in again after a change. See chapter 11.'],
         ['20', 'To system', 'The system to convert to: Visma Business (SQL instance, SQL login, password and VB database) or Visma NXT (company ID and service app). See chapter 5.'],
-        ['21', 'Buttons in To system', 'Test connection and Save settings for Visma Business or Visma NXT. Save settings saves only the fields in To system.'],
+        ['21', 'Buttons in To system', 'Test connection and Save settings for Visma Business or Visma NXT. Save settings saves only the fields in To system. For Visma Business, Get countries and currencies from VB is also here.'],
     ], [6, 22, 72])
     s += [H2('Choosing the language')]
     s += [P('Choose the language at the top right of the window: <b>Norsk</b>, <b>Svenska</b>, <b>Dansk</b> or <b>English</b>. The whole program changes language at once: buttons, fields, tooltips, dialogs, messages, the activity window and error messages. The names of the steps and the reconciliation checks change too.')]
@@ -253,7 +253,7 @@ def innhold():
         'Tick it again to go back to M3. The file is remembered, so it is suggested if you untick it again. This is also how you change to another file.',
     ], True)]
     s += tabell(['File requirements', 'Explanation'], [
-        ['Headers', 'The first row is headers, and they must be named like the M3 columns in the mapping file for the step (for example OKCUNO, OKCUNM). Upper and lower case do not matter. Extra columns are ignored.'],
+        ['Headers', 'The first row is headers, and they must be named like the M3 columns in the mapping file for the step (for example OKCUNO, OKCUNM). Upper and lower case do not matter. Extra columns are ignored. If the first row is information (for example a title from M3), it is skipped, and the headers are taken from the row below. The activity window shows which row is used.'],
         ['CSV', 'Semicolon, comma or tab, detected automatically. Text with separators or line breaks is put in quotation marks. UTF-8 or ANSI (Windows-1252), as Excel saves it.'],
         ['Excel', '.xlsx, .xlsm and .xlsb (Excel binary workbook, common for large exports). The first sheet is read. Formulas give the value last calculated in Excel. The program looks at the file content, not just the file extension. The old .xls format and password-protected files are not supported: save them as .xlsx, .xlsb or CSV without a password.'],
         ['Values', 'Read as text and go through the same transformations and code mappings as data from M3. Dates must be numbers in the form yyyymmdd, as in M3.'],
@@ -357,6 +357,7 @@ def innhold():
         'Save the file, and close it if it is open in Excel.',
         'Run the step again as a trial run, and then live. Rows that are already saved are skipped, so only the 38 rows that failed are included.',
     ], True)]
+    s += [boks('Countries and currencies from Visma Business', 'The <b>Get countries and currencies from VB</b> button at the bottom of the To system frame reads the Country (Ctry) and Currency (Cur) tables in the Visma Business database and writes all the codes to <font name="Mono" size="9">land.csv</font> and <font name="Mono" size="9">valuta.csv</font>. The M3 code is the ISO code (for example NO and NOK), and the value is the number in Visma Business. Codes that are not in Visma Business, such as the empty code, are kept. The database is not changed, and the old files are saved as .bak. The activity window shows which numbers have changed.')]
     s += [boks('Correcting the file and importing it', 'Because the M3 fields have their own columns, you can correct the values in the error file in Excel, save it and use it as the import file for the step with File/SQL (chapter 6). Only the rows in the file are imported. Set the step back to SQL afterwards.')]
 
     s += H1('11  Customising the mapping')
@@ -418,7 +419,7 @@ def innhold():
     ], [28, 72])
     s += [H2('Code mapping and number series')]
     s += [P('The code mapping files are CSV files with two columns separated by a semicolon: the M3 value and the Visma Business value. The first line is a header, and lines starting with # are comments.')]
-    s += [P('The number series translate M3 keys into whole numbers. Plain numbers below the start value of the series are kept. Other values get a new number from the start value. The map is saved in <font name="Mono" size="9">kodemapping\\nummerkart_SERIE.csv</font> after a live run, so orders and ledger entries get the same number as the customer. Delete the number maps if you restore the Visma Business database from a backup.')]
+    s += [P('The number series translate M3 keys into whole numbers. Plain numbers below the start value of the series are kept. For customers, all M3 customer numbers that are plain numbers are kept, also above the start value, so customers get the same number in Visma Business as in M3 (from 1.69). Other values get a new number from the start value. The map is saved in <font name="Mono" size="9">kodemapping\\nummerkart_SERIE.csv</font> after a live run, so orders and ledger entries get the same number as the customer. Delete the number maps if you restore the Visma Business database from a backup.')]
 
     s += [CondPageBreak(90 * mm), H2('Free Data Import: any table with your own SQL script')]
     s += [P('With the <b>Free Data Import</b> button (between Stop and Show error file) you import into any table in Visma Business, outside the mapping files. Use it for data that has no step of its own, such as prices, e-mail addresses or an extra table from the customer. Don’t know SQL scripts? Ask Claude.')]

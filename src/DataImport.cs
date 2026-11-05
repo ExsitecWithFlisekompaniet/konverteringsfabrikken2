@@ -293,7 +293,13 @@ namespace Konverteringsfabrikken
             var k = new Kildedata { FraFil = v.FraFil, Navn = KildeTekst(v) };
             try
             {
-                if (v.FraFil) { k.Leser = FilKilde.Apne(v.Fil, topp); return k; }
+                if (v.FraFil)
+                {
+                    var fl = FilKilde.Apne(v.Fil, topp);
+                    k.Leser = fl;
+                    if (fl.HoppetOver > 0) Logg.Info("  " + T("{0}: overskriftene står i rad {1}. Radene over er informasjon og importeres ikke.", Path.GetFileName(v.Fil), fl.OverskriftRad));
+                    return k;
+                }
                 k.Tilkobling = ApneDatabase(v.Database);
                 k.Kommando = new SqlCommand(ByttDataImport(DataImportSkript.Utlesing(v), v), k.Tilkobling) { CommandTimeout = inn.KommandoTimeoutSek };
                 LeggTilParametre(k.Kommando);
