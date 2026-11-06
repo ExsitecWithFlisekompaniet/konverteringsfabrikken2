@@ -975,6 +975,9 @@ namespace Konverteringsfabrikken
                 foreach (var c in handlinger) c.Enabled = true;
                 btnStopp.Enabled = false;
                 Cursor = Cursors.Default;
+                // Fra 1.76: null betyr «ingenting kjører» (Bytt prosjekt og Stopp sjekker dette).
+                avbryt.Dispose();
+                avbryt = null;
             }
         }
 
