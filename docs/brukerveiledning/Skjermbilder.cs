@@ -26,13 +26,16 @@ public static class Skjermbilder
         new[] { "1", "lblPush" }, new[] { "2", "fraSkap" }, new[] { "3", "knapperFra" }, new[] { "4", "cbProve" },
         new[] { "5", "cbTriggere" }, new[] { "6", "veiledning" }, new[] { "7", "github" }, new[] { "8", "sitat" },
         new[] { "9", "steg" }, new[] { "10", "vis" }, new[] { "11", "status" }, new[] { "12", "bunn" }, new[] { "13", "aktivitet" },
-        new[] { "14", "cbSprak" }, new[] { "15", "kilde" }, new[] { "16", "mapping" }, new[] { "17", "faner" }, new[] { "18", "backup" }, new[] { "19", "valider" }, new[] { "20", "tilSkap" }, new[] { "21", "knapperTil" }
+        new[] { "14", "cbSprak" }, new[] { "15", "kilde" }, new[] { "16", "mapping" }, new[] { "17", "faner" }, new[] { "18", "backup" }, new[] { "19", "valider" }, new[] { "20", "tilSkap" }, new[] { "21", "knapperTil" }, new[] { "22", "byttProsjekt" }
     };
 
     [STAThread]
     public static int Main(string[] args)
     {
         Program.Rot = args[0];
+        // Fra 1.73: hovedvinduet viser et åpent prosjekt (eksempelmappen fra lag_skjermbilder.sh)
+        string prosjekt = Path.Combine(args[0], Prosjekter.MappeNavn, "Eksempelkunde AS");
+        if (Directory.Exists(prosjekt)) Program.ProsjektMappe = prosjekt;
         Tema.LastFonter(Path.Combine(args[0], "fonter"));
         string ut = args[1];
         Directory.CreateDirectory(ut);
@@ -138,6 +141,20 @@ public static class Skjermbilder
                 d.HentKildeKolonner = (db, t) => new List<string> { "Kundenr", "Navn", "Adresse", "Postnr", "Poststed", "Land", "Aktiv" };
                 d.Show(); Pump(700);
                 Lagre(d, Path.Combine(ut, "dataimport_" + kode + ".png"));
+                if (i == 0) SjekkTips(d);
+                d.Close();
+            }
+            // Prosjektvalget ved oppstart (fra 1.73), med Nytt prosjekt utfylt og «Kopier fra eksisterende» krysset av
+            using (var d = new ProsjektVindu(args[0]) { StartPosition = FormStartPosition.Manual, Location = new Point(0, 0) })
+            {
+                d.Show(); Pump(500);
+                var alle = Alle(d).ToList();
+                ((TextBox)alle.First(x => x.Name == "tbNytt")).Text = "Ny kunde AS";
+                ((CheckBox)alle.First(x => x.Name == "cbKopierFra")).Checked = true;
+                var info = alle.First(x => x.Name == "lblInfo");
+                info.Text = info.Text.Replace(Prosjekter.Mappe(args[0]), @"C:\Exsitec\Konverteringsfabrikken\Prosjekter");
+                Pump(400);
+                Lagre(d, Path.Combine(ut, "prosjekt_" + kode + ".png"));
                 if (i == 0) SjekkTips(d);
                 d.Close();
             }

@@ -41,7 +41,7 @@ namespace Konverteringsfabrikken
         /// <summary>Filer som aldri skal til GitHub, selv om .gitignore skulle være endret eller slettet.
         /// Logg og feilfiler kan inneholde kundedata, innstillingene har servernavn og kryptert passord.</summary>
         private static readonly Regex Forbudt = new Regex(
-            @"^(logg/|konfig/innstillinger\.json$|kodemapping/nummerkart_.*\.csv$|CLAUDE\.local\.md$)|\.(exe|bak|mdf|ldf)$",
+            @"^(logg/|Prosjekter/|konfig/innstillinger\.json$|konfig/sist_prosjekt\.txt$|kodemapping/nummerkart_.*\.csv$|CLAUDE\.local\.md$)|\.(exe|bak|mdf|ldf)$",
             RegexOptions.IgnoreCase);
 
         private readonly string mappe;

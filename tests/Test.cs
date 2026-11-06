@@ -741,6 +741,124 @@ public static class Test
         finally { try { Directory.Delete(mappe, true); } catch (Exception) { } }
     }
 
+    /// <summary>Prosjektene (fra 1.73): navnesjekk, nytt prosjekt fra malen, flytting av det gamle oppsettet, kopi og sletting.</summary>
+    static void TestProsjekter()
+    {
+        string rot = Path.Combine(Path.GetTempPath(), "kf_prosj_" + Guid.NewGuid().ToString("N"));
+        string gammelRot = Program.Rot, gammelProsjekt = Program.ProsjektMappe;
+        try
+        {
+            foreach (var d in new[] { "konfig", "mapping", "kodemapping", "logg" }) Directory.CreateDirectory(Path.Combine(rot, d));
+            File.WriteAllText(Path.Combine(rot, "mapping", "02_kunder.json"), "{\"Id\":\"kunder\"}");
+            File.WriteAllText(Path.Combine(rot, "kodemapping", "land.csv"), "NO;578\n");
+            File.WriteAllText(Path.Combine(rot, "kodemapping", "land.csv.bak"), "NO;47\n");
+            File.WriteAllText(Path.Combine(rot, "kodemapping", "nummerkart_kunde.csv"), "10023;10023\n");
+            File.WriteAllText(Path.Combine(rot, "konfig", "innstillinger.eksempel.json"), "{\"Sprak\":\"no\",\"Firma\":100}");
+            File.WriteAllText(Path.Combine(rot, "konfig", "innstillinger.json"),
+                "{\"Sprak\":\"en\",\"Firma\":555,\"StegKilder\":[{\"Steg\":\"kunder\",\"BrukSql\":false,\"Fil\":\"C:\\\\Kunde\\\\kunder.xlsb\"}],\"DataImport\":{\"Tabell\":\"Actor\",\"FraFil\":true,\"Fil\":\"C:\\\\Kunde\\\\x.csv\"}}");
+            File.WriteAllText(Path.Combine(rot, "logg", "feil_kunder_20261105_091736.csv"), "Rad;Nøkkel\n");
+
+            Er(Prosjekter.Liste(rot).Count, 0, "prosjekter: ingen til å begynne med");
+            Er(Prosjekter.HarGammeltOppsett(rot), true, "prosjekter: gammelt oppsett oppdages");
+            Er(Prosjekter.DialogSprak(rot), "en", "prosjekter: dialogspråket fra det gamle oppsettet");
+            Er(Prosjekter.SjekkNavn(rot, "") != null, true, "prosjekter: tomt navn avvises");
+            Er(Prosjekter.SjekkNavn(rot, "A/B") != null && Prosjekter.SjekkNavn(rot, "a:b") != null && Prosjekter.SjekkNavn(rot, "..") != null, true, "prosjekter: ugyldige tegn avvises");
+            Er(Prosjekter.SjekkNavn(rot, "con") != null && Prosjekter.SjekkNavn(rot, "LPT1.txt") != null, true, "prosjekter: reserverte Windows-navn avvises");
+            Er(Prosjekter.SjekkNavn(rot, new string('x', 61)) != null, true, "prosjekter: for langt navn avvises");
+            Er(Prosjekter.SjekkNavn(rot, "Flisekompaniet AS 2026"), null, "prosjekter: vanlig navn med mellomrom godtas");
+
+            // Første prosjekt: det gamle oppsettet flyttes inn
+            var meld = new List<string>();
+            string p1 = Prosjekter.Opprett(rot, " Flisekompaniet ", null, meld.Add);
+            Er(Path.GetFileName(p1), "Flisekompaniet", "prosjekter: navnet trimmes");
+            Er(Directory.Exists(Path.Combine(p1, "Kundefiler")), true, "prosjekter: Kundefiler lages");
+            Er(Directory.Exists(Path.Combine(p1, "Backup")), true, "prosjekter: Backup lages (fra 1.75)");
+            Er(File.Exists(Path.Combine(p1, "mapping", "02_kunder.json")) && File.Exists(Path.Combine(p1, "kodemapping", "land.csv")), true, "prosjekter: mapping og kodemapping kopiert");
+            Er(File.Exists(Path.Combine(p1, "kodemapping", "nummerkart_kunde.csv")), true, "prosjekter: nummerkartet følger med det gamle oppsettet");
+            Er(File.Exists(Path.Combine(rot, "kodemapping", "nummerkart_kunde.csv")), false, "prosjekter: nummerkartet er fjernet fra malen");
+            Er(File.Exists(Path.Combine(rot, "konfig", "innstillinger.json")), false, "prosjekter: gamle innstillinger er fjernet fra programmappen");
+            Er(Innstillinger.Les(Path.Combine(p1, "konfig", "innstillinger.json")).Firma, 555, "prosjekter: innstillingene er flyttet inn");
+            Er(Innstillinger.Les(Path.Combine(p1, "konfig", "innstillinger.json")).FraFil("kunder"), true, "prosjekter: filvalget beholdes når det gamle oppsettet flyttes");
+            Er(File.Exists(Path.Combine(p1, "logg", "feil_kunder_20261105_091736.csv")), true, "prosjekter: loggen er kopiert inn");
+            Er(meld.Count, 1, "prosjekter: flyttingen logges");
+            Er(Prosjekter.HarGammeltOppsett(rot), false, "prosjekter: det gamle oppsettet flyttes bare én gang");
+            Er(Prosjekter.SjekkNavn(rot, "FLISEKOMPANIET") != null, true, "prosjekter: navn som finnes (uansett store/små bokstaver) avvises");
+
+            // Nytt prosjekt fra malen
+            string p2 = Prosjekter.Opprett(rot, "Tom mal", null, null);
+            Er(Innstillinger.Les(Path.Combine(p2, "konfig", "innstillinger.json")).Firma, 100, "prosjekter: nytt prosjekt får eksempelinnstillingene");
+            Er(File.Exists(Path.Combine(p2, "kodemapping", "nummerkart_kunde.csv")) || File.Exists(Path.Combine(p2, "kodemapping", "land.csv.bak")), false, "prosjekter: malen gir ikke nummerkart eller .bak");
+
+            // Kopi av et prosjekt: innstillinger, mapping og kodemapping, men ikke nummerkart, logg, kundefiler eller filvalg
+            File.WriteAllText(Path.Combine(p1, "Kundefiler", "kunder.xlsb"), "x");
+            File.WriteAllText(Path.Combine(p1, "mapping", "02_kunder.json"), "{\"Id\":\"kunder\",\"Endret\":1}");
+            string p3 = Prosjekter.Opprett(rot, "Kopi", "flisekompaniet", null);
+            var inn3 = Innstillinger.Les(Path.Combine(p3, "konfig", "innstillinger.json"));
+            Er(inn3.Firma + "|" + inn3.Sprak, "555|en", "prosjekter: kopien har innstillingene");
+            Er(inn3.FraFil("kunder") + "|" + (inn3.DataImport == null ? "" : inn3.DataImport.Fil), "False|", "prosjekter: kopien henter fra SQL og peker ikke på filer i det andre prosjektet");
+            Er(File.ReadAllText(Path.Combine(p3, "mapping", "02_kunder.json")).Contains("Endret"), true, "prosjekter: kopien har mappingen fra prosjektet");
+            Er(File.Exists(Path.Combine(p3, "kodemapping", "nummerkart_kunde.csv")), false, "prosjekter: nummerkart kopieres ikke");
+            Er(Directory.GetFiles(Path.Combine(p3, "logg")).Length + Directory.GetFiles(Path.Combine(p3, "Kundefiler")).Length, 0, "prosjekter: logg og kundefiler kopieres ikke");
+            Kaster(() => Prosjekter.Opprett(rot, "Kopi2", "Finnes ikke", null), "prosjekter: kopi fra prosjekt som ikke finnes");
+            Er(Prosjekter.Finnes(rot, "Kopi2"), false, "prosjekter: ingen halvferdig mappe etter feil");
+            Er(string.Join(",", Prosjekter.Liste(rot)), "Flisekompaniet,Kopi,Tom mal", "prosjekter: listen er sortert");
+
+            // Prosjektene er uavhengige: stiene peker inn i prosjektmappen
+            Program.Rot = rot; Program.ProsjektMappe = p3;
+            Er(Program.KonfigFil.StartsWith(p3) && Program.MappingMappe.StartsWith(p3) && Program.KodeMappe.StartsWith(p3) && Program.LoggMappe.StartsWith(p3), true, "prosjekter: alle stier er i prosjektmappen");
+            Er(Program.KundefilMappe, Path.Combine(p3, "Kundefiler"), "prosjekter: Kundefiler i prosjektet");
+            Er(Program.ProsjektNavn, "Kopi", "prosjekter: prosjektnavnet");
+            Er(Program.BackupMappe, Path.Combine(p3, "Backup"), "prosjekter: backup-mappen i prosjektet");
+            Er(Motor.BrukProsjektBackup(Program.BackupMappe, ".") && Motor.BrukProsjektBackup(Program.BackupMappe, "localhost\\SQLEXPRESS") && Motor.BrukProsjektBackup(Program.BackupMappe, Environment.MachineName),
+                true, "prosjekter: lokal SQL-instans bruker prosjektets backup-mappe");
+            Er(Motor.BrukProsjektBackup(Program.BackupMappe, "sqlsrv01\\VB") || Motor.BrukProsjektBackup(null, "."), false, "prosjekter: ekstern SQL-instans eller uten prosjekt bruker BackupMappe som før");
+            Er(new Motor(new Innstillinger { SqlInstans = "." }, null) { ProsjektBackupMappe = Program.BackupMappe }.FinnBackupMappe(), Path.Combine(p3, "Backup"), "prosjekter: Gjenopprett åpner prosjektets backup-mappe");
+            new Innstillinger { Sprak = "da" }.LagreSprak(Program.KonfigFil);
+            Er(Innstillinger.Les(Path.Combine(p1, "konfig", "innstillinger.json")).Sprak, "en", "prosjekter: lagring i ett prosjekt endrer ikke et annet");
+
+            // Sist åpnet og sletting
+            Prosjekter.LagreSist(rot, "Kopi");
+            Er(Prosjekter.LesSist(rot) + "|" + Prosjekter.DialogSprak(rot), "Kopi|da", "prosjekter: sist åpnet og språket derfra");
+            Kaster(() => Prosjekter.Slett(rot, "..\\Flisekompaniet"), "prosjekter: sletting utenfor Prosjekter avvises");
+            Kaster(() => Prosjekter.Slett(rot, "Finnes ikke"), "prosjekter: sletting av prosjekt som ikke finnes");
+            File.SetAttributes(Path.Combine(p1, "Kundefiler", "kunder.xlsb"), FileAttributes.ReadOnly);
+            Prosjekter.Slett(rot, "Kopi");
+            Prosjekter.Slett(rot, "Flisekompaniet");
+            Er(string.Join(",", Prosjekter.Liste(rot)) + "|" + Directory.Exists(p1) + "|" + (Prosjekter.LesSist(rot) == null), "Tom mal|False|True", "prosjekter: slettet med alt innhold (også skrivebeskyttet), sist åpnet glemmes");
+            Er(File.Exists(Path.Combine(rot, "mapping", "02_kunder.json")), true, "prosjekter: malen i programmappen røres ikke ved sletting");
+            Er(GitArkiv.ErForbudt("Prosjekter/Flisekompaniet/mapping/02_kunder.json") && GitArkiv.ErForbudt("konfig/sist_prosjekt.txt"), true, "prosjekter: sendes ikke til GitHub");
+
+            // Fra 1.74: Flisekompaniet forberedt med egen mapping og kodemapping (malen er satt tilbake til standard), resten flyttes inn
+            string rot2 = rot + "_2";
+            try
+            {
+                foreach (var d in new[] { "konfig", "mapping", "kodemapping", "logg" }) Directory.CreateDirectory(Path.Combine(rot2, d));
+                File.WriteAllText(Path.Combine(rot2, "mapping", "02_kunder.json"), "{\"Id\":\"kunder\",\"Mal\":1}");
+                File.WriteAllText(Path.Combine(rot2, "mapping", "03_leverandorer.json"), "{\"Id\":\"leverandorer\"}");
+                File.WriteAllText(Path.Combine(rot2, "kodemapping", "valuta.csv"), "NOK;578\n");
+                File.WriteAllText(Path.Combine(rot2, "kodemapping", "nummerkart_kunde.csv"), "1;1\n");
+                File.WriteAllText(Path.Combine(rot2, "konfig", "innstillinger.json"), "{\"Firma\":777}");
+                File.WriteAllText(Path.Combine(rot2, "logg", "feil_kunder_1.csv"), "x");
+                string fk = Prosjekter.ProsjektMappe(rot2, Prosjekter.ForsteProsjekt);
+                Directory.CreateDirectory(Path.Combine(fk, "mapping")); Directory.CreateDirectory(Path.Combine(fk, "kodemapping"));
+                File.WriteAllText(Path.Combine(fk, "mapping", "02_kunder.json"), "{\"Id\":\"kunder\",\"Toms\":1}");
+                File.WriteAllText(Path.Combine(fk, "kodemapping", "valuta.csv"), "NOK;47\n");
+                Er(Prosjekter.HarGammeltOppsett(rot2), true, "prosjekter: forberedt Flisekompaniet uten innstillinger regnes som gammelt oppsett");
+                Prosjekter.FlyttGammeltOppsett(rot2, Prosjekter.ForsteProsjekt, null);
+                Er(File.ReadAllText(Path.Combine(fk, "mapping", "02_kunder.json")).Contains("Toms") && File.ReadAllText(Path.Combine(fk, "kodemapping", "valuta.csv")).Contains("47"), true, "prosjekter: forberedte filer i Flisekompaniet beholdes");
+                Er(File.Exists(Path.Combine(fk, "mapping", "03_leverandorer.json")) && File.Exists(Path.Combine(fk, "kodemapping", "nummerkart_kunde.csv")) && File.Exists(Path.Combine(fk, "logg", "feil_kunder_1.csv")) && Directory.Exists(Path.Combine(fk, "Kundefiler")), true, "prosjekter: det som mangler, kopieres inn (mapping, nummerkart, logg, Kundefiler)");
+                Er(Innstillinger.Les(Path.Combine(fk, "konfig", "innstillinger.json")).Firma + "|" + File.Exists(Path.Combine(rot2, "konfig", "innstillinger.json")) + "|" + File.Exists(Path.Combine(rot2, "kodemapping", "nummerkart_kunde.csv")), "777|False|False", "prosjekter: innstillingene flyttet, nummerkart fjernet fra malen");
+                Er(File.ReadAllText(Path.Combine(rot2, "mapping", "02_kunder.json")).Contains("Mal") && Prosjekter.HarGammeltOppsett(rot2) == false, true, "prosjekter: malen står urørt, og flyttingen skjer bare én gang");
+            }
+            finally { try { Directory.Delete(rot2, true); } catch (Exception) { } }
+        }
+        finally
+        {
+            Program.Rot = gammelRot; Program.ProsjektMappe = gammelProsjekt;
+            try { foreach (var f in Directory.GetFiles(rot, "*", SearchOption.AllDirectories)) File.SetAttributes(f, FileAttributes.Normal); Directory.Delete(rot, true); } catch (Exception) { }
+        }
+    }
+
     public static int Main(string[] args)
     {
         string rot = args[0];
@@ -1110,6 +1228,7 @@ public static class Test
         using (var sk = Tema.Halvfet(11f)) Er(sk.Name.StartsWith("Inter"), true, "overskriftene er Inter SemiBold (i mono heter familien Inter): " + sk.Name);
         Er(ColorTranslator.ToHtml(Tema.Primaer) + "|" + ColorTranslator.ToHtml(Tema.Navigasjon) + "|" + ColorTranslator.ToHtml(Tema.Bakgrunn), "#2B4953|#F2F3F5|#F2F3F5", "NXT-fargene: hovedknapp, topplinje, bakgrunn");
 
+        TestProsjekter();
         Console.WriteLine(feil == 0 ? "\nALLE TESTER OK" : "\n" + feil + " TESTER FEILET");
         return feil;
     }

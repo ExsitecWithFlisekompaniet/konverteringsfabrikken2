@@ -83,6 +83,44 @@ namespace Konverteringsfabrikken
             this.tf = tf;
         }
 
+        /// <summary>Backup-mappen i prosjektet som er åpent (fra 1.75), f.eks. Prosjekter\Flisekompaniet\Backup. Når den er satt og
+        /// SQL-instansen kjører på denne maskinen, tar Ta backup og Gjenopprett backupen der. Ellers (ekstern SQL Server, eller i testene)
+        /// gjelder BackupMappe i innstillingene, eller SQL Servers standard backupmappe.</summary>
+        public string ProsjektBackupMappe { get; set; }
+
+        /// <summary>Om prosjektets backup-mappe brukes: den er satt, og SQL Server kan skrive til den (instansen er på denne maskinen).</summary>
+        public static bool BrukProsjektBackup(string prosjektMappe, string instans)
+        {
+            return !string.IsNullOrEmpty(prosjektMappe) && ErLokalInstans(instans);
+        }
+
+        /// <summary>Lager prosjektets backup-mappe og gir SQL Server-tjenesten skrivetilgang til den (fra 1.75). BACKUP og RESTORE kjøres av
+        /// tjenesten (f.eks. NT SERVICE\MSSQLSERVER), ikke av den som er logget på, og den har vanligvis ikke tilgang til programmappen.
+        /// Kontoen leses fra sys.dm_server_services. Feiler det, logges en advarsel, og BACKUP gir eventuelt feilmeldingen om tilgang.</summary>
+        private void SikreProsjektBackup(SqlConnection c, string mappe)
+        {
+            Directory.CreateDirectory(mappe);
+            string konto = null;
+            try
+            {
+                using (var cmd = new SqlCommand("SELECT TOP 1 service_account FROM sys.dm_server_services WHERE servicename LIKE 'SQL Server (%'", c))
+                    konto = cmd.ExecuteScalar() as string;
+            }
+            catch (SqlException ex) { Logg.Advarsel("  " + T("Fant ikke kontoen SQL Server-tjenesten kjører som: {0}", ex.Message)); return; }
+            if (string.IsNullOrWhiteSpace(konto) || konto.Equals("LocalSystem", StringComparison.OrdinalIgnoreCase) || konto.EndsWith("\\SYSTEM", StringComparison.OrdinalIgnoreCase)) return;
+            try
+            {
+                var di = new DirectoryInfo(mappe);
+                var acl = di.GetAccessControl();
+                acl.AddAccessRule(new System.Security.AccessControl.FileSystemAccessRule(konto,
+                    System.Security.AccessControl.FileSystemRights.Modify,
+                    System.Security.AccessControl.InheritanceFlags.ContainerInherit | System.Security.AccessControl.InheritanceFlags.ObjectInherit,
+                    System.Security.AccessControl.PropagationFlags.None, System.Security.AccessControl.AccessControlType.Allow));
+                di.SetAccessControl(acl);
+            }
+            catch (Exception ex) { Logg.Advarsel("  " + T("Kunne ikke gi SQL Server-tjenesten ({0}) skrivetilgang til {1}: {2}", konto, mappe, ex.Message)); }
+        }
+
         // ------------------------------------------------------------------ tilkoblinger
 
         public SqlConnection M3() { var c = new SqlConnection(inn.M3Tilkobling()); c.Open(); return c; }
@@ -809,7 +847,19 @@ namespace Konverteringsfabrikken
             {
                 string db = vb.Database;
                 string mappe = (inn.BackupMappe ?? "").Trim();
-                if (mappe.Length == 0)
+                bool iProsjekt = BrukProsjektBackup(ProsjektBackupMappe, inn.SqlInstans);
+                if (iProsjekt)
+                {
+                    mappe = ProsjektBackupMappe;
+                    SikreProsjektBackup(vb, mappe);
+                    Logg.Info("  " + T("Backupen lagres i prosjektets backup-mappe: {0}", mappe));
+                }
+                else if (!string.IsNullOrEmpty(ProsjektBackupMappe))
+                {
+                    Logg.Advarsel("  " + T("SQL-instansen {0} er på en annen maskin, så SQL Server kan ikke skrive til prosjektets backup-mappe. Backupen lagres i BackupMappe på SQL-serveren i stedet.", inn.SqlInstans));
+                }
+                if (iProsjekt) { }
+                else if (mappe.Length == 0)
                 {
                     mappe = StandardBackupMappe(vb);
                     if (string.IsNullOrEmpty(mappe)) throw new InvalidOperationException(T("BackupMappe er ikke satt i innstillinger.json, og SQL Servers standard backupmappe ble ikke funnet."));
@@ -844,6 +894,10 @@ namespace Konverteringsfabrikken
                 }
                 catch (SqlException ex)
                 {
+                    if (iProsjekt && (ex.Number == 3201 || ex.Message.Contains("Operating system error")))
+                        throw new InvalidOperationException(T(
+                            "Backupen kunne ikke skrives til prosjektets backup-mappe {0}. SQL Server-tjenesten må ha skrivetilgang til mappen (se advarselen over hvis tilgangen ikke kunne gis automatisk). SQL Server sa: {1}",
+                            mappe, ex.Message), ex);
                     if (ex.Number == 3201 || ex.Message.Contains("Operating system error"))
                         throw new InvalidOperationException(T(
                             "Backupen kunne ikke skrives til {0}. Mappen ligger på SQL-serveren ({1}), ikke nødvendigvis på denne maskinen, og SQL Server-tjenesten må ha skrivetilgang til den. Velg en annen BackupMappe i innstillinger.json, eller la den stå tom for å bruke SQL Servers standard backupmappe. SQL Server sa: {2}",
@@ -859,6 +913,7 @@ namespace Konverteringsfabrikken
         /// <summary>Mappen backupene ligger i: BackupMappe fra innstillingene, ellers SQL Servers standard backupmappe.</summary>
         public string FinnBackupMappe()
         {
+            if (BrukProsjektBackup(ProsjektBackupMappe, inn.SqlInstans)) return ProsjektBackupMappe;
             string mappe = (inn.BackupMappe ?? "").Trim();
             if (mappe.Length > 0) return mappe;
             using (var c = new SqlConnection(inn.MasterTilkobling()))

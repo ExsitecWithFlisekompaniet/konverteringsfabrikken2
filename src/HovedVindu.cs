@@ -56,6 +56,9 @@ namespace Konverteringsfabrikken
         private enum Tilstand { Kjorer, Ferdig, Stoppet, Feilet }
         private class StegStatus { public Tilstand Tilstand; public StegResultat Resultat; }
 
+        /// <summary>Satt når brukeren trykker «Bytt prosjekt»: Program.Main viser da prosjektvalget igjen (fra 1.73).</summary>
+        public bool ByttProsjekt { get; private set; }
+
         public HovedVindu()
         {
             Font = Tema.Skrift(9f);
@@ -82,6 +85,7 @@ namespace Konverteringsfabrikken
             VisInnstillinger();
             LastMapping();
             Logg.Info(T("Konverteringsfabrikken {0} startet. Loggfil: {1}", Versjon.Nummer, Logg.Fil));
+            if (Program.ProsjektNavn != null) Logg.Info(T("Prosjekt: {0} ({1})", Program.ProsjektNavn, Program.ProsjektMappe));
             if (inn.PassordUlesbart || inn.M3PassordUlesbart) Logg.Advarsel(T("Det lagrede SQL-passordet kunne ikke leses. Det er lagret av en annen Windows-bruker eller på en annen maskin. Skriv inn passordet på nytt og lagre."));
             if (inn.NxtHemmelighetUlesbar) Logg.Advarsel(T("Den lagrede klienthemmeligheten for Visma NXT kunne ikke leses. Skriv den inn på nytt og lagre."));
             OppdaterPushStatus();
@@ -145,10 +149,17 @@ namespace Konverteringsfabrikken
             var lblSprak = new Label { Text = T("Språk"), ForeColor = Tema.NavDempet, AutoSize = true, Anchor = AnchorStyles.Top | AnchorStyles.Right };
             topp.Controls.Add(cbSprak);
             topp.Controls.Add(lblSprak);
+            // Fra 1.73: Bytt prosjekt står til venstre for språkvalget og viser prosjektvalget igjen
+            var byttProsjekt = new NxtKnapp(KnappStil.Vanlig) { Name = "byttProsjekt", Text = T("Bytt prosjekt"), AutoSize = true, Height = 27, Anchor = AnchorStyles.Top | AnchorStyles.Right };
+            byttProsjekt.Click += (s, e) => BeOmByttProsjekt();
+            tips.SetToolTip(byttProsjekt, T("Lukker dette prosjektet og viser prosjektvalget, der du kan åpne, lage eller slette prosjekter."));
+            topp.Controls.Add(byttProsjekt);
+            handlinger.Add(byttProsjekt);
             EventHandler plasser = (s, e) =>
             {
                 cbSprak.Location = new Point(topp.ClientSize.Width - cbSprak.Width - 16, (topp.Height - cbSprak.Height) / 2);
                 lblSprak.Location = new Point(cbSprak.Left - lblSprak.PreferredWidth - 6, cbSprak.Top + (cbSprak.Height - lblSprak.PreferredHeight) / 2);
+                byttProsjekt.Location = new Point(lblSprak.Left - byttProsjekt.Width - 20, (topp.Height - byttProsjekt.Height) / 2);
             };
             topp.Resize += plasser;
             plasser(null, null);
@@ -301,15 +312,15 @@ namespace Konverteringsfabrikken
             backup.Name = "backup"; backup.Height = 27; backup.Margin = new Padding(8, 0, 0, 0);
             var gjenopprett = Liten(T("Gjenopprett VB-databasen"), Gjenopprett);
             gjenopprett.Name = "gjenopprett"; gjenopprett.Height = 27; gjenopprett.Margin = new Padding(8, 0, 0, 0);
-            tips.SetToolTip(backup, T("Tar full backup av Visma Business-databasen til backupmappen på SQL-serveren. Gjør dette før hver skarp kjøring, så du kan gå tilbake."));
-            tips.SetToolTip(gjenopprett, T("Setter Visma Business-databasen tilbake til en tidligere backup. Alt som er gjort etter backupen, forsvinner. Du må bekrefte med databasenavnet."));
+            tips.SetToolTip(backup, T("Tar full backup av Visma Business-databasen til mappen Backup i prosjektet (når SQL Server kjører på denne maskinen). Gjør dette før hver skarp kjøring, så du kan gå tilbake."));
+            tips.SetToolTip(gjenopprett, T("Setter Visma Business-databasen tilbake til en tidligere backup fra mappen Backup i prosjektet. Alt som er gjort etter backupen, forsvinner. Du må bekrefte med databasenavnet."));
             valg.Controls.Add(cbProve); valg.Controls.Add(cbTriggere); valg.Controls.Add(valider); valg.Controls.Add(lastMapping); valg.Controls.Add(veiledning);
             valg2.Controls.Add(github); valg2.Controls.Add(backup); valg2.Controls.Add(gjenopprett);
             topp.Controls.Add(sitat);
             EventHandler plasserSitat = (s, e) =>
             {
                 int fra = Math.Max(Math.Max(lblPush.Right, versjon.Right), 470) + 30;
-                sitat.Bounds = new Rectangle(fra, 6, Math.Max(0, lblSprak.Left - 24 - fra), 46);
+                sitat.Bounds = new Rectangle(fra, 6, Math.Max(0, byttProsjekt.Left - 20 - fra), 46);
             };
             topp.Resize += plasserSitat;
             lblPush.TextChanged += plasserSitat;
@@ -490,7 +501,9 @@ namespace Konverteringsfabrikken
             if (stegPanel != null && stegForNxt.HasValue && stegForNxt.Value != nxt) ByggStegKnapper();
             string til = nxt ? "Visma NXT" : "Visma Business";
             Text = T("Konverteringsfabrikken {0} – {1} til {2}", Versjon.Nummer, "M3", til);
-            if (undertittel != null) undertittel.Text = "M3  →  " + til + "   ·   " + T("regnskap, reskontro, lager og ordre");
+            string prosjekt = Program.ProsjektNavn;
+            if (prosjekt != null) Text += "   ·   " + T("Prosjekt: {0}", prosjekt);
+            if (undertittel != null) undertittel.Text = (prosjekt != null ? T("Prosjekt: {0}", prosjekt) + "   ·   " : "") + "M3  →  " + til + "   ·   " + T("regnskap, reskontro, lager og ordre");
         }
 
         /// <summary>Stegene, avstemmingen, backup og Fri Data Import skriver bare til Visma Business. Er Til system Visma NXT,
@@ -695,7 +708,7 @@ namespace Konverteringsfabrikken
         private Motor NyMotor()
         {
             LesInnstillinger();
-            return new Motor(inn, new Transformasjoner(Program.KodeMappe, inn));
+            return new Motor(inn, new Transformasjoner(Program.KodeMappe, inn)) { ProsjektBackupMappe = Program.BackupMappe };
         }
 
         // ================================================================ steg-knapper
@@ -881,16 +894,16 @@ namespace Konverteringsfabrikken
                     RestoreDirectory = true
                 })
                 {
+                    // Fra 1.73 starter filvelgeren alltid i Kundefiler i prosjektet. Forrige fil foreslås når den ligger der.
                     try
                     {
-                        if (fil.Length > 0)
-                        {
-                            string mappe = Path.GetDirectoryName(fil);
-                            if (!string.IsNullOrEmpty(mappe) && Directory.Exists(mappe)) d.InitialDirectory = mappe;
+                        string kundefiler = Program.KundefilMappe;
+                        Directory.CreateDirectory(kundefiler);
+                        d.InitialDirectory = kundefiler;
+                        if (fil.Length > 0 && string.Equals(Path.GetFullPath(Path.GetDirectoryName(fil) ?? "").TrimEnd('\\', '/'), Path.GetFullPath(kundefiler).TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase))
                             d.FileName = Path.GetFileName(fil);
-                        }
                     }
-                    catch (ArgumentException) { }
+                    catch (Exception) { }
                     if (d.ShowDialog(this) != DialogResult.OK)
                     {
                         settKildeIGang = true;
@@ -1284,7 +1297,7 @@ namespace Konverteringsfabrikken
             LesInnstillinger();
             if (StoppForNxt(T("Ta backup av VB-databasen"))) return;
             var motor = NyMotor();
-            await Utfor(T("Tar backup"), ct => { Logg.Info(T("Tar backup av Visma Business-databasen …")); Logg.Ok(T("Backup lagret på SQL-serveren: {0}", motor.TaBackup())); });
+            await Utfor(T("Tar backup"), ct => { Logg.Info(T("Tar backup av Visma Business-databasen …")); Logg.Ok(T("Backup lagret: {0}", motor.TaBackup())); });
         }
 
         private async void Gjenopprett(object sender, EventArgs e)
@@ -1328,7 +1341,7 @@ namespace Konverteringsfabrikken
                 if (backupForst)
                 {
                     Logg.Info(T("Tar backup av nåværende database før gjenoppretting …"));
-                    Logg.Ok(T("Backup lagret på SQL-serveren: {0}", motor.TaBackup()));
+                    Logg.Ok(T("Backup lagret: {0}", motor.TaBackup()));
                 }
                 Logg.Info(T("Gjenoppretter {0} fra {1} (tatt {2:dd.MM.yyyy HH:mm:ss}) …", db, Path.GetFileName(info.Fil), info.Tatt));
                 motor.Gjenopprett(info);
@@ -1399,6 +1412,14 @@ namespace Konverteringsfabrikken
             WindowState = FormWindowState.Normal;
             Bounds = r;
             if (v.Maksimert) WindowState = FormWindowState.Maximized;
+        }
+
+        /// <summary>Bytt prosjekt (fra 1.73): ikke mens noe kjører. Vinduet lukkes, og Program.Main viser prosjektvalget.</summary>
+        private void BeOmByttProsjekt()
+        {
+            if (avbryt != null) { MessageBox.Show(this, T("Vent til kjøringen er ferdig, eller trykk Stopp, før du bytter prosjekt."), Text, MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
+            ByttProsjekt = true;
+            Close();
         }
 
         protected override void OnFormClosing(FormClosingEventArgs e)

@@ -961,10 +961,15 @@ namespace Konverteringsfabrikken
         {
             using (var d = new OpenFileDialog { Title = T("Velg fil for Fri Data Import"), Filter = FilKilde.Filter(), CheckFileExists = true })
             {
+                // Fra 1.73 starter filvelgeren alltid i Kundefiler i prosjektet. Forrige fil foreslås når den ligger der.
                 try
                 {
+                    string kundefiler = Program.KundefilMappe;
+                    Directory.CreateDirectory(kundefiler);
+                    d.InitialDirectory = kundefiler;
                     string forrige = (tbFil.Text ?? "").Trim();
-                    if (forrige.Length > 0 && Directory.Exists(Path.GetDirectoryName(forrige))) { d.InitialDirectory = Path.GetDirectoryName(forrige); d.FileName = Path.GetFileName(forrige); }
+                    if (forrige.Length > 0 && string.Equals(Path.GetFullPath(Path.GetDirectoryName(forrige) ?? "").TrimEnd('\\', '/'), Path.GetFullPath(kundefiler).TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase))
+                        d.FileName = Path.GetFileName(forrige);
                 }
                 catch (Exception) { }
                 if (d.ShowDialog(this) == DialogResult.OK) { tbFil.Text = d.FileName; rbFil.Checked = true; }

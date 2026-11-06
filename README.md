@@ -16,6 +16,19 @@ Windows-program som kobler seg på M3-databasen (SQL Server) og en tom Visma Bus
 3. Dobbeltklikk `lag_snarvei.bat` for å få en snarvei med Exsitec-ikonet på skrivebordet. Kjør den på nytt hvis mappen flyttes.
 4. Vinduet har to faner: **Tilkobling og utvalg** (tilkobling og verktøyknapper) og **Import** (stegene, prøvekjøring og aktivitetsvinduet). Tilkobling og utvalg har to rammer (fra 1.57): **Fra system** og **Til system**, hver med en nedtrekksliste **System** og sin egen pålogging. I Fra system velges M3 (foreløpig det eneste valget): fyll inn SQL-instansen, SQL-login (standard `sa`), passord, M3-databasen, M3-skjema (vanligvis `MVXJDTA`), firma (CONO), divisjon (DIVI) og fra hvilket år hovedboken skal hentes. I Til system velges Visma Business (SQL-instans, SQL-login, passord og VB-database) eller Visma NXT (se under). M3 og Visma Business kan ligge på hver sin SQL Server. Passordene vises skjult og lagres kryptert med Windows DPAPI for Windows-brukeren som er logget på. De kan ikke leses av andre brukere eller på andre maskiner. Hver ramme har sine egne knapper **Test tilkobling** og **Lagre innstillinger** (fra 1.58), som bare gjelder den rammen: test og lagre Fra system og Til system hver for seg. Innstillinger fra før 1.57, der M3 og Visma Business delte instans og login, leses inn automatisk: Fra system får de samme verdiene.
 
+## Prosjekter (fra 1.73)
+
+Hver kunde eller migrering er et prosjekt med sin egen mappe, `Prosjekter\<navn>\`, i programmappen. Mappen har `konfig\innstillinger.json` (tilkoblinger og krypterte passord), `mapping\`, `kodemapping\` (også nummerkartene), `logg\` og undermappen `Kundefiler\`. Alt programmet lagrer, havner i prosjektet som er åpent, så et prosjekt påvirker aldri et annet.
+
+- **Prosjektvalget** kommer først når programmet starter: **Velg prosjekt** (nedtrekksliste + Åpne), **Nytt prosjekt** (navn, avkrysningsboksen **Kopier fra eksisterende** med en nedtrekksliste, og Opprett) og **Slett prosjekt** (nedtrekksliste + Slett, med advarsel; hele mappen slettes, også kundefilene).
+- **Nytt prosjekt uten kopi** lages fra malen i programmappen: `mapping\`, `kodemapping\` (uten nummerkart) og `konfig\innstillinger.eksempel.json`.
+- **Kopi** tar innstillingene, mappingen og kodemappingen fra det valgte prosjektet, men ikke nummerkart, logg eller kundefiler, og alle steg settes til SQL.
+- **Første gang** (oppsettet fra før 1.73 ligger i programmappen): innstillingene, nummerkartene og loggen flyttes automatisk inn i prosjektet **Flisekompaniet**, sammen med en kopi av mappingen og kodemappingen, og prosjektvalget viser det som valgt.
+- **Import fra fil:** filvelgeren starter alltid i `Kundefiler\` i prosjektet. Legg kundens filer der.
+- **Backup (fra 1.75):** hvert prosjekt har `Backup\`. Når SQL Server kjører på samme maskin, lagrer **Ta backup av VB-databasen** der, og **Gjenopprett VB-databasen** åpner der. Programmet gir SQL Server-tjenesten skrivetilgang til mappen. Med SQL Server på en annen maskin brukes `BackupMappe` på SQL-serveren som før.
+- **Bytt prosjekt** øverst i hovedvinduet viser prosjektvalget igjen. Prosjektnavnet står i tittellinjen.
+- `Prosjekter\` og `konfig\sist_prosjekt.txt` sendes aldri til GitHub.
+
 ## Visma NXT som Til system (fra 1.57)
 
 Velg **Visma NXT** under Til system for å koble til et firma i Visma Business NXT. NXT har ingen SQL-tilgang, så programmet bruker GraphQL-API-et (`https://business.visma.net/api/graphql-service`) og logger på som tjenesteapp (client credentials) i Visma Connect (`https://connect.visma.com/connect/token`, scope `business-graphql-service-api:access-group-based`).
@@ -137,6 +150,7 @@ Knappen **Gjenopprett VB-databasen** åpner et filvindu i backupmappen. Velg en 
 
 | Mappe | Innhold |
 |---|---|
+| `Prosjekter\<navn>\` | Ett prosjekt (fra 1.73): egne `konfig\`, `mapping\`, `kodemapping\`, `logg\` og `Kundefiler\`. Mappene under i programmappen er malen for nye prosjekter. |
 | `konfig\innstillinger.json` | SQL-instans, M3- og VB-database, SQL-login og kryptert passord, firma, divisjon, fra-år, batchstørrelse, nummerserier, og kilde (M3 eller fil) per steg |
 | `mapping\NN_*.json` | Ett steg per fil. Rekkefølgen styres av `Rekkefolge`. Knappene lages automatisk. |
 | `mapping\avstemming.json` | Avstemmingskontrollene |

@@ -10,6 +10,10 @@ logg/
 # Nummerkart lages per kunde under kjøring
 kodemapping/nummerkart_*.csv
 
+# Prosjektene (fra 1.73) har kundens innstillinger, nummerkart, logg og kundefiler
+Prosjekter/
+konfig/sist_prosjekt.txt
+
 # Lokale innstillinger med servernavn – bruk konfig/innstillinger.eksempel.json som mal
 konfig/innstillinger.json
 

@@ -89,6 +89,7 @@ def innhold():
                  'If the program does not start, build it yourself: double-click <b>build.bat</b>. It uses the compiler that comes with Windows, and needs neither Visual Studio nor internet access.'], True)]
     s += [H2('The first time you start')]
     s += [liste([
+        'First you see the <b>project selection</b> (see below). Enter a name under <b>New project</b>, for example the customer name, and click <b>Create</b>.',
         'The program opens on the <b>Connection and selection</b> tab, because the connection has not been filled in yet.',
         'Fill in the fields (chapter 5). Hold the mouse over a field to see an explanation.',
         'Click <b>Test connection</b> in the From system frame and in the To system frame. The activity window should show OK for both M3 and Visma Business (or Visma NXT).',
@@ -97,6 +98,10 @@ def innhold():
     ], True)]
     s += [H2('The folders')]
     s += tabell(['Folder or file', 'Contents'], [
+        ['Prosjekter\\<name>\\', 'One folder per project, with konfig, mapping, kodemapping, logg and Kundefiler as below. Everything the program saves goes into the open project.'],
+        ['Prosjekter\\<name>\\Kundefiler\\', 'Put the customer\'s import files (CSV and Excel) here. The file picker always starts in this folder when importing from file.'],
+        ['Prosjekter\\<name>\\Backup\\', 'Backups of the Visma Business database for the project (when SQL Server runs on this computer)'],
+        ['mapping\\, kodemapping\\ and konfig\\innstillinger.eksempel.json in the program folder', 'The template new projects are created from'],
         ['konfig\\innstillinger.json', 'From system and To system, SQL instances, databases, SQL logins and encrypted passwords, Visma NXT connection, company, division, from year, batch size, timeout and number series'],
         ['mapping\\', 'One file per step (button), and avstemming.json with the checks'],
         ['kodemapping\\', 'Code translation (M3;Visma Business) and the number maps created during runs'],
@@ -104,6 +109,18 @@ def innhold():
         ['src\\', 'Source code'],
         ['Brukerveiledning.pdf, Brukerveiledning_sv.pdf, _da.pdf, _en.pdf', 'This document in Norwegian, Swedish, Danish and English. The User guide (PDF) button in the program opens it in the selected language.'],
     ], [32, 68])
+
+    s += [H2('Projects')]
+    s += [P('Each customer or migration is a <b>project</b>. A project has its own folder, <font name="Mono" size="9">Prosjekter\\&lt;name&gt;</font> in the program folder, with its own settings (connections and passwords), mapping, code mapping, number maps, log and the subfolder <b>Kundefiler</b> (customer files). What you do in one project never affects the others.')]
+    s += [P('When the program starts, the project selection comes first:')]
+    s += [liste([
+        '<b>Choose project</b>: choose a project in the list and click <b>Open</b> (or press Enter). The project you opened last is selected.',
+        '<b>New project</b>: enter the name and click <b>Create</b>. Without a tick in <b>Copy from existing</b>, the project is created from the template in the program folder. With a tick, you choose a project in the list that appears, and the settings, mapping and code mapping are copied from it. Number maps, log and customer files are not copied, and all steps read from SQL until you choose files in the new project.',
+        '<b>Delete project</b>: choose the project and click <b>Delete</b>. You get a warning with the folder and the number of files. If you answer Yes, the whole project folder is deleted, including the customer files. This cannot be undone.',
+        '<b>Switch project</b> (22) at the top of the main window closes the project and shows the project selection again. The project name is shown in the title bar and below the program name.',
+    ])]
+    s += [bilde('prosjekt'), Spacer(1, 3 * mm)]
+    s += [boks('First time with projects', 'If you used the program before version 1.73, your setup (settings, mapping, code mapping, number maps and log) is moved automatically into the project <b>Flisekompaniet</b> the first time the program starts. The mapping and code mapping in the program folder stay as the template for new projects.')]
 
     s += [PageBreak()] + H1('4  The window')
     s += [P('The program looks like Visma Business NXT: a light blue-grey background, white panels, white buttons with a grey border that turn peach when you point at them, dark main buttons and the Inter font. The font is in the fonter folder and is used without being installed. Buttons that cannot be used, and inactive steps, are light grey.')]
@@ -133,6 +150,7 @@ def innhold():
         ['19', 'Validate mapping and Reload mapping', 'Checks the mapping files against the databases, or reads them in again after a change. See chapter 11.'],
         ['20', 'To system', 'The system to convert to: Visma Business (SQL instance, SQL login, password and VB database) or Visma NXT (company ID and service app). See chapter 5.'],
         ['21', 'Buttons in To system', 'Test connection and Save settings for Visma Business or Visma NXT. Save settings saves only the fields in To system. For Visma Business, Get countries and currencies from VB is also here.'],
+        ['22', 'Switch project', 'Closes the project and shows the project selection, where you can open, create or delete projects. See chapter 3.'],
     ], [6, 22, 72])
     s += [H2('Choosing the language')]
     s += [P('Choose the language at the top right of the window: <b>Norsk</b>, <b>Svenska</b>, <b>Dansk</b> or <b>English</b>. The whole program changes language at once: buttons, fields, tooltips, dialogs, messages, the activity window and error messages. The names of the steps and the reconciliation checks change too.')]
@@ -206,7 +224,7 @@ def innhold():
     s += tabell(['Setting', 'Explanation'], [
         ['Batchstorrelse', 'Number of rows written at a time. Default 5000.'],
         ['KommandoTimeoutSek', 'How long a query may run before it is stopped. Default 3600 seconds. Increase it for very large general ledgers.'],
-        ['BackupMappe', 'The folder on the SQL server where backups are saved. It is created automatically if it is missing. Leave it empty to use SQL Server\'s default backup folder.'],
+        ['BackupMappe', 'The folder on the SQL server where backups are saved when SQL Server does not run on this computer (otherwise the Backup folder in the project is used). It is created automatically if it is missing. Leave it empty to use SQL Server\'s default backup folder.'],
         ['Nummerserier', 'Start numbers for new customer, supplier, warehouse and order numbers. See chapter 11.'],
         ['StegKilder', 'Whether each step reads from M3 or from a file, and which file. Set with the File/SQL checkbox in the window. See chapter 6.'],
         ['Sprak', 'The language the program uses: no, sv, da or en. Set with the language choice at the top right of the window.'],
@@ -281,6 +299,7 @@ def innhold():
         '<b>Database triggers</b> are normally left off. The import is much faster without them, and Visma Business builds the balances when you regenerate them afterwards (chapter 9).',
     ])]
     s += [boks('Advice', 'Take a backup before each live step that is hard to undo, especially the general ledger and the customer and supplier ledgers. Note which backup file was taken before which step, so it is easy to choose the right file if you need to go back.')]
+    s += [boks('Backups in the project', 'Each project has the folder <font name="Mono" size="9">Backup</font>. When SQL Server runs on the same computer as the program, <b>Back up the VB database</b> saves the backup there, and <b>Restore the VB database</b> opens the file window there. The program gives the SQL Server service write access to the folder. If SQL Server is on another computer, BackupMappe on the SQL server is used as before, and the activity window says so.')]
     s += [H2('Restoring the VB database from a backup')]
     s += [P('With <b>Restore the VB database</b> you set the Visma Business database back to an earlier backup, for example the empty database before a live run that must be redone.')]
     s += [liste([

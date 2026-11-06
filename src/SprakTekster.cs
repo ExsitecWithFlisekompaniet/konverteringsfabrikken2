@@ -158,7 +158,7 @@ namespace Konverteringsfabrikken
               "Difference = Visma Business − source. The source is M3, or the file when the step was imported from a file (column Source). The checks are in mapping\\avstemming.json.");
             L("Tar backup", "Säkerhetskopierar", "Tager backup", "Backing up");
             L("Tar backup av Visma Business-databasen …", "Säkerhetskopierar Visma Business-databasen …", "Tager backup af Visma Business-databasen …", "Backing up the Visma Business database …");
-            L("Backup lagret på SQL-serveren: {0}", "Säkerhetskopia sparad på SQL-servern: {0}", "Backup gemt på SQL-serveren: {0}", "Backup saved on the SQL server: {0}");
+            L("Backup lagret: {0}", "Säkerhetskopia sparad: {0}", "Backup gemt: {0}", "Backup saved: {0}");
             L("VB-database er ikke fylt inn.", "VB-databas är inte ifylld.", "VB-database er ikke udfyldt.", "VB database is not filled in.");
             L("Finner backupmappen", "Hittar backupmappen", "Finder backupmappen", "Finding the backup folder");
             L("Velg backup som skal gjenopprettes over {0}", "Välj säkerhetskopia som ska återställas över {0}", "Vælg backup, der skal gendannes over {0}", "Choose the backup to restore over {0}");
@@ -503,14 +503,14 @@ namespace Konverteringsfabrikken
               "Läser in mappningsfilerna i mappen mapping igen. Använd detta efter att du har ändrat en mappningsfil utanför programmet.",
               "Indlæser mappingfilerne i mappen mapping igen. Brug dette, når du har ændret en mappingfil uden for programmet.",
               "Reads the mapping files in the mapping folder again. Use this after changing a mapping file outside the program.");
-            L("Tar full backup av Visma Business-databasen til backupmappen på SQL-serveren. Gjør dette før hver skarp kjøring, så du kan gå tilbake.",
-              "Tar full backup av Visma Business-databasen till backupmappen på SQL-servern. Gör detta före varje skarp körning, så att du kan gå tillbaka.",
-              "Tager fuld backup af Visma Business-databasen til backupmappen på SQL-serveren. Gør dette før hver skarp kørsel, så du kan gå tilbage.",
-              "Takes a full backup of the Visma Business database to the backup folder on the SQL server. Do this before every live run so you can go back.");
-            L("Setter Visma Business-databasen tilbake til en tidligere backup. Alt som er gjort etter backupen, forsvinner. Du må bekrefte med databasenavnet.",
-              "Återställer Visma Business-databasen till en tidigare backup. Allt som har gjorts efter backupen försvinner. Du måste bekräfta med databasnamnet.",
-              "Sætter Visma Business-databasen tilbage til en tidligere backup. Alt, hvad der er gjort efter backuppen, forsvinder. Du skal bekræfte med databasenavnet.",
-              "Restores the Visma Business database to an earlier backup. Everything done after the backup is lost. You must confirm with the database name.");
+            L("Tar full backup av Visma Business-databasen til mappen Backup i prosjektet (når SQL Server kjører på denne maskinen). Gjør dette før hver skarp kjøring, så du kan gå tilbake.",
+              "Tar en fullständig säkerhetskopia av Visma Business-databasen till mappen Backup i projektet (när SQL Server körs på den här datorn). Gör detta före varje skarp körning, så att du kan gå tillbaka.",
+              "Tager fuld backup af Visma Business-databasen til mappen Backup i projektet (når SQL Server kører på denne maskine). Gør dette før hver skarp kørsel, så du kan gå tilbage.",
+              "Takes a full backup of the Visma Business database to the Backup folder in the project (when SQL Server runs on this computer). Do this before every live run so you can go back.");
+            L("Setter Visma Business-databasen tilbake til en tidligere backup fra mappen Backup i prosjektet. Alt som er gjort etter backupen, forsvinner. Du må bekrefte med databasenavnet.",
+              "Återställer Visma Business-databasen till en tidigare säkerhetskopia från mappen Backup i projektet. Allt som gjorts efter säkerhetskopian försvinner. Du måste bekräfta med databasnamnet.",
+              "Sætter Visma Business-databasen tilbage til en tidligere backup fra mappen Backup i projektet. Alt, hvad der er gjort efter backuppen, forsvinder. Du skal bekræfte med databasenavnet.",
+              "Restores the Visma Business database to an earlier backup from the Backup folder in the project. Everything done after the backup is lost. You must confirm with the database name.");
             L("Kjører alle avkryssede (aktive) steg ovenfra og ned. Følger valget Prøvekjøring. Ved skarp kjøring spør programmet først.",
               "Kör alla ikryssade (aktiva) steg uppifrån och ned. Följer valet Testkörning. Vid skarp körning frågar programmet först.",
               "Kører alle trin med kryds (aktive) oppefra og ned. Følger valget Prøvekørsel. Ved skarp kørsel spørger programmet først.",
@@ -1366,6 +1366,206 @@ namespace Konverteringsfabrikken
               "{0}: rubrikerna står på rad {1}. Raderna ovanför är information och importeras inte.",
               "{0}: overskrifterne står i række {1}. Rækkerne ovenover er information og importeres ikke.",
               "{0}: the headings are in row {1}. The rows above are information and are not imported.");
+
+            // ---------------------------------------------------------------- prosjekter (fra 1.73)
+            L("Konverteringsfabrikken {0} – velg prosjekt",
+              "Konverteringsfabrikken {0} – välj projekt",
+              "Konverteringsfabrikken {0} – vælg projekt",
+              "Konverteringsfabrikken {0} – choose project");
+            L("Prosjekter",
+              "Projekt",
+              "Projekter",
+              "Projects");
+            L("Velg prosjekt",
+              "Välj projekt",
+              "Vælg projekt",
+              "Choose project");
+            L("Nytt prosjekt",
+              "Nytt projekt",
+              "Nyt projekt",
+              "New project");
+            L("Slett prosjekt",
+              "Ta bort projekt",
+              "Slet projekt",
+              "Delete project");
+            L("Åpne",
+              "Öppna",
+              "Åbn",
+              "Open");
+            L("Opprett",
+              "Skapa",
+              "Opret",
+              "Create");
+            L("Slett",
+              "Ta bort",
+              "Slet",
+              "Delete");
+            L("Avslutt",
+              "Avsluta",
+              "Afslut",
+              "Exit");
+            L("Kopier fra eksisterende",
+              "Kopiera från befintligt",
+              "Kopiér fra eksisterende",
+              "Copy from existing");
+            L("Bytt prosjekt",
+              "Byt projekt",
+              "Skift projekt",
+              "Switch project");
+            L("Prosjekt: {0}",
+              "Projekt: {0}",
+              "Projekt: {0}",
+              "Project: {0}");
+            L("Prosjekt: {0} ({1})",
+              "Projekt: {0} ({1})",
+              "Projekt: {0} ({1})",
+              "Project: {0} ({1})");
+            L("Det finnes ingen prosjekter ennå. Skriv inn et navn under Nytt prosjekt og trykk Opprett.",
+              "Det finns inga projekt ännu. Skriv ett namn under Nytt projekt och tryck på Skapa.",
+              "Der findes ingen projekter endnu. Skriv et navn under Nyt projekt, og tryk på Opret.",
+              "There are no projects yet. Enter a name under New project and press Create.");
+            L("Første gang: innstillingene, mappingen, kodemappingen, nummerkartene og loggen du har i programmappen i dag, flyttes inn i det første prosjektet du lager.",
+              "Första gången: inställningarna, mappningen, kodmappningen, nummerkartorna och loggen du har i programmappen i dag flyttas in i det första projektet du skapar.",
+              "Første gang: indstillingerne, mappingen, kodemappingen, nummerkortene og loggen, du har i programmappen i dag, flyttes ind i det første projekt, du opretter.",
+              "First time: the settings, mapping, code mapping, number maps and log you have in the program folder today are moved into the first project you create.");
+            L("Kryss av for å kopiere innstillinger, mapping og kodemapping fra et prosjekt som finnes. Uten kryss lages prosjektet fra malen i programmappen.",
+              "Kryssa i för att kopiera inställningar, mappning och kodmappning från ett befintligt projekt. Utan kryss skapas projektet från mallen i programmappen.",
+              "Sæt kryds for at kopiere indstillinger, mapping og kodemapping fra et eksisterende projekt. Uden kryds oprettes projektet ud fra skabelonen i programmappen.",
+              "Tick to copy settings, mapping and code mapping from an existing project. Without a tick, the project is created from the template in the program folder.");
+            L("Kunne ikke fjerne {0}: {1}",
+              "Kunde inte ta bort {0}: {1}",
+              "Kunne ikke fjerne {0}: {1}",
+              "Could not remove {0}: {1}");
+            L("Lager prosjektmappen med undermappen Kundefiler og åpner prosjektet.",
+              "Skapar projektmappen med undermappen Kundefiler och öppnar projektet.",
+              "Opretter projektmappen med undermappen Kundefiler og åbner projektet.",
+              "Creates the project folder with the subfolder Kundefiler and opens the project.");
+            L("Lukker programmet uten å åpne et prosjekt.",
+              "Stänger programmet utan att öppna ett projekt.",
+              "Lukker programmet uden at åbne et projekt.",
+              "Closes the program without opening a project.");
+            L("Navnet på det nye prosjektet, f.eks. kundenavnet. Navnet blir navnet på prosjektmappen.",
+              "Namnet på det nya projektet, t.ex. kundnamnet. Namnet blir namnet på projektmappen.",
+              "Navnet på det nye projekt, f.eks. kundenavnet. Navnet bliver navnet på projektmappen.",
+              "The name of the new project, e.g. the customer name. The name becomes the name of the project folder.");
+            L("Oppsettet fra programmappen (innstillinger, mapping, kodemapping, nummerkart og logg) er flyttet inn i prosjektet «{0}».",
+              "Inställningarna från programmappen (inställningar, mappning, kodmappning, nummerkartor och logg) har flyttats in i projektet ”{0}”.",
+              "Opsætningen fra programmappen (indstillinger, mapping, kodemapping, nummerkort og log) er flyttet ind i projektet »{0}«.",
+              "The setup from the program folder (settings, mapping, code mapping, number maps and log) has been moved into the project “{0}”.");
+            L("Prosjektene ligger i {0}. Hvert prosjekt har sin egen mappe med innstillinger, mapping, kodemapping, logg og undermappen {1}, der filvelgeren starter ved import fra fil.",
+              "Projekten ligger i {0}. Varje projekt har sin egen mapp med inställningar, mappning, kodmappning, logg och undermappen {1}, där filväljaren startar vid import från fil.",
+              "Projekterne ligger i {0}. Hvert projekt har sin egen mappe med indstillinger, mapping, kodemapping, log og undermappen {1}, hvor filvælgeren starter ved import fra fil.",
+              "The projects are in {0}. Each project has its own folder with settings, mapping, code mapping, log and the subfolder {1}, where the file picker starts when importing from file.");
+            L("Prosjektene som finnes. Hvert prosjekt har egne innstillinger, mapping, kodemapping, nummerkart, logg og kundefiler.",
+              "Befintliga projekt. Varje projekt har egna inställningar, mappning, kodmappning, nummerkartor, logg och kundfiler.",
+              "De eksisterende projekter. Hvert projekt har egne indstillinger, mapping, kodemapping, nummerkort, log og kundefiler.",
+              "The existing projects. Each project has its own settings, mapping, code mapping, number maps, log and customer files.");
+            L("Prosjektet kunne ikke lages: {0}",
+              "Projektet kunde inte skapas: {0}",
+              "Projektet kunne ikke oprettes: {0}",
+              "The project could not be created: {0}");
+            L("Prosjektet kunne ikke slettes helt: {0}",
+              "Projektet kunde inte tas bort helt: {0}",
+              "Projektet kunne ikke slettes helt: {0}",
+              "The project could not be completely deleted: {0}");
+            L("Prosjektet som innstillinger, mapping og kodemapping kopieres fra. Nummerkart, logg og kundefiler kopieres ikke.",
+              "Projektet som inställningar, mappning och kodmappning kopieras från. Nummerkartor, logg och kundfiler kopieras inte.",
+              "Projektet, som indstillinger, mapping og kodemapping kopieres fra. Nummerkort, log og kundefiler kopieres ikke.",
+              "The project that settings, mapping and code mapping are copied from. Number maps, log and customer files are not copied.");
+            L("Prosjektet som skal slettes.",
+              "Projektet som ska tas bort.",
+              "Projektet, der skal slettes.",
+              "The project to delete.");
+            L("Prosjektet «{0}» er laget fra malen i programmappen.",
+              "Projektet ”{0}” har skapats från mallen i programmappen.",
+              "Projektet »{0}« er oprettet ud fra skabelonen i programmappen.",
+              "The project “{0}” has been created from the template in the program folder.");
+            L("Prosjektet «{0}» er laget som kopi av «{1}» (innstillinger, mapping og kodemapping; ikke nummerkart, logg eller kundefiler).",
+              "Projektet ”{0}” har skapats som kopia av ”{1}” (inställningar, mappning och kodmappning; inte nummerkartor, logg eller kundfiler).",
+              "Projektet »{0}« er oprettet som kopi af »{1}« (indstillinger, mapping og kodemapping; ikke nummerkort, log eller kundefiler).",
+              "The project “{0}” has been created as a copy of “{1}” (settings, mapping and code mapping; not number maps, log or customer files).");
+            L("Prosjektet «{0}» er slettet.",
+              "Projektet ”{0}” har tagits bort.",
+              "Projektet »{0}« er slettet.",
+              "The project “{0}” has been deleted.");
+            L("Prosjektet «{0}» finnes allerede.",
+              "Projektet ”{0}” finns redan.",
+              "Projektet »{0}« findes allerede.",
+              "The project “{0}” already exists.");
+            L("Prosjektet «{0}» finnes ikke.",
+              "Projektet ”{0}” finns inte.",
+              "Projektet »{0}« findes ikke.",
+              "The project “{0}” does not exist.");
+            L("Prosjektnavnet kan ha høyst {0} tegn.",
+              "Projektnamnet får ha högst {0} tecken.",
+              "Projektnavnet må højst have {0} tegn.",
+              "The project name can have at most {0} characters.");
+            L("Prosjektnavnet kan ikke begynne eller slutte med punktum.",
+              "Projektnamnet får inte börja eller sluta med punkt.",
+              "Projektnavnet må ikke begynde eller slutte med punktum.",
+              "The project name cannot start or end with a full stop.");
+            L("Prosjektnavnet kan ikke inneholde disse tegnene: {0}",
+              "Projektnamnet får inte innehålla dessa tecken: {0}",
+              "Projektnavnet må ikke indeholde disse tegn: {0}",
+              "The project name cannot contain these characters: {0}");
+            L("Skriv inn et navn på prosjektet.",
+              "Skriv ett namn på projektet.",
+              "Skriv et navn på projektet.",
+              "Enter a name for the project.");
+            L("Slette prosjektet «{0}»?\n\nHele mappen {1} slettes, med {2} filer: innstillinger, mapping, kodemapping, nummerkart, logg og alle kundefiler.\n\nDette kan ikke angres.",
+              "Ta bort projektet ”{0}”?\n\nHela mappen {1} tas bort, med {2} filer: inställningar, mappning, kodmappning, nummerkartor, logg och alla kundfiler.\n\nDetta kan inte ångras.",
+              "Slette projektet »{0}«?\n\nHele mappen {1} slettes, med {2} filer: indstillinger, mapping, kodemapping, nummerkort, log og alle kundefiler.\n\nDette kan ikke fortrydes.",
+              "Delete the project “{0}”?\n\nThe whole folder {1} is deleted, with {2} files: settings, mapping, code mapping, number maps, log and all customer files.\n\nThis cannot be undone.");
+            L("Sletter hele prosjektmappen etter en advarsel: innstillinger, mapping, kodemapping, nummerkart, logg og kundefiler.",
+              "Tar bort hela projektmappen efter en varning: inställningar, mappning, kodmappning, nummerkartor, logg och kundfiler.",
+              "Sletter hele projektmappen efter en advarsel: indstillinger, mapping, kodemapping, nummerkort, log og kundefiler.",
+              "Deletes the whole project folder after a warning: settings, mapping, code mapping, number maps, log and customer files.");
+            L("Velg prosjektet det skal kopieres fra.",
+              "Välj projektet som ska kopieras från.",
+              "Vælg projektet, der skal kopieres fra.",
+              "Choose the project to copy from.");
+            L("Velg prosjektet som skal slettes.",
+              "Välj projektet som ska tas bort.",
+              "Vælg projektet, der skal slettes.",
+              "Choose the project to delete.");
+            L("«{0}» er et reservert navn i Windows og kan ikke brukes.",
+              "”{0}” är ett reserverat namn i Windows och kan inte användas.",
+              "»{0}« er et reserveret navn i Windows og kan ikke bruges.",
+              "“{0}” is a reserved name in Windows and cannot be used.");
+            L("Åpner det valgte prosjektet.",
+              "Öppnar det valda projektet.",
+              "Åbner det valgte projekt.",
+              "Opens the selected project.");
+            L("Lukker dette prosjektet og viser prosjektvalget, der du kan åpne, lage eller slette prosjekter.",
+              "Stänger det här projektet och visar projektvalet, där du kan öppna, skapa eller ta bort projekt.",
+              "Lukker dette projekt og viser projektvalget, hvor du kan åbne, oprette eller slette projekter.",
+              "Closes this project and shows the project selection, where you can open, create or delete projects.");
+            L("Vent til kjøringen er ferdig, eller trykk Stopp, før du bytter prosjekt.",
+              "Vänta tills körningen är klar, eller tryck på Stopp, innan du byter projekt.",
+              "Vent, til kørslen er færdig, eller tryk på Stop, før du skifter projekt.",
+              "Wait until the run has finished, or press Stop, before you switch project.");
+
+            // ---------------------------------------------------------------- backup per prosjekt (fra 1.75)
+            L("Backupen lagres i prosjektets backup-mappe: {0}",
+              "Säkerhetskopian sparas i projektets backupmapp: {0}",
+              "Backuppen gemmes i projektets backupmappe: {0}",
+              "The backup is saved in the project's backup folder: {0}");
+            L("SQL-instansen {0} er på en annen maskin, så SQL Server kan ikke skrive til prosjektets backup-mappe. Backupen lagres i BackupMappe på SQL-serveren i stedet.",
+              "SQL-instansen {0} finns på en annan dator, så SQL Server kan inte skriva till projektets backupmapp. Säkerhetskopian sparas i BackupMappe på SQL-servern i stället.",
+              "SQL-instansen {0} er på en anden maskine, så SQL Server kan ikke skrive til projektets backupmappe. Backuppen gemmes i BackupMappe på SQL-serveren i stedet.",
+              "The SQL instance {0} is on another computer, so SQL Server cannot write to the project's backup folder. The backup is saved in BackupMappe on the SQL server instead.");
+            L("Fant ikke kontoen SQL Server-tjenesten kjører som: {0}",
+              "Hittade inte kontot som SQL Server-tjänsten körs som: {0}",
+              "Fandt ikke kontoen, som SQL Server-tjenesten kører som: {0}",
+              "Could not find the account the SQL Server service runs as: {0}");
+            L("Kunne ikke gi SQL Server-tjenesten ({0}) skrivetilgang til {1}: {2}",
+              "Kunde inte ge SQL Server-tjänsten ({0}) skrivrätt till {1}: {2}",
+              "Kunne ikke give SQL Server-tjenesten ({0}) skriveadgang til {1}: {2}",
+              "Could not give the SQL Server service ({0}) write access to {1}: {2}");
+            L("Backupen kunne ikke skrives til prosjektets backup-mappe {0}. SQL Server-tjenesten må ha skrivetilgang til mappen (se advarselen over hvis tilgangen ikke kunne gis automatisk). SQL Server sa: {1}",
+              "Säkerhetskopian kunde inte skrivas till projektets backupmapp {0}. SQL Server-tjänsten måste ha skrivrätt till mappen (se varningen ovan om rätten inte kunde ges automatiskt). SQL Server sa: {1}",
+              "Backuppen kunne ikke skrives til projektets backupmappe {0}. SQL Server-tjenesten skal have skriveadgang til mappen (se advarslen ovenfor, hvis adgangen ikke kunne gives automatisk). SQL Server sagde: {1}",
+              "The backup could not be written to the project's backup folder {0}. The SQL Server service needs write access to the folder (see the warning above if access could not be granted automatically). SQL Server said: {1}");
         }
     }
 }

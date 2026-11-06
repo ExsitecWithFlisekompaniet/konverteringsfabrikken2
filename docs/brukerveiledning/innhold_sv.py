@@ -89,6 +89,7 @@ def innhold():
                  'Startar inte programmet bygger du det själv: dubbelklicka på <b>build.bat</b>. Det använder kompilatorn som följer med Windows och kräver varken Visual Studio eller internet.'], True)]
     s += [H2('Första gången du startar')]
     s += [liste([
+        'Först visas <b>projektvalet</b> (se nedan). Skriv ett namn under <b>Nytt projekt</b>, till exempel kundnamnet, och klicka på <b>Skapa</b>.',
         'Programmet öppnas på fliken <b>Anslutning och urval</b>, eftersom anslutningen inte är ifylld ännu.',
         'Fyll i fälten (kapitel 5). Håll muspekaren över ett fält för att se en förklaring.',
         'Klicka på <b>Testa anslutning</b> i ramen Från system och i ramen Till system. Aktivitetsfönstret ska visa OK för både M3 och Visma Business (eller Visma NXT).',
@@ -97,6 +98,10 @@ def innhold():
     ], True)]
     s += [H2('Mapparna')]
     s += tabell(['Mapp eller fil', 'Innehåll'], [
+        ['Prosjekter\\<namn>\\', 'En mapp per projekt, med konfig, mapping, kodemapping, logg och Kundefiler enligt nedan. Allt programmet sparar hamnar i projektet som är öppet.'],
+        ['Prosjekter\\<namn>\\Kundefiler\\', 'Lägg kundens importfiler (CSV och Excel) här. Filväljaren startar alltid i den här mappen vid import från fil.'],
+        ['Prosjekter\\<namn>\\Backup\\', 'Säkerhetskopior av Visma Business-databasen för projektet (när SQL Server körs på den här datorn)'],
+        ['mapping\\, kodemapping\\ och konfig\\innstillinger.eksempel.json i programmappen', 'Mallen som nya projekt skapas från'],
         ['konfig\\innstillinger.json', 'Från system och Till system, SQL-instanser, databaser, SQL-inloggningar och krypterade lösenord, Visma NXT-anslutning, företag, division, från-år, batchstorlek, timeout och nummerserier'],
         ['mapping\\', 'En fil per steg (knapp), och avstemming.json med kontrollerna'],
         ['kodemapping\\', 'Översättning av koder (M3;Visma Business) och nummerkartorna som skapas vid körning'],
@@ -104,6 +109,18 @@ def innhold():
         ['src\\', 'Källkod'],
         ['Brukerveiledning.pdf, Brukerveiledning_sv.pdf, _da.pdf, _en.pdf', 'Det här dokumentet på norska, svenska, danska och engelska. Knappen Användarhandbok (PDF) i programmet öppnar det på det valda språket.'],
     ], [32, 68])
+
+    s += [H2('Projekt')]
+    s += [P('Varje kund eller migrering är ett <b>projekt</b>. Ett projekt har en egen mapp, <font name="Mono" size="9">Prosjekter\\&lt;namn&gt;</font> i programmappen, med egna inställningar (anslutningar och lösenord), mappning, kodmappning, nummerkartor, logg och undermappen <b>Kundefiler</b>. Det du gör i ett projekt påverkar aldrig de andra.')]
+    s += [P('När programmet startar visas projektvalet först:')]
+    s += [liste([
+        '<b>Välj projekt</b>: välj ett projekt i listan och klicka på <b>Öppna</b> (eller Enter). Projektet du öppnade senast är valt.',
+        '<b>Nytt projekt</b>: skriv namnet och klicka på <b>Skapa</b>. Utan kryss i <b>Kopiera från befintligt</b> skapas projektet från mallen i programmappen. Med kryss väljer du ett projekt i listan som visas, och inställningarna, mappningen och kodmappningen kopieras därifrån. Nummerkartor, logg och kundfiler kopieras inte, och alla steg hämtar från SQL tills du väljer filer i det nya projektet.',
+        '<b>Ta bort projekt</b>: välj projektet och klicka på <b>Ta bort</b>. Du får en varning med mappen och antalet filer. Svarar du Ja tas hela projektmappen bort, även kundfilerna. Det går inte att ångra.',
+        '<b>Byt projekt</b> (22) högst upp i huvudfönstret stänger projektet och visar projektvalet igen. Projektnamnet står i titelraden och under programnamnet.',
+    ])]
+    s += [bilde('prosjekt'), Spacer(1, 3 * mm)]
+    s += [boks('Första gången med projekt', 'Har du använt programmet före version 1.73 flyttas din konfiguration (inställningar, mappning, kodmappning, nummerkartor och logg) automatiskt in i projektet <b>Flisekompaniet</b> första gången programmet startar. Mappningen och kodmappningen i programmappen blir kvar som mall för nya projekt.')]
 
     s += [PageBreak()] + H1('4  Fönstret')
     s += [P('Programmet har samma utseende som Visma Business NXT: ljus blågrå bakgrund, vita paneler, vita knappar med grå kant som blir persikofärgade när du pekar på dem, mörka huvudknappar och typsnittet Inter. Typsnittet ligger i mappen fonter och används utan att det behöver installeras. Knappar som inte kan användas, och inaktiva steg, är ljusgrå.')]
@@ -133,6 +150,7 @@ def innhold():
         ['19', 'Validera mappning och Läs in mappning igen', 'Kontrollerar mappningsfilerna mot databaserna, eller läser in dem igen efter en ändring. Se kapitel 11.'],
         ['20', 'Till system', 'Systemet som konverteras till: Visma Business (SQL-instans, SQL-inloggning, lösenord och VB-databas) eller Visma NXT (företags-ID och tjänsteapp). Se kapitel 5.'],
         ['21', 'Knapparna i Till system', 'Testa anslutning och Spara inställningar för Visma Business eller Visma NXT. Spara inställningar sparar bara fälten i Till system. För Visma Business finns även Hämta land och valuta från VB här.'],
+        ['22', 'Byt projekt', 'Stänger projektet och visar projektvalet, där du kan öppna, skapa eller ta bort projekt. Se kapitel 3.'],
     ], [6, 22, 72])
     s += [H2('Välja språk')]
     s += [P('Uppe till höger i fönstret väljer du språk: <b>Norsk</b>, <b>Svenska</b>, <b>Dansk</b> eller <b>English</b>. Hela programmet byter språk direkt: knappar, fält, verktygstips, dialogrutor, meddelanden, aktivitetsfönstret och felmeddelanden. Namnen på stegen och avstämningskontrollerna byts också.')]
@@ -206,7 +224,7 @@ def innhold():
     s += tabell(['Inställning', 'Förklaring'], [
         ['Batchstorrelse', 'Antal rader som skrivs åt gången. Standard 5000.'],
         ['KommandoTimeoutSek', 'Hur länge en fråga får köra innan den avbryts. Standard 3600 sekunder. Öka den för mycket stora huvudböcker.'],
-        ['BackupMappe', 'Mappen på SQL-servern där säkerhetskopior sparas. Den skapas automatiskt om den saknas. Lämna den tom för att använda SQL Servers standardmapp för säkerhetskopior.'],
+        ['BackupMappe', 'Mappen på SQL-servern där säkerhetskopior sparas när SQL Server inte körs på den här datorn (annars används mappen Backup i projektet). Den skapas automatiskt om den saknas. Lämna den tom för att använda SQL Servers standardmapp för säkerhetskopior.'],
         ['Nummerserier', 'Startnummer för nya kund-, leverantörs-, lager- och ordernummer. Se kapitel 11.'],
         ['StegKilder', 'Om varje steg hämtar från M3 eller från fil, och vilken fil. Anges med kryssrutan Fil/SQL i fönstret. Se kapitel 6.'],
         ['Sprak', 'Språket som programmet använder: no, sv, da eller en. Anges med språkvalet uppe till höger i fönstret.'],
@@ -281,6 +299,7 @@ def innhold():
         '<b>Databastriggers</b> låter du normalt vara avslagna. Importen går mycket snabbare utan dem, och Visma Business bygger saldona när du regenererar dem efteråt (kapitel 9).',
     ])]
     s += [boks('Råd', 'Ta en säkerhetskopia före varje skarpt steg som är svårt att göra om, särskilt huvudbok och reskontra. Anteckna vilken säkerhetskopia som togs före vilket steg, så är det lätt att välja rätt fil om du måste gå tillbaka.')]
+    s += [boks('Säkerhetskopior i projektet', 'Varje projekt har mappen <font name="Mono" size="9">Backup</font>. När SQL Server körs på samma dator som programmet sparar <b>Säkerhetskopiera VB-databasen</b> säkerhetskopian där, och <b>Återställ VB-databasen</b> öppnar filfönstret där. Programmet ger SQL Server-tjänsten skrivrätt till mappen. Finns SQL Server på en annan dator används BackupMappe på SQL-servern som tidigare, och aktivitetsfönstret meddelar det.')]
     s += [H2('Återställa VB-databasen från säkerhetskopia')]
     s += [P('Med <b>Återställ VB-databasen</b> sätter du tillbaka Visma Business-databasen till en tidigare säkerhetskopia, till exempel den tomma databasen före en skarp körning som måste göras om.')]
     s += [liste([
