@@ -1226,7 +1226,7 @@ public static class Test
         Tema.LastFonter(fontMappe);
         using (var sk = Tema.Skrift(9.5f)) Er(sk.Name, "Inter", "skriften i vinduet er Inter, som i Business NXT");
         using (var sk = Tema.Halvfet(11f)) Er(sk.Name.StartsWith("Inter"), true, "overskriftene er Inter SemiBold (i mono heter familien Inter): " + sk.Name);
-        Er(ColorTranslator.ToHtml(Tema.Primaer) + "|" + ColorTranslator.ToHtml(Tema.Navigasjon) + "|" + ColorTranslator.ToHtml(Tema.Bakgrunn), "#2B4953|#F2F3F5|#F2F3F5", "NXT-fargene: hovedknapp, topplinje, bakgrunn");
+        Er(ColorTranslator.ToHtml(Tema.Primaer) + "|" + ColorTranslator.ToHtml(Tema.Navigasjon) + "|" + ColorTranslator.ToHtml(Tema.Bakgrunn), "#507480|#EAECEF|#EAECEF", "NXT-fargene: hovedknapp, topplinje, bakgrunn");
 
         TestProsjekter();
         Console.WriteLine(feil == 0 ? "\nALLE TESTER OK" : "\n" + feil + " TESTER FEILET");

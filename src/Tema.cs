@@ -54,14 +54,14 @@ namespace Konverteringsfabrikken
         }
 
         // Farger målt i Business NXT (skjermbilder, 29.10.2026)
-        public static readonly Color Navigasjon = Farge("#F2F3F5");     // topplinjen har samme farge som bakgrunnen
+        public static readonly Color Navigasjon = Farge("#EAECEF");     // topplinjen har samme farge som bakgrunnen
         public static readonly Color NavTekst = Farge("#1B2A2C");
         public static readonly Color NavDempet = Farge("#4A5A5E");
-        public static readonly Color Bakgrunn = Farge("#F2F3F5");       // sidebakgrunn
+        public static readonly Color Bakgrunn = Farge("#EAECEF");       // sidebakgrunn (1.78: noen nyanser mørkere enn NXT sin #F2F3F5, Tom)
         public static readonly Color DialogBakgrunn = Farge("#E1E5E8");  // litt mørkere bakgrunn i Fri Data Import, så vinduet skiller seg fra hovedvinduet (1.54)
         public static readonly Color Flate = Color.White;                // paneler, tabeller, felt
         public static readonly Color FlateSvak = Farge("#F7F8F9");      // faner som ikke er valgt, rader i filterlinje
-        public static readonly Color Stripe = Farge("#E8EBED");         // bakgrunnen i fanelinjen
+        public static readonly Color Stripe = Farge("#E0E3E6");         // bakgrunnen i fanelinjen (1.78: mørkere, så den skiller seg fra den nye bakgrunnen)
         public static readonly Color Ramme = Farge("#9AA3A7");          // grå ramme rundt stegene og aktivitetsvinduet (1.39: #4A5458, lysere fra 1.41)
         public static readonly Color Kant = Farge("#E1E4E6");           // tynne skillelinjer i tabeller og paneler
         public static readonly Color FeltKant = Farge("#7A8388");       // kant på knapper og felt
@@ -73,8 +73,8 @@ namespace Konverteringsfabrikken
         public static readonly Color InaktivFlate = Farge("#E3E4E5");
         public static readonly Color InaktivKant = Farge("#C8CACB");
         public static readonly Color InaktivTekst = Farge("#8C9092");
-        public static readonly Color Primaer = Farge("#2B4953");        // hovedknapp: mørk petrol med hvit tekst
-        public static readonly Color PrimaerOver = Farge("#1F3740");
+        public static readonly Color Primaer = Farge("#507480");        // hovedknapp: petrol med hvit tekst (1.79: lysere enn NXT sin #2B4953, Tom syntes den var for mørk)
+        public static readonly Color PrimaerOver = Farge("#3F616C");    // mørkere ved hover/trykk
         public static readonly Color Blaa = Farge("#2B6F8A");           // prøvekjøring i statusfeltet
         public static readonly Color BlaaOver = Farge("#FAE0CF");       // knapp under musen / aktiv: fersken
         public static readonly Color BlaaNede = Farge("#F5CDB4");
