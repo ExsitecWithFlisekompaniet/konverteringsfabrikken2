@@ -269,9 +269,11 @@ namespace Konverteringsfabrikken
 
         // ------------------------------------------------------------------ Fri Data Import: kjøring
 
-        private static void SjekkValg(DataImportValg v)
+        private void SjekkValg(DataImportValg v)
         {
             if (v == null || string.IsNullOrWhiteSpace(v.Tabell)) throw new InvalidOperationException(Sprak.T("Velg tabellen i Visma Business som dataene skal importeres til."));
+            // Fra 1.80: med Fra system «M3 (fil)» kan datakilden bare være en fil
+            if (inn.KunFil && !v.FraFil) throw new InvalidOperationException(Sprak.T("Fra system er M3 (fil): datakilden i Fri Data Import må være en fil."));
             if (v.FraFil && string.IsNullOrWhiteSpace(v.Fil)) throw new InvalidOperationException(Sprak.T("Velg filen som er datakilde."));
             if (!v.FraFil && string.IsNullOrWhiteSpace(v.Database)) throw new InvalidOperationException(Sprak.T("Velg databasen som er datakilde."));
             if (!v.FraFil && DataImportSkript.Utlesing(v).Length == 0) throw new InvalidOperationException(Sprak.T("Velg en tabell i kildedatabasen, eller skriv utlesingsskriptet."));
@@ -660,6 +662,8 @@ namespace Konverteringsfabrikken
         private readonly ComboBox cbTabell, cbDatabase, cbKildeTabell;
         private readonly TextBox tbSkript, tbFil, tbUtlesing;
         private readonly RadioButton rbFil, rbDatabase;
+        /// <summary>Fra 1.80: Fra system er «M3 (fil)». Da finnes bare fil som datakilde; valget Database (SQL) er skjult.</summary>
+        private readonly bool kunFil;
         private readonly NxtAvkrysning cbProve;
         private readonly Label lblInfo, lblKildeTabell;
         private readonly NxtPanel skriptPanel, utlesingPanel;
@@ -686,8 +690,9 @@ namespace Konverteringsfabrikken
         /// Nedtrekkslistene står uten NxtFelt-ramme (som språkvalget i hovedvinduet): rammen er lavere enn en ComboBox kan bli,
         /// og den flyttet fokus ved klikk, så listen lukket seg med en gang.
         /// </summary>
-        public DataImportVindu(DataImportValg valg, List<string> tabeller, List<string> databaser, bool prove)
+        public DataImportVindu(DataImportValg valg, List<string> tabeller, List<string> databaser, bool prove, bool kunFil = false)
         {
+            this.kunFil = kunFil;
             this.tabeller = tabeller ?? new List<string>();
             start = (valg ?? new DataImportValg()).Kopi();
             Text = T("Fri Data Import");
@@ -814,7 +819,14 @@ namespace Konverteringsfabrikken
                 if (i >= 0) cbTabell.SelectedIndex = i; else cbTabell.Text = start.Tabell;
             }
             // Vinduet åpnes alltid med database (SQL) som datakilde (fra 1.53). Filen fra forrige gang står fortsatt i filfeltet.
-            rbDatabase.Checked = true;
+            // Med Fra system «M3 (fil)» (fra 1.80) er fil eneste valg, og databasevalget skjules.
+            if (kunFil)
+            {
+                rbFil.Checked = true;
+                rbDatabase.Visible = cbDatabase.Visible = false;
+                tips.SetToolTip(rbFil, T("Fra system er M3 (fil), så datakilden er alltid en fil (CSV eller Excel). I importskriptet heter filen #Kilde, med overskriftene som kolonnenavn."));
+            }
+            else rbDatabase.Checked = true;
             VisKilde();
             VisProve();
             Tema.TipsForDeaktiverte(this, tips);

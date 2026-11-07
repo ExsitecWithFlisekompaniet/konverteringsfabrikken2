@@ -1251,10 +1251,13 @@ namespace Konverteringsfabrikken
             if (dataImportVindu != null && !dataImportVindu.IsDisposed) { dataImportVindu.Activate(); return; }
             var motor = NyMotor();
             List<string> tabeller = null, databaser = null;
-            await Utfor(T("Leser tabellene i Visma Business"), ct => { tabeller = motor.ListTabeller(); databaser = motor.ListDatabaser(); });
+            // Med Fra system «M3 (fil)» (fra 1.80) leses ikke databaselisten: datakilden kan bare være en fil
+            bool kunFil = inn.KunFil;
+            await Utfor(T("Leser tabellene i Visma Business"), ct => { tabeller = motor.ListTabeller(); databaser = kunFil ? new List<string>() : motor.ListDatabaser(); });
             if (tabeller == null) return;
-            Logg.Info(T("Fri Data Import: {0:N0} tabeller i {1}, {2:N0} databaser på serveren", tabeller.Count, inn.VbDatabase, databaser.Count));
-            var v = new DataImportVindu(inn.DataImport, tabeller, databaser, cbProve.Checked);
+            if (kunFil) Logg.Info(T("Fri Data Import: {0:N0} tabeller i {1}. Datakilden er fil (Fra system er M3 (fil)).", tabeller.Count, inn.VbDatabase));
+            else Logg.Info(T("Fri Data Import: {0:N0} tabeller i {1}, {2:N0} databaser på serveren", tabeller.Count, inn.VbDatabase, databaser.Count));
+            var v = new DataImportVindu(inn.DataImport, tabeller, databaser, cbProve.Checked, kunFil);
             v.HentTabell = t => { long rader; var k = NyMotor().TabellKolonner(t, out rader); return Tuple.Create(k, rader); };
             v.HentKildeTabeller = db => NyMotor().ListTabeller(db);
             v.HentKildeKolonner = (db, t) => NyMotor().KildeKolonner(db, t);

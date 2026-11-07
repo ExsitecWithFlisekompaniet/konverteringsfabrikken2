@@ -119,6 +119,19 @@ namespace Konverteringsfabrikken
               "M3 (fil): alle trin hentes fra filer. Ingen SQL-forbindelse at teste.",
               "M3 (file): all steps are read from files. No SQL connection to test.");
             L("fil", "fil", "fil", "file");
+            // Fra 1.80: Fri Data Import med Fra system «M3 (fil)»
+            L("Fra system er M3 (fil): datakilden i Fri Data Import må være en fil.",
+              "Från system är M3 (fil): datakällan i Fri dataimport måste vara en fil.",
+              "Fra system er M3 (fil): datakilden i Fri dataimport skal være en fil.",
+              "From system is M3 (file): the data source in Free Data Import must be a file.");
+            L("Fra system er M3 (fil), så datakilden er alltid en fil (CSV eller Excel). I importskriptet heter filen #Kilde, med overskriftene som kolonnenavn.",
+              "Från system är M3 (fil), så datakällan är alltid en fil (CSV eller Excel). I importskriptet heter filen #Kilde, med rubrikerna som kolumnnamn.",
+              "Fra system er M3 (fil), så datakilden er altid en fil (CSV eller Excel). I importscriptet hedder filen #Kilde, med overskrifterne som kolonnenavne.",
+              "From system is M3 (file), so the data source is always a file (CSV or Excel). In the import script the file is called #Kilde, with the headers as column names.");
+            L("Fri Data Import: {0:N0} tabeller i {1}. Datakilden er fil (Fra system er M3 (fil)).",
+              "Fri dataimport: {0:N0} tabeller i {1}. Datakällan är fil (Från system är M3 (fil)).",
+              "Fri dataimport: {0:N0} tabeller i {1}. Datakilden er fil (Fra system er M3 (fil)).",
+              "Free Data Import: {0:N0} tables in {1}. The data source is a file (From system is M3 (file)).");
             L("IKKE KONTROLLERT: Fra system er M3 (fil), og kontrollen har ikke noe steg i avstemming.json",
               "INTE KONTROLLERAD: Från system är M3 (fil), och kontrollen har inget steg i avstemming.json",
               "IKKE KONTROLLERET: Fra system er M3 (fil), og kontrollen har intet trin i avstemming.json",
