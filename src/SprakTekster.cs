@@ -87,6 +87,42 @@ namespace Konverteringsfabrikken
             L("Lastet {0} steg og {1} avstemmingskontroller fra mapping-mappen", "Läste in {0} steg och {1} avstämningskontroller från mapping-mappen", "Indlæste {0} trin og {1} afstemningskontroller fra mapping-mappen", "Loaded {0} steps and {1} reconciliation checks from the mapping folder");
             L("Øvrig", "Övrigt", "Øvrigt", "Other");
             L("Fil/SQL", "Fil/SQL", "Fil/SQL", "File/SQL");
+            // Fra 1.77: Fra system «M3 (fil)» – bare filimport
+            L("M3 (fil)", "M3 (fil)", "M3 (fil)", "M3 (file)");
+            L("Systemet det konverteres fra. M3 henter data med SQL eller fra fil per steg. M3 (fil) henter alle steg fra filer (CSV eller Excel) i Kundefiler, uten SQL mot M3. Valget gjelder bare dette prosjektet.",
+              "Systemet som konverteras från. M3 hämtar data med SQL eller från fil per steg. M3 (fil) hämtar alla steg från filer (CSV eller Excel) i Kundefiler, utan SQL mot M3. Valet gäller bara detta projekt.",
+              "Systemet der konverteres fra. M3 henter data med SQL eller fra fil pr. trin. M3 (fil) henter alle trin fra filer (CSV eller Excel) i Kundefiler, uden SQL mod M3. Valget gælder kun dette projekt.",
+              "The system to convert from. M3 reads data with SQL or from a file per step. M3 (file) reads all steps from files (CSV or Excel) in Kundefiler, without SQL against M3. The choice applies to this project only.");
+            L("Alle steg hentes fra filer (CSV eller Excel) med M3-kolonnenavn som overskrifter. Det kobles ikke til M3 med SQL.\nVelg filen for hvert steg med «Velg fil» på Import-fanen. Filvelgeren starter i Kundefiler i prosjektet.",
+              "Alla steg hämtas från filer (CSV eller Excel) med M3-kolumnnamn som rubriker. Ingen SQL-anslutning till M3 görs.\nVälj filen för varje steg med ”Välj fil” på fliken Import. Filväljaren börjar i Kundefiler i projektet.",
+              "Alle trin hentes fra filer (CSV eller Excel) med M3-kolonnenavne som overskrifter. Der oprettes ikke forbindelse til M3 med SQL.\nVælg filen for hvert trin med »Vælg fil« på fanen Import. Filvælgeren starter i Kundefiler i projektet.",
+              "All steps are read from files (CSV or Excel) with M3 column names as headers. There is no SQL connection to M3.\nChoose the file for each step with \"Choose file\" on the Import tab. The file dialog starts in Kundefiler in the project.");
+            L("Velg fil", "Välj fil", "Vælg fil", "Choose file");
+            L("Velg filen (CSV eller Excel) steget skal hente data fra. Overskriftene må hete som M3-kolonnene i mappingen. Filen huskes i konfig\\innstillinger.json.",
+              "Välj filen (CSV eller Excel) som steget ska hämta data från. Rubrikerna måste heta som M3-kolumnerna i mappningen. Filen sparas i konfig\\innstillinger.json.",
+              "Vælg filen (CSV eller Excel), som trinnet skal hente data fra. Overskrifterne skal hedde som M3-kolonnerne i mappingen. Filen huskes i konfig\\innstillinger.json.",
+              "Choose the file (CSV or Excel) the step reads data from. The headers must be named like the M3 columns in the mapping. The file is remembered in konfig\\innstillinger.json.");
+            L("Fra system er M3 (fil): det hentes bare fra filer, ikke fra M3 med SQL.",
+              "Från system är M3 (fil): det hämtas bara från filer, inte från M3 med SQL.",
+              "Fra system er M3 (fil): der hentes kun fra filer, ikke fra M3 med SQL.",
+              "From system is M3 (file): data is read from files only, not from M3 with SQL.");
+            L("Ingen fil er valgt for «{0}». Trykk «Velg fil» i stegraden.",
+              "Ingen fil är vald för ”{0}”. Klicka på ”Välj fil” i stegraden.",
+              "Der er ikke valgt nogen fil for »{0}«. Klik på »Vælg fil« i trinrækken.",
+              "No file is chosen for \"{0}\". Click \"Choose file\" in the step row.");
+            L("Ingen fil er valgt for «{0}». Fjern og sett krysset Fil/SQL for å velge fil.",
+              "Ingen fil är vald för ”{0}”. Ta bort och sätt krysset Fil/SQL för att välja fil.",
+              "Der er ikke valgt nogen fil for »{0}«. Fjern og sæt krydset Fil/SQL for at vælge fil.",
+              "No file is chosen for \"{0}\". Clear and tick File/SQL to choose a file.");
+            L("M3 (fil): alle steg hentes fra filer. Ingen SQL-tilkobling å teste.",
+              "M3 (fil): alla steg hämtas från filer. Ingen SQL-anslutning att testa.",
+              "M3 (fil): alle trin hentes fra filer. Ingen SQL-forbindelse at teste.",
+              "M3 (file): all steps are read from files. No SQL connection to test.");
+            L("fil", "fil", "fil", "file");
+            L("IKKE KONTROLLERT: Fra system er M3 (fil), og kontrollen har ikke noe steg i avstemming.json",
+              "INTE KONTROLLERAD: Från system är M3 (fil), och kontrollen har inget steg i avstemming.json",
+              "IKKE KONTROLLERET: Fra system er M3 (fil), og kontrollen har intet trin i avstemming.json",
+              "NOT CHECKED: From system is M3 (file), and the check has no step in avstemming.json");
             L("Aktiv/Deaktivert", "Aktiv/Inaktiv", "Aktiv/Deaktiveret", "Active/Inactive");
             L("Forhåndsvis", "Förhandsgranska", "Vis eksempel", "Preview");
             L("Kryss av for at steget skal være med i «Kjør alle aktive steg». Lagres i mapping\\{0}.",

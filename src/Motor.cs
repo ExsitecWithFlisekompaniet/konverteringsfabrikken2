@@ -123,7 +123,12 @@ namespace Konverteringsfabrikken
 
         // ------------------------------------------------------------------ tilkoblinger
 
-        public SqlConnection M3() { var c = new SqlConnection(inn.M3Tilkobling()); c.Open(); return c; }
+        public SqlConnection M3()
+        {
+            // Fra 1.77: med Fra system «M3 (fil)» kobles det aldri til M3 med SQL
+            if (inn.KunFil) throw new InvalidOperationException(T("Fra system er M3 (fil): det hentes bare fra filer, ikke fra M3 med SQL."));
+            var c = new SqlConnection(inn.M3Tilkobling()); c.Open(); return c;
+        }
         public SqlConnection Vb() { var c = new SqlConnection(inn.VbTilkobling()); c.Open(); return c; }
 
         public string ByttTokens(string sql)
@@ -181,7 +186,10 @@ namespace Konverteringsfabrikken
                 {
                     string fil = inn.Kilde(s.Id).Fil;
                     k.FraFil = true;
-                    k.Navn = string.IsNullOrEmpty(fil) ? T("(ingen fil valgt)") : System.IO.Path.GetFileName(fil);
+                    if (string.IsNullOrWhiteSpace(fil))
+                        throw new InvalidOperationException(inn.KunFil ? T("Ingen fil er valgt for «{0}». Trykk «Velg fil» i stegraden.", s.KnappTekst)
+                            : T("Ingen fil er valgt for «{0}». Fjern og sett krysset Fil/SQL for å velge fil.", s.KnappTekst));
+                    k.Navn = System.IO.Path.GetFileName(fil);
                     var fl = FilKilde.Apne(fil, topp);   // leses rad for rad, ikke inn i minnet
                     k.Leser = fl;
                     if (fl.HoppetOver > 0) Logg.Info("  " + T("{0}: overskriftene står i rad {1}. Radene over er informasjon og importeres ikke.", k.Navn, fl.OverskriftRad));
@@ -232,6 +240,7 @@ namespace Konverteringsfabrikken
         public List<Tilkoblingstest> TestFraSystem()
         {
             var r = new List<Tilkoblingstest>();
+            if (inn.KunFil) { r.Add(new Tilkoblingstest { Ok = true, Tekst = T("M3 (fil): alle steg hentes fra filer. Ingen SQL-tilkobling å teste.") }); return r; }
             try
             {
                 using (var c = M3())
@@ -728,6 +737,13 @@ namespace Konverteringsfabrikken
                     {
                         bool fil = !string.IsNullOrWhiteSpace(k.Steg) && inn.FraFil(k.Steg.Trim());
                         string kildeNavn = "M3";
+                        if (inn.KunFil && !fil)
+                        {
+                            // Fra 1.77: uten steg kan kontrollen ikke avstemmes mot fil, og M3 brukes ikke
+                            dt.Rows.Add(k.NavnTekst, T("fil"), "", DBNull.Value, DBNull.Value, DBNull.Value,
+                                T("IKKE KONTROLLERT: Fra system er M3 (fil), og kontrollen har ikke noe steg i avstemming.json"));
+                            continue;
+                        }
                         try
                         {
                             Dictionary<string, decimal> kilde, maal;

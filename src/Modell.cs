@@ -14,9 +14,13 @@ namespace Konverteringsfabrikken
     {
         /// <summary>Systemet det konverteres til (fra 1.57): <see cref="SystemVB"/> (Visma Business, SQL Server) eller <see cref="SystemNXT"/> (Visma Business NXT, GraphQL-API).</summary>
         public string TilSystem { get; set; }
-        /// <summary>Systemet det konverteres fra (fra 1.57). Foreløpig bare <see cref="SystemM3"/>.</summary>
+        /// <summary>Systemet det konverteres fra (fra 1.57): <see cref="SystemM3"/> (SQL eller fil per steg) eller,
+        /// fra 1.77, <see cref="SystemM3Fil"/> (bare filimport, ingen SQL mot M3).</summary>
         public string FraSystem { get; set; }
-        public const string SystemVB = "VB", SystemNXT = "NXT", SystemM3 = "M3";
+        public const string SystemVB = "VB", SystemNXT = "NXT", SystemM3 = "M3", SystemM3Fil = "M3FIL";
+        /// <summary>true når Fra system er «M3 (fil)» (fra 1.77): alle steg leses fra fil, og M3 kobles aldri til med SQL.</summary>
+        [ScriptIgnore]
+        public bool KunFil { get { return string.Equals(FraSystem, SystemM3Fil, StringComparison.OrdinalIgnoreCase); } }
         /// <summary>true når Til system er Visma Business NXT.</summary>
         [ScriptIgnore]
         public bool TilNxt { get { return string.Equals(TilSystem, SystemNXT, StringComparison.OrdinalIgnoreCase); } }
@@ -237,8 +241,8 @@ namespace Konverteringsfabrikken
             return k ?? new StegKilde { Steg = stegId, BrukSql = true, Fil = "" };
         }
 
-        /// <summary>Om steget skal leses fra fil i stedet for fra M3.</summary>
-        public bool FraFil(string stegId) { return !Kilde(stegId).BrukSql; }
+        /// <summary>Om steget skal leses fra fil i stedet for fra M3. Alltid true når Fra system er «M3 (fil)» (<see cref="KunFil"/>).</summary>
+        public bool FraFil(string stegId) { return KunFil || !Kilde(stegId).BrukSql; }
 
         /// <summary>Setter kilden for et steg. Filen huskes også når SQL velges, så den foreslås neste gang.</summary>
         public void SettKilde(string stegId, bool brukSql, string fil)

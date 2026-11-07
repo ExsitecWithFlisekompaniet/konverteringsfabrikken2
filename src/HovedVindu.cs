@@ -28,6 +28,9 @@ namespace Konverteringsfabrikken
         private TextBox tbInstans, tbM3Db, tbVbDb, tbLogin, tbPassord, tbSkjema, tbDivi;
         private TextBox tbM3Instans, tbM3Login, tbM3Passord, tbNxtFirma, tbNxtKlient, tbNxtHemmelighet;
         private ComboBox cbFraSystem, cbTilSystem;
+        private Label fraFilInfo;
+        private TableLayoutPanel fraTabell;
+        private bool? stegForKunFil;
         private Label lblTilSystem;
         private TableLayoutPanel vbTabell, nxtTabell;
         private Label nxtVarsel, undertittel;
@@ -180,9 +183,10 @@ namespace Konverteringsfabrikken
             innstillinger.Controls.Add(rammer);
 
             // ---- Fra system: M3 (foreløpig det eneste valget)
-            cbFraSystem = SystemListe("cbFraSystem", new[] { "M3" });
-            cbFraSystem.SelectedIndex = 0;
-            tips.SetToolTip(cbFraSystem, T("Systemet det konverteres fra. Foreløpig kan bare M3 velges."));
+            // Fra 1.77 også «M3 (fil)»: bare filimport, ingen SQL mot M3. Valget gjelder prosjektet (lagres i prosjektets innstillinger).
+            cbFraSystem = SystemListe("cbFraSystem", new[] { "M3", T("M3 (fil)") });
+            cbFraSystem.SelectedIndex = inn.KunFil ? 1 : 0;
+            tips.SetToolTip(cbFraSystem, T("Systemet det konverteres fra. M3 henter data med SQL eller fra fil per steg. M3 (fil) henter alle steg fra filer (CSV eller Excel) i Kundefiler, uten SQL mot M3. Valget gjelder bare dette prosjektet."));
             tbM3Instans = new TextBox { Name = "tbM3Instans", Dock = DockStyle.Fill };
             tbM3Login = new TextBox { Name = "tbM3Login", Dock = DockStyle.Fill };
             tbM3Passord = new TextBox { Name = "tbM3Passord", Dock = DockStyle.Fill, UseSystemPasswordChar = true };
@@ -201,6 +205,15 @@ namespace Konverteringsfabrikken
             fraTab.Controls.Add(Etikett(T("Firma (CONO)")), 2, 3); fraTab.Controls.Add(Felt(nuFirma), 3, 3);
             fraTab.Controls.Add(Etikett(T("Divisjon (DIVI)")), 0, 4); fraTab.Controls.Add(Felt(tbDivi), 1, 4);
             fraTab.Controls.Add(Etikett(T("Hovedbok fra år")), 2, 4); fraTab.Controls.Add(Felt(nuFraAar), 3, 4);
+            // Med M3 (fil) skjules SQL-feltene (rad 1–4), og denne teksten står der i stedet (fra 1.77)
+            fraFilInfo = new Label
+            {
+                Name = "fraFilInfo", AutoSize = false, Dock = DockStyle.Fill, ForeColor = Tema.Dempet, Margin = new Padding(3, 6, 8, 0), Visible = false,
+                Text = T("Alle steg hentes fra filer (CSV eller Excel) med M3-kolonnenavn som overskrifter. Det kobles ikke til M3 med SQL.\nVelg filen for hvert steg med «Velg fil» på Import-fanen. Filvelgeren starter i Kundefiler i prosjektet.")
+            };
+            fraTab.Controls.Add(fraFilInfo, 0, 1); fraTab.SetColumnSpan(fraFilInfo, 4); fraTab.SetRowSpan(fraFilInfo, 4);
+            fraTabell = fraTab;
+            cbFraSystem.SelectedIndexChanged += (s, e) => { inn.FraSystem = cbFraSystem.SelectedIndex == 1 ? Innstillinger.SystemM3Fil : Innstillinger.SystemM3; VisFraSystem(); };
             fraSkap.Controls.Add(fraTab);
             // Verktøytips på alle felt (fra 1.49 også på rammen rundt feltet, så tipset vises uansett hvor musen står)
             Tips(tbM3Instans, T("SQL Server-instansen der M3-databasen ligger, f.eks. SERVER eller SERVER\\INSTANS. Kan være en annen server enn Visma Business."));
@@ -260,6 +273,7 @@ namespace Konverteringsfabrikken
             // Egne knapper for hver ramme (fra 1.58): Test tilkobling og Lagre innstillinger for Fra system og for Til system
             var knapperFra = Knapperad("knapperFra");
             var testFra = Liten(T("Test tilkobling"), TestFraSystem);
+            testFra.Name = "testFra";
             tips.SetToolTip(testFra, T("Kobler til M3 med feltene i Fra system og viser resultatet i aktivitetsvinduet. Endrer ingenting."));
             var lagreFra = Liten(T("Lagre innstillinger"), (s, e) => { LesInnstillinger(); inn.LagreFraSystem(Program.KonfigFil); Logg.Ok(T("Innstillingene for Fra system er lagret")); });
             tips.SetToolTip(lagreFra, T("Lagrer bare feltene i Fra system i konfig\\innstillinger.json. Passordet lagres kryptert. Til system endres ikke."));
@@ -506,6 +520,23 @@ namespace Konverteringsfabrikken
             if (undertittel != null) undertittel.Text = (prosjekt != null ? T("Prosjekt: {0}", prosjekt) + "   ·   " : "") + "M3  →  " + til + "   ·   " + T("regnskap, reskontro, lager og ordre");
         }
 
+        /// <summary>Fra 1.77: med Fra system «M3 (fil)» skjules SQL-feltene og Test tilkobling i rammen Fra system, og stegradene
+        /// får «Velg fil» i stedet for Fil/SQL. Med M3 vises alt som før.</summary>
+        private void VisFraSystem()
+        {
+            bool kunFil = inn.KunFil;
+            if (fraTabell != null)
+            {
+                fraTabell.SuspendLayout();
+                foreach (Control c in fraTabell.Controls)
+                    if (c != fraFilInfo && fraTabell.GetRow(c) >= 1) c.Visible = !kunFil;
+                if (fraFilInfo != null) fraFilInfo.Visible = kunFil;
+                fraTabell.ResumeLayout();
+            }
+            foreach (var c in Controls.Find("testFra", true)) c.Visible = !kunFil;
+            if (stegPanel != null && stegForKunFil.HasValue && stegForKunFil.Value != kunFil) ByggStegKnapper();
+        }
+
         /// <summary>Stegene, avstemmingen, backup og Fri Data Import skriver bare til Visma Business. Er Til system Visma NXT,
         /// stoppes handlingen med en melding (fra 1.57).</summary>
         private bool StoppForNxt(string hva)
@@ -686,6 +717,8 @@ namespace Konverteringsfabrikken
             tbNxtFirma.Text = inn.NxtFirmaId; tbNxtKlient.Text = inn.NxtKlientId; tbNxtHemmelighet.Text = inn.NxtKlientHemmelighet;
             cbTilSystem.SelectedIndex = inn.TilNxt ? 1 : 0;
             VisTilSystem();
+            cbFraSystem.SelectedIndex = inn.KunFil ? 1 : 0;
+            VisFraSystem();
             tbSkjema.Text = inn.M3Skjema; tbDivi.Text = inn.Divisjon;
             nuFirma.Value = Math.Max(nuFirma.Minimum, Math.Min(nuFirma.Maximum, inn.Firma));
             nuFraAar.Value = Math.Max(nuFraAar.Minimum, Math.Min(nuFraAar.Maximum, inn.FraAar));
@@ -699,7 +732,7 @@ namespace Konverteringsfabrikken
             inn.M3SqlInstans = tbM3Instans.Text.Trim(); inn.M3SqlLogin = tbM3Login.Text.Trim(); inn.M3SqlPassord = tbM3Passord.Text;
             inn.NxtFirmaId = tbNxtFirma.Text.Trim(); inn.NxtKlientId = tbNxtKlient.Text.Trim(); inn.NxtKlientHemmelighet = tbNxtHemmelighet.Text;
             inn.TilSystem = cbTilSystem.SelectedIndex == 1 ? Innstillinger.SystemNXT : Innstillinger.SystemVB;
-            inn.FraSystem = Innstillinger.SystemM3;
+            inn.FraSystem = cbFraSystem.SelectedIndex == 1 ? Innstillinger.SystemM3Fil : Innstillinger.SystemM3;
             inn.M3Skjema = tbSkjema.Text.Trim();
             inn.Divisjon = tbDivi.Text.Trim(); inn.Firma = (int)nuFirma.Value; inn.FraAar = (int)nuFraAar.Value;
             inn.KjorTriggere = cbTriggere.Checked;
@@ -740,6 +773,7 @@ namespace Konverteringsfabrikken
             FlowLayoutPanel felt = null;
             int nr = 0;
             stegForNxt = inn.TilNxt;
+            stegForKunFil = inn.KunFil;
             foreach (var s in VisteSteg)
             {
                 if (forste || s.GruppeTekst != gruppe)
@@ -788,12 +822,26 @@ namespace Konverteringsfabrikken
                 tips.SetToolTip(st, T("Når steget har feil: klikk her for å se radene som feilet, gruppert etter årsak."));
                 VisAktiv(s, b, st, s.ErAktiv);
                 aktiv.CheckedChanged += (o, e) => SettAktiv(lokalt, aktiv, b, st);
-                kilde.CheckedChanged += (o, e) => SettKilde(lokalt, kilde, b, st);
                 tips.SetToolTip(aktiv, T("Kryss av for at steget skal være med i «Kjør alle aktive steg». Lagres i mapping\\{0}.", s.Fil));
-                VisKilde(lokalt, kilde, b);
+                // Fra 1.77: med Fra system «M3 (fil)» står knappen «Velg fil» der Fil/SQL står, og SQL kan ikke velges
+                Control kildeKontroll;
+                if (inn.KunFil)
+                {
+                    kilde.Dispose();
+                    var velg = new NxtKnapp(KnappStil.Vanlig) { Name = "velgFil", Text = T("Velg fil"), Width = 84, Height = 38, Location = new Point(146, 2) };
+                    velg.Click += (o, e) => VelgFilForSteg(lokalt, velg, b, st);
+                    VisKilde(lokalt, velg, b);
+                    kildeKontroll = velg;
+                }
+                else
+                {
+                    kilde.CheckedChanged += (o, e) => SettKilde(lokalt, kilde, b, st);
+                    VisKilde(lokalt, kilde, b);
+                    kildeKontroll = kilde;
+                }
                 tips.SetToolTip(mapping, T("Vis og endre hvilke felt i Visma Business som hentes fra hvilke felt i M3 eller importfilen. Lagres i mapping\\{0}.", s.Fil));
-                rad.Controls.Add(aktiv); rad.Controls.Add(kilde); rad.Controls.Add(b); rad.Controls.Add(mapping); rad.Controls.Add(vis); rad.Controls.Add(st);
-                handlinger.Add(aktiv); handlinger.Add(kilde); handlinger.Add(b); handlinger.Add(mapping); handlinger.Add(vis);
+                rad.Controls.Add(aktiv); rad.Controls.Add(kildeKontroll); rad.Controls.Add(b); rad.Controls.Add(mapping); rad.Controls.Add(vis); rad.Controls.Add(st);
+                handlinger.Add(aktiv); handlinger.Add(kildeKontroll); handlinger.Add(b); handlinger.Add(mapping); handlinger.Add(vis);
                 statusEtiketter[s.Id] = st;
                 StegStatus ss;
                 if (s.ErAktiv && stegStatus.TryGetValue(s.Id, out ss)) VisStatus(st, ss);
@@ -848,12 +896,15 @@ namespace Konverteringsfabrikken
         }
 
         /// <summary>Verktøytips på knappen og avkrysningsboksen Fil/SQL viser hvor steget henter data fra.</summary>
-        private void VisKilde(StegDef s, CheckBox kilde, Button b)
+        private void VisKilde(StegDef s, Control kilde, Button b)
         {
             bool fil = inn.FraFil(s.Id);
             string sti = inn.Kilde(s.Id).Fil;
             string hvor = fil ? T("Kilde: fil {0}", string.IsNullOrEmpty(sti) ? T("(ikke valgt)") : sti) : T("Kilde: M3 (SQL)");
-            tips.SetToolTip(kilde, T("Fil/SQL: avkrysset henter steget data fra M3 med SQL. Uten kryss hentes data fra en CSV- eller Excel-fil,\nder overskriftene heter som M3-kolonnene i mappingen. Valget og filen huskes i konfig\\innstillinger.json.") + "\n\n" + hvor);
+            if (inn.KunFil)
+                tips.SetToolTip(kilde, T("Velg filen (CSV eller Excel) steget skal hente data fra. Overskriftene må hete som M3-kolonnene i mappingen. Filen huskes i konfig\\innstillinger.json.") + "\n\n" + hvor);
+            else
+                tips.SetToolTip(kilde, T("Fil/SQL: avkrysset henter steget data fra M3 med SQL. Uten kryss hentes data fra en CSV- eller Excel-fil,\nder overskriftene heter som M3-kolonnene i mappingen. Valget og filen huskes i konfig\\innstillinger.json.") + "\n\n" + hvor);
             string merk = s.MerknadTekst;
             tips.SetToolTip(b, T("{0}\n\nMål: {1}\nFil: mapping\\{2}\n{3}", s.BeskrivelseTekst, s.MaalTabell, s.Fil, hvor)
                 + (string.IsNullOrEmpty(merk) ? "" : "\n\n" + T("Merk: {0}", merk)));
@@ -886,34 +937,16 @@ namespace Konverteringsfabrikken
             string fil = forrige.Fil ?? "";
             if (!cb.Checked)
             {
-                using (var d = new OpenFileDialog
+                string valgt = VelgFil(s, fil);
+                if (valgt == null)
                 {
-                    Title = T("Velg fil for «{0}» (overskrifter som M3-kolonnene)", s.KnappTekst),
-                    Filter = FilKilde.Filter(),
-                    CheckFileExists = true,
-                    RestoreDirectory = true
-                })
-                {
-                    // Fra 1.73 starter filvelgeren alltid i Kundefiler i prosjektet. Forrige fil foreslås når den ligger der.
-                    try
-                    {
-                        string kundefiler = Program.KundefilMappe;
-                        Directory.CreateDirectory(kundefiler);
-                        d.InitialDirectory = kundefiler;
-                        if (fil.Length > 0 && string.Equals(Path.GetFullPath(Path.GetDirectoryName(fil) ?? "").TrimEnd('\\', '/'), Path.GetFullPath(kundefiler).TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase))
-                            d.FileName = Path.GetFileName(fil);
-                    }
-                    catch (Exception) { }
-                    if (d.ShowDialog(this) != DialogResult.OK)
-                    {
-                        settKildeIGang = true;
-                        cb.Checked = true;
-                        settKildeIGang = false;
-                        Logg.Info(T("«{0}»: ingen fil valgt, steget henter fortsatt fra M3.", s.KnappTekst));
-                        return;
-                    }
-                    fil = d.FileName;
+                    settKildeIGang = true;
+                    cb.Checked = true;
+                    settKildeIGang = false;
+                    Logg.Info(T("«{0}»: ingen fil valgt, steget henter fortsatt fra M3.", s.KnappTekst));
+                    return;
                 }
+                fil = valgt;
             }
             try
             {
@@ -929,6 +962,51 @@ namespace Konverteringsfabrikken
             if (s.ErAktiv) { st.Text = HvileTekst(s); st.ForeColor = Tema.Dempet; }
             stegStatus.Remove(s.Id);
             VisKilde(s, cb, b);
+        }
+
+        /// <summary>Filvelgeren for et steg. Starter i Kundefiler i prosjektet (fra 1.73), og forrige fil foreslås når den ligger der.
+        /// Gir null hvis brukeren avbryter.</summary>
+        private string VelgFil(StegDef s, string forrige)
+        {
+            using (var d = new OpenFileDialog
+            {
+                Title = T("Velg fil for «{0}» (overskrifter som M3-kolonnene)", s.KnappTekst),
+                Filter = FilKilde.Filter(),
+                CheckFileExists = true,
+                RestoreDirectory = true
+            })
+            {
+                try
+                {
+                    string kundefiler = Program.KundefilMappe;
+                    Directory.CreateDirectory(kundefiler);
+                    d.InitialDirectory = kundefiler;
+                    if (!string.IsNullOrEmpty(forrige) && string.Equals(Path.GetFullPath(Path.GetDirectoryName(forrige) ?? "").TrimEnd('\\', '/'), Path.GetFullPath(kundefiler).TrimEnd('\\', '/'), StringComparison.OrdinalIgnoreCase))
+                        d.FileName = Path.GetFileName(forrige);
+                }
+                catch (Exception) { }
+                return d.ShowDialog(this) == DialogResult.OK ? d.FileName : null;
+            }
+        }
+
+        /// <summary>Knappen «Velg fil» i stegraden når Fra system er «M3 (fil)» (fra 1.77). Filen lagres i StegKilder (BrukSql = false).</summary>
+        private void VelgFilForSteg(StegDef s, Control knapp, Button b, Label st)
+        {
+            string fil = VelgFil(s, inn.Kilde(s.Id).Fil ?? "");
+            if (fil == null) return;
+            try
+            {
+                inn.SettKilde(s.Id, false, fil);
+                inn.LagreStegKilder(Program.KonfigFil);
+                Logg.Info(T("«{0}» henter fra filen {1} (lagret i konfig\\innstillinger.json)", s.KnappTekst, fil));
+            }
+            catch (Exception ex)
+            {
+                Logg.Feil(T("Kunne ikke lagre kilden for «{0}» i innstillinger.json: {1}", s.KnappTekst, ex.Message));
+            }
+            if (s.ErAktiv) { st.Text = HvileTekst(s); st.ForeColor = Tema.Dempet; }
+            stegStatus.Remove(s.Id);
+            VisKilde(s, knapp, b);
         }
 
         /// <summary>Slår steget av eller på og lagrer det i mapping-filen ("Aktiv").</summary>
@@ -1387,7 +1465,7 @@ namespace Konverteringsfabrikken
             vist = true;
             // Programmet åpner på Import når tilkoblingen er fylt ut, ellers på Tilkobling og utvalg
             bool tilKlar = inn.TilNxt ? !string.IsNullOrWhiteSpace(inn.NxtFirmaId) : !string.IsNullOrWhiteSpace(inn.SqlInstans) && !string.IsNullOrWhiteSpace(inn.VbDatabase);
-            faner.Velg(tilKlar && !string.IsNullOrWhiteSpace(inn.M3SqlInstans) ? 1 : 0);
+            faner.Velg(tilKlar && (inn.KunFil || !string.IsNullOrWhiteSpace(inn.M3SqlInstans)) ? 1 : 0);
         }
 
         /// <summary>Første gang Import-fanen vises: midtstill linjen med prøvekjøring og sett delelinjen. Gjøres når siden er synlig,
