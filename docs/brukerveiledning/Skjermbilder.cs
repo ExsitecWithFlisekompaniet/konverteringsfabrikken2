@@ -26,7 +26,7 @@ public static class Skjermbilder
         new[] { "1", "lblPush" }, new[] { "2", "fraSkap" }, new[] { "3", "knapperFra" }, new[] { "4", "cbProve" },
         new[] { "5", "cbTriggere" }, new[] { "6", "veiledning" }, new[] { "7", "github" }, new[] { "8", "sitat" },
         new[] { "9", "steg" }, new[] { "10", "vis" }, new[] { "11", "status" }, new[] { "12", "bunn" }, new[] { "13", "aktivitet" },
-        new[] { "14", "cbSprak" }, new[] { "15", "kilde" }, new[] { "16", "mapping" }, new[] { "17", "faner" }, new[] { "18", "backup" }, new[] { "19", "valider" }, new[] { "20", "tilSkap" }, new[] { "21", "knapperTil" }, new[] { "22", "byttProsjekt" }
+        new[] { "14", "cbSprak" }, new[] { "15", "kilde" }, new[] { "16", "mapping" }, new[] { "17", "faner" }, new[] { "18", "backup" }, new[] { "19", "valider" }, new[] { "20", "tilSkap" }, new[] { "21", "knapperTil" }, new[] { "22", "byttProsjekt" }, new[] { "23", "kundeLogo" }
     };
 
     [STAThread]
@@ -87,7 +87,36 @@ public static class Skjermbilder
             tilSystem.SelectedIndex = 0;
             for (int k = 0; k < nxtFelt.Length; k++) ((TextBox)typeof(HovedVindu).GetField(nxtFelt[k][0], BindingFlags.NonPublic | BindingFlags.Instance).GetValue(f)).Text = gamle[k];
             Pump(300);
+            // Fra system = M3 (fil) (fra 1.77): SQL-feltene skjules, og stegradene får «Velg fil» i stedet for Fil/SQL
+            var fraSystem = (ComboBox)typeof(HovedVindu).GetField("cbFraSystem", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(f);
+            fraSystem.SelectedIndex = 1; Pump(500);
+            // Mono: skjulte felt holder fortsatt cellene sine i TableLayoutPanel, så infoteksten havner i siste rad med høyde nesten 0.
+            // Windows hopper over skjulte felt, og teksten står rett under System. Raden 1–4 settes til 0 px bare for bildet.
+            var fraTab = (TableLayoutPanel)typeof(HovedVindu).GetField("fraTabell", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(f);
+            bool mono = Environment.OSVersion.Platform == PlatformID.Unix;
+            if (mono) { for (int r = 1; r <= 4; r++) fraTab.RowStyles[r].Height = 0; fraTab.PerformLayout(); Pump(300); }
+            Lagre(f, Path.Combine(ut, "tilkobling_m3fil_" + kode + ".png"));
+            if (i == 0) SjekkTips(f);
+            if (mono) { for (int r = 1; r <= 4; r++) fraTab.RowStyles[r].Height = 32; fraTab.PerformLayout(); }
+            faner.Velg(1); Pump(500);
+            // Verktøytipset under musepekeren skal ikke være med på bildet (stegradene bygges på nytt under pekeren)
+            var tipsHoved = (ToolTip)typeof(HovedVindu).GetField("tips", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(f);
+            tipsHoved.Active = false; Pump(200);
+            Lagre(f, Path.Combine(ut, "import_m3fil_" + kode + ".png"));
+            tipsHoved.Active = true;
+            if (i == 0) SjekkTips(f);
+            faner.Velg(0);
+            fraSystem.SelectedIndex = 0; Pump(500);
             faner.Velg(1); Pump(300);
+
+            // Kundelogo (fra 1.82): dialogen som åpnes når rammen «Kundelogo her» klikkes
+            using (var d = new LogoDialog(false) { StartPosition = FormStartPosition.Manual, Location = new Point(0, 0) })
+            {
+                d.Show(); Pump(500);
+                Lagre(d, Path.Combine(ut, "logo_" + kode + ".png"));
+                if (i == 0) SjekkTips(d);
+                d.Close();
+            }
 
             var status = new GitStatus { ErRepo = true, HarBruker = true, Gren = "main", SisteVersjon = "v1.22", Endringer = 7, RepoUrl = GitArkiv.StandardRepo };
             using (var d = new PushDialog(status) { StartPosition = FormStartPosition.Manual, Location = new Point(0, 0) })

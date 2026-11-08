@@ -122,15 +122,25 @@ def innhold():
     s += [bilde('prosjekt'), Spacer(1, 3 * mm)]
     s += [boks('Första gången med projekt', 'Har du använt programmet före version 1.73 flyttas din konfiguration (inställningar, mappning, kodmappning, nummerkartor och logg) automatiskt in i projektet <b>Flisekompaniet</b> första gången programmet startar. Mappningen och kodmappningen i programmappen blir kvar som mall för nya projekt.')]
 
+    s += [H2('Kundlogotyp')]
+    s += [P('Mitt i topplisten visas kundens logotyp (23), så att du alltid ser vilken kund du arbetar med. Har projektet ingen logotyp visas en streckad ram med texten <b>Kundlogotyp här</b>. Klicka på ramen eller logotypen för att hämta eller byta den:')]
+    s += [liste([
+        'Skriv adressen till kundens webbplats (till exempel www.flisekompaniet.no) eller till själva logotypbilden och klicka på <b>Hämta logotyp</b>. Logotypen visas i fönstret innan du sparar.',
+        'Eller klicka på <b>Välj bildfil …</b> och välj en PNG-, JPG-, GIF- eller BMP-fil från datorn.',
+        'Klicka på <b>Spara</b>. Logotypen sparas i projektet (<font name="Mono" size="9">konfig\\logo.png</font>) och gäller bara det projektet. Nya projekt, även kopior, börjar utan logotyp. <b>Ta bort logotyp</b> tar bort den, och ramen visas igen.',
+    ], True)]
+    s += [bilde('logo', 95 * mm), Spacer(1, 3 * mm)]
+    s += [boks('SVG-logotyper', 'Programmet kan inte visa SVG-bilder. Har webbplatsen bara logotypen som SVG får du ett meddelande om det. Spara logotypen som PNG (till exempel med en skärmklippning) och använd <b>Välj bildfil …</b>.')]
+
     s += [PageBreak()] + H1('4  Fönstret')
-    s += [P('Programmet har samma utseende som Visma Business NXT: ljus blågrå bakgrund, vita paneler, vita knappar med grå kant som blir persikofärgade när du pekar på dem, mörka huvudknappar och typsnittet Inter. Typsnittet ligger i mappen fonter och används utan att det behöver installeras. Knappar som inte kan användas, och inaktiva steg, är ljusgrå.')]
+    s += [P('Programmet har samma utseende som Visma Business NXT: ljusgrå bakgrund, vita paneler, vita knappar med grå kant som blir persikofärgade när du pekar på dem, huvudknappar i dämpad blågrön (petrol) och typsnittet Inter. Typsnittet ligger i mappen fonter och används utan att det behöver installeras. Knappar som inte kan användas, och inaktiva steg, är ljusgrå.')]
     s += [P('Fönstret har två flikar (17). På fliken <b>Anslutning och urval</b> fyller du i anslutningen och använder verktygsknapparna (2 och 3), med ett eget aktivitetsfönster under. Fliken <b>Import</b> har stegen, testkörningen och aktivitetsfönstret. Fliken Anslutning och urval har två ramar: <b>Från system</b> (2) och <b>Till system</b> (20). Programmet öppnas på Import när båda är ifyllda, annars på Anslutning och urval. Fönstret öppnas med samma storlek och placering som när du senast stängde programmet.')]
     s += [boks('Verktygstips', 'Håll muspekaren över en knapp, en kryssruta eller ett fält, så visas en förklaring av vad den gör. Det gäller alla knappar och fält i programmet, även de som är grå för att de inte kan användas just nu, och knapparna i dialogrutorna. Över en stegknapp ser du också beskrivning, måltabell och var data hämtas från.')]
     s += [bilde('tilkobling_merket'), Spacer(1, 3 * mm)]
     s += [bilde('vindu_merket'), Spacer(1, 4 * mm)]
     s += tabell(['Nr', 'Del', 'Funktion'], [
         ['1', 'Version och GitHub-status', 'Programmets versionsnummer, och om just den här versionen är pushad till GitHub: ”pushad till GitHub”, ”inte pushad till GitHub” eller ”ändrad efter push”.'],
-        ['2', 'Från system', 'Systemet som konverteras från (för närvarande bara M3), med egen SQL-instans, SQL-inloggning och lösenord, M3-databas och -schema, företag (CONO), division (DIVI) och första år för huvudboken.'],
+        ['2', 'Från system', 'Systemet som konverteras från (M3 eller M3 (fil)), med egen SQL-instans, SQL-inloggning och lösenord, M3-databas och -schema, företag (CONO), division (DIVI) och första år för huvudboken. Med M3 (fil) hämtas allt från filer, och SQL-fälten är dolda (kapitel 5).'],
         ['3', 'Knapparna i Från system', 'Testa anslutning och Spara inställningar för M3. Spara inställningar sparar bara fälten i Från system.'],
         ['4', 'Testkörning', 'När rutan är ikryssad rullas allt tillbaka efter körningen. Utan kryss sparas data, och texten blir röd.'],
         ['5', 'Databastriggers', 'Om triggrarna i Visma Business-databasen ska köras vid import. Standard är av.'],
@@ -143,7 +153,7 @@ def innhold():
         ['12', 'Kör alla, Stäm av, Stoppa, Fri dataimport och Visa felfil', 'Kör alla aktiva steg i ordning, jämför M3 med Visma Business, stoppar pågående körning, importerar till valfri tabell med eget SQL-skript (kapitel 11), eller öppnar en felfil från mappen logg (kapitel 10).'],
         ['13', 'Aktivitetsfönstret', 'Allt som händer, med klockslag. Samma sak skrivs till en fil i mappen logg. Kopiera fel och brister härifrån och klistra in dem till Claude när något ska rättas.'],
         ['14', 'Språk', 'Väljer språk för hela programmet: norska, svenska, danska eller engelska. Se nedan.'],
-        ['15', 'Fil/SQL', 'Ikryssad hämtar steget data från M3 med SQL. Utan kryss hämtas data från en CSV- eller Excel-fil. Se kapitel 6.'],
+        ['15', 'Fil/SQL', 'Ikryssad hämtar steget data från M3 med SQL. Utan kryss hämtas data från en CSV- eller Excel-fil. Se kapitel 6. Med Från system M3 (fil) står knappen <b>Välj fil</b> här i stället.'],
         ['16', 'Visa/ändra mappning', 'Öppnar mappningen för steget: vilka fält i Visma Business som hämtas från vilka fält i M3 eller importfilen. Allt kan ändras och sparas. Se kapitel 11.'],
         ['17', 'Flikar', 'Växlar mellan Anslutning och urval (2, 3, 20 och 21) och Import (resten). Varje flik behåller det du har gjort där. Aktivitetsfönstret finns på båda flikarna och visar samma sak.'],
         ['18', 'Säkerhetskopiering och återställning', 'Säkerhetskopiera VB-databasen och Återställ VB-databasen. Se kapitel 7.'],
@@ -151,6 +161,7 @@ def innhold():
         ['20', 'Till system', 'Systemet som konverteras till: Visma Business (SQL-instans, SQL-inloggning, lösenord och VB-databas) eller Visma NXT (företags-ID och tjänsteapp). Se kapitel 5.'],
         ['21', 'Knapparna i Till system', 'Testa anslutning och Spara inställningar för Visma Business eller Visma NXT. Spara inställningar sparar bara fälten i Till system. För Visma Business finns även Hämta land och valuta från VB här.'],
         ['22', 'Byt projekt', 'Stänger projektet och visar projektvalet, där du kan öppna, skapa eller ta bort projekt. Se kapitel 3.'],
+        ['23', 'Kundlogotyp', 'Kundens logotyp mitt i topplisten. Utan logotyp visas ramen ”Kundlogotyp här”. Klicka för att hämta logotypen från kundens webbplats eller välja en bildfil. Logotypen gäller bara projektet. Se kapitel 3.'],
     ], [6, 22, 72])
     s += [H2('Välja språk')]
     s += [P('Uppe till höger i fönstret väljer du språk: <b>Norsk</b>, <b>Svenska</b>, <b>Dansk</b> eller <b>English</b>. Hela programmet byter språk direkt: knappar, fält, verktygstips, dialogrutor, meddelanden, aktivitetsfönstret och felmeddelanden. Namnen på stegen och avstämningskontrollerna byts också.')]
@@ -164,7 +175,7 @@ def innhold():
     s += H1('5  Inställningar')
     s += [P('Fliken <b>Anslutning och urval</b> har två ramar. <b>Från system</b> är systemet som konverteras från, och <b>Till system</b> är systemet som konverteras till. Varje ram har en listruta <b>System</b> och sin egen inloggning, så M3 kan ligga på en annan SQL Server än Visma Business. Längst ned i varje ram finns knapparna <b>Testa anslutning</b> och <b>Spara inställningar</b>, som bara gäller den ramen. Fyll i fälten, testa och spara varje ram för sig. Inställningarna sparas i <font name="Mono" size="9">konfig\\innstillinger.json</font>.')]
     s += [H2('Från system: M3')]
-    s += [P('För närvarande kan bara M3 väljas.')]
+    s += [P('Välj <b>M3</b> i listrutan System när data ska hämtas från M3-databasen med SQL (eller från fil för enskilda steg med Fil/SQL). Välj <b>M3 (fil)</b> när alla steg ska hämtas från filer, se nästa avsnitt.')]
     s += tabell(['Fält', 'Förklaring', 'Exempel'], [
         ['SQL-instans', 'SQL Server-instansen där M3-databasen ligger', 'M3SRV eller SERVER\\INSTANS'],
         ['SQL-inloggning', 'SQL Server-inloggning mot M3-databasen', 'sa'],
@@ -175,6 +186,19 @@ def innhold():
         ['Division (DIVI)', 'M3-division för redovisning och order', 'AAA'],
         ['Huvudbok från år', 'Första år som hämtas för huvudbok och reskontra', '2015'],
     ], [24, 40, 36])
+    s += [H2('Från system: M3 (fil) – bara filimport')]
+    s += [P('Har du inte tillgång till M3-databasen, men får uttag från kunden som filer, väljer du <b>M3 (fil)</b> i listrutan System under Från system. Valet gäller direkt; klicka på <b>Spara inställningar</b> i ramen för att komma ihåg det. Det sparas i projektets inställningar och gäller bara det projektet, så andra projekt kan fortfarande hämta från M3 med SQL.')]
+    s += [bilde('tilkobling_m3fil'), Spacer(1, 3 * mm)]
+    s += [liste([
+        'SQL-fälten (SQL-instans, SQL-inloggning, lösenord, M3-databas, M3-schema, företag, division och huvudbok från år) och knappen <b>Testa anslutning</b> i Från system är dolda. I stället står texten ”Alla steg hämtas från filer (CSV eller Excel) med M3-kolumnnamn som rubriker. Ingen SQL-anslutning till M3 görs.”',
+        'På fliken Import har varje stegrad knappen <b>Välj fil</b> i stället för kryssrutan Fil/SQL. Filväljaren börjar i <b>Kundefiler</b> i projektet. Till höger i raden står filnamnet, eller ”fil: inte vald”.',
+        'Kör eller förhandsgranskar du ett steg som saknar fil, stoppar programmet med meddelandet ”Ingen fil är vald för ”…”. Klicka på ”Välj fil” i stegraden.”',
+        'Filerna måste uppfylla samma krav som vid Fil/SQL (kapitel 6): rubrikerna ska heta som M3-kolumnerna i mappningen.',
+        '<b>Fri dataimport</b> har bara fil som datakälla (kapitel 11).',
+        'Avstämningen jämför med filerna. Kontroller som inte hör till ett steg visar INTE KONTROLLERAD (kapitel 8).',
+    ])]
+    s += [bilde('import_m3fil'), Spacer(1, 3 * mm)]
+    s += [boks('Tillbaka till M3', 'Välj M3 i listrutan och spara, så kommer SQL-fälten, Testa anslutning och Fil/SQL tillbaka. Fälten du fyllde i tidigare finns kvar.')]
     s += [H2('Till system: Visma Business')]
     s += tabell(['Fält', 'Förklaring', 'Exempel'], [
         ['SQL-instans', 'SQL Server-instansen där Visma Business-databasen ligger', 'localhost eller SERVER\\INSTANS'],
@@ -226,7 +250,7 @@ def innhold():
         ['KommandoTimeoutSek', 'Hur länge en fråga får köra innan den avbryts. Standard 3600 sekunder. Öka den för mycket stora huvudböcker.'],
         ['BackupMappe', 'Mappen på SQL-servern där säkerhetskopior sparas när SQL Server inte körs på den här datorn (annars används mappen Backup i projektet). Den skapas automatiskt om den saknas. Lämna den tom för att använda SQL Servers standardmapp för säkerhetskopior.'],
         ['Nummerserier', 'Startnummer för nya kund-, leverantörs-, lager- och ordernummer. Se kapitel 11.'],
-        ['StegKilder', 'Om varje steg hämtar från M3 eller från fil, och vilken fil. Anges med kryssrutan Fil/SQL i fönstret. Se kapitel 6.'],
+        ['StegKilder', 'Om varje steg hämtar från M3 eller från fil, och vilken fil. Anges med kryssrutan Fil/SQL i fönstret, eller med knappen Välj fil när Från system är M3 (fil). Se kapitel 5 och 6.'],
         ['Sprak', 'Språket som programmet använder: no, sv, da eller en. Anges med språkvalet uppe till höger i fönstret.'],
     ], [28, 72])
 
@@ -281,6 +305,7 @@ def innhold():
     ], [22, 78])
     s += [boks('Stäng filen i Excel', 'Är filen öppen i Excel kan den vara låst. Spara och stäng den innan du förhandsgranskar eller kör steget. Förhandsgranska, Validera mappning och testkörning fungerar på samma sätt som med M3.')]
     s += [boks('Ordningen spelar roll', 'Kunder och leverantörer måste köras skarpt före order och reskontra. Lager måste köras skarpt före lagersaldo och orderrader. Skälet är att senare steg använder nummerkartorna som skapas i de första stegen.')]
+    s += [boks('Bara filer: M3 (fil)', 'Är Från system satt till <b>M3 (fil)</b> (kapitel 5) finns inte Fil/SQL. Då har varje stegrad knappen <b>Välj fil</b>, och alla steg hämtas från filer. Saknar ett steg fil kommer meddelandet ”Ingen fil är vald för ”…”. Klicka på ”Välj fil” i stegraden.”')]
 
     s += H1('7  Testkörning och skarp körning')
     s += [liste([
@@ -333,6 +358,7 @@ def innhold():
         ['Summa per år stämmer inte', 'Från-året har ändrats, eller konteringar i M3 har registrerats efter uttaget', 'Kontrollera Huvudbok från år, och om M3 var fryst.'],
         ['Saldo per konto stämmer inte', 'Konton har slagits ihop eller översatts i kodmappningen', 'Kontrollera om det är avsiktligt. Dokumentera förklaringen om avvikelsen är korrekt.'],
         ['INTE KONTROLLERAD', 'Steget har importerats från fil, och kontrollen saknar FilVerdi', 'Se avsnittet ovan.'],
+        ['INTE KONTROLLERAD (M3 (fil))', 'Från system är M3 (fil), och kontrollen hör inte till något steg (Steg saknas i avstemming.json)', 'Lägg till Steg och FilVerdi för kontrollen, eller bortse från den.'],
     ], [24, 40, 36])
     s += [boks('Revisor', 'Avstämningen, loggfilen och eventuella felfiler är dokumentationen på att migreringen är fullständig och korrekt. Spara dem tillsammans med kundens godkännande.')]
 
@@ -446,6 +472,7 @@ def innhold():
     s += [liste(['<b>Tabell i Visma Business</b> överst till vänster: listrutan visar alla tabeller i Visma Business-databasen, lästa varje gång fönstret öppnas. Skriv för att söka. Bredvid står antal fält, hur många som är obligatoriska och hur många rader tabellen har nu (orange om den inte är tom). <b>Skapa SELECT-mall</b> skapar ett skript med alla fält, obligatoriska fält först.',
                  '<b>SQL-skript för importen</b> under tabellen. Datakällan heter <font name="Mono" size="9">#Kilde</font> i skriptet. Börjar skriptet med SELECT eller WITH skrivs raderna till tabellen, och kolumnnamnen måste heta som fälten i tabellen (använd AS). Värdena kontrolleras som i importstegen, obligatoriska fält som saknas får 0, tom text eller 1900-01-01, och rader med fel går till en felfil. Tomt skript skriver in #Kilde direkt; kolumner som inte finns i tabellen hoppas då över och visas i aktivitetsfönstret. Andra skript (INSERT, UPDATE, MERGE …) körs som de är i Visma Business-databasen.',
                  '<b>Datakälla</b> överst till höger: en <b>fil</b> (CSV eller Excel, alla kolumner som text), eller en <b>databas på samma server (SQL)</b>. Fönstret öppnas med databas (SQL) som datakälla. Väljer du databas visas en listruta med tabellerna i den databasen och ett eget skriptfält för <b>utläsningen</b> (SELECT) nedanför, bredvid importskriptet. Med fil går importskriptet över hela bredden. När du väljer en tabell fylls utläsningen i med kolumnerna. Tom utläsning läser hela tabellen. Resultatet blir #Kilde, med kolumntyperna från databasen.'])]
+    s += [boks('M3 (fil)', 'Är Från system <b>M3 (fil)</b> är fil den enda datakällan: valet ”Databas på samma server (SQL)” och databaslistan visas inte, och fil är vald när fönstret öppnas. Importskriptet går då över hela bredden.')]
     s += [P('Fönstret lägger sig överst, kant i kant med huvudfönstret, och har lite mörkare bakgrund, så att det är lätt att skilja från huvudfönstret. Allt skrivs i en transaktion. <b>Testkörning</b> i fönstret rullar tillbaka till slut, precis som för stegen. Följ med i aktivitetsfönstret; <b>Stoppa</b> i huvudfönstret avbryter och rullar tillbaka. <b>Förhandsgranska</b> visar de första 200 raderna med fel markerade, utan att skriva något. Valen sparas till nästa gång. Exempel på importskript från en kundtabell:')]
     s += [kode('SELECT\n    k.Kundenr  AS CustNo,\n    k.Kundenr  AS ActNo,\n    k.Navn     AS Nm,\n    k.Postnr   AS PNo\nFROM #Kilde k')]
     s += [boks('Kom ihåg', 'Ta backup före skarp körning. Fri dataimport skriver direkt i tabellen, utanför stegen, nummerkartorna och avstämningen. I skriptet byts {VB} mot Visma Business-databasen och {KILDE} mot källdatabasen, och @CONO, @DIVI och @FROMYEAR fylls i från Anslutning och urval.', ORANSJE, RODLYS)]
@@ -522,6 +549,7 @@ def innhold():
         ['git clone: Repository not found', 'Kollegan har inte åtkomst, eller har inte godkänt inbjudan', 'Ge åtkomst under Settings på GitHub, och be kollegan godkänna inbjudan i e-postmeddelandet'],
         ['Versionen finns redan på GitHub', 'Versionen har pushats tidigare, och koden är ändrad efteråt', 'Öka versionsnumret (ny programversion), bygg programmet och pusha igen'],
         ['Filen … saknar kolumnerna …', 'Rubrikerna i filen heter inte som M3-kolumnerna i mappningen', 'Ge kolumnerna i filen samma namn som Kilde i mapping-filen'],
+        ['Ingen fil är vald för ”…”', 'Steget ska hämta från fil, men ingen fil är vald', 'Med Från system M3 (fil): klicka på Välj fil i stegraden. Med M3: ta bort och sätt krysset Fil/SQL.'],
         ['Hittar inte filen …', 'Filen har flyttats eller raderats efter att den valdes', 'Kryssa i Fil/SQL och ta bort krysset igen för att välja filen på nytt'],
         ['Rad N i … har fler kolumner än rubrikraden', 'Raden har en avgränsare för mycket, ofta ett semikolon i en text utan citattecken', 'Rätta raden i filen, eller sätt texten inom citattecken. Steget har rullats tillbaka.'],
         ['Kunde inte läsa … Är den öppen i Excel?', 'Filen är låst av ett annat program', 'Spara och stäng filen i Excel och försök igen'],

@@ -122,15 +122,25 @@ def innhold():
     s += [bilde('prosjekt'), Spacer(1, 3 * mm)]
     s += [boks('First time with projects', 'If you used the program before version 1.73, your setup (settings, mapping, code mapping, number maps and log) is moved automatically into the project <b>Flisekompaniet</b> the first time the program starts. The mapping and code mapping in the program folder stay as the template for new projects.')]
 
+    s += [H2('Customer logo')]
+    s += [P('The customer\'s logo (23) is shown in the middle of the top bar, so you can always see which customer you are working on. If the project has no logo, a dashed frame with the text <b>Customer logo here</b> is shown. Click the frame or the logo to fetch or change it:')]
+    s += [liste([
+        'Enter the address of the customer\'s website (for example www.flisekompaniet.no) or of the logo image itself, and click <b>Fetch logo</b>. The logo is shown in the window before you save.',
+        'Or click <b>Choose image file …</b> and choose a PNG, JPG, GIF or BMP file from the computer.',
+        'Click <b>Save</b>. The logo is saved in the project (<font name="Mono" size="9">konfig\\logo.png</font>) and applies to that project only. New projects, including copies, start without a logo. <b>Remove logo</b> deletes it, and the frame is shown again.',
+    ], True)]
+    s += [bilde('logo', 95 * mm), Spacer(1, 3 * mm)]
+    s += [boks('SVG logos', 'The program cannot show SVG images. If the website only has the logo as SVG, you get a message about it. Save the logo as PNG (for example with a screenshot) and use <b>Choose image file …</b>.')]
+
     s += [PageBreak()] + H1('4  The window')
-    s += [P('The program looks like Visma Business NXT: a light blue-grey background, white panels, white buttons with a grey border that turn peach when you point at them, dark main buttons and the Inter font. The font is in the fonter folder and is used without being installed. Buttons that cannot be used, and inactive steps, are light grey.')]
+    s += [P('The program looks like Visma Business NXT: a light grey background, white panels, white buttons with a grey border that turn peach when you point at them, main buttons in a muted blue-green (petrol) and the Inter font. The font is in the fonter folder and is used without being installed. Buttons that cannot be used, and inactive steps, are light grey.')]
     s += [P('The window has two tabs (17). On the <b>Connection and selection</b> tab you fill in the connection and use the toolbar buttons (2 and 3), with its own activity window below. The <b>Import</b> tab has the steps, the trial run and the activity window. The Connection and selection tab has two frames: <b>From system</b> (2) and <b>To system</b> (20). The program opens on Import when both are filled in, otherwise on Connection and selection. The window opens with the same size and position as when you last closed the program.')]
     s += [boks('Tooltips', 'Hold the mouse over a button, a checkbox or a field, and an explanation of what it does appears. This applies to all buttons and fields in the program, including those that are grey because they cannot be used right now, and the buttons in the dialogs. Over a step button you also see the description, target table and where the data is read from.')]
     s += [bilde('tilkobling_merket'), Spacer(1, 3 * mm)]
     s += [bilde('vindu_merket'), Spacer(1, 4 * mm)]
     s += tabell(['No.', 'Part', 'Function'], [
         ['1', 'Version and GitHub status', 'The program\'s version number, and whether this exact version has been pushed to GitHub: “pushed to GitHub”, “not pushed to GitHub” or “changed after push”.'],
-        ['2', 'From system', 'The system to convert from (only M3 for now), with its own SQL instance, SQL login and password, M3 database and schema, company (CONO), division (DIVI) and first year for the general ledger.'],
+        ['2', 'From system', 'The system to convert from (M3 or M3 (file)), with its own SQL instance, SQL login and password, M3 database and schema, company (CONO), division (DIVI) and first year for the general ledger. With M3 (file), everything is read from files, and the SQL fields are hidden (chapter 5).'],
         ['3', 'Buttons in From system', 'Test connection and Save settings for M3. Save settings saves only the fields in From system.'],
         ['4', 'Trial run', 'When ticked, everything is rolled back after the run. When unticked, data is saved, and the text turns red.'],
         ['5', 'Database triggers', 'Whether the triggers in the Visma Business database run during the import. Off by default.'],
@@ -143,7 +153,7 @@ def innhold():
         ['12', 'Run all, Reconcile, Stop, Free Data Import and Show error file', 'Runs all active steps in order, compares M3 with Visma Business, stops the current run, imports into any table with your own SQL script (chapter 11), or opens an error file from the logg folder (chapter 10).'],
         ['13', 'Activity window', 'Everything that happens, with timestamps. The same is written to a file in the logg folder. Copy errors and gaps from here and paste them into Claude when something needs fixing.'],
         ['14', 'Language', 'Chooses the language for the whole program: Norwegian, Swedish, Danish or English. See below.'],
-        ['15', 'File/SQL', 'When ticked, the step reads data from M3 with SQL. When unticked, it reads data from a CSV or Excel file. See chapter 6.'],
+        ['15', 'File/SQL', 'When ticked, the step reads data from M3 with SQL. When unticked, it reads data from a CSV or Excel file. See chapter 6. With From system M3 (file), the <b>Choose file</b> button is shown here instead.'],
         ['16', 'View/edit mapping', 'Opens the mapping for the step: which Visma Business fields are taken from which fields in M3 or the import file. Everything can be edited and saved. See chapter 11.'],
         ['17', 'Tabs', 'Switches between Connection and selection (2, 3, 20 and 21) and Import (the rest). Each tab keeps what you have done there. The activity window is on both tabs and shows the same.'],
         ['18', 'Backup and restore', 'Back up the VB database and Restore the VB database. See chapter 7.'],
@@ -151,6 +161,7 @@ def innhold():
         ['20', 'To system', 'The system to convert to: Visma Business (SQL instance, SQL login, password and VB database) or Visma NXT (company ID and service app). See chapter 5.'],
         ['21', 'Buttons in To system', 'Test connection and Save settings for Visma Business or Visma NXT. Save settings saves only the fields in To system. For Visma Business, Get countries and currencies from VB is also here.'],
         ['22', 'Switch project', 'Closes the project and shows the project selection, where you can open, create or delete projects. See chapter 3.'],
+        ['23', 'Customer logo', 'The customer\'s logo in the middle of the top bar. Without a logo, the frame “Customer logo here” is shown. Click to fetch the logo from the customer\'s website or choose an image file. The logo applies to the project only. See chapter 3.'],
     ], [6, 22, 72])
     s += [H2('Choosing the language')]
     s += [P('Choose the language at the top right of the window: <b>Norsk</b>, <b>Svenska</b>, <b>Dansk</b> or <b>English</b>. The whole program changes language at once: buttons, fields, tooltips, dialogs, messages, the activity window and error messages. The names of the steps and the reconciliation checks change too.')]
@@ -164,7 +175,7 @@ def innhold():
     s += H1('5  Settings')
     s += [P('The <b>Connection and selection</b> tab has two frames. <b>From system</b> is the system you convert from, and <b>To system</b> is the system you convert to. Each frame has a <b>System</b> drop-down list and its own sign-in, so M3 can be on a different SQL Server than Visma Business. At the bottom of each frame are the <b>Test connection</b> and <b>Save settings</b> buttons, which apply only to that frame. Fill in the fields, test, and save each frame separately. The settings are saved in <font name="Mono" size="9">konfig\\innstillinger.json</font>.')]
     s += [H2('From system: M3')]
-    s += [P('For now, only M3 can be selected.')]
+    s += [P('Choose <b>M3</b> in the System drop-down when data is to be read from the M3 database with SQL (or from a file for individual steps with File/SQL). Choose <b>M3 (file)</b> when all steps are to be read from files, see the next section.')]
     s += tabell(['Field', 'Explanation', 'Example'], [
         ['SQL instance', 'The SQL Server instance holding the M3 database', 'M3SRV or SERVER\\INSTANCE'],
         ['SQL login', 'SQL Server login for the M3 database', 'sa'],
@@ -175,6 +186,19 @@ def innhold():
         ['Division (DIVI)', 'M3 division for accounting and orders', 'AAA'],
         ['General ledger from year', 'First year read for the general ledger and the customer and supplier ledgers', '2015'],
     ], [24, 40, 36])
+    s += [H2('From system: M3 (file) – file import only')]
+    s += [P('If you have no access to the M3 database but receive extracts from the customer as files, choose <b>M3 (file)</b> in the System drop-down under From system. The choice takes effect at once; click <b>Save settings</b> in the frame to remember it. It is saved in the project\'s settings and applies to that project only, so other projects can still read from M3 with SQL.')]
+    s += [bilde('tilkobling_m3fil'), Spacer(1, 3 * mm)]
+    s += [liste([
+        'The SQL fields (SQL instance, SQL login, password, M3 database, M3 schema, company, division and general ledger from year) and the <b>Test connection</b> button in From system are hidden. Instead, the text “All steps are read from files (CSV or Excel) with M3 column names as headers. There is no SQL connection to M3.” is shown.',
+        'On the Import tab, each step row has the <b>Choose file</b> button instead of the File/SQL checkbox. The file dialog starts in <b>Kundefiler</b> in the project. The file name, or “file: not selected”, is shown on the right of the row.',
+        'If you run or preview a step that has no file, the program stops with the message “No file is chosen for "…". Click "Choose file" in the step row.”',
+        'The files must meet the same requirements as with File/SQL (chapter 6): the headers must be named like the M3 columns in the mapping.',
+        '<b>Free Data Import</b> only has a file as its data source (chapter 11).',
+        'The reconciliation compares with the files. Checks that do not belong to a step show NOT CHECKED (chapter 8).',
+    ])]
+    s += [bilde('import_m3fil'), Spacer(1, 3 * mm)]
+    s += [boks('Back to M3', 'Choose M3 in the drop-down and save, and the SQL fields, Test connection and File/SQL come back. The fields you filled in before are kept.')]
     s += [H2('To system: Visma Business')]
     s += tabell(['Field', 'Explanation', 'Example'], [
         ['SQL instance', 'The SQL Server instance holding the Visma Business database', 'localhost or SERVER\\INSTANCE'],
@@ -226,7 +250,7 @@ def innhold():
         ['KommandoTimeoutSek', 'How long a query may run before it is stopped. Default 3600 seconds. Increase it for very large general ledgers.'],
         ['BackupMappe', 'The folder on the SQL server where backups are saved when SQL Server does not run on this computer (otherwise the Backup folder in the project is used). It is created automatically if it is missing. Leave it empty to use SQL Server\'s default backup folder.'],
         ['Nummerserier', 'Start numbers for new customer, supplier, warehouse and order numbers. See chapter 11.'],
-        ['StegKilder', 'Whether each step reads from M3 or from a file, and which file. Set with the File/SQL checkbox in the window. See chapter 6.'],
+        ['StegKilder', 'Whether each step reads from M3 or from a file, and which file. Set with the File/SQL checkbox in the window, or with the Choose file button when From system is M3 (file). See chapters 5 and 6.'],
         ['Sprak', 'The language the program uses: no, sv, da or en. Set with the language choice at the top right of the window.'],
     ], [28, 72])
 
@@ -281,6 +305,7 @@ def innhold():
     ], [22, 78])
     s += [boks('Close the file in Excel', 'If the file is open in Excel, it may be locked. Save and close it before you preview or run the step. Preview, Validate mapping and trial run work the same way as with M3.')]
     s += [boks('The order matters', 'Customers and suppliers must be run live before orders and the customer and supplier ledgers. Warehouses must be run live before stock balances and order lines. This is because later steps use the number maps created in the first steps.')]
+    s += [boks('Files only: M3 (file)', 'If From system is set to <b>M3 (file)</b> (chapter 5), there is no File/SQL. Each step row then has the <b>Choose file</b> button, and all steps are read from files. If a step has no file, you get the message “No file is chosen for "…". Click "Choose file" in the step row.”')]
 
     s += H1('7  Trial run and live run')
     s += [liste([
@@ -333,6 +358,7 @@ def innhold():
         ['Total per year does not match', 'The from year has been changed, or postings were entered in M3 after the extract', 'Check General ledger from year, and whether M3 was frozen.'],
         ['Balance per account does not match', 'Accounts have been merged or translated in the code mapping', 'Check whether this is intended. Document the explanation if the difference is correct.'],
         ['NOT CHECKED', 'The step was imported from a file, and the check is missing FilVerdi', 'See the section above.'],
+        ['NOT CHECKED (M3 (file))', 'From system is M3 (file), and the check does not belong to a step (Steg is missing in avstemming.json)', 'Add Steg and FilVerdi for the check, or disregard it.'],
     ], [24, 40, 36])
     s += [boks('Auditor', 'The reconciliation, the log file and any error files are the evidence that the migration is complete and correct. Keep them together with the customer\'s approval.')]
 
@@ -446,6 +472,7 @@ def innhold():
     s += [liste(['<b>Table in Visma Business</b> at the top left: the drop-down lists all the tables in the Visma Business database, read every time the window opens. Type to search. Next to it you see the number of fields, how many are required, and how many rows the table has now (orange if it is not empty). <b>Create SELECT template</b> creates a script with all the fields, required fields first.',
                  '<b>SQL script for the import</b> below the table. The data source is called <font name="Mono" size="9">#Kilde</font> in the script. If the script starts with SELECT or WITH, the rows are written to the table, and the column names must match the fields in the table (use AS). The values are checked as in the import steps, missing required fields get 0, empty text or 1900-01-01, and rows with errors go to an error file. An empty script writes #Kilde straight in; columns that do not exist in the table are then skipped and listed in the activity window. Other scripts (INSERT, UPDATE, MERGE …) run as they are in the Visma Business database.',
                  '<b>Data source</b> at the top right: a <b>file</b> (CSV or Excel, all columns as text), or a <b>database on the same server (SQL)</b>. The window opens with a database (SQL) as the data source. If you choose a database, a drop-down with the tables in that database appears, with its own script box for the <b>read-out</b> (SELECT) below it, next to the import script. With a file, the import script uses the full width. Selecting a table fills in the read-out with its columns. An empty read-out reads the whole table. The result becomes #Kilde, with the column types from the database.'])]
+    s += [boks('M3 (file)', 'If From system is <b>M3 (file)</b>, a file is the only data source: the choice “Database on the same server (SQL)” and the database list are not shown, and file is selected when the window opens. The import script then uses the full width.')]
     s += [P('The window opens at the top, edge to edge with the main window, with a slightly darker background so it stands out from the main window. Everything is written in one transaction. <b>Trial run</b> in the window rolls back at the end, just as for the steps. Follow it in the activity window; <b>Stop</b> in the main window cancels and rolls back. <b>Preview</b> shows the first 200 rows with errors marked, without writing anything. The choices are remembered for next time. Example of an import script from a customer table:')]
     s += [kode('SELECT\n    k.Kundenr  AS CustNo,\n    k.Kundenr  AS ActNo,\n    k.Navn     AS Nm,\n    k.Postnr   AS PNo\nFROM #Kilde k')]
     s += [boks('Remember', 'Take a backup before a live run. Free Data Import writes directly to the table, outside the steps, the number maps and the reconciliation. In the script {VB} is replaced with the Visma Business database and {KILDE} with the source database, and @CONO, @DIVI and @FROMYEAR are filled in from Connection and selection.', ORANSJE, RODLYS)]
@@ -522,6 +549,7 @@ def innhold():
         ['git clone: Repository not found', 'The colleague has no access, or has not accepted the invitation', 'Give access under Settings on GitHub, and ask the colleague to accept the invitation in the e-mail'],
         ['The version … already exists on GitHub', 'The version was pushed before, and the code has changed since', 'Increase the version number (new program version), build the program and push again'],
         ['The file … is missing the columns …', 'The headers in the file are not named like the M3 columns in the mapping', 'Give the columns in the file the same names as Kilde in the mapping file'],
+        ['No file is chosen for "…"', 'The step is to read from a file, but no file is chosen', 'With From system M3 (file): click Choose file in the step row. With M3: clear and tick File/SQL.'],
         ['Cannot find the file …', 'The file was moved or deleted after it was chosen', 'Tick File/SQL and untick it again to choose the file again'],
         ['Row N in … has more columns than the header row', 'The row has one separator too many, often a semicolon in a text without quotation marks', 'Fix the row in the file, or put the text in quotation marks. The step has been rolled back.'],
         ['Could not read … Is it open in Excel?', 'The file is locked by another program', 'Save and close the file in Excel and try again'],
