@@ -1615,6 +1615,67 @@ namespace Konverteringsfabrikken
               "Säkerhetskopian kunde inte skrivas till projektets backupmapp {0}. SQL Server-tjänsten måste ha skrivrätt till mappen (se varningen ovan om rätten inte kunde ges automatiskt). SQL Server sa: {1}",
               "Backuppen kunne ikke skrives til projektets backupmappe {0}. SQL Server-tjenesten skal have skriveadgang til mappen (se advarslen ovenfor, hvis adgangen ikke kunne gives automatisk). SQL Server sagde: {1}",
               "The backup could not be written to the project's backup folder {0}. The SQL Server service needs write access to the folder (see the warning above if access could not be granted automatically). SQL Server said: {1}");
+
+            // ---------------------------------------------------------------- kundelogo (fra 1.82)
+            L("Kundelogo her", "Kundlogotyp här", "Kundelogo her", "Customer logo here");
+            L("Kundelogo", "Kundlogotyp", "Kundelogo", "Customer logo");
+            L("Kundens logo. Klikk for å hente logoen fra kundens nettsted eller fra en bildefil. Logoen gjelder bare dette prosjektet.",
+              "Kundens logotyp. Klicka för att hämta logotypen från kundens webbplats eller från en bildfil. Logotypen gäller bara detta projekt.",
+              "Kundens logo. Klik for at hente logoet fra kundens websted eller fra en billedfil. Logoet gælder kun dette projekt.",
+              "The customer's logo. Click to fetch the logo from the customer's website or from an image file. The logo applies to this project only.");
+            L("Skriv adressen til kundens nettsted (for eksempel www.flisekompaniet.no) eller til selve logobildet, og trykk Hent logo. Logoen lagres i prosjektet og vises bare her.",
+              "Skriv adressen till kundens webbplats (till exempel www.flisekompaniet.no) eller till själva logotypbilden och klicka på Hämta logotyp. Logotypen sparas i projektet och visas bara här.",
+              "Skriv adressen på kundens websted (for eksempel www.flisekompaniet.no) eller på selve logobilledet, og klik på Hent logo. Logoet gemmes i projektet og vises kun her.",
+              "Enter the address of the customer's website (for example www.flisekompaniet.no) or of the logo image itself, and click Fetch logo. The logo is saved in the project and shown only here.");
+            L("Adresse (URL):", "Adress (URL):", "Adresse (URL):", "Address (URL):");
+            L("Nettadressen til kundens nettsted eller til logobildet (PNG, JPG eller GIF).",
+              "Webbadressen till kundens webbplats eller till logotypbilden (PNG, JPG eller GIF).",
+              "Webadressen på kundens websted eller på logobilledet (PNG, JPG eller GIF).",
+              "The web address of the customer's website or of the logo image (PNG, JPG or GIF).");
+            L("Hent logo", "Hämta logotyp", "Hent logo", "Fetch logo");
+            L("Henter logoen fra adressen og viser den under, før du lagrer.",
+              "Hämtar logotypen från adressen och visar den nedan innan du sparar.",
+              "Henter logoet fra adressen og viser det nedenfor, før du gemmer.",
+              "Fetches the logo from the address and shows it below before you save.");
+            L("Velg bildefil …", "Välj bildfil …", "Vælg billedfil …", "Choose image file …");
+            L("Bruk en bildefil (PNG, JPG, GIF eller BMP) fra denne maskinen som logo.",
+              "Använd en bildfil (PNG, JPG, GIF eller BMP) från den här datorn som logotyp.",
+              "Brug en billedfil (PNG, JPG, GIF eller BMP) fra denne maskine som logo.",
+              "Use an image file (PNG, JPG, GIF or BMP) from this computer as the logo.");
+            L("Fjern logo", "Ta bort logotyp", "Fjern logo", "Remove logo");
+            L("Fjerne logoen fra dette prosjektet?", "Ta bort logotypen från detta projekt?", "Fjerne logoet fra dette projekt?", "Remove the logo from this project?");
+            L("Sletter logoen i prosjektet. Rammen «Kundelogo her» vises igjen.",
+              "Tar bort logotypen i projektet. Ramen «Kundlogotyp här» visas igen.",
+              "Sletter logoet i projektet. Rammen «Kundelogo her» vises igen.",
+              "Deletes the logo in the project. The \"Customer logo here\" frame is shown again.");
+            L("Lagrer logoen i prosjektet og viser den øverst i vinduet.",
+              "Sparar logotypen i projektet och visar den högst upp i fönstret.",
+              "Gemmer logoet i projektet og viser det øverst i vinduet.",
+              "Saves the logo in the project and shows it at the top of the window.");
+            L("Lukker uten å endre logoen.", "Stänger utan att ändra logotypen.", "Lukker uden at ændre logoet.", "Closes without changing the logo.");
+            L("Henter …", "Hämtar …", "Henter …", "Fetching …");
+            L("Logoen er hentet ({0} × {1} piksler). Trykk Lagre.", "Logotypen är hämtad ({0} × {1} pixlar). Klicka på Spara.", "Logoet er hentet ({0} × {1} pixels). Klik på Gem.", "The logo has been fetched ({0} × {1} pixels). Click Save.");
+            L("Logoen er lest ({0} × {1} piksler). Trykk Lagre.", "Logotypen är läst ({0} × {1} pixlar). Klicka på Spara.", "Logoet er læst ({0} × {1} pixels). Klik på Gem.", "The logo has been read ({0} × {1} pixels). Click Save.");
+            L("Bilder", "Bilder", "Billeder", "Images");
+            L("Filen kan ikke leses som bilde.", "Filen kan inte läsas som en bild.", "Filen kan ikke læses som et billede.", "The file cannot be read as an image.");
+            L("«{0}» er ikke en gyldig nettadresse.", "«{0}» är inte en giltig webbadress.", "«{0}» er ikke en gyldig webadresse.", "\"{0}\" is not a valid web address.");
+            L("Kunne ikke hente {0}: {1}", "Kunde inte hämta {0}: {1}", "Kunne ikke hente {0}: {1}", "Could not fetch {0}: {1}");
+            L("Filen er større enn 10 MB.", "Filen är större än 10 MB.", "Filen er større end 10 MB.", "The file is larger than 10 MB.");
+            L("Logoen er en SVG-fil, som programmet ikke kan vise. Lagre den som PNG og bruk «Velg bildefil …».",
+              "Logotypen är en SVG-fil, som programmet inte kan visa. Spara den som PNG och använd «Välj bildfil …».",
+              "Logoet er en SVG-fil, som programmet ikke kan vise. Gem det som PNG, og brug «Vælg billedfil …».",
+              "The logo is an SVG file, which the program cannot display. Save it as PNG and use \"Choose image file …\".");
+            L("Logoen på {0} er en SVG-fil, som programmet ikke kan vise. Lagre den som PNG og bruk «Velg bildefil …», eller oppgi adressen til et PNG- eller JPG-bilde.",
+              "Logotypen på {0} är en SVG-fil, som programmet inte kan visa. Spara den som PNG och använd «Välj bildfil …», eller ange adressen till en PNG- eller JPG-bild.",
+              "Logoet på {0} er en SVG-fil, som programmet ikke kan vise. Gem det som PNG, og brug «Vælg billedfil …», eller angiv adressen på et PNG- eller JPG-billede.",
+              "The logo on {0} is an SVG file, which the program cannot display. Save it as PNG and use \"Choose image file …\", or enter the address of a PNG or JPG image.");
+            L("Fant ingen logo på {0}. Oppgi adressen til selve bildet (PNG, JPG eller GIF), eller bruk «Velg bildefil …».",
+              "Hittade ingen logotyp på {0}. Ange adressen till själva bilden (PNG, JPG eller GIF), eller använd «Välj bildfil …».",
+              "Fandt intet logo på {0}. Angiv adressen på selve billedet (PNG, JPG eller GIF), eller brug «Vælg billedfil …».",
+              "No logo found on {0}. Enter the address of the image itself (PNG, JPG or GIF), or use \"Choose image file …\".");
+            L("Kundelogoen er fjernet.", "Kundlogotypen är borttagen.", "Kundelogoet er fjernet.", "The customer logo has been removed.");
+            L("Kundelogoen er lagret: {0}", "Kundlogotypen är sparad: {0}", "Kundelogoet er gemt: {0}", "The customer logo has been saved: {0}");
+            L("Logoen kunne ikke lagres: {0}", "Logotypen kunde inte sparas: {0}", "Logoet kunne ikke gemmes: {0}", "The logo could not be saved: {0}");
         }
     }
 }

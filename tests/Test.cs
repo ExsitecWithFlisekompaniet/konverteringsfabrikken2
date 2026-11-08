@@ -742,6 +742,51 @@ public static class Test
     }
 
     /// <summary>Prosjektene (fra 1.73): navnesjekk, nytt prosjekt fra malen, flytting av det gamle oppsettet, kopi og sletting.</summary>
+    static void TestKundeLogo()
+    {
+        Er(KundeLogo.Adresse("www.flisekompaniet.no").ToString(), "https://www.flisekompaniet.no/", "logo: adresse uten https får https");
+        Er(KundeLogo.Adresse("http://firma.no/logo.png").ToString(), "http://firma.no/logo.png", "logo: full adresse beholdes");
+        Er(KundeLogo.Adresse("") == null && KundeLogo.Adresse("ikke en adresse") == null && KundeLogo.Adresse("ftp://firma.no/x.png") == null, true, "logo: ugyldige adresser avvises");
+
+        var side = new Uri("https://www.firma.no/om/");
+        string html = "<html><head><link rel=\"icon\" href=\"/favicon.png\"><link rel='apple-touch-icon' href='touch.png'></head><body>"
+            + "<img src=\"/bilder/forside.jpg\" alt=\"Forside\">"
+            + "<img class=\"site-logo\" src=\"/assets/logo.svg\">"
+            + "<img alt=\"Logo\" src=\"https://cdn.firma.no/logo.png?v=2\">"
+            + "<IMG ALT=logo SRC=data:image/png;base64,AAAA>"
+            + "</body></html>";
+        var k = KundeLogo.Kandidater(html, side);
+        Er(string.Join(" | ", k),
+            "https://cdn.firma.no/logo.png?v=2 | data:image/png;base64,AAAA | https://www.firma.no/om/touch.png | https://www.firma.no/favicon.png | https://www.firma.no/assets/logo.svg",
+            "logo: kandidatene i riktig rekkefølge (logo-bilder, ikon, favicon, SVG sist), uten vanlige bilder");
+        Er(KundeLogo.ErSvg("https://x.no/a.SVG?x=1") && KundeLogo.ErSvg("data:image/svg+xml;utf8,<svg/>") && !KundeLogo.ErSvg("https://x.no/a.png"), true, "logo: SVG kjennes igjen");
+
+        byte[] png;
+        using (var b = new Bitmap(120, 40))
+        using (var ms = new MemoryStream())
+        {
+            using (var g = Graphics.FromImage(b)) g.Clear(Color.Red);
+            b.Save(ms, System.Drawing.Imaging.ImageFormat.Png);
+            png = ms.ToArray();
+        }
+        var data = KundeLogo.DataAdresse("data:image/png;base64," + Convert.ToBase64String(png));
+        Er(data != null && data.Length == png.Length, true, "logo: data:-adresse dekodes");
+        using (var bilde = KundeLogo.TilBilde(data)) Er(bilde != null && bilde.Width == 120, true, "logo: PNG leses");
+        Er(KundeLogo.TilBilde(System.Text.Encoding.UTF8.GetBytes("<svg xmlns='http://www.w3.org/2000/svg'></svg>")) == null, true, "logo: SVG/HTML gir ikke bilde");
+
+        string mappe = Path.Combine(Path.GetTempPath(), "kf_logo_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            string fil = Path.Combine(mappe, "konfig", KundeLogo.FilNavn);
+            using (var bilde = KundeLogo.TilBilde(png)) KundeLogo.Lagre(bilde, fil);
+            using (var lest = KundeLogo.Les(fil)) Er(lest != null && lest.Height == 40, true, "logo: lagres og leses igjen");
+            File.Delete(fil);
+            Er(File.Exists(fil), false, "logo: filen er ikke låst etter lesing");
+            Er(KundeLogo.Les(fil) == null, true, "logo: mangler = ingen logo (rammen vises)");
+        }
+        finally { try { Directory.Delete(mappe, true); } catch (Exception) { } }
+    }
+
     static void TestProsjekter()
     {
         string rot = Path.Combine(Path.GetTempPath(), "kf_prosj_" + Guid.NewGuid().ToString("N"));
@@ -792,12 +837,14 @@ public static class Test
             // Kopi av et prosjekt: innstillinger, mapping og kodemapping, men ikke nummerkart, logg, kundefiler eller filvalg
             File.WriteAllText(Path.Combine(p1, "Kundefiler", "kunder.xlsb"), "x");
             File.WriteAllText(Path.Combine(p1, "mapping", "02_kunder.json"), "{\"Id\":\"kunder\",\"Endret\":1}");
+            File.WriteAllText(Path.Combine(p1, "konfig", "logo.png"), "x");
             string p3 = Prosjekter.Opprett(rot, "Kopi", "flisekompaniet", null);
             var inn3 = Innstillinger.Les(Path.Combine(p3, "konfig", "innstillinger.json"));
             Er(inn3.Firma + "|" + inn3.Sprak, "555|en", "prosjekter: kopien har innstillingene");
             Er(inn3.FraFil("kunder") + "|" + (inn3.DataImport == null ? "" : inn3.DataImport.Fil), "False|", "prosjekter: kopien henter fra SQL og peker ikke på filer i det andre prosjektet");
             Er(File.ReadAllText(Path.Combine(p3, "mapping", "02_kunder.json")).Contains("Endret"), true, "prosjekter: kopien har mappingen fra prosjektet");
             Er(File.Exists(Path.Combine(p3, "kodemapping", "nummerkart_kunde.csv")), false, "prosjekter: nummerkart kopieres ikke");
+            Er(File.Exists(Path.Combine(p3, "konfig", "logo.png")), false, "prosjekter: kundelogoen kopieres ikke (fra 1.82: kopien viser «Kundelogo her»)");
             Er(Directory.GetFiles(Path.Combine(p3, "logg")).Length + Directory.GetFiles(Path.Combine(p3, "Kundefiler")).Length, 0, "prosjekter: logg og kundefiler kopieres ikke");
             Kaster(() => Prosjekter.Opprett(rot, "Kopi2", "Finnes ikke", null), "prosjekter: kopi fra prosjekt som ikke finnes");
             Er(Prosjekter.Finnes(rot, "Kopi2"), false, "prosjekter: ingen halvferdig mappe etter feil");
@@ -1229,6 +1276,7 @@ public static class Test
         Er(ColorTranslator.ToHtml(Tema.Primaer) + "|" + ColorTranslator.ToHtml(Tema.Navigasjon) + "|" + ColorTranslator.ToHtml(Tema.Bakgrunn), "#507480|#EAECEF|#EAECEF", "NXT-fargene: hovedknapp, topplinje, bakgrunn");
 
         TestProsjekter();
+        TestKundeLogo();
         Console.WriteLine(feil == 0 ? "\nALLE TESTER OK" : "\n" + feil + " TESTER FEILET");
         return feil;
     }

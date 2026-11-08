@@ -40,6 +40,7 @@ namespace Konverteringsfabrikken
         private FlowLayoutPanel stegPanel;
         private TextBox loggBoks, loggBoks2;
         private Label sitat;
+        private LogoFelt logo;
         private string sitatTekst;
         private Label statusTekst;
         private Label lblPush;
@@ -331,9 +332,17 @@ namespace Konverteringsfabrikken
             valg.Controls.Add(cbProve); valg.Controls.Add(cbTriggere); valg.Controls.Add(valider); valg.Controls.Add(lastMapping); valg.Controls.Add(veiledning);
             valg2.Controls.Add(github); valg2.Controls.Add(backup); valg2.Controls.Add(gjenopprett);
             topp.Controls.Add(sitat);
+            // Fra 1.82: kundelogoen (konfig\logo.png i prosjektet) midt i topplinjen, ellers rammen «Kundelogo her». Klikk = hent/bytt logo.
+            logo = new LogoFelt { Name = "kundeLogo", Size = new Size(190, 46), Bilde = KundeLogo.Les(KundeLogo.Fil) };
+            logo.Click += (s, e) => ByttLogo();
+            tips.SetToolTip(logo, T("Kundens logo. Klikk for å hente logoen fra kundens nettsted eller fra en bildefil. Logoen gjelder bare dette prosjektet."));
+            topp.Controls.Add(logo);
             EventHandler plasserSitat = (s, e) =>
             {
                 int fra = Math.Max(Math.Max(lblPush.Right, versjon.Right), 470) + 30;
+                int midt = (topp.ClientSize.Width - logo.Width) / 2;
+                logo.Location = new Point(Math.Max(fra - 20, Math.Min(midt, byttProsjekt.Left - 20 - logo.Width)), (topp.Height - logo.Height) / 2);
+                fra = logo.Right + 20;
                 sitat.Bounds = new Rectangle(fra, 6, Math.Max(0, byttProsjekt.Left - 20 - fra), 46);
             };
             topp.Resize += plasserSitat;
@@ -1499,6 +1508,34 @@ namespace Konverteringsfabrikken
         }
 
         /// <summary>Bytt prosjekt (fra 1.73): ikke mens noe kjører. Vinduet lukkes, og Program.Main viser prosjektvalget.</summary>
+        /// <summary>Fra 1.82: henter eller bytter kundelogoen i prosjektet (konfig\logo.png).</summary>
+        private void ByttLogo()
+        {
+            using (var d = new LogoDialog(logo.Bilde != null))
+            {
+                if (d.ShowDialog(this) != DialogResult.OK) return;
+                try
+                {
+                    if (d.Fjernet)
+                    {
+                        if (File.Exists(KundeLogo.Fil)) File.Delete(KundeLogo.Fil);
+                        logo.Bilde = null;
+                        Logg.Info(T("Kundelogoen er fjernet."));
+                    }
+                    else if (d.Resultat != null)
+                    {
+                        KundeLogo.Lagre(d.Resultat, KundeLogo.Fil);
+                        logo.Bilde = new Bitmap(d.Resultat);
+                        Logg.Info(T("Kundelogoen er lagret: {0}", KundeLogo.Fil));
+                    }
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show(this, T("Logoen kunne ikke lagres: {0}", ex.Message), Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+            }
+        }
+
         private void BeOmByttProsjekt()
         {
             if (avbryt != null) { MessageBox.Show(this, T("Vent til kjøringen er ferdig, eller trykk Stopp, før du bytter prosjekt."), Text, MessageBoxButtons.OK, MessageBoxIcon.Information); return; }
