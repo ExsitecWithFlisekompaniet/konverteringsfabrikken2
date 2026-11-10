@@ -820,6 +820,94 @@ public static class Test
         finally { try { Directory.Delete(mappe, true); } catch (Exception) { } }
     }
 
+    // 1.85: biblioteket med Fra system og malprosjektet uten kilder
+    static void TestFraSystemer(string ekteRot)
+    {
+        string rot = Path.Combine(Path.GetTempPath(), "kf_frasys_" + Guid.NewGuid().ToString("N"));
+        string gammelRot = Program.Rot, gammelProsjekt = Program.ProsjektMappe;
+        try
+        {
+            // Programmappe med M3-malen (kopi av den ekte malen) og et malprosjekt MAL uten kilder
+            foreach (var d in new[] { "konfig", "mapping", "kodemapping" }) Directory.CreateDirectory(Path.Combine(rot, d));
+            foreach (var f in Directory.GetFiles(Path.Combine(ekteRot, "mapping"), "*.json")) File.Copy(f, Path.Combine(rot, "mapping", Path.GetFileName(f)));
+            foreach (var f in Directory.GetFiles(Path.Combine(ekteRot, "kodemapping"), "*.csv").Where(f => !Prosjekter.ErNummerkart(f))) File.Copy(f, Path.Combine(rot, "kodemapping", Path.GetFileName(f)));
+            File.Copy(Path.Combine(ekteRot, "konfig", "innstillinger.eksempel.json"), Path.Combine(rot, "konfig", "innstillinger.eksempel.json"));
+            Program.Rot = rot; Program.ProsjektMappe = null;
+            string malMappe = Prosjekter.Opprett(rot, "MAL", null, null);
+            // Gjør MAL nøytralt: kilde og transformasjon bort, KildeSql tom, FraSystem = INGEN, kodemapping tom
+            string malKunder = Path.Combine(malMappe, "mapping", "02_kunder.json");
+            var js = new System.Web.Script.Serialization.JavaScriptSerializer();
+            var d0 = (Dictionary<string, object>)js.DeserializeObject(File.ReadAllText(malKunder));
+            d0["KildeSql"] = ""; d0["Sortering"] = "";
+            d0["Kolonner"] = ((object[])d0["Kolonner"]).Cast<Dictionary<string, object>>()
+                .Select(k => k.ContainsKey("Kilde") ? (object)new Dictionary<string, object> { { "Maal", k["Maal"] } } : k)
+                .Concat(new object[] { new Dictionary<string, object> { { "Maal", "Ad3" } } }).ToList();
+            File.WriteAllText(malKunder, Json.Skriv(d0, "\n") + "\n");
+            foreach (var f in Directory.GetFiles(Path.Combine(malMappe, "kodemapping"))) File.Delete(f);
+            var malInn = Innstillinger.Les(Path.Combine(malMappe, "konfig", "innstillinger.json"));
+            malInn.FraSystem = Innstillinger.SystemIngen; malInn.LagreFraSystem(Path.Combine(malMappe, "konfig", "innstillinger.json"));
+            malInn = Innstillinger.Les(Path.Combine(malMappe, "konfig", "innstillinger.json"));
+            Er(malInn.ErMal + "|" + malInn.KunFil + "|" + malInn.ErM3 + "|" + malInn.FraSystemVisning, "True|True|False|Ingen (mal)", "Fra system: malprosjektet har ingen Fra system");
+            Er(Prosjekter.ErMal(rot, "mal") && !Prosjekter.ErMal(rot, "Finnes ikke"), true, "Fra system: MAL kjennes igjen som malprosjekt");
+
+            // Listen: M3 og M3 (fil) er innebygde
+            var liste = FraSystemer.Liste(rot);
+            Er(string.Join(",", liste.Select(s => s.Id)) + "|" + liste[0].Mappe.Equals(rot) + "|" + liste[1].KunFil, "M3,M3FIL|True|True", "Fra system: M3 og M3 (fil) er innebygde med malen i programmappen");
+            Er(FraSystemer.SjekkNavn(rot, "") != null && FraSystemer.SjekkNavn(rot, "m3") != null && FraSystemer.SjekkNavn(rot, "INGEN") != null && FraSystemer.SjekkNavn(rot, "A/B") != null && FraSystemer.SjekkNavn(rot, "Visma Global") == null, true, "Fra system: navnesjekk (tomt, reservert, ugyldig tegn, gyldig)");
+
+            // Prosjekt fra MAL med M3: kildene fra malen flettes inn, tomme linjer følger etter
+            var m3 = FraSystemer.Finn(rot, "M3");
+            string p1 = Prosjekter.Opprett(rot, "Kunde M3", "MAL", m3, null);
+            var lest = MappingLaster.LesSteg(Path.Combine(p1, "mapping"), new List<string>()).First(s => s.Id == "kunder");
+            var mal = MappingLaster.LesSteg(Path.Combine(rot, "mapping"), new List<string>()).First(s => s.Id == "kunder");
+            Er(lest.KildeSql == mal.KildeSql && lest.Sortering == mal.Sortering, true, "Fra system M3: KildeSql og Sortering fra malen");
+            Er(string.Join(",", lest.Kolonner.Select(k => k.Maal + "=" + MappingRedigering.M3Tekst(k) + "|" + k.Transform)), string.Join(",", mal.Kolonner.Select(k => k.Maal + "=" + MappingRedigering.M3Tekst(k) + "|" + k.Transform)), "Fra system M3: de mappede linjene er som i malen");
+            Er(lest.AlleKolonner.Count + "|" + lest.AlleKolonner.Last().Maal, (mal.Kolonner.Count + 1) + "|Ad3", "Fra system M3: feltene som ikke er mappet, står igjen etter");
+            Er(lest.Beskrivelse, mal.Beskrivelse, "Fra system M3: beskrivelsen fra malen");
+            var inn1 = Innstillinger.Les(Path.Combine(p1, "konfig", "innstillinger.json"));
+            Er(inn1.FraSystem + "|" + inn1.ErM3 + "|" + inn1.KunFil, "M3|True|False", "Fra system M3: lagret i prosjektets innstillinger");
+            Er(File.Exists(Path.Combine(p1, "kodemapping", "land.csv")), true, "Fra system M3: kodemappingen fra malen");
+            string avst = File.ReadAllText(Path.Combine(p1, "mapping", "avstemming.json"));
+            Er(avst.Contains("OCUSMA"), true, "Fra system M3: avstemmingen har KildeSql fra malen");
+            var p1b = Prosjekter.Opprett(rot, "Kunde M3 fil", "MAL", FraSystemer.Finn(rot, "M3FIL"), null);
+            Er(Innstillinger.Les(Path.Combine(p1b, "konfig", "innstillinger.json")).KunFil, true, "Fra system M3 (fil): bare fil");
+
+            // Nytt Fra system: tomt, prosjektet får mappingen fra MAL uten kilder
+            var ny = FraSystemer.Opprett(rot, "Visma Global", FraSystemDef.TypeFil);
+            Er(File.Exists(Path.Combine(rot, "FraSystemer", "Visma Global", "system.json")) && FraSystemer.Finn(rot, "visma global") != null, true, "Fra system: nytt system lagres i FraSystemer");
+            Er(FraSystemer.SjekkNavn(rot, "visma global") != null, true, "Fra system: navnet finnes allerede");
+            Er(FraSystemer.Finn(rot, "Visma Global").Visning, "Visma Global (bare fil)", "Fra system: visningsnavn med type");
+            string p2 = Prosjekter.Opprett(rot, "Kunde VG", "MAL", ny, null);
+            var inn2 = Innstillinger.Les(Path.Combine(p2, "konfig", "innstillinger.json"));
+            Er(inn2.FraSystem + "|" + inn2.FraSystemNavn + "|" + inn2.KunFil + "|" + inn2.ErM3 + "|" + inn2.FraSystemVisning, "Visma Global|Visma Global|True|False|Visma Global", "Fra system nytt: navn og type i innstillingene");
+            var vg = MappingLaster.LesSteg(Path.Combine(p2, "mapping"), new List<string>()).First(s => s.Id == "kunder");
+            Er(vg.KildeSql + "|" + vg.Kolonner.Count(k => !string.IsNullOrEmpty(k.Kilde)), "|0", "Fra system nytt: ingen kilder fra M3");
+
+            // Fyll inn en kilde og lagre tilbake som Fra system, og bruk det i et nytt prosjekt
+            string vgFil = Path.Combine(p2, "mapping", "02_kunder.json");
+            var kol = new List<KolonneDef>(vg.AlleKolonner);
+            kol.First(k => k.Maal == "CustNo").Kilde = "Kundenr";
+            kol.First(k => k.Maal == "Nm").Kilde = "Navn"; kol.First(k => k.Maal == "Nm").Transform = "trim";
+            MappingLaster.LagreKolonner(vgFil, kol, "SELECT Kundenr, Navn FROM Kunde");
+            Er(FraSystemer.LagreFraProsjekt(FraSystemer.Finn(rot, "Visma Global"), p2, null) >= 2, true, "Fra system: lagret tilbake fra prosjektet");
+            string lagretVg = File.ReadAllText(Path.Combine(rot, "FraSystemer", "Visma Global", "mapping", "02_kunder.json"));
+            Er(lagretVg.Contains("\"Kundenr\"") && !lagretVg.Contains("\"Ad3\""), true, "Fra system: bare de mappede linjene lagres i systemet");
+            string fikk = "";
+            try { FraSystemer.LagreFraProsjekt(m3, p1, null); } catch (InvalidOperationException ex) { fikk = ex.Message; }
+            Er(fikk.Length > 0, true, "Fra system: M3 kan ikke lagres tilbake");
+            string p3 = Prosjekter.Opprett(rot, "Kunde VG 2", "MAL", FraSystemer.Finn(rot, "Visma Global"), null);
+            var vg2 = MappingLaster.LesSteg(Path.Combine(p3, "mapping"), new List<string>()).First(s => s.Id == "kunder");
+            Er(vg2.KildeSql + "|" + vg2.Kolonner.First(k => k.Maal == "Nm").Kilde + "|" + vg2.Kolonner.First(k => k.Maal == "Nm").Transform + "|" + vg2.Kolonner[0].Maal,
+                "SELECT Kundenr, Navn FROM Kunde|Navn|trim|ActNo", "Fra system: neste prosjekt får den lagrede mappingen");
+            Er(vg2.AlleKolonner.Count(k => k.Maal == "CustNo"), 1, "Fra system: ingen dobbel linje etter fletting");
+        }
+        finally
+        {
+            Program.Rot = gammelRot; Program.ProsjektMappe = gammelProsjekt;
+            try { Directory.Delete(rot, true); } catch { }
+        }
+    }
+
     static void TestProsjekter()
     {
         // 1.84: nye prosjekter kopieres fra MAL som standard
@@ -1313,6 +1401,7 @@ public static class Test
 
         TestProsjekter();
         TestKundeLogo();
+        TestFraSystemer(rot);
         Console.WriteLine(feil == 0 ? "\nALLE TESTER OK" : "\n" + feil + " TESTER FEILET");
         return feil;
     }

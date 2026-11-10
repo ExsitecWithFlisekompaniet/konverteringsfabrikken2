@@ -18,9 +18,41 @@ namespace Konverteringsfabrikken
         /// fra 1.77, <see cref="SystemM3Fil"/> (bare filimport, ingen SQL mot M3).</summary>
         public string FraSystem { get; set; }
         public const string SystemVB = "VB", SystemNXT = "NXT", SystemM3 = "M3", SystemM3Fil = "M3FIL";
-        /// <summary>true når Fra system er «M3 (fil)» (fra 1.77): alle steg leses fra fil, og M3 kobles aldri til med SQL.</summary>
+        /// <summary>Fra 1.85: malprosjektet (MAL) har ikke noe Fra system. Stegene kan ikke kjøres der.</summary>
+        public const string SystemIngen = "INGEN";
+        /// <summary>Fra 1.85: navnet på et eget Fra system (fra FraSystemer\&lt;Id&gt;\system.json), satt når prosjektet lages. Tomt for M3.</summary>
+        public string FraSystemNavn { get; set; }
+        /// <summary>Fra 1.85: typen til et eget Fra system: <see cref="FraSystemDef.TypeSql"/> (SQL eller fil per steg) eller <see cref="FraSystemDef.TypeFil"/> (bare fil).</summary>
+        public string FraSystemType { get; set; }
+        /// <summary>true når Fra system er M3 eller M3 (fil).</summary>
         [ScriptIgnore]
-        public bool KunFil { get { return string.Equals(FraSystem, SystemM3Fil, StringComparison.OrdinalIgnoreCase); } }
+        public bool ErM3 { get { return string.Equals(FraSystem, SystemM3, StringComparison.OrdinalIgnoreCase) || string.Equals(FraSystem, SystemM3Fil, StringComparison.OrdinalIgnoreCase); } }
+        /// <summary>true i malprosjektet (Fra system = INGEN).</summary>
+        [ScriptIgnore]
+        public bool ErMal { get { return string.Equals(FraSystem, SystemIngen, StringComparison.OrdinalIgnoreCase); } }
+        /// <summary>true når alle steg leses fra fil og det aldri kobles til Fra system med SQL: «M3 (fil)» (fra 1.77), malprosjektet,
+        /// og et eget Fra system av typen fil (fra 1.85).</summary>
+        [ScriptIgnore]
+        public bool KunFil
+        {
+            get
+            {
+                return string.Equals(FraSystem, SystemM3Fil, StringComparison.OrdinalIgnoreCase) || ErMal
+                    || (!ErM3 && string.Equals(FraSystemType, FraSystemDef.TypeFil, StringComparison.OrdinalIgnoreCase));
+            }
+        }
+        /// <summary>Navnet på Fra system slik det vises (M3, M3 (fil), navnet på et eget system, eller «Ingen (mal)»).</summary>
+        [ScriptIgnore]
+        public string FraSystemVisning
+        {
+            get
+            {
+                if (ErMal) return Konverteringsfabrikken.Sprak.T("Ingen (mal)");
+                if (string.Equals(FraSystem, SystemM3Fil, StringComparison.OrdinalIgnoreCase)) return Konverteringsfabrikken.Sprak.T("M3 (fil)");
+                if (ErM3) return "M3";
+                return string.IsNullOrWhiteSpace(FraSystemNavn) ? FraSystem : FraSystemNavn;
+            }
+        }
         /// <summary>true når Til system er Visma Business NXT.</summary>
         [ScriptIgnore]
         public bool TilNxt { get { return string.Equals(TilSystem, SystemNXT, StringComparison.OrdinalIgnoreCase); } }
@@ -304,7 +336,7 @@ namespace Konverteringsfabrikken
         private Dictionary<string, object> FraSystemVerdier()
         {
             return new Dictionary<string, object> {
-                { "FraSystem", FraSystem ?? SystemM3 }, { "M3SqlInstans", M3SqlInstans ?? "" }, { "M3SqlLogin", M3SqlLogin ?? "" },
+                { "FraSystem", FraSystem ?? SystemM3 }, { "FraSystemNavn", FraSystemNavn ?? "" }, { "FraSystemType", FraSystemType ?? "" }, { "M3SqlInstans", M3SqlInstans ?? "" }, { "M3SqlLogin", M3SqlLogin ?? "" },
                 { "M3SqlPassordKryptert", string.IsNullOrEmpty(M3SqlPassord) ? "" : Krypter(M3SqlPassord) },
                 { "M3Database", M3Database ?? "" }, { "M3Skjema", M3Skjema ?? "" }, { "Firma", Firma }, { "Divisjon", Divisjon ?? "" }, { "FraAar", FraAar } };
         }

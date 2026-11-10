@@ -28,7 +28,8 @@ namespace Konverteringsfabrikken
         private TextBox tbInstans, tbM3Db, tbVbDb, tbLogin, tbPassord, tbSkjema, tbDivi;
         private TextBox tbM3Instans, tbM3Login, tbM3Passord, tbNxtFirma, tbNxtKlient, tbNxtHemmelighet;
         private ComboBox cbFraSystem, cbTilSystem;
-        private Label fraFilInfo;
+        private Label fraFilInfo, lblM3Db, lblSkjema;
+        private bool fyllerFraListe;
         private TableLayoutPanel fraTabell;
         private bool? stegForKunFil;
         private Label lblTilSystem;
@@ -186,7 +187,7 @@ namespace Konverteringsfabrikken
             // ---- Fra system: M3 (foreløpig det eneste valget)
             // Fra 1.77 også «M3 (fil)»: bare filimport, ingen SQL mot M3. Valget gjelder prosjektet (lagres i prosjektets innstillinger).
             cbFraSystem = SystemListe("cbFraSystem", new[] { "M3", T("M3 (fil)") });
-            cbFraSystem.SelectedIndex = inn.KunFil ? 1 : 0;
+            FyllFraSystemListe();
             tips.SetToolTip(cbFraSystem, T("Systemet det konverteres fra. M3 henter data med SQL eller fra fil per steg. M3 (fil) henter alle steg fra filer (CSV eller Excel) i Kundefiler, uten SQL mot M3. Valget gjelder bare dette prosjektet."));
             tbM3Instans = new TextBox { Name = "tbM3Instans", Dock = DockStyle.Fill };
             tbM3Login = new TextBox { Name = "tbM3Login", Dock = DockStyle.Fill };
@@ -201,8 +202,8 @@ namespace Konverteringsfabrikken
             fraTab.Controls.Add(Etikett(T("SQL-instans")), 0, 1); fraTab.Controls.Add(Felt(tbM3Instans), 1, 1);
             fraTab.Controls.Add(Etikett(T("SQL-login")), 2, 1); fraTab.Controls.Add(Felt(tbM3Login), 3, 1);
             fraTab.Controls.Add(Etikett(T("Passord")), 0, 2); fraTab.Controls.Add(Felt(tbM3Passord), 1, 2);
-            fraTab.Controls.Add(Etikett(T("M3-database")), 2, 2); fraTab.Controls.Add(Felt(tbM3Db), 3, 2);
-            fraTab.Controls.Add(Etikett(T("M3-skjema")), 0, 3); fraTab.Controls.Add(Felt(tbSkjema), 1, 3);
+            lblM3Db = Etikett(T("M3-database")); fraTab.Controls.Add(lblM3Db, 2, 2); fraTab.Controls.Add(Felt(tbM3Db), 3, 2);
+            lblSkjema = Etikett(T("M3-skjema")); fraTab.Controls.Add(lblSkjema, 0, 3); fraTab.Controls.Add(Felt(tbSkjema), 1, 3);
             fraTab.Controls.Add(Etikett(T("Firma (CONO)")), 2, 3); fraTab.Controls.Add(Felt(nuFirma), 3, 3);
             fraTab.Controls.Add(Etikett(T("Divisjon (DIVI)")), 0, 4); fraTab.Controls.Add(Felt(tbDivi), 1, 4);
             fraTab.Controls.Add(Etikett(T("Hovedbok fra år")), 2, 4); fraTab.Controls.Add(Felt(nuFraAar), 3, 4);
@@ -214,7 +215,7 @@ namespace Konverteringsfabrikken
             };
             fraTab.Controls.Add(fraFilInfo, 0, 1); fraTab.SetColumnSpan(fraFilInfo, 4); fraTab.SetRowSpan(fraFilInfo, 4);
             fraTabell = fraTab;
-            cbFraSystem.SelectedIndexChanged += (s, e) => { inn.FraSystem = cbFraSystem.SelectedIndex == 1 ? Innstillinger.SystemM3Fil : Innstillinger.SystemM3; VisFraSystem(); };
+            cbFraSystem.SelectedIndexChanged += (s, e) => { if (fyllerFraListe || !inn.ErM3) return; inn.FraSystem = cbFraSystem.SelectedIndex == 1 ? Innstillinger.SystemM3Fil : Innstillinger.SystemM3; VisFraSystem(); };
             fraSkap.Controls.Add(fraTab);
             // Verktøytips på alle felt (fra 1.49 også på rammen rundt feltet, så tipset vises uansett hvor musen står)
             Tips(tbM3Instans, T("SQL Server-instansen der M3-databasen ligger, f.eks. SERVER eller SERVER\\INSTANS. Kan være en annen server enn Visma Business."));
@@ -278,7 +279,11 @@ namespace Konverteringsfabrikken
             tips.SetToolTip(testFra, T("Kobler til M3 med feltene i Fra system og viser resultatet i aktivitetsvinduet. Endrer ingenting."));
             var lagreFra = Liten(T("Lagre innstillinger"), (s, e) => { LesInnstillinger(); inn.LagreFraSystem(Program.KonfigFil); Logg.Ok(T("Innstillingene for Fra system er lagret")); });
             tips.SetToolTip(lagreFra, T("Lagrer bare feltene i Fra system i konfig\\innstillinger.json. Passordet lagres kryptert. Til system endres ikke."));
-            knapperFra.Controls.Add(testFra); knapperFra.Controls.Add(lagreFra);
+            // Fra 1.85: lagrer kildedelen av mappingen i et eget Fra system (FraSystemer\<navn>), så det kan velges i neste prosjekt
+            var lagreSystem = Liten(T("Lagre som Fra system"), LagreSomFraSystem);
+            lagreSystem.Name = "lagreSystem";
+            tips.SetToolTip(lagreSystem, T("Lagrer kildedelen av mappingen i dette prosjektet (kolonnene fra kildesystemet, spørringene, avstemmingen og kodemappingen) i Fra system i programmappen, så neste prosjekt fra MAL kan velge det. Gjelder bare egne Fra system, ikke M3."));
+            knapperFra.Controls.Add(testFra); knapperFra.Controls.Add(lagreFra); knapperFra.Controls.Add(lagreSystem);
             fraSkap.Controls.Add(knapperFra);
             fraTab.BringToFront();
 
@@ -523,10 +528,10 @@ namespace Konverteringsfabrikken
             if (cbProve != null) VisProve();
             if (stegPanel != null && stegForNxt.HasValue && stegForNxt.Value != nxt) ByggStegKnapper();
             string til = nxt ? "Visma NXT" : "Visma Business";
-            Text = T("Konverteringsfabrikken {0} – {1} til {2}", Versjon.Nummer, "M3", til);
+            Text = T("Konverteringsfabrikken {0} – {1} til {2}", Versjon.Nummer, inn.ErM3 ? "M3" : inn.FraSystemVisning, til);
             string prosjekt = Program.ProsjektNavn;
             if (prosjekt != null) Text += "   ·   " + T("Prosjekt: {0}", prosjekt);
-            if (undertittel != null) undertittel.Text = (prosjekt != null ? T("Prosjekt: {0}", prosjekt) + "   ·   " : "") + "M3  →  " + til + "   ·   " + T("regnskap, reskontro, lager og ordre");
+            if (undertittel != null) undertittel.Text = (prosjekt != null ? T("Prosjekt: {0}", prosjekt) + "   ·   " : "") + (inn.ErM3 ? "M3" : inn.FraSystemVisning) + "  →  " + til + "   ·   " + T("regnskap, reskontro, lager og ordre");
         }
 
         /// <summary>Fra 1.77: med Fra system «M3 (fil)» skjules SQL-feltene og Test tilkobling i rammen Fra system, og stegradene
@@ -534,16 +539,75 @@ namespace Konverteringsfabrikken
         private void VisFraSystem()
         {
             bool kunFil = inn.KunFil;
+            bool m3 = inn.ErM3;
             if (fraTabell != null)
             {
                 fraTabell.SuspendLayout();
                 foreach (Control c in fraTabell.Controls)
-                    if (c != fraFilInfo && fraTabell.GetRow(c) >= 1) c.Visible = !kunFil;
-                if (fraFilInfo != null) fraFilInfo.Visible = kunFil;
+                {
+                    if (c == fraFilInfo) continue;
+                    int rad = fraTabell.GetRow(c), kol = fraTabell.GetColumn(c);
+                    if (rad < 1) continue;
+                    // Fra 1.85: firma (CONO), divisjon (DIVI) og hovedbok fra år gjelder bare M3
+                    bool bareM3 = (rad == 3 && kol >= 2) || rad == 4;
+                    c.Visible = !kunFil && (m3 || !bareM3);
+                }
+                if (fraFilInfo != null)
+                {
+                    fraFilInfo.Visible = kunFil;
+                    if (inn.ErMal)
+                        fraFilInfo.Text = T("Dette er et malprosjekt uten Fra system. Mappingen har bare Visma Business-siden (alle feltene), og stegene kan ikke kjøres her.\nLag et nytt prosjekt med «Kopier fra eksisterende» og dette prosjektet, og velg Fra system der: M3, M3 (fil), et lagret system eller et nytt.");
+                    else if (m3)
+                        fraFilInfo.Text = T("Alle steg hentes fra filer (CSV eller Excel) med M3-kolonnenavn som overskrifter. Det kobles ikke til M3 med SQL.\nVelg filen for hvert steg med «Velg fil» på Import-fanen. Filvelgeren starter i Kundefiler i prosjektet.");
+                    else
+                        fraFilInfo.Text = T("Alle steg hentes fra filer (CSV eller Excel) fra {0}. Kolonnene i filen må hete som i M3-kolonnen i Se/Endre mapping.\nVelg filen for hvert steg med «Velg fil» på Import-fanen. Filvelgeren starter i Kundefiler i prosjektet.", inn.FraSystemVisning);
+                }
+                if (lblM3Db != null) lblM3Db.Text = m3 ? T("M3-database") : T("Database");
+                if (lblSkjema != null) lblSkjema.Text = m3 ? T("M3-skjema") : T("Skjema");
                 fraTabell.ResumeLayout();
             }
             foreach (var c in Controls.Find("testFra", true)) c.Visible = !kunFil;
+            foreach (var c in Controls.Find("lagreSystem", true)) c.Visible = !m3 && !inn.ErMal;
             if (stegPanel != null && stegForKunFil.HasValue && stegForKunFil.Value != kunFil) ByggStegKnapper();
+        }
+
+        /// <summary>Fra 1.85: med M3 kan det byttes mellom M3 og M3 (fil) som før. Andre Fra system (egne systemer og malprosjektet)
+        /// er valgt da prosjektet ble laget, og listen viser bare det.</summary>
+        private void FyllFraSystemListe()
+        {
+            if (cbFraSystem == null) return;
+            fyllerFraListe = true;
+            try
+            {
+                cbFraSystem.Items.Clear();
+                if (inn.ErM3)
+                {
+                    cbFraSystem.Items.Add("M3"); cbFraSystem.Items.Add(T("M3 (fil)"));
+                    cbFraSystem.SelectedIndex = inn.KunFil ? 1 : 0;
+                }
+                else
+                {
+                    cbFraSystem.Items.Add(inn.ErMal ? inn.FraSystemVisning
+                        : inn.FraSystemVisning + " (" + (inn.KunFil ? T("bare fil") : T("SQL eller fil")) + ")");
+                    cbFraSystem.SelectedIndex = 0;
+                }
+            }
+            finally { fyllerFraListe = false; }
+        }
+
+        /// <summary>Fra 1.85: knappen «Lagre som Fra system» i rammen Fra system (bare for egne systemer).</summary>
+        private void LagreSomFraSystem(object sender, EventArgs e)
+        {
+            var sys = FraSystemer.Finn(Program.Rot, inn.FraSystem);
+            if (sys == null || sys.Innebygd || inn.ErMal || Program.ProsjektMappe == null)
+            {
+                Logg.Advarsel(T("Lagre som Fra system gjelder bare egne Fra system. Dette prosjektet har {0}.", inn.FraSystemVisning));
+                return;
+            }
+            if (MessageBox.Show(this, T("Lagre kildedelen av mappingen i dette prosjektet som Fra system «{0}»?\n\nFilene i {1} overskrives: mappingen fra kildesystemet per steg, avstemmingen og kodemappingen. Neste prosjekt fra MAL som velger «{0}», får denne mappingen.", sys.Navn, sys.Mappe),
+                    T("Lagre som Fra system"), MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
+            try { FraSystemer.LagreFraProsjekt(sys, Program.ProsjektMappe, Logg.Ok); }
+            catch (Exception ex) { Logg.Feil(T("Fra system kunne ikke lagres: {0}", ex.Message)); }
         }
 
         /// <summary>Stegene, avstemmingen, backup og Fri Data Import skriver bare til Visma Business. Er Til system Visma NXT,
@@ -726,7 +790,7 @@ namespace Konverteringsfabrikken
             tbNxtFirma.Text = inn.NxtFirmaId; tbNxtKlient.Text = inn.NxtKlientId; tbNxtHemmelighet.Text = inn.NxtKlientHemmelighet;
             cbTilSystem.SelectedIndex = inn.TilNxt ? 1 : 0;
             VisTilSystem();
-            cbFraSystem.SelectedIndex = inn.KunFil ? 1 : 0;
+            FyllFraSystemListe();
             VisFraSystem();
             tbSkjema.Text = inn.M3Skjema; tbDivi.Text = inn.Divisjon;
             nuFirma.Value = Math.Max(nuFirma.Minimum, Math.Min(nuFirma.Maximum, inn.Firma));
@@ -741,7 +805,7 @@ namespace Konverteringsfabrikken
             inn.M3SqlInstans = tbM3Instans.Text.Trim(); inn.M3SqlLogin = tbM3Login.Text.Trim(); inn.M3SqlPassord = tbM3Passord.Text;
             inn.NxtFirmaId = tbNxtFirma.Text.Trim(); inn.NxtKlientId = tbNxtKlient.Text.Trim(); inn.NxtKlientHemmelighet = tbNxtHemmelighet.Text;
             inn.TilSystem = cbTilSystem.SelectedIndex == 1 ? Innstillinger.SystemNXT : Innstillinger.SystemVB;
-            inn.FraSystem = cbFraSystem.SelectedIndex == 1 ? Innstillinger.SystemM3Fil : Innstillinger.SystemM3;
+            if (inn.ErM3) inn.FraSystem = cbFraSystem.SelectedIndex == 1 ? Innstillinger.SystemM3Fil : Innstillinger.SystemM3;
             inn.M3Skjema = tbSkjema.Text.Trim();
             inn.Divisjon = tbDivi.Text.Trim(); inn.Firma = (int)nuFirma.Value; inn.FraAar = (int)nuFraAar.Value;
             inn.KjorTriggere = cbTriggere.Checked;

@@ -1676,6 +1676,82 @@ namespace Konverteringsfabrikken
             L("Kundelogoen er fjernet.", "Kundlogotypen är borttagen.", "Kundelogoet er fjernet.", "The customer logo has been removed.");
             L("Kundelogoen er lagret: {0}", "Kundlogotypen är sparad: {0}", "Kundelogoet er gemt: {0}", "The customer logo has been saved: {0}");
             L("Logoen kunne ikke lagres: {0}", "Logotypen kunde inte sparas: {0}", "Logoet kunne ikke gemmes: {0}", "The logo could not be saved: {0}");
+            // 1.85: Fra system-biblioteket og malprosjektet
+            L("bare fil", "bara fil", "kun fil", "file only");
+            L("SQL eller fil", "SQL eller fil", "SQL eller fil", "SQL or file");
+            L("Skriv inn et navn på Fra system.", "Skriv ett namn på Från system.", "Skriv et navn på Fra system.", "Enter a name for the source system.");
+            L("Navnet kan ha høyst {0} tegn.", "Namnet får ha högst {0} tecken.", "Navnet må højst have {0} tegn.", "The name can have at most {0} characters.");
+            L("Navnet «{0}» kan ikke brukes som mappenavn. Unngå tegnene \\ / : * ? \" < > | og punktum først eller sist.",
+              "Namnet ”{0}” kan inte användas som mappnamn. Undvik tecknen \\ / : * ? \" < > | och punkt först eller sist.",
+              "Navnet »{0}« kan ikke bruges som mappenavn. Undgå tegnene \\ / : * ? \" < > | og punktum først eller sidst.",
+              "The name “{0}” cannot be used as a folder name. Avoid the characters \\ / : * ? \" < > | and a full stop at the start or end.");
+            L("Navnet «{0}» er reservert. Velg et annet navn.", "Namnet ”{0}” är reserverat. Välj ett annat namn.", "Navnet »{0}« er reserveret. Vælg et andet navn.", "The name “{0}” is reserved. Choose another name.");
+            L("Fra system «{0}» finnes allerede.", "Från system ”{0}” finns redan.", "Fra system »{0}« findes allerede.", "Source system “{0}” already exists.");
+            L("Fra system «{0}» er lagt inn i prosjektet ({1} mappede linjer).", "Från system ”{0}” har lagts in i projektet ({1} mappade rader).", "Fra system »{0}« er lagt ind i projektet ({1} mappede linjer).", "Source system “{0}” has been added to the project ({1} mapped lines).");
+            L("{0} er innebygd og lagres ikke herfra. Endringer i M3-mappingen gjøres i malen i programmappen.",
+              "{0} är inbyggt och sparas inte härifrån. Ändringar i M3-mappningen görs i mallen i programmappen.",
+              "{0} er indbygget og gemmes ikke herfra. Ændringer i M3-mappingen foretages i skabelonen i programmappen.",
+              "{0} is built in and is not saved from here. Changes to the M3 mapping are made in the template in the program folder.");
+            L("Fra system «{0}» er lagret i {1}: {2} steg og {3} mappede linjer, avstemmingen og kodemappingen.",
+              "Från system ”{0}” har sparats i {1}: {2} steg och {3} mappade rader, avstämningen och kodmappningen.",
+              "Fra system »{0}« er gemt i {1}: {2} trin og {3} mappede linjer, afstemningen og kodemappingen.",
+              "Source system “{0}” has been saved in {1}: {2} steps and {3} mapped lines, the reconciliation and the code mapping.");
+            L("Lagre som Fra system", "Spara som Från system", "Gem som Fra system", "Save as source system");
+            L("Lagrer kildedelen av mappingen i dette prosjektet (kolonnene fra kildesystemet, spørringene, avstemmingen og kodemappingen) i Fra system i programmappen, så neste prosjekt fra MAL kan velge det. Gjelder bare egne Fra system, ikke M3.",
+              "Sparar källdelen av mappningen i detta projekt (kolumnerna från källsystemet, frågorna, avstämningen och kodmappningen) i Från system i programmappen, så att nästa projekt från MAL kan välja det. Gäller bara egna Från system, inte M3.",
+              "Gemmer kildedelen af mappingen i dette projekt (kolonnerne fra kildesystemet, forespørgslerne, afstemningen og kodemappingen) i Fra system i programmappen, så næste projekt fra MAL kan vælge det. Gælder kun egne Fra system, ikke M3.",
+              "Saves the source part of the mapping in this project (the columns from the source system, the queries, the reconciliation and the code mapping) as a source system in the program folder, so the next project from MAL can select it. Only for your own source systems, not M3.");
+            L("Dette er et malprosjekt uten Fra system. Mappingen har bare Visma Business-siden (alle feltene), og stegene kan ikke kjøres her.\nLag et nytt prosjekt med «Kopier fra eksisterende» og dette prosjektet, og velg Fra system der: M3, M3 (fil), et lagret system eller et nytt.",
+              "Detta är ett mallprojekt utan Från system. Mappningen har bara Visma Business-sidan (alla fält), och stegen kan inte köras här.\nSkapa ett nytt projekt med ”Kopiera från befintligt” och detta projekt, och välj Från system där: M3, M3 (fil), ett sparat system eller ett nytt.",
+              "Dette er et skabelonprojekt uden Fra system. Mappingen har kun Visma Business-siden (alle felter), og trinnene kan ikke køres her.\nOpret et nyt projekt med »Kopiér fra eksisterende« og dette projekt, og vælg Fra system der: M3, M3 (fil), et gemt system eller et nyt.",
+              "This is a template project without a source system. The mapping only has the Visma Business side (all fields), and the steps cannot be run here.\nCreate a new project with “Copy from existing” and this project, and choose the source system there: M3, M3 (file), a saved system or a new one.");
+            L("Alle steg hentes fra filer (CSV eller Excel) fra {0}. Kolonnene i filen må hete som i M3-kolonnen i Se/Endre mapping.\nVelg filen for hvert steg med «Velg fil» på Import-fanen. Filvelgeren starter i Kundefiler i prosjektet.",
+              "Alla steg hämtas från filer (CSV eller Excel) från {0}. Kolumnerna i filen måste heta som i M3-kolumnen i Visa/Ändra mappning.\nVälj filen för varje steg med ”Välj fil” på fliken Import. Filväljaren startar i Kundfiler i projektet.",
+              "Alle trin hentes fra filer (CSV eller Excel) fra {0}. Kolonnerne i filen skal hedde som i M3-kolonnen i Se/Ret mapping.\nVælg filen for hvert trin med »Vælg fil« på fanen Import. Filvælgeren starter i Kundefiler i projektet.",
+              "All steps are read from files (CSV or Excel) from {0}. The columns in the file must be named as in the M3 column in View/Edit mapping.\nChoose the file for each step with “Choose file” on the Import tab. The file dialog starts in Kundefiler in the project.");
+            L("Database", "Databas", "Database", "Database");
+            L("Skjema", "Schema", "Skema", "Schema");
+            L("Lagre som Fra system gjelder bare egne Fra system. Dette prosjektet har {0}.", "Spara som Från system gäller bara egna Från system. Detta projekt har {0}.", "Gem som Fra system gælder kun egne Fra system. Dette projekt har {0}.", "Save as source system only applies to your own source systems. This project has {0}.");
+            L("Lagre kildedelen av mappingen i dette prosjektet som Fra system «{0}»?\n\nFilene i {1} overskrives: mappingen fra kildesystemet per steg, avstemmingen og kodemappingen. Neste prosjekt fra MAL som velger «{0}», får denne mappingen.",
+              "Spara källdelen av mappningen i detta projekt som Från system ”{0}”?\n\nFilerna i {1} skrivs över: mappningen från källsystemet per steg, avstämningen och kodmappningen. Nästa projekt från MAL som väljer ”{0}” får denna mappning.",
+              "Gem kildedelen af mappingen i dette projekt som Fra system »{0}«?\n\nFilerne i {1} overskrives: mappingen fra kildesystemet pr. trin, afstemningen og kodemappingen. Næste projekt fra MAL, der vælger »{0}«, får denne mapping.",
+              "Save the source part of the mapping in this project as source system “{0}”?\n\nThe files in {1} will be overwritten: the mapping from the source system per step, the reconciliation and the code mapping. The next project from MAL that selects “{0}” will get this mapping.");
+            L("Fra system kunne ikke lagres: {0}", "Från system kunde inte sparas: {0}", "Fra system kunne ikke gemmes: {0}", "The source system could not be saved: {0}");
+            L("Ingen (mal)", "Inget (mall)", "Intet (skabelon)", "None (template)");
+            L("Dette er et malprosjekt uten Fra system, så stegene kan ikke kjøres her. Lag et nytt prosjekt med «Kopier fra eksisterende» og dette prosjektet, og velg Fra system.",
+              "Detta är ett mallprojekt utan Från system, så stegen kan inte köras här. Skapa ett nytt projekt med ”Kopiera från befintligt” och detta projekt, och välj Från system.",
+              "Dette er et skabelonprojekt uden Fra system, så trinnene kan ikke køres her. Opret et nyt projekt med »Kopiér fra eksisterende« og dette projekt, og vælg Fra system.",
+              "This is a template project without a source system, so the steps cannot be run here. Create a new project with “Copy from existing” and this project, and choose the source system.");
+            L("Malprosjektet har ikke noe Fra system. Ingen tilkobling å teste.", "Mallprojektet har inget Från system. Ingen anslutning att testa.", "Skabelonprojektet har intet Fra system. Ingen forbindelse at teste.", "The template project has no source system. No connection to test.");
+            L("{0}: alle steg hentes fra filer. Ingen SQL-tilkobling å teste.", "{0}: alla steg hämtas från filer. Ingen SQL-anslutning att testa.", "{0}: alle trin hentes fra filer. Ingen SQL-forbindelse at teste.", "{0}: all steps are read from files. No SQL connection to test.");
+            L("{0}: database {1}", "{0}: databas {1}", "{0}: database {1}", "{0}: database {1}");
+            L("IKKE KONTROLLERT: kontrollen har ingen KildeSql i avstemming.json for {0}", "INTE KONTROLLERAD: kontrollen har ingen KildeSql i avstemming.json för {0}", "IKKE KONTROLLERET: kontrollen har ingen KildeSql i avstemming.json for {0}", "NOT CHECKED: the check has no KildeSql in avstemming.json for {0}");
+            L("Systemet det konverteres fra. Kildedelen av mappingen (kolonnene, spørringene, avstemmingen og kodemappingen) for systemet legges inn i det nye prosjektet. Velg «Nytt Fra system …» for et system som ikke finnes ennå: da fyller du inn kildene selv i Se/Endre mapping.",
+              "Systemet som konverteras från. Källdelen av mappningen (kolumnerna, frågorna, avstämningen och kodmappningen) för systemet läggs in i det nya projektet. Välj ”Nytt Från system …” för ett system som inte finns ännu: då fyller du i källorna själv i Visa/Ändra mappning.",
+              "Systemet der konverteres fra. Kildedelen af mappingen (kolonnerne, forespørgslerne, afstemningen og kodemappingen) for systemet lægges ind i det nye projekt. Vælg »Nyt Fra system …« for et system, der ikke findes endnu: så udfylder du selv kilderne i Se/Ret mapping.",
+              "The system being converted from. The source part of the mapping (the columns, the queries, the reconciliation and the code mapping) for the system is added to the new project. Choose “New source system …” for a system that does not exist yet: you then fill in the sources yourself in View/Edit mapping.");
+            L("Nytt Fra system …", "Nytt Från system …", "Nyt Fra system …", "New source system …");
+            L("Nytt Fra system «{0}» er laget i {1}.", "Nytt Från system ”{0}” har skapats i {1}.", "Nyt Fra system »{0}« er oprettet i {1}.", "New source system “{0}” has been created in {1}.");
+            L("Nytt Fra system", "Nytt Från system", "Nyt Fra system", "New source system");
+            L("SQL eller fil per steg", "SQL eller fil per steg", "SQL eller fil pr. trin", "SQL or file per step");
+            L("Bare fil (CSV eller Excel)", "Bara fil (CSV eller Excel)", "Kun fil (CSV eller Excel)", "File only (CSV or Excel)");
+            L("Navn", "Namn", "Navn", "Name");
+            L("Type", "Typ", "Type", "Type");
+            L("Systemet lagres i programmappen under FraSystemer, så det kan velges i neste prosjekt. Prosjektet får mappingen fra malen uten kilder: fyll inn kolonnene fra systemet i Se/Endre mapping, og trykk «Lagre som Fra system» når mappingen er klar.",
+              "Systemet sparas i programmappen under FraSystemer, så att det kan väljas i nästa projekt. Projektet får mappningen från mallen utan källor: fyll i kolumnerna från systemet i Visa/Ändra mappning och tryck på ”Spara som Från system” när mappningen är klar.",
+              "Systemet gemmes i programmappen under FraSystemer, så det kan vælges i næste projekt. Projektet får mappingen fra skabelonen uden kilder: udfyld kolonnerne fra systemet i Se/Ret mapping, og tryk på »Gem som Fra system«, når mappingen er klar.",
+              "The system is saved in the program folder under FraSystemer, so it can be selected in the next project. The project gets the mapping from the template without sources: fill in the columns from the system in View/Edit mapping, and press “Save as source system” when the mapping is ready.");
+            L("Lag Fra system", "Skapa Från system", "Opret Fra system", "Create source system");
+            L("Navnet på kildesystemet, f.eks. Visma Global eller SAP. Navnet blir navnet på mappen i FraSystemer.",
+              "Namnet på källsystemet, t.ex. Visma Global eller SAP. Namnet blir namnet på mappen i FraSystemer.",
+              "Navnet på kildesystemet, f.eks. Visma Global eller SAP. Navnet bliver navnet på mappen i FraSystemer.",
+              "The name of the source system, e.g. Visma Global or SAP. The name becomes the name of the folder in FraSystemer.");
+            L("SQL eller fil per steg: som M3, med egen SQL-tilkobling og spørringer, eller fil per steg. Bare fil: alle steg hentes fra filer i Kundefiler, uten SQL.",
+              "SQL eller fil per steg: som M3, med egen SQL-anslutning och frågor, eller fil per steg. Bara fil: alla steg hämtas från filer i Kundfiler, utan SQL.",
+              "SQL eller fil pr. trin: som M3, med egen SQL-forbindelse og forespørgsler, eller fil pr. trin. Kun fil: alle trin hentes fra filer i Kundefiler, uden SQL.",
+              "SQL or file per step: like M3, with its own SQL connection and queries, or a file per step. File only: all steps are read from files in Kundefiler, without SQL.");
+            L("Lager Fra system og deretter prosjektet.", "Skapar Från system och sedan projektet.", "Opretter Fra system og derefter projektet.", "Creates the source system and then the project.");
+            L("Lukker uten å lage noe.", "Stänger utan att skapa något.", "Lukker uden at oprette noget.", "Closes without creating anything.");
             // 1.83: alle felt i måltabellen i mappingen
             L("Linjer uten M3-felt (grå) er felt i Visma Business som ikke er mappet. De importeres ikke.",
               "Rader utan M3-fält (grå) är fält i Visma Business som inte är mappade. De importeras inte.",

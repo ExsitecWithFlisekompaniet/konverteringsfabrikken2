@@ -179,6 +179,8 @@ namespace Konverteringsfabrikken
         /// Fra M3 brukes KildeSql med sortering. Fra fil leses alle kolonnene i filen i filens rekkefølge; filteret og sorteringen i KildeSql gjelder ikke.</summary>
         public Kildedata ApneKilde(StegDef s, int topp)
         {
+            // Fra 1.85: malprosjektet har ikke noe Fra system, og mappingen har ingen kilder
+            if (inn.ErMal) throw new InvalidOperationException(MalMelding);
             var k = new Kildedata();
             try
             {
@@ -236,11 +238,31 @@ namespace Konverteringsfabrikken
             return r;
         }
 
+        /// <summary>Fra 1.85: meldingen når noe skal kjøres i malprosjektet.</summary>
+        public static string MalMelding
+        {
+            get { return T("Dette er et malprosjekt uten Fra system, så stegene kan ikke kjøres her. Lag et nytt prosjekt med «Kopier fra eksisterende» og dette prosjektet, og velg Fra system."); }
+        }
+
         /// <summary>Tester Fra system: M3 med SQL (fra 1.58 egen knapp i rammen Fra system).</summary>
         public List<Tilkoblingstest> TestFraSystem()
         {
             var r = new List<Tilkoblingstest>();
-            if (inn.KunFil) { r.Add(new Tilkoblingstest { Ok = true, Tekst = T("M3 (fil): alle steg hentes fra filer. Ingen SQL-tilkobling å teste.") }); return r; }
+            if (inn.ErMal) { r.Add(new Tilkoblingstest { Ok = true, Tekst = T("Malprosjektet har ikke noe Fra system. Ingen tilkobling å teste.") }); return r; }
+            if (inn.KunFil && inn.ErM3) { r.Add(new Tilkoblingstest { Ok = true, Tekst = T("M3 (fil): alle steg hentes fra filer. Ingen SQL-tilkobling å teste.") }); return r; }
+            if (inn.KunFil) { r.Add(new Tilkoblingstest { Ok = true, Tekst = T("{0}: alle steg hentes fra filer. Ingen SQL-tilkobling å teste.", inn.FraSystemVisning) }); return r; }
+            if (!inn.ErM3)
+            {
+                // Fra 1.85: et eget Fra system med SQL. Det finnes ingen kjent tabell å telle, så bare databasen sjekkes.
+                try
+                {
+                    using (var c = M3())
+                    using (var cmd = M3Kommando(c, "SELECT DB_NAME()"))
+                        r.Add(new Tilkoblingstest { Ok = true, Tekst = T("{0}: database {1}", inn.FraSystemVisning, cmd.ExecuteScalar()) });
+                }
+                catch (Exception ex) { r.Add(new Tilkoblingstest { Tekst = inn.FraSystemVisning + ": " + ex.Message }); }
+                return r;
+            }
             try
             {
                 using (var c = M3())
@@ -718,6 +740,7 @@ namespace Konverteringsfabrikken
         /// Differanse = Visma Business − kilden.</summary>
         public DataTable Avstem(AvstemmingFil def)
         {
+            if (inn.ErMal) throw new InvalidOperationException(MalMelding);
             var dt = new DataTable();
             dt.Columns.Add("Kontroll").Caption = T("Kontroll");
             dt.Columns.Add("Kilde").Caption = T("Kilde");
@@ -736,7 +759,14 @@ namespace Konverteringsfabrikken
                     foreach (var k in def.Kontroller)
                     {
                         bool fil = !string.IsNullOrWhiteSpace(k.Steg) && inn.FraFil(k.Steg.Trim());
-                        string kildeNavn = "M3";
+                        string kildeNavn = inn.ErM3 ? "M3" : inn.FraSystemVisning;
+                        if (!fil && string.IsNullOrWhiteSpace(k.KildeSql) && !inn.KunFil)
+                        {
+                            // Fra 1.85: et eget Fra system har ikke alltid kildespørring i avstemmingen
+                            dt.Rows.Add(k.NavnTekst, kildeNavn, "", DBNull.Value, DBNull.Value, DBNull.Value,
+                                T("IKKE KONTROLLERT: kontrollen har ingen KildeSql i avstemming.json for {0}", kildeNavn));
+                            continue;
+                        }
                         if (inn.KunFil && !fil)
                         {
                             // Fra 1.77: uten steg kan kontrollen ikke avstemmes mot fil, og M3 brukes ikke

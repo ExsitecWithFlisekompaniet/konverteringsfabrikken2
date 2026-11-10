@@ -37,6 +37,21 @@ namespace Konverteringsfabrikken
             return (prosjekter ?? new List<string>()).FirstOrDefault(n => string.Equals(n, MalProsjekt, StringComparison.OrdinalIgnoreCase));
         }
 
+        /// <summary>Fra 1.85: om prosjektet er et malprosjekt (Fra system = INGEN i innstillingene). Da velges Fra system når det kopieres.</summary>
+        public static bool ErMal(string rot, string navn)
+        {
+            if (!Finnes(rot, navn)) return false;
+            string fil = Path.Combine(ProsjektMappe(rot, Liste(rot).First(n => string.Equals(n, navn.Trim(), StringComparison.OrdinalIgnoreCase))), "konfig", "innstillinger.json");
+            if (!File.Exists(fil)) return false;
+            try
+            {
+                var raa = new System.Web.Script.Serialization.JavaScriptSerializer().Deserialize<Dictionary<string, object>>(File.ReadAllText(fil, Encoding.UTF8));
+                object v;
+                return raa != null && raa.TryGetValue("FraSystem", out v) && v is string && string.Equals((string)v, Innstillinger.SystemIngen, StringComparison.OrdinalIgnoreCase);
+            }
+            catch (Exception) { return false; }
+        }
+
         public static string Mappe(string rot) { return Path.Combine(rot, MappeNavn); }
         public static string ProsjektMappe(string rot, string navn) { return Path.Combine(Mappe(rot), navn); }
 
@@ -118,6 +133,13 @@ namespace Konverteringsfabrikken
         /// </summary>
         public static string Opprett(string rot, string navn, string kopierFra, Action<string> logg)
         {
+            return Opprett(rot, navn, kopierFra, null, logg);
+        }
+
+        /// <summary>Fra 1.85: som over, og er <paramref name="fraSystem"/> satt (prosjekt fra MAL), flettes kildedelen av det systemet inn
+        /// i det nye prosjektet før det får navnet sitt (<see cref="FraSystemer.Flett"/>).</summary>
+        public static string Opprett(string rot, string navn, string kopierFra, FraSystemDef fraSystem, Action<string> logg)
+        {
             navn = (navn ?? "").Trim();
             string feil = SjekkNavn(rot, navn);
             if (feil != null) throw new InvalidOperationException(feil);
@@ -155,6 +177,7 @@ namespace Konverteringsfabrikken
                 else KopierEksempel(rot, innTil);
                 if (gammelt)
                     KopierFiler(Path.Combine(rot, "logg"), Path.Combine(tmp, "logg"), f => !string.Equals(Path.GetFileName(f), "sist_sitat.txt", StringComparison.OrdinalIgnoreCase));
+                if (fraSystem != null) FraSystemer.Flett(fraSystem, tmp, logg);
 
                 Directory.Move(tmp, maal);
             }
