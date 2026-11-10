@@ -92,7 +92,7 @@ namespace Konverteringsfabrikken
             tips.SetToolTip(cbVelg, T("Prosjektene som finnes. Hvert prosjekt har egne innstillinger, mapping, kodemapping, nummerkart, logg og kundefiler."));
             tips.SetToolTip(btnApne, T("Åpner det valgte prosjektet."));
             Tema.SettTips(tips, tbNytt, T("Navnet på det nye prosjektet, f.eks. kundenavnet. Navnet blir navnet på prosjektmappen."));
-            tips.SetToolTip(cbKopierFra, T("Kryss av for å kopiere innstillinger, mapping og kodemapping fra et prosjekt som finnes. Uten kryss lages prosjektet fra malen i programmappen."));
+            tips.SetToolTip(cbKopierFra, T("Kryss av for å kopiere innstillinger, mapping og kodemapping fra et prosjekt som finnes. Uten kryss lages prosjektet fra malen i programmappen. Finnes prosjektet MAL, er det valgt på forhånd."));
             tips.SetToolTip(cbKopier, T("Prosjektet som innstillinger, mapping og kodemapping kopieres fra. Nummerkart, logg og kundefiler kopieres ikke."));
             tips.SetToolTip(btnOpprett, T("Lager prosjektmappen med undermappen Kundefiler og åpner prosjektet."));
             tips.SetToolTip(cbSlett, T("Prosjektet som skal slettes."));
@@ -139,6 +139,13 @@ namespace Konverteringsfabrikken
             cbSlett.Enabled = btnSlett.Enabled = har;
             cbKopierFra.Enabled = har;
             if (!har) cbKopierFra.Checked = false;
+            // Fra 1.84: nye prosjekter kopieres fra MAL som standard
+            string mal = Prosjekter.StandardKopi(liste);
+            if (mal != null)
+            {
+                cbKopier.SelectedIndex = liste.IndexOf(mal);
+                cbKopierFra.Checked = true;
+            }
             AcceptButton = har ? btnApne : btnOpprett;
 
             string tekst = T("Prosjektene ligger i {0}. Hvert prosjekt har sin egen mappe med innstillinger, mapping, kodemapping, logg og undermappen {1}, der filvelgeren starter ved import fra fil.",

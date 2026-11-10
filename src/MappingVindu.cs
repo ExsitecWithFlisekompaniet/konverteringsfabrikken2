@@ -42,7 +42,7 @@ namespace Konverteringsfabrikken
 
         public static List<MappingLinje> Linjer(StegDef s)
         {
-            return s.Kolonner.Select(k => new MappingLinje { Maal = k.Maal, M3 = M3Tekst(k), Transform = k.Transform, Original = k }).ToList();
+            return (s.AlleKolonner ?? s.Kolonner).Select(k =>new MappingLinje { Maal = k.Maal, M3 = M3Tekst(k), Transform = k.Transform, Original = k }).ToList();
         }
 
         /// <summary>Gjør linjene om til kolonner. Tomme linjer hoppes over. Feil (manglende felt, dobbelt mappet felt,
@@ -74,10 +74,12 @@ namespace Konverteringsfabrikken
                 }
                 else if (m3.Length > 0)
                     k.Kilde = m3;
+                else if (transform.Length == 0)
+                    k.Merknad = l.Original != null ? l.Original.Merknad : null; // felt som ikke er mappet (fra 1.83): lagres med bare Maal
                 else { feil.Add(T("Linje {0}: «{1}» mangler felt i M3-kolonnen (kolonnenavn, =fast verdi eller #max).", nr, maal)); continue; }
                 resultat.Add(k);
             }
-            if (resultat.Count == 0 && feil.Count == 0) feil.Add(T("Mappingen må ha minst én linje."));
+            if (!resultat.Any(KolonneDef.ErMappet) && feil.Count == 0) feil.Add(T("Mappingen må ha minst én linje."));
             return resultat;
         }
 
@@ -228,7 +230,7 @@ namespace Konverteringsfabrikken
                 var mangler = ManglerISql(kolonner, kildeSql);
                 if (mangler.Count > 0) adv.Add(T("Disse kolonnene kunne ikke legges inn i M3-spørringen (KildeSql) automatisk og må legges til i SELECT for hånd: {0}", string.Join(", ", mangler)));
             }
-            var mappet = new HashSet<string>(kolonner.Select(k => k.Maal), StringComparer.OrdinalIgnoreCase);
+            var mappet = new HashSet<string>(kolonner.Where(KolonneDef.ErMappet).Select(k => k.Maal), StringComparer.OrdinalIgnoreCase);
             var nokler = (s.Nokkel ?? new List<string>()).Where(n => !mappet.Contains(n)).ToList();
             if (nokler.Count > 0) adv.Add(T("Nøkkelfeltet er ikke mappet: {0}", string.Join(", ", nokler)));
             return adv;
@@ -302,14 +304,15 @@ namespace Konverteringsfabrikken
             grid.CellValueChanged += (o, e) =>
             {
                 if (e.RowIndex >= 0 && e.ColumnIndex >= 0 && grid.Columns[e.ColumnIndex].Name == "Maal") VisNavn(grid.Rows[e.RowIndex]);
+                if (e.RowIndex >= 0) VisMappet(grid.Rows[e.RowIndex]);
                 FyllLedige();
             };
             grid.RowsRemoved += (o, e) => FyllLedige();
 
             var hjelp = new Label
             {
-                Text = T("M3-kolonnen: kolonnenavnet i M3 eller importfilen, =verdi for en fast verdi, eller #max / #tall for fortløpende nummer. Tøm en linje (eller merk den og trykk Delete) for å fjerne mappingen.\nTransformasjon: behandling av verdien, kjedet med |, f.eks. trim|lookup:land. Tom = verdien kopieres som den er. Kontroller med Valider mapping etter lagring."),
-                Dock = DockStyle.Top, Height = 72, ForeColor = Tema.Dempet, Padding = new Padding(10, 4, 10, 0)
+                Text = T("M3-kolonnen: kolonnenavnet i M3 eller importfilen, =verdi for en fast verdi, eller #max / #tall for fortløpende nummer. Tøm en linje (eller merk den og trykk Delete) for å fjerne mappingen.\nTransformasjon: behandling av verdien, kjedet med |, f.eks. trim|lookup:land. Tom = verdien kopieres som den er. Kontroller med Valider mapping etter lagring.") + "\n" + T("Linjer uten M3-felt (grå) er felt i Visma Business som ikke er mappet. De importeres ikke."),
+                Dock = DockStyle.Top, Height = 90, ForeColor = Tema.Dempet, Padding = new Padding(10, 4, 10, 0)
             };
             var lSql = new Label
             {
@@ -320,7 +323,7 @@ namespace Konverteringsfabrikken
             var sqlFelt = new NxtFelt(tbSql) { Dock = DockStyle.Top, Height = 92 };
             var sqlRamme = new Panel { Dock = DockStyle.Top, Height = 98, Padding = new Padding(8, 2, 8, 4) };
             sqlRamme.Controls.Add(sqlFelt);
-            var under = new Panel { Dock = DockStyle.Bottom, Height = 192 };
+            var under = new Panel { Dock = DockStyle.Bottom, Height = 210 };
             under.Controls.Add(sqlRamme);
             under.Controls.Add(lSql);
             under.Controls.Add(hjelp);
@@ -359,6 +362,7 @@ namespace Konverteringsfabrikken
             int i = grid.Rows.Add("", l.Maal ?? "", l.M3 ?? "", l.Transform ?? "");
             grid.Rows[i].Tag = l.Original;
             VisNavn(grid.Rows[i]);
+            VisMappet(grid.Rows[i]);
             if (l.Original != null && !string.IsNullOrEmpty(l.Original.Merknad))
                 foreach (DataGridViewCell c in grid.Rows[i].Cells) c.ToolTipText = l.Original.Merknad;
         }
@@ -371,6 +375,14 @@ namespace Konverteringsfabrikken
             fyller = true;
             try { r.Cells["Navn"].Value = feltnavn.Navn(steg.MaalTabell, Celle(r, "Maal")); }
             finally { fyller = forrige; }
+        }
+
+        /// <summary>Fra 1.83: felt i Visma Business uten M3-felt (ikke mappet) vises med grå tekst, så de mappede linjene skiller seg ut.</summary>
+        private void VisMappet(DataGridViewRow r)
+        {
+            if (r == null || r.IsNewRow) return;
+            bool ikkeMappet = Celle(r, "M3").Trim().Length == 0 && Celle(r, "Transform").Trim().Length == 0;
+            r.Cells["Maal"].Style.ForeColor = ikkeMappet ? Tema.Dempet : Color.Empty;
         }
 
         private static string Celle(DataGridViewRow r, string kolonne)
@@ -444,7 +456,7 @@ namespace Konverteringsfabrikken
                 MessageBox.Show(this, T("Kunne ikke lagre mapping\\{0}: {1}", steg.Fil, ex.Message), Text, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return;
             }
-            steg.Kolonner = kolonner;
+            steg.SettKolonner(kolonner);
             steg.KildeSql = sql;
             Lagret = true;
             Logg.Ok(T("Mappingen for «{0}» er lagret i mapping\\{1} ({2} felt).", steg.KnappTekst, steg.Fil, kolonner.Count));

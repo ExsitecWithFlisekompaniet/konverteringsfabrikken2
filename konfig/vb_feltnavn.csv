@@ -166,3 +166,1323 @@ Unit;Un;Enhet;Enhet;Enhed;Unit
 *;CreTs;Opprettet tidsstempel;Upprättat tidsstämpel;Oprettet tidsstempel;Created timestamp
 *;CreUsr;Opprettet av bruker;Upprättat av användare;Oprettet af bruger;Created by user
 *;LckSt;Redigeringsstatus;Redigeringsstatus;Redigeringsstatus;Edit status
+Ac;AcCode;Kortnavn;Kortnamn;Kortnavn;Short name
+Ac;AcGr;Kontogruppe;Kontogrupp;Kontogruppe;Account group
+Ac;TxCl;Omsetn.klasse;Omsättn-klass;Omsætningsklasse;Turnover class
+Ac;InpTxCd;Oppgi avg.kode;Uppge Momskod;Opgiv momskode;Enter VAT code
+Ac;Trn;Inngår i oms.;Ingår i oms.;Indgår i omsætning;Include in turnover
+Ac;Susp;Sperret;Spärrad;Spærret;Suspended
+Ac;Cur;Valutanr;Valutanr;Valutanr.;Currency no.
+Ac;InpQty;Oppgi mengde;Ange mängd;Opgiv mængde;Enter quantity
+Ac;R1;Ansvarsenhet 1;Koddel 1;Ansvarsenhed 1;Organisational unit 1
+Ac;R2;Ansvarsenhet 2;Koddel 2;Ansvarsenhed 2;Organisational unit 2
+Ac;R3;Ansvarsenhet 3;Koddel 3;Ansvarsenhed 3;Organisational unit 3
+Ac;R4;Ansvarsenhet 4;Koddel 4;Ansvarsenhed 4;Organisational unit 4
+Ac;R5;Ansvarsenhet 5;Koddel 5;Ansvarsenhed 5;Organisational unit 5
+Ac;R6;Ansvarsenhet 6;Koddel 6;Ansvarsenhed 6;Organisational unit 6
+Ac;InpR1;Ansvarsenhet 1 behandl.;Koddel 1 behandl.;Ansvarsenhed 1 behandler;Organisational unit 1 processing
+Ac;InpR2;Ansvarsenhet 2 behandl.;Koddel 2 behandl.;Ansvarsenhed 2 behandler;Organisational unit 2 processing
+Ac;InpR3;Ansvarsenhet 3 behandl.;Koddel 3 behandl.;Ansvarsenhed 3 behandler;Organisational unit 3 processing
+Ac;InpR4;Ansvarsenhet 4 behandl.;Koddel 4 behandl.;Ansvarsenhed 4 behandler;Organisational unit 4 processing
+Ac;InpR5;Ansvarsenhet 5 behandl.;Koddel 5 behandl.;Ansvarsenhed 5 behandler;Organisational unit 5 processing
+Ac;InpR6;Ansvarsenhet 6 behandl.;Koddel 6 behandl.;Ansvarsenhed 6 behandler;Organisational unit 6 processing
+Ac;DstGr;Ford.nøkkel;Fördelningsnyckel;Fordelingsnøgle;Distribution key
+Ac;ExpAut;Aut.post. behandl.;Aut.kont. behandl.;Aut.posteringsbehandling;Auto.entry processing
+Ac;Gr;Gr. 1;Gr. 1;Gruppe 1;Gr. 1
+Ac;Gr2;Gr. 2;Gr. 2;Gruppe 2;Gr. 2
+Ac;Gr3;Gr. 3;Gr. 3;Gruppe 3;Gr. 3
+Ac;Gr4;Gr. 4;Gr. 4;Gruppe 4;Gr. 4
+Ac;Gr5;Gr. 5;Gr. 5;Gruppe 5;Gr. 5
+Ac;Gr6;Gr. 6;Gr. 6;Gruppe 6;Gr. 6
+Ac;Inf;Opplysning 1;Upplysning 1;Oplysning 1;Inf. 1
+Ac;Inf2;Opplysning 2;Upplysning 2;Oplysning 2;Inf. 2
+Ac;Inf3;Opplysning 3;Upplysning 3;Oplysning 3;Inf. 3
+Ac;Inf4;Opplysning 4;Upplysning 4;Oplysning 4;Inf. 4
+Ac;Inf5;Opplysning 5;Upplysning 5;Oplysning 5;Inf. 5
+Ac;Inf6;Opplysning 6;Upplysning 6;Oplysning 6;Inf. 6
+Ac;RepGr;Rapportgruppe;Rapportgrupp;Rapportgruppe;Report group
+Ac;RepCd;Rapportkode;Rapportkod;Rapportkode;Report code
+Ac;ProdNo;Produktnr;Produktnr;Produktnr.;Product no.
+Ac;Gr7;Gr. 7;Gr. 7;Gruppe 7;Gr. 7
+Ac;Gr8;Gr. 8;Gr. 8;Gruppe 8;Gr. 8
+Ac;Gr9;Gr. 9;Gr. 9;Gruppe 9;Gr. 9
+Ac;Gr10;Gr. 10;Gr. 10;Gruppe 10;Gr. 10
+Ac;Gr11;Gr. 11;Gr. 11;Gruppe 11;Gr. 11
+Ac;Gr12;Gr. 12;Gr. 12;Gruppe 12;Gr. 12
+Ac;Inf7;Opplysning 7;Upplysning 7;Oplysning 7;Inf. 7
+Ac;Inf8;Opplysning 8;Upplysning 8;Oplysning 8;Inf. 8
+Ac;Per;Periodisering;Periodisering;Periodisering;Accrual accounting
+Ac;OldAcNo;Gammelt kontonr;Tidigare kontonr;Gammelt kontonr.;Old account no.
+Ac;TxCtrl;Avgiftskontroll;Momskontroll;Momskontrol;VAT control
+Ac;NwAcNo;Nytt kontonr.;Nytt kontonr;Nyt kontonr.;New account no.
+Ac;WebPg;Web-side;Webbsida;Webside;Web page
+Ac;R7;Ansvarsenhet 7;Koddel 7;Ansvarsenhed 7;Organisational unit 7
+Ac;R8;Ansvarsenhet 8;Koddel 8;Ansvarsenhed 8;Organisational unit 8
+Ac;R9;Ansvarsenhet 9;Koddel 9;Ansvarsenhed 9;Organisational unit 9
+Ac;R10;Ansvarsenhet 10;Koddel 10;Ansvarsenhed 10;Organisational unit 10
+Ac;R11;Ansvarsenhet 11;Koddel 11;Ansvarsenhed 11;Organisational unit 11
+Ac;R12;Ansvarsenhet 12;Koddel 12;Ansvarsenhed 12;Organisational unit 12
+Ac;InpR7;Ansvarsenhet 7 behandl.;Koddel 7 behandl.;Ansvarsenhed 7 behandler;Organisational unit 7 processing
+Ac;InpR8;Ansvarsenhet 8 behandl.;Koddel 8 behandl.;Ansvarsenhed 8 behandler;Organisational unit 8 processing
+Ac;InpR9;Ansvarsenhet 9 behandl.;Koddel 9 behandl.;Ansvarsenhed 9 behandler;Organisational unit 9 processing
+Ac;InpR10;Ansvarsenhet 10 behandl.;Koddel 10 behandl.;Ansvarsenhed 10 behandler;Organisational unit 10 processing
+Ac;InpR11;Ansvarsenhet 11 behandl.;Koddel 11 behandl.;Ansvarsenhed 11 behandler;Organisational unit 11 processing
+Ac;InpR12;Ansvarsenhet 12 behandl.;Koddel 12 behandl.;Ansvarsenhed 12 behandler;Organisational unit 12 processing
+Ac;MemoFNm;Memofilnavn;Memofilnamn;Notatfilnavn;Memo file name
+Ac;Nm2;Navn 2;Namn 2;Navn 2;Name 2
+Ac;SfAcId;SAF-T kontonr;SAF-T konto nr;SAF-T kontonr;SAF-T account ID
+Ac;ExRt;Valutakurs;Valutakurs;Valutakurs;Exchange rate
+Ac;Cur2;Valutanr 2;Valutanr 2;Valutanr. 2;Currency no. 2
+Ac;ExRt2;Valutakurs 2;Valutakurs 2;Valutakurs 2;Exchange rate 2
+Ac;AcProc;Kontobehandl.;Kontobehandl.;Kontobehandling;Account processing
+Ac;StdAcSt;Standardkonto status;Std konto status;Standard kontostatus;Standard account status
+Ac;GrCat;Grupperingskategori;Grupperingskategori;Gruppekategori;Grouping category
+Ac;GrCd;Grupperingskode;Grupperingskod;Grupperingskode;Grouping code
+Ac;TxSpec;Mva-spesifikasjon;Momsspecifikation;Momsspecifikation;VAT specification
+Ac;MemoNo;Memo-nr.;Memo nr.;Notat nr.;Memo no.
+Ac;FlGr;Flytgruppe;Flödesgrupp;Flowgruppe;Flow group
+Ac;Att;Att.ansv.;Att.ansv.;Att.ansvarlig;Auth. responsible
+Actor;Ad3;Adresselinje 3;Adressrad 3;Adresselinje 3;Address line 3
+Actor;Ad4;Adresselinje 4;Adressrad 4;Adresselinje 4;Address line 4
+Actor;Lang;Språknr;Språknr;Sprognr.;Language no.
+Actor;Shrt;Kortnavn;Kortnamn;Kortnavn;Short name
+Actor;PrivPh;Privat telefonnr;Privat telefonnr;Privat telefonnr.;Private phone
+Actor;MobPh;Mobiltelefonnr;Mobiltelefon;Mobiltelefonnr.;Mobile phone
+Actor;Pers;Personsøker;Personsökare;Personsøger;Pager
+Actor;Fax;Faksnr;Faxnr;Faxnr.;Fax
+Actor;NwCustNo;Kundenr;Kundnr.;Kundenr.;Cust. no.
+Actor;NwSupNo;Lev.nr;Lev.nr;Leverandørnr.;Sup. no.
+Actor;EmpNo;Ans.nr;Anst.nr;Ansatnr.;Empl. no.
+Actor;NwEmpNo;Ans.nr;Anst.nr;Ansatnr.;Empl. no.
+Actor;Title;Tittel;Titel;Titel;Title
+Actor;LiaAct;Kontaktpers. for;Kontaktpers. för;Kontaktperson for;Contact for
+Actor;Usr;Brukernavn;Användarnamn;Brugernavn;User name
+Actor;NwUsr;Brukernavn;Användarnamn;Brugernavn;User name
+Actor;Seller;Selger;Säljare;Sælger;Seller
+Actor;Buyer;Innkjøper;Inköpare;Indkøber;Buyer
+Actor;Rsp;Ansvarlig;Ansvarig;Ansvarlig;Responsible
+Actor;Att;Att.ansv.;Att.ansv.;Att.ansvarlig;Auth. responsible
+Actor;R1;Ansvarsenhet 1;Koddel 1;Ansvarsenhed 1;Organisational unit 1
+Actor;R2;Ansvarsenhet 2;Koddel 2;Ansvarsenhed 2;Organisational unit 2
+Actor;R3;Ansvarsenhet 3;Koddel 3;Ansvarsenhed 3;Organisational unit 3
+Actor;R4;Ansvarsenhet 4;Koddel 4;Ansvarsenhed 4;Organisational unit 4
+Actor;R5;Ansvarsenhet 5;Koddel 5;Ansvarsenhed 5;Organisational unit 5
+Actor;R6;Ansvarsenhet 6;Koddel 6;Ansvarsenhed 6;Organisational unit 6
+Actor;CrLmt;Kredittgrense;Kreditgräns;Kreditgrænse;Credit limit
+Actor;CrSusp;Kredittsperre;Kreditspärr;Kreditspærre;Credit suspension
+Actor;CrEval;Kredittvurdering;Kreditbedömning;Kreditvurdering;Credit evaluation
+Actor;AgAcNo;Motkonto kunde;Motkonto kund;Modkonto kunde;Cross-account no. cust.
+Actor;CustMaMt;Matchingsmet. kunde;Matchn.metod kund;Udligngsmetode kunde;Matching method cust.
+Actor;SupMaMt;Matchingsmet. lev.;Matchn.metod lev.;Udligningsmetode leverandør;Matching method sup.
+Actor;CAcSet;Kontosett kunde;Kontosätt kund;Kontosæt kunde;Account set cust.
+Actor;SAcSet;Kontosett lev.;Kontosätt lev.;Kontosæt leverandør;Account set sup.
+Actor;ExVat;Område;Område;Område;Trade area
+Actor;ExSpc;Sp.avg. fritak;Ej sp. avg;Sp.afg. fritagelse;Exempt from sp. tax
+Actor;DelToAct;Utleveres til aktørnr;Utleverans till aktörnr;Udleveres til aktørnr.;Send to associate no.
+Actor;DelFrAct;Innleveres til aktørnr;Inlevereras till aktörnr;Indleveres til aktørnr.;Send in to associate no.
+Actor;CStc;Lagernr kunde;Lagernr kund;Lagernr. kunde;Warehouse no. cust.
+Actor;SStc;Lagernr lev.;Lagernr lev.;Lagernr. leverandør;Warehouse no. sup.
+Actor;DelPri;Leveringsprioritet;Leveransprioritet;Leveranceprioritet;Delivery priority
+Actor;CDelMt;Leveringsmåte kunde;Leveranssätt kund;Leveringsmåde kunde;Delivery method cust.
+Actor;SDelMt;Leveringsmåte lev.;Leveranssätt lev.;Leveringsmåde leverandør;Delivery method sup.
+Actor;CDelTrm;Leveringsbet. kunde;Leveransvillkor kund;Leveringsbetingelser kunde;Delivery terms cust.
+Actor;SDelTrm;Leveringsbet. lev.;Leveransvillkor lev.;Leveringsbetetingslser leverandør;Delivery terms sup.
+Actor;CustPrGr;Kundeprisgr. 1;Kundprisgr. 1;Kundeprisgruppe 1;Customer price gr. 1
+Actor;EmpPrGr;Ansattprisgr.;Anställn.prisgr.;Ansatprisgruppe;Employee price gr.
+Actor;CustTotD;Totalrabatt % kunde;Totalrabatt % kund;Totalrabat % kunde;Total disc. % cust.
+Actor;SupTotD;Totalrabatt % lev.;Totalrabatt % lev.;Totalrabat % leverandør;Total disc. % sup.
+Actor;InvoCust;Faktureres kundenr;Faktureras kundnr;Faktureres kundenr.;Invoice customer no.
+Actor;FactNo;Factoringnr;Factoringnr;Factoringnr.;Factoring no.
+Actor;CPmtMt;Betalingsmåte kunde;Betalningssätt kund;Betalingsmåde kunde;Payment method cust.
+Actor;SPmtMt;Betalingsmåte lev.;Betalningssätt lev.;Betalingsmåde leverandør;Payment method sup.
+Actor;BGiro;Bankkonto;Bankkonto/giro;Bankkonto;Bank account
+Actor;PGiro;Postgiro;Plusgiro;PBS kreditornr.;Postal giro
+Actor;DebFrDt;Dir. deb. fra dato;Dir. utbet. från datum;Direkte debeteret fra dato;Direct deb. from date
+Actor;DebToDt;Dir. deb. til dato;Dir. utbet. till datum;Direkte debeteret til dato;Direct deb. to date
+Actor;MaxRems;Maks. ant. brev;Max antal påminnelser;Maks. antal rykkere;Max. no. of reminders
+Actor;LstRemDt;Purret pr. dato;Påminnelse sänt pr. dato;Rykket pr. dato;Last reminder date
+Actor;LstRemNo;Antall purringer;Antal påminnelser;Udskrevne rykkere;No. of reminders sent
+Actor;IntRt;Rentesats;Räntesats;Rentesats;Interest rate
+Actor;RmtPri;Remit. prioritet;Betalningsprioritet;Betal. prioritet;Payment priority
+Actor;RmtSup;Remitteres lev.nr;Betalas lev.nr;Betal leverandørnr.;Payment supplier no.
+Actor;SwftCd;SWIFT-kode;Swiftkod;Swiftkode;Swift code
+Actor;SwftAd1;SWIFT-adresse 1;Swiftadress 1;Swiftadresse 1;Swift address 1
+Actor;SwftAd2;SWIFT-adresse 2;Swiftadress 2;Swiftadresse 2;Swift address 2
+Actor;SwftAd3;SWIFT-adresse 3;Swiftadress 3;Swiftadresse 3;Swift address 3
+Actor;SwftAd4;SWIFT-adresse 4;Swiftadress 4;Swiftadresse 4;Swift address 4
+Actor;OurCNo;Vårt kunde/lev.nr;Vårt kund/lev.nr;Vor kundenr./leverandørnr.;Our cust./sup. no.
+Actor;InfCat;Inf.kategori;Inf.kategori;Informationskategori;Inf. category
+Actor;Trade;Bransje;Bransch;Branche;Sector
+Actor;Distr;Distrikt;Distrikt;Distrikt;District
+Actor;NoOfEmp;Antall ansatte;Antal anställda;Antal ansatte;No. of employees
+Actor;Turn;Omsetning;Omsättning;Omsætning;Turnover
+Actor;Gr;Gr. 1;Gr. 1;Gruppe 1;Gr. 1
+Actor;Gr2;Gr. 2;Gr. 2;Gruppe 2;Gr. 2
+Actor;Gr3;Gr. 3;Gr. 3;Gruppe 3;Gr. 3
+Actor;Gr4;Gr. 4;Gr. 4;Gruppe 4;Gr. 4
+Actor;Gr5;Gr. 5;Gr. 5;Gruppe 5;Gr. 5
+Actor;Gr6;Gr. 6;Gr. 6;Gruppe 6;Gr. 6
+Actor;Inf;Opplysning 1;Upplysning 1;Oplysning 1;Inf. 1
+Actor;Inf2;Opplysning 2;Upplysning 2;Oplysning 2;Inf. 2
+Actor;Inf3;Opplysning 3;Upplysning 3;Oplysning 3;Inf. 3
+Actor;Inf4;Opplysning 4;Upplysning 4;Oplysning 4;Inf. 4
+Actor;Inf5;Opplysning 5;Upplysning 5;Oplysning 5;Inf. 5
+Actor;Inf6;Opplysning 6;Upplysning 6;Oplysning 6;Inf. 6
+Actor;FrDt;Fra dato;Från datum;Fra dato;From date
+Actor;ToDt;Til dato;Till datum;Til dato;To date
+Actor;SrcNo;Kildenr;Källa nr;Kildenr.;Source no.
+Actor;NoteNm;Memofilnavn;Memofilnamn;Notatfilnavn;Memo file name
+Actor;SAgAcNo;Motkonto lev.;Motkonto lev.;Modkonto leverandør;Cross-account no. sup.
+Actor;Branch;Bankfilial;Bankfilial;Bankfilial;Bank branch
+Actor;DirDeb;Dir. deb. status;Dir. utbet. status;Direkte debeteret status;Direct deb. status
+Actor;MaxDebAm;Maks. direkte debit. beløp;Max direkt utbet. belopp;Maks. direkte debeteret beløb;Max direct debit. amount
+Actor;CustPrG2;Kundeprisgr. 2;Kundprisgr. 2;Kundeprisgruppe 2;Customer price gr. 2
+Actor;PrSup;Pris fra lev.nr;Pris från lev.nr;Pris fra leverandørnr.;Price from supplier no.
+Actor;SPrAdd;Uts.prispåslag %;Fsg.pris påslag %;Udsalgspris tillæg %;Sales price addition %
+Actor;CustPref;Kundepref.;Kundpref.;Kundepræferencer;Customer options
+Actor;SupPref;Lev.pref.;Lev.pref.;Leverandørpræferencer;Supplier options
+Actor;Gr7;Gr. 7;Gr. 7;Gruppe 7;Gr. 7
+Actor;Gr8;Gr. 8;Gr. 8;Gruppe 8;Gr. 8
+Actor;Gr9;Gr. 9;Gr. 9;Gruppe 9;Gr. 9
+Actor;Gr10;Gr. 10;Gr. 10;Gruppe 10;Gr. 10
+Actor;Gr11;Gr. 11;Gr. 11;Gruppe 11;Gr. 11
+Actor;Gr12;Gr. 12;Gr. 12;Gruppe 12;Gr. 12
+Actor;Inf7;Opplysning 7;Upplysning 7;Oplysning 7;Inf. 7
+Actor;Inf8;Opplysning 8;Upplysning 8;Oplysning 8;Inf. 8
+Actor;YrRef;Deres ref.;Er ref.;Deres ref.;Your ref.
+Actor;Fax2;Faksnr 2;Faxnr 2;Faxnr. 2;Fax 2
+Actor;AdmTm;Adm.tid;Adm.tid;Administrationstid;Adm. time
+Actor;DelTm;Lev.tid;Lev.tid;Leveringstid;Lead time
+Actor;TanspTm;Transp.tid;Transp.tid;Transporttid;Transport time
+Actor;DocSMt;Sendem. for dok. 1;Sändsätt för dok. 1;Sendemetode for dokument 1;Document delivery method 1
+Actor;DelIntv;Lev.beskjedsinterv.;Lev.beskedsinterv.;Følgeseddelinterval;Delivery note interval
+Actor;LstDelDt;Siste lev.beskj.dato;Sista lev.besk.datum;Sidste følgeseddeldato;Last delivery note date
+Actor;MainAct;Hovedaktør;Huvudaktör;Hovedaktør;Main associate
+Actor;MaxDueP;Maks. forf. % av kred.;Max förf. % av kreditgräns;Maks. % af forfalden kredit;Max. % of credit overdue
+Actor;MaxDueDy;Maks. dager forfalt;Max dagar förfallet;Maks. dage til forfald;Max. days overdue
+Actor;AcDocSMt;Sendem. for dok. 2;Sändsätt för dok. 2;Sendemetode for dokument 2;Document delivery method 2
+Actor;SOLink;CRM ID;CRM ID;CRM ID;CRM ID
+Actor;CryptK;Krypteringsnøkkel;Krypteringsnyckel;Krypteringsnøgle;Encryption Key
+Actor;ActPro;Aktørbehandl.;Aktörsbehandl.;Aktørbehandling;Associate processing
+Actor;NwCNo;Nytt kundenr;Nytt kundnr.;Nyt kundenr.;New customer no.
+Actor;NwSNo;Nytt lev.nr;Nytt lev.nr;Nyt leverandørnr.;New supplier no.
+Actor;PictFNm;Bildefilnavn;Bildfilnamn;Billedefilnavn;Picture file name
+Actor;TspDy;Transp.dager;Transp.dagar;Transportdage;Transport days
+Actor;LstSuit;Siste saksnr;Sista ärendenr;Sidste jobnr.;Last job no.
+Actor;ExtID;Ekstern ID;Extern ID;Ekstern ID;External ID
+Actor;ChExt;Endret eksternt;Ändrat externt;Ændret eksternt;Changed externally
+Actor;IntAd1;Web-side 1;Webbsida 1;Webside 1;Web page 1
+Actor;IntAd2;Web-side 2;Webbsida 2;Webside 2;Web page 2
+Actor;OldCNo;Tidligere kundenr;Tidigare kundnr.;Tidligere kundenr.;Previously customer no.
+Actor;OldSNo;Tidligere lev.nr;Tidigare lev.nr;Tidligere leverandørnr.;Previously supplier no.
+Actor;EANLocCd;GLN/GS1 nr.;EAN lokaliser.nr;EAN lokationskode;EAN loc. code
+Actor;OlAcNo;Utleggskonto;Utläggskonto;Udlægskonto;Expense account
+Actor;ClReAcNo;Klientansvarskonto 1;Klientansvarskonto 1;Klientansvarskonto 1;Client responsible account 1
+Actor;ClBaAcNo;Klientansvarskonto 2;Klientansvarskonto 2;Klientansvarskonto 2;Client responsible account 2
+Actor;CustPrG3;Kundeprisgr. 3;Kundprisgr. 3;Kundeprisgruppe 3;Customer price gr. 3
+Actor;TspAgrNo;Transp.avtalenr;Transp.avtalsnr;Transportaftalenr.;Transp.agr. no.
+Actor;TonRt;Tonnrate;Vikttariff;Tonsats;Ton rate
+Actor;R7;Ansvarsenhet 7;Koddel 7;Ansvarsenhed 7;Organisational unit 7
+Actor;R8;Ansvarsenhet 8;Koddel 8;Ansvarsenhed 8;Organisational unit 8
+Actor;R9;Ansvarsenhet 9;Koddel 9;Ansvarsenhed 9;Organisational unit 9
+Actor;R10;Ansvarsenhet 10;Koddel 10;Ansvarsenhed 10;Organisational unit 10
+Actor;R11;Ansvarsenhet 11;Koddel 11;Ansvarsenhed 11;Organisational unit 11
+Actor;R12;Ansvarsenhet 12;Koddel 12;Ansvarsenhed 12;Organisational unit 12
+Actor;GiroChSm;Gironr-sjekksum;Gironr-checksum;Gironr. checksum;Giro no.check sum
+Actor;BankCon;Bankforb.nr;Bankförb.nr;Bankforbindelsesnr.;Bank no.
+Actor;ViPNo;Besøkspostnr;Besökspostnr;Besøgspostnr.;Visit post code
+Actor;ViPArea;Besøkspoststed;Besökspostort;Besøgsby;Visit postal area
+Actor;RemPrDt;Purre-utskriftsdato;Påminnelseutskriftsdatum;Rykker-udskriftsdato;Reminder printing date
+Actor;IntGr;Rentegruppe;Räntegrupp;Rentegruppe;Interest rate group
+Actor;CNtDy;Kreditnota forfallsdager;Kreditfaktura förfallodagar;Kreditnota forfaldsdage;Credit note credit days
+Actor;ePsw;Passord;Lösenord;Password;Password
+Actor;eProc;eBusiness behandling;Zpider behandling (FE);eBusiness behandling;eBusiness processing
+Actor;SmsProv;SMS-provider;SMS-leverantör;SMS-udbyder;SMS-provider
+Actor;ProdTm;Produksjonstid;Produktionstid;Produktions tid;Production time
+Actor;TmZn;Tidssone;Tidszon;Tidszone;Time Zone
+Actor;FCNo;Fact.selsk.nr/KID-def.;Fact.ftg nr/OCR-def.;Factoring selskabsnr./KID definition;Fact. company no./CID-def.
+Actor;Cl3AcNo;Klientansvarskonto 3;Klientansvarskonto 3;Klientansvarskonto 3;Client responsible account 3
+Actor;NrmTDisc;Stillingsbrøk;Avvikelsetid;Afvigelsestid;Normal time discrep.
+Actor;TSGrNo;Timegruppenr.;Tidgrupp nr.;Timegruppenr.;Time schedule group no.
+Actor;FlGr;Flytgruppe;Flödesgrupp;Flowgruppe;Flow group
+Actor;AttAmLmt;Attestasjonsbeløpsgrense;Beloppsgräns attestering;Beløbsgrænse attestation;Attestation amount limit
+Actor;AgrChBal;Aktivitet saldobalanse;Aktivitets saldo balans;Aftale saldobalance;Appointment flow balance
+Actor;ShpActNo;Send til aktørnr.;Sänd till aktörnr.;Send til aktørnr.;Ship to associate no.
+Actor;BPartNo;Bankpartnernr;Bankpartnernr;Bankpartnernr.;Bank partner no.
+Actor;EftSep;EBF separator;EBF separator;EBF separator;EFT separator
+Actor;ExtExpGr;Zpider importprofil;Zpider importprofil;Ekstern eksport gruppe;External export grouping
+Actor;EFT1;EBF valutakode;EBF valutakonto;EBF valutakode;EFT currency code
+Actor;EFT2;EBF avg.kode;EBF avg.kod;EBF afg.kode;EFT bank fee code
+Actor;EFT3;Dekl.kode;EBF riksb.kod;Deklerationskode;EFT decl.code
+Actor;EFT4;EBF bet.metode;EBF bet.metod;EBF bet.metode;EFT paym.method
+Actor;FormId;Formular ID;Formulär ID;Formular ID;Form ID
+Actor;Fee;Purregebyr;Påminnelseavgift;Rykkergebyr;Reminder fee
+Actor;Cur2;Valutanr 2;Valutanr 2;Valutanr. 2;Currency no. 2
+Actor;ChTmms;Endret tid i millisek.;Ändrat tid i millisek.;Ændret tid i millisekunder;Change time in ms
+Actor;CustPre2;Kundepref. 2;Kundpref. 2;Kundepræferencer 2;Customer options 2
+Actor;EftFrmTp;EBF blankett-type;EBF blankett-typ;EBF kortart;EFT form type
+Actor;CardAddP;Kredittkortpåslag %;Kreditkortspåslag %;Kreditkortomkostning %;Credit card reservation addition %
+Actor;PerID;Personnr.;Personnr;Personnr.;Person ID
+Actor;IntFee;Rentegebyr;Räntefakturaavgift;Rentegebyr;Interest fee
+Actor;AuInOpNo;AutoInvoice operatørnr;AutoInvoice operatörnr.;AutoInvoice operatørnr.;AutoInvoice operator no.
+Actor;AuMailAd;AutoInvoice e-postadresse;AutoInvoice e-mailadress;AutoInvoice e-mailadresse;AutoInvoice e-mail address
+Actor;EmailTmplGr;E-post malgruppe;Mallgrupp e-post;E-mail skabelon gruppe;E-mail template group
+Actor;IBAN;IBAN;IBAN;IBAN;IBAN
+Actor;GiroTp;Girotype;Giro typ;Kortart;Giro type
+Actor;AcCost;Bokføringsinformasjon;Bokföringsinformation;Bogføringsinformation;Accounting cost
+Actor;DebMess;AvtaleGiro-melding;Autogiro meddelande;Direkte debit. besked;Direct debit message
+Actor;IIDvTlP;Inngående faktura avvikstoleranse %;Inkommande faktura avvikelsetolerans %;Indgående faktura afvigelsestolerance %;Incoming invoice deviation tolerance %
+Actor;IIDvTlAm;Inngående faktura avvikstoleransebeløp;Inkommande faktura avvikelsetolerans belopp;Indgående faktura afvigelsestolerancebeløb;Incoming invoice deviation tolerance amount
+Actor;AiEpId;AutoInvoice endepunkt-ID;AutoInvoice endpoint ID;AutoInvoice slutpunkt-ID;AutoInvoice endpoint ID
+Actor;AiEpSc;AutoInvoice endepunkt-skjema;AutoInvoice endpoint schema;AutoInvoice slutpunkt-skema;AutoInvoice endpoint scheme
+Actor;ActPro2;Aktørbehandl. 2;Aktörsbehandl. 2;Aktørbehandling 2;Associate processing 2
+Actor;MemoNo;Memo-nr.;Memo nr.;Notat nr.;Memo no.
+Actor;BirthDt;Fødselsdato;Födelsedatum;Fødselsdato;Date of birth
+Actor;SupPre2;Lev.pref. 2;Lev.pref. 2;Lev.pref. 2;Supplier options 2
+Actor;InvNtTxtNo;Fakturanotat tekstnr.;Fakturanotering textnr.;Fakturanota tekstnr.;Invoice note text no.
+Actor;SupSr;Leverandørnr. serie;Leverantör nr. serier;Leverandørnr. serie;Supplier no. series
+Actor;CtrBuyRef;Contracting, kjøpers referanse;Contracting, köparens referens;Contracting, købers reference;Contracting, buyer's reference
+Stc;Ad1;Adresselinje 1;Adressrad 1;Adresselinje 1;Address line 1
+Stc;Ad2;Adresselinje 2;Adressrad 2;Adresselinje 2;Address line 2
+Stc;Ad3;Adresselinje 3;Adressrad 3;Adresselinje 3;Address line 3
+Stc;Ad4;Adresselinje 4;Adressrad 4;Adresselinje 4;Address line 4
+Stc;PNo;Postnr;Postnr;Postnr.;Post code
+Stc;PArea;Poststed;Postadress;By;Postal area
+Stc;Rsp;Lageransv.;Lageransv.;Lageransvarlig;Stock resp.
+Stc;MailAd;E-postadresse;E-postadress;E-mailadresse;E-mail address
+Stc;Phone;Telefonnr;Telefonnr;Telefonnr.;Phone
+Stc;Fax;Faksnr;Faxnr;Faxnr.;Fax
+Stc;PictFNm;Bildefilnavn;Bildfilnamn;Billedefilnavn;Picture file name
+Stc;Ctry;Landnr;Landnr;Landnr.;Country no.
+Stc;EANLocCd;GLN/GS1 nr.;EAN lokaliser.nr;EAN lokationskode;EAN loc. code
+Stc;StcPro;Lager behandling;Lager behandling;Lager behandling;Stock processing
+Stc;MainStc;Hovedlagernr.;Huvudlagernr.;Hovedlagernr.;Main stock no.
+Stc;AcSet;Kontosett;Kontosätt;Kontosæt;Account set
+Prod;ProdGr;Avg. og bokf.gr.;Moms- och bokf.grupp;Produktgruppe;VAT and accounting group
+Prod;SpecFunc;Beh.måte 5;Behandl.sätt 5;Behandlingsmåde 5;Proc. method 5
+Prod;ExcPrint;Beh.måte 2;Behandl.sätt 2;Behandlingsmåde 2;Proc. method 2
+Prod;EditPref;Beh.måte 3;Behandl.sätt 3;Behandlingsmåde 3;Proc. method 3
+Prod;EdFmt;Beh.måte 4;Behandl.sätt 4;Behandlingsmåde 4;Proc. method 4
+Prod;ExpStr;Beh.måte 6;Behandl.sätt 6;Behandlingsmåde 6;Proc. method 6
+Prod;PrM2b;Beh.måte 2b;Behandl.sätt 2b;Behandlingsmåde 2b;Proc. method 2b
+Prod;WageSrt;Lønnsart;Löneart;Lønart;Wage sort
+Prod;DesMrg;Ønsket dekn.grad;Önskad täckn.grad;Ønsket dækningsgrad;Required margin
+Prod;ProcMt;Beh.måte 1;Behandl.sätt 1;Behandlingsmåde 1;Proc. method 1
+Prod;NWgtU;Nettovekt;Nettovikt;Nettovægt;Net weight
+Prod;TareU;Tara;Tara;Tara;Tare
+Prod;VolU;Volum;Volym;Volumen;Volume
+Prod;CusStNo;Tollstat.nr;Tullstat.nr;Toldstat.nr.;Customs stat. no.
+Prod;RepProd;Erstatn.produkt;Ersättn.produkt;Erstatningsprodukt;Repl. product
+Prod;R1;Ansvarsenhet 1;Koddel 1;Ansvarsenhed 1;Organisational unit 1
+Prod;R2;Ansvarsenhet 2;Koddel 2;Ansvarsenhed 2;Organisational unit 2
+Prod;R3;Ansvarsenhet 3;Koddel 3;Ansvarsenhed 3;Organisational unit 3
+Prod;R4;Ansvarsenhet 4;Koddel 4;Ansvarsenhed 4;Organisational unit 4
+Prod;R5;Ansvarsenhet 5;Koddel 5;Ansvarsenhed 5;Organisational unit 5
+Prod;R6;Ansvarsenhet 6;Koddel 6;Ansvarsenhed 6;Organisational unit 6
+Prod;Gr2;Gr. 2;Gr. 2;Gruppe 2;Gr. 2
+Prod;Gr3;Gr. 3;Gr. 3;Gruppe 3;Gr. 3
+Prod;Gr4;Gr. 4;Gr. 4;Gruppe 4;Gr. 4
+Prod;Gr5;Gr. 5;Gr. 5;Gruppe 5;Gr. 5
+Prod;Gr6;Gr. 6;Gr. 6;Gruppe 6;Gr. 6
+Prod;Inf;Opplysning 1;Upplysning 1;Oplysning 1;Inf. 1
+Prod;Inf2;Opplysning 2;Upplysning 2;Oplysning 2;Inf. 2
+Prod;Inf3;Opplysning 3;Upplysning 3;Oplysning 3;Inf. 3
+Prod;Inf4;Opplysning 4;Upplysning 4;Oplysning 4;Inf. 4
+Prod;Inf5;Opplysning 5;Upplysning 5;Oplysning 5;Inf. 5
+Prod;Inf6;Opplysning 6;Upplysning 6;Oplysning 6;Inf. 6
+Prod;ExQty;Innbyttemengde;Bytesmängd;Byttemængde;Exchange quantity
+Prod;NoteNm;Memofilnavn;Memofilnamn;Notatfilnavn;Memo file name
+Prod;CstPrAdd;Kostprispåslag %;Kostprispålägg %;Kostpristillæg %;Cost price addition %
+Prod;GrSep;Gruppeseparat.;Gruppseparator;Gruppeseparat.;Group sep.
+Prod;EUStatNo;EU varestat.nr;EU artstat.nr;EU varestat.nr.;EU goods stat. no.
+Prod;ProdTp2;Produkttype 2;Produkttyp 2;Produkttype 2;Product type 2
+Prod;FrNo;Fra;Från;Fra;From
+Prod;ToNo;Til;Till;Til;To
+Prod;Factor3;Faktor 3;Faktor 3;Faktor 3;Factor 3
+Prod;InvoPlLn;Plantype;Plantyp;Plantype;Plan type
+Prod;Rsp;Ansvarlig;Ansvarig;Ansvarlig;Responsible
+Prod;Buyer;Innkjøper;Inköpare;Indkøber;Buyer
+Prod;ProdPrG2;Produktprisgr. 2;Produktprisgr. 2;Produktprisgruppe 2;Product price gr. 2
+Prod;ProdPrG3;Produktprisgr. 3;Produktprisgr. 3;Produktprisgruppe 3;Product price gr. 3
+Prod;LgtU;Lengde;Längd;Længde;Length
+Prod;WdtU;Bredde;Bredd;Bredde;Width
+Prod;HgtU;Høyde;Höjd;Højde;Height
+Prod;AreaU;Areal;Area;Areal;Area
+Prod;Measure;Lagermål;Lagermått;Lagermål;Stock measure
+Prod;StUnRt;Antall pr. enhet;Antal per enhet;Antal pr. enhed;Quantity per unit
+Prod;Gr7;Gr. 7;Gr. 7;Gruppe 7;Gr. 7
+Prod;Gr8;Gr. 8;Gr. 8;Gruppe 8;Gr. 8
+Prod;Gr9;Gr. 9;Gr. 9;Gruppe 9;Gr. 9
+Prod;Gr10;Gr. 10;Gr. 10;Gruppe 10;Gr. 10
+Prod;Gr11;Gr. 11;Gr. 11;Gruppe 11;Gr. 11
+Prod;Gr12;Gr. 12;Gr. 12;Gruppe 12;Gr. 12
+Prod;Inf7;Opplysning 7;Upplysning 7;Oplysning 7;Inf. 7
+Prod;Inf8;Opplysning 8;Upplysning 8;Oplysning 8;Inf. 8
+Prod;ProdTp3;Produkttype 3;Produkttyp 3;Produkttype 3;Product type 3
+Prod;ProdTp4;Produkttype 4;Produkttyp 4;Produkttype 4;Product type 4
+Prod;TrInf1;Trans.opplysn. 1;Trans.upplysn. 1;Transaktionsoplysning 1;Trans. information 1
+Prod;TrInf2;Trans.opplysn. 2;Trans.upplysn. 2;Transaktionsoplysning 2;Trans. information 2
+Prod;Rsp2;Ansvarlig 2;Ansvarig 2;Ansvarlig 2;Responsible 2
+Prod;PrUn;Prisenhet;Prisenhet;Prisenhed;Price unit
+Prod;PrNo;Prisantall;Prisantal;Prisantal;Price qty.
+Prod;DensU;Densitet;Densitet;Densitet;Density
+Prod;TrAm;Avrundingsbeløp;Avrundningsbelopp;Afrundingsbeløb;Rounding amount
+Prod;PrM1b;Beh.måte 1b;Behandl.sätt 1b;Behandlingsmåde 1b;Proc. method 1b
+Prod;PrM1c;Beh.måte 1c;Behandl.sätt 1c;Behandlingsmåde 1c;Proc. method 1c
+Prod;PrM2c;Beh.måte 2c;Behandl.sätt 2c;Behandlingsmåde 2c;Proc. method 2c
+Prod;PrM3b;Beh.måte 3b;Behandl.sätt 3b;Behandlingsmåde 3b;Proc. method 3b
+Prod;PrM3c;Beh.måte 3c;Behandl.sätt 3c;Behandlingsmåde 3c;Proc. method 3c
+Prod;PrM4b;Beh.måte 4b;Behandl.sätt 4b;Behandlingsmåde 4b;Proc. method 4b
+Prod;PrM4c;Beh.måte 4c;Behandl.sätt 4c;Behandlingsmåde 4c;Proc. method 4c
+Prod;PrM5b;Beh.måte 5b;Behandl.sätt 5b;Behandlingsmåde 5b;Proc. method 5b
+Prod;PrM5c;Beh.måte 5c;Behandl.sätt 5c;Behandlingsmåde 5c;Proc. method 5c
+Prod;PictNo;Bildefilnavn;Bildfilnamn;Billedefilnavn;Picture file name
+Prod;TrInf3;Trans.opplysn. 3;Trans.upplysn. 3;Transaktionsoplysning 3;Trans. information 3
+Prod;TrInf4;Trans.opplysn. 4;Trans.upplysn. 4;Transaktionsoplysning 4;Trans. information 4
+Prod;OldPNo;Tidligere produktnr;Tidigare produktnr;Tidligere produktnr.;Previously product no.
+Prod;SPrAdd;Uts.prispåslag %;Fsg.pris påslag %;Udsalgspris tillæg %;Sales price addition %
+Prod;EANItmNo;GTIN item no.;EAN produktnr.;EAN varenr.;EAN item no.
+Prod;ProdPro;Beh.måte 7;Behandl.sätt 7;Behandlingsmåde 7;Proc. method 7
+Prod;PrCatNo2;Produktkateg. 2;Produktkateg. 2;Produktkategori 2;Product category 2
+Prod;NwProdNo;Nytt produktnr;Nytt produktnr;Nyt produktnr.;New product no.
+Prod;WebPg2;Web-side;Webbsida;Webside;Web page
+Prod;PgElNo;Sideelem.nr;Sidelementnr;Sideelementnr.;Page elem. no.
+Prod;R7;Ansvarsenhet 7;Koddel 7;Ansvarsenhed 7;Organisational unit 7
+Prod;R8;Ansvarsenhet 8;Koddel 8;Ansvarsenhed 8;Organisational unit 8
+Prod;R9;Ansvarsenhet 9;Koddel 9;Ansvarsenhed 9;Organisational unit 9
+Prod;R10;Ansvarsenhet 10;Koddel 10;Ansvarsenhed 10;Organisational unit 10
+Prod;R11;Ansvarsenhet 11;Koddel 11;Ansvarsenhed 11;Organisational unit 11
+Prod;R12;Ansvarsenhet 12;Koddel 12;Ansvarsenhed 12;Organisational unit 12
+Prod;WfId;Visma ID;Visma ID;Visma ID;Visma ID
+Prod;PLDNo;Scan-dok.nr;Scan-dok.nr;Scan dokumentnr.;Scan doc. no.
+Prod;PLDFlow;Scan-status;Scan-status;Scan-status;Scan status
+Prod;Free1;Fri 1;Fri 1;Fri 1;Free 1
+Prod;Free2;Fri 2;Fri 2;Fri 2;Free 2
+Prod;Free3;Fri 3;Fri 3;Fri 3;Free 3
+Prod;Free4;Fri 4;Fri 4;Fri 4;Free 4
+Prod;PrCatNo3;Produktkateg. 3;Produktkateg. 3;Produktkategori 3;Product category 3
+Prod;PrCatNo4;Produktkateg. 4;Produktkateg. 4;Produktkategori 4;Product category 4
+Prod;PrCatNo5;Produktkateg. 5;Produktkateg. 5;Produktkategori 5;Product category 5
+Prod;PrCatNo6;Produktkateg. 6;Produktkateg. 6;Produktkategori 6;Product category 6
+Prod;AgrProc;Beh.måte 8;Behandl.sätt 8;Behandlingsmåde 8;Proc. method 8
+Prod;NxtSerNo;Neste serienr.;Nästa serienr.;Næste serienr.;Next serial no.
+Prod;WageRtNo;Lønnssatsnr;Lönesatsnr;Lønsatsnr.;Wage rate no.
+Prod;PrK;Per.nøkkel;Per.nyckel;Periodiseringsnøgle;Period key
+Prod;ProdProcNo;Produktbehandlingsnr.;Produktbehandlingsnr.;Produktbehandlingsnr.;Prod. processing method no.
+Prod;ChTmms;Endret tid i millisek.;Ändrat tid i millisek.;Ændret tid i millisekunder;Change time in ms
+Prod;SrcCtry;Oppr.land;Urspr.land;Oprindelsesland;Source country
+Prod;InDocNo;Inng. dok. nr.;Inkom. dok.nr;Indg. dok. nr.;Incm. doc. no.
+Prod;MemoNo;Memo-nr.;Memo nr.;Notat nr.;Memo no.
+Prod;UnspscNo;UNSPSC-nr.;UNSPSC-nr.;UNSPSC-nr.;UNSPSC no.
+StcBal;NrmSup;Normal lev.;Normal lev.;Normale leverandør;Normal supplier
+StcBal;NrmLoc;Normal plassering;Normal plac;Normale placering;Normal location
+StcBal;InHireO;I utleieordre;I uthyrn.order;Tilgang udlejningsordre;In hire order
+StcBal;CInHireO;Kredit i utleieordre;Kredit i uthyrn.order;Afgang i udlejningsordre;Credit in hire order
+StcBal;HireBal;Utleid;Uthyrt;Udlejet;Hired
+StcBal;InLoanO;I utlånsordre;I utlån.order;Tilgang udlånsordre;In loan order
+StcBal;CInLoanO;Kredit i utlånsordre;Kredit i utlån.order;Afgang i udlånsordre;Credit in loan order
+StcBal;LoanBal;Utlånt;Utlånat;Udlånt;Loaned
+StcBal;ExpLoss;Urealisert tap;Oreal. justering;Urealiseret tab;Expected loss
+StcBal;CExpLoss;Kredit urealisert tap;Kredit oreal. just;Afgang urealiseret tab;Credit expected loss
+StcBal;InProdO;I beordring til produksjon;I order till prod;Tilgang i ordre til produktion;In order to prod.
+StcBal;CInProdO;Kredit i beord. til produksjon;Kredit i order till prod;Afgang i ordre til produktion;Credit in order to prod.
+StcBal;InProd;I produksjon;I prod;Tilgang produktion;In production
+StcBal;CInProd;Kredit i produksjon;Kredit i prod;Afgang i produktion;Credit in production
+StcBal;InTrfO;I lageroverførsel til;I lageröverf till;Tilgang lageroverførsel til;In stock transfer to
+StcBal;CInTrfO;I lageroverførsel fra;I lageröverf från;Tilgang lageroverførsel fra;In stock transfer from
+StcBal;RsvOuts;Reserv. utenf. lev.t.;Reserv. utanf. ledt.;Reservationer udenfor leveringstiden;Reservations outside lead time
+StcBal;MinBal;Min.beh.;Min lager;Min. beholdning;Min. stock
+StcBal;MaxBal;Maks.beh.;Max lager;Maks. beholdning;Max. stock
+StcBal;CntGr;Tellegruppe;Invgrupp;Optællingsgruppe;Count group
+StcBal;CntDf;Telt antall;Inv antal;Optalt antal;Counted quantity
+StcBal;LstCntDt;Telledato;Inv.datum;Optællingsdato;Count date
+StcBal;CntBy;Telt av;Invent. av;Optalt af;Counted by
+StcBal;LPurcQty;Siste best.mengde;Senaste best.mängd;Sidste bestillingsmængde;Last purch. quantity
+StcBal;LPurcDt;Best.dato;Best.datum;Bestillingsdato;Order date
+StcBal;LSaleDt;Siste fakt.dato;Sista fakt.datum;Sidste fakturadato;Last invoice date
+StcBal;LShpNo;Siste partinr;Sista batchnr;Sidste partinr.;Last shipment no.
+StcBal;LSrt;Siste sekv.nr;Sista sekv.nr;Sidste sekvensnr.;Last sort seq. no.
+StcBal;FrDt;Fra dato;Från datum;Fra dato;From date
+StcBal;ToDt;Til dato;Till datum;Til dato;To date
+StcBal;PrvCntNo;Forrige telt antall;Föregående invent.antal;Forrige optalt antal;Prev. counted quantity
+StcBal;PrvCntDt;Forrige telledato;Föregående invent. datum;Forrige optællingsdato;Prev. count date
+StcBal;PrvCntBy;Forrige telt av;Föregående invent. av;Forrige optælling lavet af;Prev. counted by
+StcBal;DecrRate;Uttaksrate;Uttagstakt;Udtagningsrate;Goods outrate
+StcBal;MinBalD;Min.beh. i dg;Min lager i dagar;Min. beholdning i dage;Min. stock in days
+StcBal;MaxBalD;Maks.beh. i dg;Max lager i dagar;Maks. beholdning i dage;Max. stock in days
+StcBal;AdmTm;Adm.tid;Adm.tid;Administrationstid;Adm. time
+StcBal;DelTm;Lev.tid;Lev.tid;Leveringstid;Lead time
+StcBal;TanspTm;Transp.tid;Transp.tid;Transporttid;Transport time
+StcBal;PurcInt;Best.intervall;Best.intervall;Bestillingsinterval;Purchase interval
+StcBal;PurcSDt;Best.forslagsdato;Best.förslagsdatum;Bestillingsforslagsdato;Purchase estimatedate
+StcBal;DecrPurc;Uttak siden best.forslag;Uttag sedan best.förslag;Udtag siden bestillingsforslag;Goods out since purchase estimate
+StcBal;ExpArDt;Forv. ank.dato;Förv. ank.datum;Forventet ankomstdato;Expected arrivaldate
+StcBal;PurcPnt;Best.punkt;Best.punkt;Bestillingssted;Point of purchase
+StcBal;PurcPntD;Best.punkt i dg;Best.punkt i dagar;Bestillingssted i dage;Point of purchase in days
+StcBal;EcPurcQ;Øk. innkj.m.;Ek. inköpskv.;Økonomisk indkøbsmængde;Econ. purch. qty
+StcBal;EcPurcQD;Øk. innkj.m. i dg;Ek. inköpskv. i dagar;Økonomisk indkøbsmængde i dage;Econ. purch. qty in days
+StcBal;RndOff;Avrunding;Avrundning;Afrunding;Rounding
+StcBal;RndOffD;Avrunding i dg;Avrundning i dagar;Afrunding i dage;Rounding in days
+StcBal;PurcProc;Best.beh.;Best.beh;Bestillingsbehandling;Purch. proc.
+StcBal;MntTm;Monteringstid;Monteringstid;Monteringstid;Assemble time
+StcBal;DemTm;Demont.tid;Demont.tid;Afmonteringstid;Disassemble time
+StcBal;Conf;Bekreftet av lev.;Bekräftat av lev.;Bekræftet af leverandør;Confirmed by supplier
+StcBal;Sent;Sendt fra lev.;Sänt från lev.;Sendt fra leverandør;Sent from supplier
+StcBal;Days;Dager oppgitt;Dagstatus;Dage opgivet;Days specified
+StcBal;PurcMt;Best.metode;Best.metod;Bestillingsmetode;Ordering method
+StcBal;AggrL;Aggreg.nivå;Aggreg.nivå;Aggreg.niveau;Aggreg. level
+StcBal;RoundMt;Avrund.måte;Avrund.metod;Afrundingsmetode;Rounding method
+StcBal;DecIns;Avgang innenf. lev.t.;Minskning innanf. ledt.;Afgang indenfor leveringstiden;Decrease within lead time
+StcBal;IncIns;Tilgang innenf. lev.t.;Ökning innanf. ledt.;Tilgang indenfor leveringstiden;Increase within lead time
+StcBal;PoPhStV;Positiv fysisk lagerverdi;Positivt fysiskt lagervärde;Positiv fysisk lagerværdi;Positive physical stock value
+StcBal;PoPhStB;Positiv fysisk beholdning;Positivt fysiskt saldo;Positiv fysisk beholdning;Positive physical stock
+StcBal;Cntable;Tellbart antall;Inventerbart antal;Tællebart antal;Countable quantity
+StcBal;StcBalSt;Lagersaldostatus;Lagersaldostatus;Lagersaldostatus;Stock balance status
+StcBal;PrintS;Skriveroppsettnr;Skrivardef.nr;Printopsætningsnr.;Printer setup no.
+StcBal;NoFin;Ferdigmeldt;Frisläppt;Færdigmeldt;Finished
+StcBal;StInf1;Lageroppl. 1;Lageruppl. 1;Lageroplysning 1;Stock info. 1
+StcBal;StInf2;Lageroppl. 2;Lageruppl. 2;Lageroplysning 2;Stock info. 2
+StcBal;Free1;Fri 1;Fri 1;Fri 1;Free 1
+StcBal;Free2;Fri 2;Fri 2;Fri 2;Free 2
+StcBal;Free3;Fri 3;Fri 3;Fri 3;Free 3
+StcBal;Free4;Fri 4;Fri 4;Fri 4;Free 4
+StcBal;ProdTm;Produksjonstid;Produktionstid;Produktions tid;Production time
+StcBal;PicNotR;Plukket uten reservering;Plockat utan reservering;Plukket uden reservering;Picked without reservation
+StcBal;NoteNm;Memofilnavn;Memofilnamn;Notatfilnavn;Memo file name
+StcBal;LstFStcV;Lagerverdi basert på siste innkjøpspris;Lagervärde beräknat från senaste inköpspris;Lagerværdi baseret på sidste indkøbspris;Stock value based on last purchase price
+StcBal;MemoNo;Memo-nr.;Memo nr.;Notat nr.;Memo no.
+Ord;Nm;Navn;Namn;Navn;Name
+Ord;Ad1;Adresselinje 1;Adressrad 1;Adresselinje 1;Address line 1
+Ord;Ad2;Adresselinje 2;Adressrad 2;Adresselinje 2;Address line 2
+Ord;Ad3;Adresselinje 3;Adressrad 3;Adresselinje 3;Address line 3
+Ord;Ad4;Adresselinje 4;Adressrad 4;Adresselinje 4;Address line 4
+Ord;PNo;Postnr;Postnr;Postnr.;Post code
+Ord;PArea;Poststed;Postadress;By;Postal area
+Ord;Ctry;Landnr;Landnr;Landnr.;Country no.
+Ord;Lang;Språknr;Språknr;Sprognr.;Language no.
+Ord;SelBuy;Selger/innkjøper;Säljare/inköpare;Sælger/indkøber;Seller/buyer
+Ord;Rsp;Ansvarlig;Ansvarig;Ansvarlig;Responsible
+Ord;TransGr;Trans.gr. 1;Trans.grupp 1;Transaktionsgruppe 1;Trans. group  1
+Ord;Gr;Gr. 1;Gr. 1;Gruppe 1;Gr. 1
+Ord;Gr2;Gr. 2;Gr. 2;Gruppe 2;Gr. 2
+Ord;Gr3;Gr. 3;Gr. 3;Gruppe 3;Gr. 3
+Ord;Gr4;Gr. 4;Gr. 4;Gruppe 4;Gr. 4
+Ord;Gr5;Gr. 5;Gr. 5;Gruppe 5;Gr. 5
+Ord;Gr6;Gr. 6;Gr. 6;Gruppe 6;Gr. 6
+Ord;Inf;Opplysning 1;Upplysning 1;Oplysning 1;Inf. 1
+Ord;Inf2;Opplysning 2;Upplysning 2;Oplysning 2;Inf. 2
+Ord;Inf3;Opplysning 3;Upplysning 3;Oplysning 3;Inf. 3
+Ord;Inf4;Opplysning 4;Upplysning 4;Oplysning 4;Inf. 4
+Ord;Inf5;Opplysning 5;Upplysning 5;Oplysning 5;Inf. 5
+Ord;Inf6;Opplysning 6;Upplysning 6;Oplysning 6;Inf. 6
+Ord;R1;Ansvarsenhet 1;Koddel 1;Ansvarsenhed 1;Organisational unit 1
+Ord;R2;Ansvarsenhet 2;Koddel 2;Ansvarsenhed 2;Organisational unit 2
+Ord;R3;Ansvarsenhet 3;Koddel 3;Ansvarsenhed 3;Organisational unit 3
+Ord;R4;Ansvarsenhet 4;Koddel 4;Ansvarsenhed 4;Organisational unit 4
+Ord;R5;Ansvarsenhet 5;Koddel 5;Ansvarsenhed 5;Organisational unit 5
+Ord;R6;Ansvarsenhet 6;Koddel 6;Ansvarsenhed 6;Organisational unit 6
+Ord;OrdBasNo;Ordregr.lagsnr;Internnr;Ordregrundlagsnr.;Order basis no.
+Ord;OrdPrGr;Ordreprisgr.;Orderprisgr;Ordreprisgruppe;Order price gr.
+Ord;CustPrGr;Kundeprisgr. 1;Kundprisgr. 1;Kundeprisgruppe 1;Customer price gr. 1
+Ord;TotDcP;Totalrabatt %;Totalrabatt %;Totalrabat %;Total disc. %
+Ord;TotDcAm;Totalrabattbeløp;Totalrabattbelopp;Totalrabatbeløb;Total discount amount
+Ord;TotDcDAm;Totalrabattbeløp;Totalrabattbelopp;Totalrabatbeløb;Total discount amount
+Ord;ObVatNo;Avg.kode;Momskod;Momskode;VAT code
+Ord;ExVat;Område;Område;Område;Trade area
+Ord;ExSpc;Sp.avg. fritak;Ej sp. avg;Sp.afg. fritagelse;Exempt from sp. tax
+Ord;NOrdSum;Ordresum netto;Ordersumma netto;Ordresum netto;Order total net
+Ord;VatAm;Mva-beløp;Momsbelopp;Momsbeløb;VAT amount
+Ord;DNOrdSum;Ordresum netto;Ordersumma netto;Ordresum netto;Order total net
+Ord;DVatAm;Mva-beløp;Momsbelopp;Momsbeløb;VAT amount
+Ord;OrdSum;Sum før total- og gr.rab.;Summa före total- och gr.rab.;Sum før total- og grupperabat;Total before total- and gr. disc.
+Ord;OrdSumT;Sum før gr.rab.;Summa före gr.rab.;Sum før gr.rab.;Total before gr. disc.
+Ord;DOrdSum;Sum før total- og gr.rab.;Summa före total- och gr.rab.;Sum før total- og grupperabat;Total before total- and gr. disc.
+Ord;DOrdSumT;Sum før gr.rab.;Summa före gr.rab.;Sum før gr.rab.;Total before gr. disc.
+Ord;IncCst;Pål. kostn.;Uppl. kostn.;Forbrugt;Inc. cost
+Ord;CtrAm;Kontraktsbeløp;Kontraktsbelopp;Kontraktbeløb;Contract amount
+Ord;AcSet;Kontosett;Kontosätt;Kontosæt;Account set
+Ord;DelActNo;Leveres aktørnr;Levereras aktörnr;Leveres aktørnr.;Delivery associate no.
+Ord;DelNm;Leveres navn;Levereras namn;Leveringsnavn;Delivery name
+Ord;DelAd1;Leveres adresse 1;Levereras adress 1;Leveringsadresse 1;Delivery address 1
+Ord;DelAd2;Leveres adresse 2;Levereras adress 2;Leveringsadresse 2;Delivery address 2
+Ord;DelAd3;Leveres adresse 3;Levereras adress 3;Leveringsadresse 3;Delivery address 3
+Ord;DelAd4;Leveres adresse 4;Levereras adress 4;Leveringsadresse 4;Delivery address 4
+Ord;DelPNo;Leveres postnr;Levereras postnr;Leveringspostnr.;Delivery post code
+Ord;DelPArea;Leveres poststed;Levereras postadress;Leveringsby;Delivery postal area
+Ord;DelCtry;Leveres landnr;Levereras landnr;Leveringslandenr.;Delivery country no.
+Ord;DelLang;Leveres språknr;Levereras språknr;Leveringssprognr.;Delivery language no.
+Ord;FrStc;Lagernr;Lagernr;Lagernr.;Warehouse no.
+Ord;ToStc;Overf. til lager;Överf. till lager;Overfør til lager;Transf. to warehouse
+Ord;DelTrm;Leveringsbet.;Leveransvillkor;Leveringsbetingelser;Delivery terms
+Ord;DelMt;Leveringsmåte;Leveranssätt;Leveringsmåde;Delivery method
+Ord;ConsNo;Forsendelsesnr;Försändelsenr;Forsendelsesnr.;Consignment no.
+Ord;FrAm;Frakt 1;Frakt 1;Fragt 1;Freight 1
+Ord;PstAm;Toll;Tull;Told;Customs
+Ord;Label;Merket;Märke;Mærket;Label
+Ord;OurRef;Vår ref.;Vår ref.;Vor ref.;Our ref.
+Ord;ReqNo;Rekvisisjonsnr;Rekvisisionsnr;Rekvisitionsnr.;Requisition no.
+Ord;InvoCust;Faktureres kundenr;Faktureras kundnr;Faktureres kundenr.;Invoice customer no.
+Ord;RmtSup;Remitteres lev.nr;Betalas lev.nr;Betal leverandørnr.;Payment supplier no.
+Ord;ExRt;Valutakurs;Valutakurs;Valutakurs;Exchange rate
+Ord;PmtTrm;Betalingsbet.;Bet.villkor;Betalingsbetingelser;Payment terms
+Ord;DueDt;Forfallsdato;Förfdatum;Forfaldsdato;Due date
+Ord;PmtMt;Betalingsmåte;Betalningssätt;Betalingsmåde;Payment method
+Ord;InvoPl;Fakt. iht. plan;Fakt. enl. plan;Faktureret iht. plan;Inv. according to plan
+Ord;FactNo;Factoringnr;Factoringnr;Factoringnr.;Factoring no.
+Ord;InvoRef;Fakturareferanse;Fakturareferens;Fakturareference;Invoice reference
+Ord;ExOrdPrc;Unntas beh./uts.;Undantas beh./utskr.;Undtages beh./uds.;Exclude proc./outp.
+Ord;OrdPrSt;Ordrestatus 1;Orderstatus 1;Ordrestatus 1;Order status 1
+Ord;InvoNo;Fakturanr;Fakt.nr;Fakturanr.;Invoice no.
+Ord;InvoAm;Fakt. beløp hittil;Fakt. belopp hittills;Faktureret beløb hidtil;Invoiced amount so far
+Ord;LstSetDt;Avregn.dato;Avräkn.datum;Afregningsdato;Settlem. date
+Ord;LstInvDt;Fakturadato;Fakturadatum;Fakturadato;Invoice date
+Ord;ExPr;Innbyttepris;Bytespris;Byttepris;Exchange price
+Ord;EdSt;Nr;Nr;Nr.;No.
+Ord;NoteNm;Memofilnavn;Memofilnamn;Notatfilnavn;Memo file name
+Ord;Dupl;Nr;Nr;Nr.;No.
+Ord;DelPri;Leveringsprioritet;Leveransprioritet;Leveranceprioritet;Delivery priority
+Ord;EmpNo;Ans.nr;Anst.nr;Ansatnr.;Empl. no.
+Ord;EmpPrGr;Ansattprisgr.;Anställn.prisgr.;Ansatprisgruppe;Employee price gr.
+Ord;WageRtNo;Lønnssatsnr;Lönesatsnr;Lønsatsnr.;Wage rate no.
+Ord;Trunc;Avrunding;Avrundning;Afrunding;Rounding
+Ord;DTrunc;Avrunding;Avrundning;Afrunding;Rounding
+Ord;FrAm2;Frakt 2;Frakt 2;Fragt 2;Freight 2
+Ord;FrAm3;Frakt 3;Frakt 3;Fragt 3;Freight 3
+Ord;FrAm4;Frakt 4;Frakt 4;Fragt 4;Freight 4
+Ord;Package;Kolli;Kolli;Kolli;Pack units
+Ord;SpcTxAm;Sp.avg. beløp;Sp. avg. belopp;Sp.afg. beløb;Sp. tax amount
+Ord;DSpcTxAm;Sp.avg. beløp;Sp. avg. belopp;Sp.afg. beløb;Sp. tax amount
+Ord;InvoSF;Fakt. beløp hittil;Fakt. belopp hittills;Faktureret beløb hidtil;Invoiced amount so far
+Ord;IncSF;Pål. kostn. hittil;Uppl. kostn. hittills;Forbrugt hidtil;Inc. cost so far
+Ord;InvoIF;Fakt. beløp i fremt.;Fakt. belopp planerat;Faktureret beløb i fremtiden;Invoiced amount in future
+Ord;DInvoIF;Fakt. beløp i fremt.;Fakt. belopp planerat;Faktureret beløb i fremtiden;Invoiced amount in future
+Ord;IncIF;Pål. kostn. i fremt.;Uppl. kostn. planerat;Forbrugt i fremtiden;Inc. cost future
+Ord;CstCur;Kostvalutanr;Kostvalutanr;Kostvalutanr.;Cost currency no.
+Ord;CstExRt;Kostvalutakurs;Kostvalutakurs;Kostvalutakurs;Cost exchange rate
+Ord;CIncCst;Pål. kostn.;Uppl. kostn.;Forbrugt;Inc. cost
+Ord;CIncSF;Pål. kostn. hittil;Uppl. kostn. hittills;Forbrugt hidtil;Inc. cost so far
+Ord;CIncIF;Pål. kostn. i fremt.;Uppl. kostn. planerat;Forbrugt i fremtiden;Inc. cost future
+Ord;SaleCstP;Pris i % av kost;Pris i % av kost;Pris i % af kost;Price in % of cost
+Ord;MainOrd;Hovedordrenr;Huvudordernr;Hovedordrenr.;Main order no.
+Ord;ERetDt;Forventet returdato;Förväntat returdatum;Forventet returdato;Expected return date
+Ord;TransGr2;Trans.gr. 2;Trans.grupp 2;Transaktionsgruppe 2;Trans. group  2
+Ord;VoSr;Bilagsserienr;Ver. serienr;Bilagsserienr.;Voucher series no.
+Ord;InqCnt;Foresp.teller;Förfr.räkn;Foresp.tæller;Inquiry count
+Ord;PurcCnt;Best.teller;Best.räkn;Bestillingstæller;Purchase count
+Ord;OfCnt;Tilbudsteller;Offerträkn;Tilbudstæller;Quotation count
+Ord;CfCnt;Bekr.teller;Bekr.räkn;Bekræftelsestæller;Confirm. count
+Ord;PicCnt;Plukkl.teller;Plocklisteräkn.;Plukkelistetæller;Pick list count
+Ord;PacCnt;Pakks.teller;Följesedelräkn.;Følgeseddeltæller;Packing slip count
+Ord;ConCnt;Fraktb.teller;Fraktbrevräkn.;Fragtbrevstæller;Cons. note count
+Ord;InvoCnt;Fakturateller;Fakturaräkn.;Fakturatæller;Invoice count
+Ord;DtyFrAm;Avg.fritt beløp;Momsfritt belopp;Momsfrit beløb;Non-taxable amount
+Ord;DDtyFrAm;Avg.fritt beløp;Momsfritt belopp;Momsfrit beløb;Non-taxable amount
+Ord;ArDt;Ankomst/avgangsdato;Ankomst/avgångsdatum;Ankomst/afgangsdato;Arrival/departure date
+Ord;DifProd;Avviksprodukt;Avvikande produktnr;Afvigeproduktnr.;Deviate prod. no.
+Ord;DCtrAm;Kontraktsbeløp;Kontraktsbelopp;Kontraktbeløb;Contract amount
+Ord;CustPrG2;Kundeprisgr. 2;Kundprisgr. 2;Kundeprisgruppe 2;Customer price gr. 2
+Ord;PrSup;Pris fra lev.nr;Pris från lev.nr;Pris fra leverandørnr.;Price from supplier no.
+Ord;SPrAdd;Uts.prispåslag %;Fsg.pris påslag %;Udsalgspris tillæg %;Sales price addition %
+Ord;OrdPref;Ordrepref.;Orderpref.;Ordrepræferencer;Order options
+Ord;NWgt;Nettovekt;Nettovikt;Nettovægt;Net weight
+Ord;Tare;Tara;Tara;Tara;Tare
+Ord;Lgt;Lengde;Längd;Længde;Length
+Ord;Area;Areal;Area;Areal;Area
+Ord;Vol;Volum;Volym;Volumen;Volume
+Ord;FinBy;Ferdigmeldt av;Frisläppt av;Færdigmeldt af;Finished by
+Ord;NoUn;Antall i grunnenhet;Antal i invent.enhet;Antal i grundenhed;Quantity in basis unit
+Ord;Gr7;Gr. 7;Gr. 7;Gruppe 7;Gr. 7
+Ord;Gr8;Gr. 8;Gr. 8;Gruppe 8;Gr. 8
+Ord;Gr9;Gr. 9;Gr. 9;Gruppe 9;Gr. 9
+Ord;Gr10;Gr. 10;Gr. 10;Gruppe 10;Gr. 10
+Ord;Gr11;Gr. 11;Gr. 11;Gruppe 11;Gr. 11
+Ord;Gr12;Gr. 12;Gr. 12;Gruppe 12;Gr. 12
+Ord;TransGr3;Trans.gr. 3;Trans.grupp 3;Transaktionsgruppe 3;Trans. group  3
+Ord;TransGr4;Trans.gr. 4;Trans.grupp 4;Transaktionsgruppe 4;Trans. group  4
+Ord;ConNo;Fraktbrevnr;Fraktbrevnr;Fragtbrevnr.;Consignment note no.
+Ord;PacNo;Pakkseddelnr;Följesedelnr;Følgeseddelnr.;Packing slip no.
+Ord;PicNo;Plukklistenr;Plocklistenr;Plukkelistenr.;Pick list no.
+Ord;CfNo;Ordrebekr.nr;Orderbekr.nr;Ordrebekræftelsesnr.;Order confirmation no.
+Ord;OfNo;Tilbudsnr;Offertnr;Tilbudsnr.;Quotation no.
+Ord;PurcNo;Best.nr;Best.nr;Bestillingsnr.;Purchase order no.
+Ord;InqNo;Foresp.nr;Offertförfr.nr;Forespørgselsnr.;Inquiry no.
+Ord;EDISt;EDI-status;EDI-status;EDI-status;EDI status
+Ord;OrdBal;Ordresaldo tilvekst;Ordersaldo tillväxt;Ordresaldo øgning;Order balance accretion
+Ord;DOrdBal;Ordresaldo tilvekst;Ordersaldo tillväxt;Ordresaldo øgning;Order balance accretion
+Ord;LiaActNo;Kontaktperson;Kontaktperson;Kontaktperson;Contact
+Ord;FCfDelDt;Oppr. bekr. lev.dato;Urspr. bekr. lev.datum;Oprindelig bekræftet leveringsdato;Original confirmed delivery date
+Ord;RlDelDt;Sendt dato;Sänt datum;Sendt dato;Sent date
+Ord;OrdPrSt2;Ordrestatus 2;Orderstatus 2;Ordrestatus 2;Order status 2
+Ord;TestRes;Testutfall;Testutfall;Testudfald;Test result
+Ord;DocSMt;Sendem. for dok. 1;Sändsätt för dok. 1;Sendemetode for dokument 1;Document delivery method 1
+Ord;IgnTest;Ignorer testutfall;Ignorera testutfall;Ignorer testudfald;Ignore test result
+Ord;FrCusPro;Fraktbeh.;Fraktbeh.;Fragtbehandling;Freight processing
+Ord;FinDt;Ferdigm.dato;Frisläpptdatum;Færdigmeldingsdato;Finish date
+Ord;ProdNo;Prod.best.nr;Art.best.nr;Prod.bestillingsnr.;Prod. order no.
+Ord;ProdCnt;Prod.best.teller;Art.best.räkn.;Prod.bestillingstæller;Prod. order counter
+Ord;GWgtTot;Bruttovekt totalt;Bruttovikt totalt;Bruttovægt totalt;Gross weight total
+Ord;GWgtCoSF;Bruttovekt på fraktbrev;Bruttovikt på fraktbrev;Bruttovægt på fragtbrev;Gross weight on consignment note
+Ord;OvCNOSm;Fakturerbart beløp;Fakturerbart belopp;Fakturerbart beløb;Invoiceable amount
+Ord;Free1;Fri 1;Fri 1;Fri 1;Free 1
+Ord;Free2;Fri 2;Fri 2;Fri 2;Free 2
+Ord;Free3;Fri 3;Fri 3;Fri 3;Free 3
+Ord;Free4;Fri 4;Fri 4;Fri 4;Free 4
+Ord;DepDt;Avgangsdato;Planerad sändningsdatum;Afgangsdato;Issue date
+Ord;CustPrG3;Kundeprisgr. 3;Kundprisgr. 3;Kundeprisgruppe 3;Customer price gr. 3
+Ord;WebPg;Web-side;Webbsida;Webside;Web page
+Ord;TspAgrNo;Transp.avtalenr;Transp.avtalsnr;Transportaftalenr.;Transp.agr. no.
+Ord;FinWgt;Ferdigmeldt vekt;Frisläppt vikt;Færdigmeldt vægt;Finished weight
+Ord;TonRt;Tonnrate;Vikttariff;Tonsats;Ton rate
+Ord;R7;Ansvarsenhet 7;Koddel 7;Ansvarsenhed 7;Organisational unit 7
+Ord;R8;Ansvarsenhet 8;Koddel 8;Ansvarsenhed 8;Organisational unit 8
+Ord;R9;Ansvarsenhet 9;Koddel 9;Ansvarsenhed 9;Organisational unit 9
+Ord;R10;Ansvarsenhet 10;Koddel 10;Ansvarsenhed 10;Organisational unit 10
+Ord;R11;Ansvarsenhet 11;Koddel 11;Ansvarsenhed 11;Organisational unit 11
+Ord;R12;Ansvarsenhet 12;Koddel 12;Ansvarsenhed 12;Organisational unit 12
+Ord;PropPrc;Driftsm.behandl.;Anläggnbehandl.;Anlægsaktivbehandling;Capital asset proc.
+Ord;PropNo;Driftsmiddelnr;Anläggningsnr;Anlægsaktivnr.;Cap. asset no.
+Ord;DocSMt2;Sendem. for dok. 2;Sändsätt för dok. 2;Sendemetode for dokument 2;Document delivery method 2
+Ord;LiaAct2;Kontaktperson 2;Kontaktperson 2;Kontaktperson 2;Contact 2
+Ord;CID;KID-kode;OCR-kod;KID-kode;CID code
+Ord;DesProDt;Ønsket prod. start dato;Önskat produktionsdatum;Ønsket produktions startdato;Des. prod. start date
+Ord;FCNo;Fact.selsk.nr/KID-def.;Fact.ftg nr/OCR-def.;Factoring selskabsnr./KID definition;Fact. company no./CID-def.
+Ord;ShpActNo;Send til aktørnr.;Sänd till aktörnr.;Send til aktørnr.;Ship to associate no.
+Ord;InvRPro;Fakt.ref.behandl.;Fakt.ref.behandl.;Fakturareferencebehandling;Invoice ref. processing
+Ord;ChTmms;Endret tid i millisek.;Ändrat tid i millisek.;Ændret tid i millisekunder;Change time in ms
+Ord;DelVisPN;Leveres besøkspostnr;Levereras besökspostnr.;Leveringsbesøgspostnr.;Delivery visit post code
+Ord;DelVisPA;Leveres besøkspostadresse;Levereras besökspostadress;Levereringsbesøgsby;Delivery visit postal area
+Ord;PrK;Per.nøkkel;Per.nyckel;Periodiseringsnøgle;Period key
+Ord;StrtPer;Tid til start;Tid till start;Tid til start;Time to start
+Ord;PStYrPr;Periodiserings start år/per.;Per. start år/per;Periode start år/periode;Accrual accounting start year/period
+Ord;PEnYrPr;Periodiserings slutt år/per.;Per. slut år/per;Periode slut år/periode;Accrual accounting end year/period
+Ord;DCstDf;Omkostningsdifferanse;Omkostnadsdifferens;Omkostningsdifferencer;Expense difference
+Ord;DCstDfSF;Omkostningsdifferanse hittil;Omkostnadsdifferens hittills;Omkostningsdifferencer hidtil;Exp. difference so far
+Ord;DCstAd;Kostprispåslag;Kostprispåslag;Kostpristillæg;Cost price addition
+Ord;DCstAdSF;Kostprispåslag hittil;Kostprispåslag hittills;Kostpristillæg hidtil;Cost price addition so far
+Ord;CardNm;Kortselskap;Kortföretag;Kort selskab;Card company
+Ord;CardAc;Maskert kortnummer.;Maskerat kortnummer;Maskeret kortnummer;Masked card no.
+Ord;InvoTxSF;Fakt. beløp inkl. mva hittil;Fakt. belopp inkl moms hittills;Faktureret beløb inkl. moms hidtil;Invoiced amount with tax so far
+Ord;IINOrdSum;Foreslått ordretotal netto;Föreslagen ordersumma netto;Foreslået ordretotal netto;Proposed order total net
+Ord;IIVatAm;Foreslått mva-beløp;Föreslaget momsbelopp;Foreslået moms-beløb;Proposed VAT amount
+Ord;WfId;Visma ID;Visma ID;Visma ID;Visma ID
+Ord;OrdPrSt3;Ordrestatus 3;Orderstatus 3;Ordrestatus 3;Order status 3
+Ord;InDocNo;Inng. dok. nr.;Inkom. dok.nr;Indg. dok. nr.;Incm. doc. no.
+Ord;IIGOrdSm;Foreslått ordretotal brutto;Föreslagen ordersumma brutto;Foreslået ordretotal brutto;Proposed order total gross
+Ord;InAcDocNo;Regn.dok.nr.;Bokföringsdokumentnr.;Regn.dok.nr.;Accounting document no.
+Ord;TDcExTAm;Totalt rabattbeløp unntatt fra totalrabatt;Undanta totalrabattbelopp från total rabatt.;Samlet rabatbeløb fritaget fra totalrabat;Total discount amount exempt from total discount
+Ord;TDcExTDAm;Totalt rabattbeløp unntatt fra totalrabatt;Undanta totalrabattbelopp från total rabatt.;Samlet rabatbeløb fritaget fra totalrabat;Total discount amount exempt from total discount
+Ord;AcAppTskNo;Aktive Approval-oppgavenr.;Aktivt godkännandeärendenr;Aktiv Approval opgavenr.;Active approval task no.
+Ord;MemoNo;Memo-nr.;Memo nr.;Notat nr.;Memo no.
+OrdLn;TrDt;Trans.dato;Trans.datum;Transaktionsdato;Trans. date
+OrdLn;EmpNo;Ans.nr;Anst.nr;Ansatnr.;Empl. no.
+OrdLn;EmpPrGr;Ansattprisgr.;Anställn.prisgr.;Ansatprisgruppe;Employee price gr.
+OrdLn;WageRtNo;Lønnssatsnr;Lönesatsnr;Lønsatsnr.;Wage rate no.
+OrdLn;CustNo;Kundenr;Kundnr.;Kundenr.;Cust. no.
+OrdLn;InvoCust;Faktureres kundenr;Faktureras kundnr;Faktureres kundenr.;Invoice customer no.
+OrdLn;CustPrGr;Kundeprisgr. 1;Kundprisgr. 1;Kundeprisgruppe 1;Customer price gr. 1
+OrdLn;SupNo;Lev.nr;Lev.nr;Leverandørnr.;Sup. no.
+OrdLn;RmtSup;Remitteres lev.nr;Betalas lev.nr;Betal leverandørnr.;Payment supplier no.
+OrdLn;ProdPrGr;Produktprisgr. 1;Produktprisgr. 1;Produktprisgruppe 1;Product price gr. 1
+OrdLn;SpecFunc;Beh.måte 5;Behandl.sätt 5;Behandlingsmåde 5;Proc. method 5
+OrdLn;StrSt;Strukturnivå;Strukturnivå;Styklisteniveau;Structure level
+OrdLn;ExcPrint;Beh.måte 2;Behandl.sätt 2;Behandlingsmåde 2;Proc. method 2
+OrdLn;ProcMt;Beh.måte 1;Behandl.sätt 1;Behandlingsmåde 1;Proc. method 1
+OrdLn;ToStc;Overf. til lager;Överf. till lager;Overfør til lager;Transf. to warehouse
+OrdLn;StUnRt;Antall pr. enhet;Antal per enhet;Antal pr. enhed;Quantity per unit
+OrdLn;EdFmt;Beh.måte 4;Behandl.sätt 4;Behandlingsmåde 4;Proc. method 4
+OrdLn;FrNo;Fra;Från;Fra;From
+OrdLn;ToNo;Til;Till;Til;To
+OrdLn;NoReg;Påløpt;Upplupet;Forbrugt antal;Incurred
+OrdLn;NoRet;Tilbakelevert;Returnerat;Returneret;Returned
+OrdLn;NoComp;Erst.pliktig;Ers.pliktig;Erstatningspligtig;Compensate
+OrdLn;NoScr;Kassert;Kasserat;Kasseret;Discarded
+OrdLn;CompPr;Erst.pris;Ers.pris;Erstatningspris;Compensation price
+OrdLn;DCompPr;Erst.pris;Ers.pris;Erstatningspris;Compensation price
+OrdLn;CstPr;Kostpris;Kostpris;Kostpris;Cost price
+OrdLn;Cur;Valutanr;Valutanr;Valutanr.;Currency no.
+OrdLn;ExRt;Valutakurs;Valutakurs;Valutakurs;Exchange rate
+OrdLn;StPr;Standardpris;Standardpris;Standardpris;Standard price
+OrdLn;DStPr;Standardpris;Standardpris;Standardpris;Standard price
+OrdLn;DPrice;Pris;Pris;Pris;Price
+OrdLn;Dc1Am;Rabattbeløp;Rabattbelopp;Rabatbeløb;Disc. amount
+OrdLn;Dc1DAm;Rabattbeløp;Rabattbelopp;Rabatbeløb;Disc. amount
+OrdLn;Dc2P;Rab. % 2;Rab. % 2;Rabat % 2;Disc. % 2
+OrdLn;Dc2Am;Rabattbeløp 2;Rabattbelopp 2;Rabatbeløb 2;Disc. amount 2
+OrdLn;Dc2DAm;Rabattbeløp 2;Rabattbelopp 2;Rabatbeløb 2;Disc. amount 2
+OrdLn;DAm;Beløp;Belopp;Beløb;Amount
+OrdLn;ProdGr;Avg. og bokf.gr.;Moms- och bokf.grupp;Produktgruppe;VAT and accounting group
+OrdLn;AcSet;Kontosett;Kontosätt;Kontosæt;Account set
+OrdLn;VatNo;Avg.kode;Momskod;Momskode;VAT code
+OrdLn;DstDc;Fordelte rabatter;Fördelade rabatter;Fordelte rabatter;Distributed discounts
+OrdLn;DDstDc;Fordelte rabatter;Fördelade rabatter;Fordelte rabatter;Distributed discounts
+OrdLn;DstAd;Fordelte tillegg;Fördelade tillägg;Fordelte tillæg;Distributed additions
+OrdLn;DDstAd;Fordelte tillegg;Fördelade tillägg;Fordelte tillæg;Distributed additions
+OrdLn;SpcTxCd;Sp.avg.kode;Sp.avg.kod;Sp.afg.kode;Sp. tax code
+OrdLn;SpcTxAm;Sp.avg. beløp;Sp. avg. belopp;Sp.afg. beløb;Sp. tax amount
+OrdLn;DSpcTxAm;Sp.avg. beløp;Sp. avg. belopp;Sp.afg. beløb;Sp. tax amount
+OrdLn;VatAm;Mva-beløp;Momsbelopp;Momsbeløb;VAT amount
+OrdLn;DVatAm;Mva-beløp;Momsbelopp;Momsbeløb;VAT amount
+OrdLn;InvoRef;Fakturareferanse;Fakturareferens;Fakturareference;Invoice reference
+OrdLn;RefNo;Referanse;Referens;Reference;Reference
+OrdLn;SelBuy;Selger/innkjøper;Säljare/inköpare;Sælger/indkøber;Seller/buyer
+OrdLn;Rsp;Ansvarlig;Ansvarig;Ansvarlig;Responsible
+OrdLn;R1;Ansvarsenhet 1;Koddel 1;Ansvarsenhed 1;Organisational unit 1
+OrdLn;R2;Ansvarsenhet 2;Koddel 2;Ansvarsenhed 2;Organisational unit 2
+OrdLn;R3;Ansvarsenhet 3;Koddel 3;Ansvarsenhed 3;Organisational unit 3
+OrdLn;R4;Ansvarsenhet 4;Koddel 4;Ansvarsenhed 4;Organisational unit 4
+OrdLn;R5;Ansvarsenhet 5;Koddel 5;Ansvarsenhed 5;Organisational unit 5
+OrdLn;R6;Ansvarsenhet 6;Koddel 6;Ansvarsenhed 6;Organisational unit 6
+OrdLn;ResNo;Res.nr;Resursnr;Res.nr;Res. no.
+OrdLn;WageSrt;Lønnsart;Löneart;Lønart;Wage sort
+OrdLn;AdWage1;Lønnsoppl. 1;Löneuppl. 1;Lønoplysning 1;Wage info 1
+OrdLn;AdWage2;Lønnsoppl. 2;Löneuppl. 2;Lønoplysning 2;Wage info 2
+OrdLn;ProdTp;Produkttype 1;Produkttyp 1;Produkttype 1;Product type 1
+OrdLn;TransGr;Trans.gr. 1;Trans.grupp 1;Transaktionsgruppe 1;Trans. group  1
+OrdLn;IncCst;Pål. kostn.;Uppl. kostn.;Forbrugt;Inc. cost
+OrdLn;ShpNo;Partinr;Batchnr;Partinr.;Shipment no.
+OrdLn;PurcNo;Allok. ordrenr;Allok. ordernr;Allokeret ordrenr.;Allocated order no.
+OrdLn;SerNo;Serienr;Serienr;Serienr.;Serial no.
+OrdLn;Loc;Plassering;Placering;Placering;Location
+OrdLn;DurDt;Holdbarhetsdato;Hållbarhetsdatum;Holdbarhedsdato;Use by date
+OrdLn;ExQty;Innbyttemengde;Bytesmängd;Byttemængde;Exchange quantity
+OrdLn;NoInq;Forespurt;Efterfrågat;Forespurgt;Inquired
+OrdLn;NoPurc;Bestilt;Beställt;Bestilt;Purchased
+OrdLn;NoOf;Tilbudt;Offererat;Tilbudt;Quoted
+OrdLn;NoCf;Bekreftet;Bekräftat;Bekræftet;Confirmed
+OrdLn;FinInc;Påløpt ferdig;Upplupet frisläppt;Forbrugt antal færdig;Incurred finished
+OrdLn;NoPac;Pakket;Packat;Pakket;Packed
+OrdLn;NoCon;Befraktet;Utlev;Befragtet;Consigned
+OrdLn;EditPref;Beh.måte 3;Behandl.sätt 3;Behandlingsmåde 3;Proc. method 3
+OrdLn;FFm;Type;Typ;Type;Type
+OrdLn;FSz;Font;Font;Font;Font
+OrdLn;FSt;Stil;Stil;Stil;Style
+OrdLn;LnFl;Linjepreferanse;Rad flagga;Linje-flag;Line flags
+OrdLn;Dupl;Dupl. felter 1;Dupl. fält 1;Kopieret felter 1;Dupl. fields 1
+OrdLn;Srt;Sort.sekv.nr;Sort.sekv.nr;Sorteringssekvensnr.;Sort seq. no.
+OrdLn;DelAltNo;Lev.alt.nr;Lev.alternativnr;Leverings alternativnr.;Del. alt. no.
+OrdLn;ToShpNo;Overf. partinr;Överf. batchnr;Overfør partinr.;Transf. shipment no.
+OrdLn;CstCur;Kostvalutanr;Kostvalutanr;Kostvalutanr.;Cost currency no.
+OrdLn;CstExRt;Kostvalutakurs;Kostvalutakurs;Kostvalutakurs;Cost exchange rate
+OrdLn;CIncCst;Pål. kostn.;Uppl. kostn.;Forbrugt;Inc. cost
+OrdLn;InvoSF;Fakt. beløp hittil;Fakt. belopp hittills;Faktureret beløb hidtil;Invoiced amount so far
+OrdLn;IncSF;Pål. kostn. hittil;Uppl. kostn. hittills;Forbrugt hidtil;Inc. cost so far
+OrdLn;InvoIF;Fakt. beløp i fremt.;Fakt. belopp planerat;Faktureret beløb i fremtiden;Invoiced amount in future
+OrdLn;DInvoIF;Fakt. beløp i fremt.;Fakt. belopp planerat;Faktureret beløb i fremtiden;Invoiced amount in future
+OrdLn;IncIF;Pål. kostn. i fremt.;Uppl. kostn. planerat;Forbrugt i fremtiden;Inc. cost future
+OrdLn;CIncSF;Pål. kostn. hittil;Uppl. kostn. hittills;Forbrugt hidtil;Inc. cost so far
+OrdLn;CIncIF;Pål. kostn. i fremt.;Uppl. kostn. planerat;Forbrugt i fremtiden;Inc. cost future
+OrdLn;NoteNm;Memofilnavn;Memofilnamn;Notatfilnavn;Memo file name
+OrdLn;Dupl2;Dupl. felter 2;Dupl. fält 2;Kopieret felter 2;Dupl. fields 2
+OrdLn;DelActNo;Leveres aktørnr;Levereras aktörnr;Leveres aktørnr.;Delivery associate no.
+OrdLn;CstPrAdd;Kostprispåslag %;Kostprispålägg %;Kostpristillæg %;Cost price addition %
+OrdLn;DelMt;Leveringsmåte;Leveranssätt;Leveringsmåde;Delivery method
+OrdLn;SCd;Strekkode;Streckkod;Stregkode;Barcode
+OrdLn;GrSep;Gruppeseparat.;Gruppseparator;Gruppeseparat.;Group sep.
+OrdLn;ERetDt;Forventet returdato;Förväntat returdatum;Forventet returdato;Expected return date
+OrdLn;EUStatNo;EU varestat.nr;EU artstat.nr;EU varestat.nr.;EU goods stat. no.
+OrdLn;ProdTp2;Produkttype 2;Produkttyp 2;Produkttype 2;Product type 2
+OrdLn;TransGr2;Trans.gr. 2;Trans.grupp 2;Transaktionsgruppe 2;Trans. group  2
+OrdLn;Factor3;Faktor 3;Faktor 3;Faktor 3;Factor 3
+OrdLn;ArDt;Ankomst/avgangsdato;Ankomst/avgångsdatum;Ankomst/afgangsdato;Arrival/departure date
+OrdLn;Stat1;Stat.verdi 1;Stat.värde 1;Stat.værdi 1;Stat. value 1
+OrdLn;Stat2;Stat.verdi 2;Stat.värde 2;Stat.værdi 2;Stat. value 2
+OrdLn;InvoPlLn;Plantype;Plantyp;Plantype;Plan type
+OrdLn;LstSetDt;Avregn.dato;Avräkn.datum;Afregningsdato;Settlem. date
+OrdLn;Shr;Andel;Andel;Andel;Share
+OrdLn;TanspTm;Transp.tid;Transp.tid;Transporttid;Transport time
+OrdLn;DelTm;Lev.tid;Lev.tid;Leveringstid;Lead time
+OrdLn;ProdPrG2;Produktprisgr. 2;Produktprisgr. 2;Produktprisgruppe 2;Product price gr. 2
+OrdLn;ProdPrG3;Produktprisgr. 3;Produktprisgr. 3;Produktprisgruppe 3;Product price gr. 3
+OrdLn;CustPrG2;Kundeprisgr. 2;Kundprisgr. 2;Kundeprisgruppe 2;Customer price gr. 2
+OrdLn;FreeNo;Fritt antall;Fritt antal;Frit antal;Free quantity
+OrdLn;RlzFree;Fritt realisert;Fritt realiserat;Frit realiseret;Free qty. used
+OrdLn;NWgtU;Nettovekt pr. enhet;Nettovikt per enhet;Nettovægt pr. enhed;Net weight per unit
+OrdLn;TareU;Tara pr. enhet;Tara per enhet;Tara pr. enhed;Tare per unit
+OrdLn;LgtU;Lengde pr. enhet;Längd per enhet;Længde pr. enhed;Length per unit
+OrdLn;WdtU;Bredde pr. enhet;Bredd per enhet;Bredde pr. enhed;Width per unit
+OrdLn;HgtU;Høyde pr. enhet;Höjd per enhet;Højde pr. enhed;Height per unit
+OrdLn;AreaU;Areal pr. enhet;Area per enhet;Areal pr. enhed;Area per unit
+OrdLn;VolU;Volum pr. enhet;Volym per enhet;Volumen pr. enhed;Volume per unit
+OrdLn;NoUn;Antall i grunnenhet;Antal i invent.enhet;Antal i grundenhed;Quantity in basis unit
+OrdLn;NWgtL;Nettovekt;Nettovikt;Nettovægt;Net weight
+OrdLn;TareL;Tara;Tara;Tara;Tare
+OrdLn;LgtL;Lengde;Längd;Længde;Length
+OrdLn;AreaL;Areal;Area;Areal;Area
+OrdLn;VolL;Volum;Volym;Volumen;Volume
+OrdLn;Measure;Lagermål;Lagermått;Lagermål;Stock measure
+OrdLn;DFrAm1;Frakt 1;Frakt 1;Fragt 1;Freight 1
+OrdLn;DFrAm2;Frakt 2;Frakt 2;Fragt 2;Freight 2
+OrdLn;DFrAm3;Frakt 3;Frakt 3;Fragt 3;Freight 3
+OrdLn;DFrAm4;Frakt 4;Frakt 4;Fragt 4;Freight 4
+OrdLn;PrUn;Prisenhet;Prisenhet;Prisenhed;Price unit
+OrdLn;FinBy;Ferdigmeldt av;Frisläppt av;Færdigmeldt af;Finished by
+OrdLn;TransGr3;Trans.gr. 3;Trans.grupp 3;Transaktionsgruppe 3;Trans. group  3
+OrdLn;TransGr4;Trans.gr. 4;Trans.grupp 4;Transaktionsgruppe 4;Trans. group  4
+OrdLn;ProdTp3;Produkttype 3;Produkttyp 3;Produkttype 3;Product type 3
+OrdLn;ProdTp4;Produkttype 4;Produkttyp 4;Produkttype 4;Product type 4
+OrdLn;TrInf1;Trans.opplysn. 1;Trans.upplysn. 1;Transaktionsoplysning 1;Trans. information 1
+OrdLn;TrInf2;Trans.opplysn. 2;Trans.upplysn. 2;Transaktionsoplysning 2;Trans. information 2
+OrdLn;EDISt;EDI-status;EDI-status;EDI-status;EDI status
+OrdLn;OrdTp;Ordretype;Ordertyp;Ordretype;Order type
+OrdLn;Tenancy;Leietid;Utlån./uthyrningstid;Lejetid;Hire period
+OrdLn;PrNo;Prisantall;Prisantal;Prisantal;Price qty.
+OrdLn;OrdLnSt;Ord.linjestatus;Orderradstatus;Ordrelinjestatus;Order line status
+OrdLn;InvoMth;Tid til neste;Tid till nästa;Tid til næste;Time to next
+OrdLn;DensU;Densitet pr. enhet;Densitet per enhet;Densitet pr. enhed;Density per unit
+OrdLn;MntTm;Monteringstid;Monteringstid;Monteringstid;Assemble time
+OrdLn;DemTm;Demont.tid;Demont.tid;Afmonteringstid;Disassemble time
+OrdLn;PriceF;Prisfaktor;Prisfaktor;Prisfaktor;Price factor
+OrdLn;FCfDelDt;Oppr. bekr. lev.dato;Urspr. bekr. lev.datum;Oprindelig bekræftet leveringsdato;Original confirmed delivery date
+OrdLn;RlDelDt;Sendt dato;Sänt datum;Sendt dato;Sent date
+OrdLn;DelGr;Leveransegr.;Leveransgr.;Leverancegr.;Delivery limit
+OrdLn;AdmTm;Adm.tid;Adm.tid;Administrationstid;Adm. time
+OrdLn;Alloc;Allokert;Allokerat;Allokeret;Allocated
+OrdLn;PrTp;Pristype;Pristyp;Pristype;Price type
+OrdLn;Cus;Toll;Tull;Told;Customs
+OrdLn;FrCusPro;Fraktbeh.;Fraktbeh.;Fragtbehandling;Freight processing
+OrdLn;FinDt;Ferdigm.dato;Frisläpptdatum;Færdigmeldingsdato;Finish date
+OrdLn;YrWk;Realisert år/uke;Realiserat år/vecka;Realiseret år/uge;Realised year/week
+OrdLn;FinTm;Ferdigm.kl.;Frisläpptkl.;Færdigmeldt kl.;Finish at
+OrdLn;Dc3P;Rab. % 3;Rab. % 3;Rabat % 3;Disc. % 3
+OrdLn;Dc3Am;Rabattbeløp 3;Rabattbelopp 3;Rabatbeløb 3;Disc. amount 3
+OrdLn;Dc3DAm;Rabattbeløp 3;Rabattbelopp 3;Rabatbeløb 3;Disc. amount 3
+OrdLn;Dc4P;Rab. % 4;Rab. % 4;Rabat % 4;Disc. % 4
+OrdLn;Dc4Am;Rabattbeløp 4;Rabattbelopp 4;Rabatbeløb 4;Disc. amount 4
+OrdLn;Dc4DAm;Rabattbeløp 4;Rabattbelopp 4;Rabatbeløb 4;Disc. amount 4
+OrdLn;Dc5P;Rab. % 5;Rab. % 5;Rabat % 5;Disc. % 5
+OrdLn;Dc5Am;Rabattbeløp 5;Rabattbelopp 5;Rabatbeløb 5;Disc. amount 5
+OrdLn;Dc5DAm;Rabattbeløp 5;Rabattbelopp 5;Rabatbeløb 5;Disc. amount 5
+OrdLn;Dc6P;Rab. % 6;Rab. % 6;Rabat % 6;Disc. % 6
+OrdLn;Dc6Am;Rabattbeløp 6;Rabattbelopp 6;Rabatbeløb 6;Disc. amount 6
+OrdLn;Dc6DAm;Rabattbeløp 6;Rabattbelopp 6;Rabatbeløb 6;Disc. amount 6
+OrdLn;NoProd;Prod.best.;Art.best.;Prod.bestilling;Prod. order
+OrdLn;TrInf3;Trans.opplysn. 3;Trans.upplysn. 3;Transaktionsoplysning 3;Trans. information 3
+OrdLn;TrInf4;Trans.opplysn. 4;Trans.upplysn. 4;Transaktionsoplysning 4;Trans. information 4
+OrdLn;YrPr;År/per.;År/per.;År/periode;Year/Per.
+OrdLn;TrfOrdNo;Overf. til ord.nr.;Överf. till ord.nr.;Overført til ordrenr.;Transferred to order no.
+OrdLn;D1Hr;Mandag;D1 Måndag;Mandag;Monday
+OrdLn;D2Hr;Tirsdag;D2 Tisdag;Tirsdag;Tuesday
+OrdLn;D3Hr;Onsdag;D3 Onsdag;Onsdag;Wednesday
+OrdLn;D4Hr;Torsdag;D4 Torsdag;Torsdag;Thursday
+OrdLn;D5Hr;Fredag;D5 Fredag;Fredag;Friday
+OrdLn;D6Hr;Lørdag;D6 Lördag;Lørdag;Saturday
+OrdLn;D7Hr;Søndag;D7 Söndag;Søndag;Sunday
+OrdLn;OvCNOSm;Fakturerbart beløp;Fakturerbart belopp;Fakturerbart beløb;Invoiceable amount
+OrdLn;PicN;Plukk NÅ;Plocka NU;Plukke nu;Pick NOW
+OrdLn;FinN;Ferdig NÅ;Frisläpp NU;Færdig nu;Finish NOW
+OrdLn;RetN;Tilbake NÅ;Returnera NU;Tilbage nu;Return NOW
+OrdLn;CompN;Erstatt NÅ;Ersätt NU;Erstat nu;Compensate NOW
+OrdLn;ScrN;Kasser NÅ;Kassera NU;Kasser nu;Discard NOW
+OrdLn;RlzN;Fakt. NÅ;Fakt. NU;Faktura nu;Invoice NOW
+OrdLn;RsvN;Reserver NÅ;Reservera NU;Reserver nu;Reserve NOW
+OrdLn;Free1;Fri 1;Fri 1;Fri 1;Free 1
+OrdLn;Free2;Fri 2;Fri 2;Fri 2;Free 2
+OrdLn;Free3;Fri 3;Fri 3;Fri 3;Free 3
+OrdLn;Free4;Fri 4;Fri 4;Fri 4;Free 4
+OrdLn;PictFNm;Bildefilnavn;Bildfilnamn;Billedefilnavn;Picture file name
+OrdLn;JNo;Bilagsjour.nr;Verjour nr;Bilagsjournalnr.;Voucher jour. no.
+OrdLn;EntNo;Rev.nr;Rev.nr;Revisionsnr.;Audit no.
+OrdLn;CustPrG3;Kundeprisgr. 3;Kundprisgr. 3;Kundeprisgruppe 3;Customer price gr. 3
+OrdLn;WebPg;Web-side;Webbsida;Webside;Web page
+OrdLn;TspAgrNo;Transp.avtalenr;Transp.avtalsnr;Transportaftalenr.;Transp.agr. no.
+OrdLn;SugPr;Veil.pris;Rek. pris;Vejledende pris;Suggested price
+OrdLn;PicMax;Plukk maks.;Plocka max;Pluk maks.;Pick max.
+OrdLn;R7;Ansvarsenhet 7;Koddel 7;Ansvarsenhed 7;Organisational unit 7
+OrdLn;R8;Ansvarsenhet 8;Koddel 8;Ansvarsenhed 8;Organisational unit 8
+OrdLn;R9;Ansvarsenhet 9;Koddel 9;Ansvarsenhed 9;Organisational unit 9
+OrdLn;R10;Ansvarsenhet 10;Koddel 10;Ansvarsenhed 10;Organisational unit 10
+OrdLn;R11;Ansvarsenhet 11;Koddel 11;Ansvarsenhed 11;Organisational unit 11
+OrdLn;R12;Ansvarsenhet 12;Koddel 12;Ansvarsenhed 12;Organisational unit 12
+OrdLn;PropPrc;Driftsm.behandl.;Anläggnbehandl.;Anlægsaktivbehandling;Capital asset proc.
+OrdLn;PropNo;Driftsmiddelnr;Anläggningsnr;Anlægsaktivnr.;Cap. asset no.
+OrdLn;AcYrPr;Regnsk. år/per.;Redovisn. år/period;Regnskabsår/periode;Account. year/period
+OrdLn;WfId;Visma ID;Visma ID;Visma ID;Visma ID
+OrdLn;PLDNo;Scan-dok.nr;Scan-dok.nr;Scan dokumentnr.;Scan doc. no.
+OrdLn;PLDFlow;Scan-status;Scan-status;Scan-status;Scan status
+OrdLn;DesProDt;Ønsket prod. start dato;Önskat produktionsdatum;Ønsket produktions startdato;Des. prod. start date
+OrdLn;ProdTm;Produksjonstid;Produktionstid;Produktions tid;Production time
+OrdLn;StHLnNo;Strukturhode linjenr.;Strukturh. radnr;Styklistehovedets linjenr.;Struct. head line no.
+OrdLn;PicNotR;Plukket uten reservering;Plockat utan reservering;Plukket uden reservering;Picked without reservation
+OrdLn;SrcTp;Opprinnelse;Ursprungstyp;Oprindelse;Source type
+OrdLn;InvoNo;Fakturanr;Fakt.nr;Fakturanr.;Invoice no.
+OrdLn;LnPurcNo;Allokert ordrelinjenr.;Allokerat orderradnr.;Allokeret ordrelinjenr.;Alloc. order line no.
+OrdLn;ChTmms;Endret tid i millisek.;Ändrat tid i millisek.;Ændret tid i millisekunder;Change time in ms
+OrdLn;PrK;Per.nøkkel;Per.nyckel;Periodiseringsnøgle;Period key
+OrdLn;StrtPer;Tid til start;Tid till start;Tid til start;Time to start
+OrdLn;PStYrPr;Periodiserings start år/per.;Per. start år/per;Periode start år/periode;Accrual accounting start year/period
+OrdLn;PEnYrPr;Periodiserings slutt år/per.;Per. slut år/per;Periode slut år/periode;Accrual accounting end year/period
+OrdLn;DCstAd;Kostprispåslag;Kostprispåslag;Kostpristillæg;Cost price addition
+OrdLn;CfN;Bekreft NÅ;Bekräfta NU;Bekræft nu;Confirm now
+OrdLn;NoRsvInc;Reservert mot tilgang;Reserverat mot ökning;Reserveret mod tilgang;Reserved from inflow
+OrdLn;ExID;Ekstern ID;Extern ID;Ekstern ID;External ID
+OrdLn;VatRt;Mva-sats;Momssats;Momssats;VAT rate
+OrdLn;ProdProcNo;Produktbehandlingsnr.;Produktbehandlingsnr.;Produktbehandlingsnr.;Prod. processing method no.
+OrdLn;ToLoc;Overf. til plassering;Överför till placering;Overført til placering;Transf. to location
+OrdLn;NoPerStr;Antall pr. str.;Antal per struktur;Antal pr. stykliste;No per structure
+OrdLn;Ctry;Landnr;Landnr;Landnr.;Country no.
+OrdLn;IINoInvoAb;Foreslått antall;Föreslaget antal;Foreslået antal;Proposed quantity
+OrdLn;IIPrice;Foreslått pris;Föreslaget pris;Foreslået pris;Proposed price
+OrdLn;IIDcP;Foreslått rabatt-%;Föreslagen rabatt %;Foreslået rabat %;Proposed disc. %
+OrdLn;IIDcAm;Foreslått rabattbeløp;Föreslaget rabattbelopp;Foreslået rabatbeløb;Proposed disc. amount
+OrdLn;IIAm;Foreslått beløp;Föreslaget belopp;Foreslået beløb;Proposed amount
+OrdLn;IIVatAm;Foreslått mva-beløp;Föreslaget momsbelopp;Foreslået moms-beløb;Proposed VAT amount
+OrdLn;InAcDocNo;Regn.dok.nr.;Bokföringsdokumentnr.;Regn.dok.nr.;Accounting document no.
+OrdLn;VExID;Visma ekstern-ID;Externt Visma ID;Visma eksternt ID;Visma external ID
+OrdLn;MemoNo;Memo-nr.;Memo nr.;Notat nr.;Memo no.
+AcTr;ExRt;Valutakurs;Valutakurs;Valutakurs;Exchange rate
+AcTr;Qty;Mengde;Mängd;Mængde;Quantity
+AcTr;R3;Ansvarsenhet 3;Koddel 3;Ansvarsenhed 3;Organisational unit 3
+AcTr;R4;Ansvarsenhet 4;Koddel 4;Ansvarsenhed 4;Organisational unit 4
+AcTr;R5;Ansvarsenhet 5;Koddel 5;Ansvarsenhed 5;Organisational unit 5
+AcTr;R6;Ansvarsenhet 6;Koddel 6;Ansvarsenhed 6;Organisational unit 6
+AcTr;TxYr;Avg.år;Momsår;Momsår;VAT year
+AcTr;TxTrm;Avg.term.;Momsper.;Momstermin;VAT term
+AcTr;Bas;Grunnlag;Underlag;Grundlag;Basis
+AcTr;VatAm;Mva-beløp;Momsbelopp;Momsbeløb;VAT amount
+AcTr;InvTxAm;Inv.avg. beløp;Spec.avg. belopp;Internt momsbeløb;Invest. tax amount
+AcTr;VatRt;Mva-sats;Momssats;Momssats;VAT rate
+AcTr;InvTxRt;Inv.avg. sats;Spec. avg. sats;Intern momssats;Inv. tax rate
+AcTr;Task;Ordrenr;Ordernr;Ordrenr.;Order no.
+AcTr;Cust;Kundenr;Kundnr.;Kundenr.;Cust. no.
+AcTr;Emp;Ans.nr;Anst.nr;Ansatnr.;Empl. no.
+AcTr;Act;Produktnr;Produktnr;Produktnr.;Product no.
+AcTr;SrcTp;Opprinnelse;Ursprung;Oprindelse;Origin
+AcTr;SrcJNo;Oppr. kjørenr;Urspr. körnr;Oprindelses kørselsnr.;Original run no.
+AcTr;Err;Feilmelding;Felmeddelande;Fejlmeddelelse;Error message
+AcTr;AgAcCl;Motk.type;Motkontotyp;Modk.type;Cross-account type
+AcTr;Ctrl;Kontrollstatus;Kontrollstatus;Kontrolstatus;Control status
+AcTr;NoteNm;Memofilnavn;Memofilnamn;Notatfilnavn;Memo file name
+AcTr;Cr;Kredit;Kredit;Kredit;Credit
+AcTr;WthRt;Kildeskattesats;Källskattesats;Kildeskattesats;Withholding tax rate
+AcTr;WthAm;Mva-komp.beløp;Källskatte-belopp;Kildeskatte-beløb;Withholding tax amount
+AcTr;CstP;Kostn. %;Kostn. %;Omkostnings %;Cost %
+AcTr;CstAm;Kostn.beløp;Kostn.belopp;Kostbeløb;Cost amount
+AcTr;PropNo;Driftsmiddelnr;Anläggningsnr;Anlægsaktivnr.;Cap. asset no.
+AcTr;ExAut;Unntas aut.post.;Undantas aut.kontering;Undtages fra autopostering;Exempt from auto entry
+AcTr;Txt2;Ekstratekst;Extratext;Ekstratekst;Additional text
+AcTr;VoGr1;Bilagsgr. 1;Verifikationsgr. 1;Bilagsgruppe 1;Voucher group 1
+AcTr;VoGr2;Bilagsgr. 2;Verifikationsgr. 2;Bilagsgruppe 2;Voucher group 2
+AcTr;PrevVoNo;Tidligere bilagsnr;Tidigare ver.nr;Forrige bilagsnr.;Previous voucher no.
+AcTr;TxCl;Omsetn.klasse;Omsättn-klass;Omsætningsklasse;Turnover class
+AcTr;TmpTr;Midl. trans.;Preliminär trans.;Midlertidig transaktion;Temporary transaction
+AcTr;TxYrVoD;Avg.år ut fra bilagsdato;Moms.år från reg.datum;Afg.år ud fra bilagsdato;VAT year from voucher date
+AcTr;TxTrmVoD;Avg.termin ut fra bilagsdato;Momsperiod från reg.datum;Afg.termin ud fra bilagsdato;VAT period from voucher date
+AcTr;TxStNo;Mva-meldingsnr;Momsrapportnr;Momsrapportnr.;VAT report no.
+AcTr;PictNo;Bildefilnavn;Bildfilnamn;Billedefilnavn;Picture file name
+AcTr;WebPg;Web-side;Webbsida;Webside;Web page
+AcTr;Free1;Fri 1;Fri 1;Fri 1;Free 1
+AcTr;Free2;Fri 2;Fri 2;Fri 2;Free 2
+AcTr;Free3;Fri 3;Fri 3;Fri 3;Free 3
+AcTr;Free4;Fri 4;Fri 4;Fri 4;Free 4
+AcTr;R7;Ansvarsenhet 7;Koddel 7;Ansvarsenhed 7;Organisational unit 7
+AcTr;R8;Ansvarsenhet 8;Koddel 8;Ansvarsenhed 8;Organisational unit 8
+AcTr;R9;Ansvarsenhet 9;Koddel 9;Ansvarsenhed 9;Organisational unit 9
+AcTr;R10;Ansvarsenhet 10;Koddel 10;Ansvarsenhed 10;Organisational unit 10
+AcTr;R11;Ansvarsenhet 11;Koddel 11;Ansvarsenhed 11;Organisational unit 11
+AcTr;R12;Ansvarsenhet 12;Koddel 12;Ansvarsenhed 12;Organisational unit 12
+AcTr;Un;Enhet;Enhet;Enhed;Unit
+AcTr;PrBt;Periodebuntnr;Periodbuntnr;Periodebundtnr.;Period batch no.
+AcTr;UpdBndNo;Oppdatert buntnr;Uppdaterat buntnr;Opdateret bundtnr.;Updated batch no.
+AcTr;AcYrPr;Regnsk. år/per.;Redovisn. år/period;Regnskabsår/periode;Account. year/period
+AcTr;WfId;Visma ID;Visma ID;Visma ID;Visma ID
+AcTr;PLDNo;Scan-dok.nr;Scan-dok.nr;Scan dokumentnr.;Scan doc. no.
+AcTr;PLDFlow;Scan-status;Scan-status;Scan-status;Scan status
+AcTr;CurCExRt;Valutakorreksjons kurs;Valuta just. växlingskurs;Kursreguleringskurs;Curr. corr. exch. rate
+AcTr;CurCAm;Valutakorreksjons beløp;Valuta just. belopp;Kursreguleringsbeløb;Curr. corr. amount
+AcTr;CurCDt;Valutakorreksjons dato;Valuta just. datum;Kursreguleringsdato;Curr. corr. date
+AcTr;CurCRNo;Valutakorreksjons kjøring;Valuta just. körningsnr.;Kursreguleringskørselsnr.;Curr. corr. run no.
+AcTr;LastCAm;Siste Valutakorreksjons beløp;Senaste valuta just. belopp;Sidste kursreguleringsbeløb;Last curr. corr. amount
+AcTr;ExtRef1;Ekstern referanse 1;Extern referens 1;Ekstern reference 1;External reference 1
+AcTr;ExtRef2;Ekstern referanse 2;Extern referens 2;Ekstern reference 2;External reference 2
+AcTr;Dt1;Dato 1;Datum 1;Dato 1;Date 1
+AcTr;Dt2;Dato 2;Datum 2;Dato 2;Date 2
+AcTr;ExtRef3;Ekstern referanse 3;Extern referens 3;Ekstern reference 3;External reference 3
+AcTr;Cur2;Valutanr 2;Valutanr 2;Valutanr. 2;Currency no. 2
+AcTr;ExRt2;Valutakurs 2;Valutakurs 2;Valutakurs 2;Exchange rate 2
+AcTr;CurAm2;Beløp;Belopp;Beløb;Amount
+AcTr;CalcVAm;Kalkulert mva-beløp;Beräknat momsbelopp;Beregnet moms beløb;Calculated VAT amount
+AcTr;VATDiff;Mva-differanse;Momsdifferens;Moms difference;VAT difference
+AcTr;RealJNo;Realisasjonsjournalnr.;Realisationsjournalnr.;Realisationsjournalnr.;Realisation journal no.
+AcTr;RealLnNo;Realisasjonsjournallinjenr;Realiseringsjournalradnr;Realisationsjournallinjenr.;Realisation journal line no.
+AcTr;Ctry;Landnr;Landnr;Landnr.;Country no.
+AcTr;EsTxTrm;OSS avg.termin;OSS Momsperiod;OSS Momsperiode;OSS VAT term
+AcTr;EsTxStNo;OSS mva-meldingsnr.;OSS momsrapport nr.;OSS momsrapportnr.;OSS VAT report no.
+AcTr;InAcDocNo;Regn.dok.nr.;Bokföringsdokumentnr.;Regn.dok.nr.;Accounting document no.
+AcTr;CurVatAm;Mva-beløp;Momsbelopp;Momsbeløb;VAT amount
+AcTr;CurAmExVat;Beløp ekskl. mva.;Belopp exkl. moms;Beløb ekskl. moms;Amount excl. VAT
+AcTr;ApPmtRef;AutoPay betalingsreferanse;AutoPay betalningsreferens;AutoPay betalingsreference;AutoPay payment reference
+AcTr;CurRecRAm;Avstemming restbeløp;Avstämning restbelopp;Afstemning restbeløb;Reconciliation rest amount
+AcTr;RecRAm;Avstemming restbeløp;Avstämning restbelopp;Afstemning restbeløb;Reconciliation rest amount
+AcTr;OrVoNo;Opprinnelig bilagsnr.;Ursprungligt vernr;Oprindeligt bilagsnr.;Original voucher no.
+AcTr;BankRef;Bankreferanse;Bankreferens;Bankreference;Bank reference
+AcTr;AcAppTskNo;Aktive Approval-oppgavenr.;Aktivt godkännandeärendenr;Aktiv Approval opgavenr.;Active approval task no.
+AcTr;WfDocId;Workflow dokument-ID;Workflow dokument ID;Workflow dokument-ID;Workflow document ID
+AcTr;BasAcNo;Mva-grunnlag kontonr.;Kontonr, underlag;Moms-basiskontonr.;VAT base account no.
+AcTr;MemoNo;Memo-nr.;Memo nr.;Notat nr.;Memo no.
+AcTr;RecSt;Avstemmingsstatus;Avstämningsstatus;Afstemningsstatus;Reconciliation status
+AcTr;DocProdNo;Dokument produktnr.;Dokumentets produktnr.;Dokument produktnr.;Document product no.
+AcTr;DocQty;Dokumentantall;Antal dokument;Dokumentantal;Document quantity
+CustTr;ValDt;Valuteringsdato;Bokföringsdat;Bogføringsdato;Value date
+CustTr;VoTp;Bilagsart;Ver. typ;Bilagsart;Voucher type
+CustTr;ExRt;Valutakurs;Valutakurs;Valutakurs;Exchange rate
+CustTr;OrdNo;Ordrenr;Ordernr;Ordrenr.;Order no.
+CustTr;Ref;Referanse;Referens;Reference;Reference
+CustTr;Trn;Omsetning;Omsättning;Omsætning;Turnover
+CustTr;Pri;Prioritet;Prioritet;Prioritet;Priority
+CustTr;ExcInt;Rentefritak;Räntespärr;Rentefritagelse;No interest
+CustTr;IntRt;Rentesats;Räntesats;Rentesats;Interest rate
+CustTr;CurIntAm;Rentebeløp;Räntebelopp;Rentebeløb;Interest amount
+CustTr;IntAm;Rentebeløp;Räntebelopp;Rentebeløb;Interest amount
+CustTr;IntFrDt;Renter fra dato;Räntor från datum;Renter fra dato;Interest from date
+CustTr;IntToDt;Renter til dato;Räntor till datum;Renter til dato;Interest to date
+CustTr;ExcRem;Purrefritak;Påminnelsespärr;Rykkerfritagelse;No reminders
+CustTr;Rems;Antall purringer;Antal påminnelser;Udskrevne rykkere;No. of reminders sent
+CustTr;RemRnNo;Purret pr. dato;Påminnelse sänt pr. dato;Rykket pr. dato;Last reminder date
+CustTr;Qty;Mengde;Mängd;Mængde;Quantity
+CustTr;R1;Ansvarsenhet 1;Koddel 1;Ansvarsenhed 1;Organisational unit 1
+CustTr;R2;Ansvarsenhet 2;Koddel 2;Ansvarsenhed 2;Organisational unit 2
+CustTr;R3;Ansvarsenhet 3;Koddel 3;Ansvarsenhed 3;Organisational unit 3
+CustTr;R4;Ansvarsenhet 4;Koddel 4;Ansvarsenhed 4;Organisational unit 4
+CustTr;R5;Ansvarsenhet 5;Koddel 5;Ansvarsenhed 5;Organisational unit 5
+CustTr;R6;Ansvarsenhet 6;Koddel 6;Ansvarsenhed 6;Organisational unit 6
+CustTr;SrcTp;Opprinnelse;Ursprung;Oprindelse;Origin
+CustTr;SrcJNo;Oppr. kjørenr;Urspr. körnr;Oprindelses kørselsnr.;Original run no.
+CustTr;Err;Feilmelding;Felmeddelande;Fejlmeddelelse;Error message
+CustTr;AgAcCl;Motk.type;Motkontotyp;Modk.type;Cross-account type
+CustTr;AgAcNo;Motkonto;Motkonto;Modkonto;Cross-account no.
+CustTr;Ctrl;Kontrollstatus;Kontrollstatus;Kontrolstatus;Control status
+CustTr;NoteNm;Memofilnavn;Memofilnamn;Notatfilnavn;Memo file name
+CustTr;Cr;Kredit;Kredit;Kredit;Credit
+CustTr;PmtTrm;Betalingsbet.;Bet.villkor;Betalingsbetingelser;Payment terms
+CustTr;CshDueDt;Kontant forf.dato;Kontant förf.datum;Kontant forfaldsdato;Cash due date
+CustTr;CshCurAm;Kontantbeløp;Kontantbelopp;Kontantbeløb;Cash amount
+CustTr;CshAm;Kontantbeløp;Kontantbelopp;Kontantbeløb;Cash amount
+CustTr;DebDir;Betaling foreslått;Betalning föreslagen;Betalingsforslag;Payment suggested
+CustTr;DebRnNo;Dir. deb. kjørenr;Dir. utbet. körnr;Direkte debeteret kørselsnr.;Direct deb. run no.
+CustTr;EmpNo;Ans.nr;Anst.nr;Ansatnr.;Empl. no.
+CustTr;Txt2;Ekstratekst;Extratext;Ekstratekst;Additional text
+CustTr;VoGr1;Bilagsgr. 1;Verifikationsgr. 1;Bilagsgruppe 1;Voucher group 1
+CustTr;VoGr2;Bilagsgr. 2;Verifikationsgr. 2;Bilagsgruppe 2;Voucher group 2
+CustTr;FixCurAm;Fast beløp;Fast belopp;Fast beløb;Fixed amount
+CustTr;FixAm;Fast beløp;Fast belopp;Fast beløb;Fixed amount
+CustTr;PrevVoNo;Tidligere bilagsnr;Tidigare ver.nr;Forrige bilagsnr.;Previous voucher no.
+CustTr;TransSt;Trans.status;Trans.status;Transaktionsstatus;Trans. status
+CustTr;VatAm;Mva-beløp;Momsbelopp;Momsbeløb;VAT amount
+CustTr;TmpTr;Midl. trans.;Preliminär trans.;Midlertidig transaktion;Temporary transaction
+CustTr;FactRNo;Factoring kjørenr;Factoring körningsnr;Factoring kørselsnr.;Factoring run no.
+CustTr;PrtCurAm;Delbetaling;Delbetalning;Delbetaling;Part payment
+CustTr;PrtAm;Delbetaling;Delbetalning;Delbetaling;Part payment
+CustTr;ClPrc;Klientbehandl.;Klientbehandl.;Klientbehandling;Client processing
+CustTr;CNAm;Kreditert beløp;Krediterat belopp;Krediteret beløb;Credited amount
+CustTr;WO;Avskriv;Skriv av;Afskriv;Write off status
+CustTr;AcCPmtV;Akk. bet.avvik;Ack. bet.avvik;Akkumuleret betalingsafvigelse;Acc.w/off variance amount
+CustTr;AcDPmtV;Akk. bet.avvik;Ack. bet.avvik;Akkumuleret betalingsafvigelse;Acc.w/off variance amount
+CustTr;DelActNo;Leveres aktørnr;Levereras aktörnr;Leveres aktørnr.;Delivery associate no.
+CustTr;PictNo;Bildefilnavn;Bildfilnamn;Billedefilnavn;Picture file name
+CustTr;WebPg;Web-side;Webbsida;Webside;Web page
+CustTr;Free1;Fri 1;Fri 1;Fri 1;Free 1
+CustTr;Free2;Fri 2;Fri 2;Fri 2;Free 2
+CustTr;Free3;Fri 3;Fri 3;Fri 3;Free 3
+CustTr;Free4;Fri 4;Fri 4;Fri 4;Free 4
+CustTr;R7;Ansvarsenhet 7;Koddel 7;Ansvarsenhed 7;Organisational unit 7
+CustTr;R8;Ansvarsenhet 8;Koddel 8;Ansvarsenhed 8;Organisational unit 8
+CustTr;R9;Ansvarsenhet 9;Koddel 9;Ansvarsenhed 9;Organisational unit 9
+CustTr;R10;Ansvarsenhet 10;Koddel 10;Ansvarsenhed 10;Organisational unit 10
+CustTr;R11;Ansvarsenhet 11;Koddel 11;Ansvarsenhed 11;Organisational unit 11
+CustTr;R12;Ansvarsenhet 12;Koddel 12;Ansvarsenhed 12;Organisational unit 12
+CustTr;PmtMt;Betalingsmåte;Betalningssätt;Betalingsmåde;Payment method
+CustTr;Un;Enhet;Enhet;Enhed;Unit
+CustTr;PrBt;Periodebuntnr;Periodbuntnr;Periodebundtnr.;Period batch no.
+CustTr;UpdBndNo;Oppdatert buntnr;Uppdaterat buntnr;Opdateret bundtnr.;Updated batch no.
+CustTr;UpdLnNo;Oppdatert linjenr;Uppdaterat radnr;Opdateret linjenr.;Updated voucher line no.
+CustTr;RemPrDt;Purre-utskriftsdato;Påminnelseutskriftsdatum;Rykker-udskriftsdato;Reminder printing date
+CustTr;AcYrPr;Regnsk. år/per.;Redovisn. år/period;Regnskabsår/periode;Account. year/period
+CustTr;PmVaCAm;Bet.avvik annet;Bet.avvik annat;Betalingsafvigelse andet;W/off variance misc.
+CustTr;PmVaAm;Bet.avvik annet;Bet.avvik annat;Betalingsafvigelse andet;W/off variance misc.
+CustTr;DbTxCdP;Avg.kode bet.avvik;Momskod bet.avvik;Afg.kode bet.afvigelse;VAT code paym. variance
+CustTr;DbTrnClP;Oms.kl. bet.avvik;Oms.kl. bet.avvik;Omsætningsklasse betalingsafvigelse;Turnover cl. paym. variance
+CustTr;ExtRef1;Ekstern referanse 1;Extern referens 1;Ekstern reference 1;External reference 1
+CustTr;ExtRef2;Ekstern referanse 2;Extern referens 2;Ekstern reference 2;External reference 2
+CustTr;Dt1;Dato 1;Datum 1;Dato 1;Date 1
+CustTr;Dt2;Dato 2;Datum 2;Dato 2;Date 2
+CustTr;PmtNo;Betalingsnr;Betalningsnr;Betalingsnr.;Payment no.
+CustTr;WfId;Visma ID;Visma ID;Visma ID;Visma ID
+CustTr;PLDNo;Scan-dok.nr;Scan-dok.nr;Scan dokumentnr.;Scan doc. no.
+CustTr;PLDFlow;Scan-status;Scan-status;Scan-status;Scan status
+CustTr;ClIntFrD;Klientrenter fra dato;Klienträntor från datum;Klientrenter fra dato;Client interest from date
+CustTr;ClIntToD;Klientrenter til dato;Klienträntor till datum;Klientrenter til dato;Client interest to date
+CustTr;ClIntCAm;Klientrentebeløp;Klienträntebelopp;Klientrentebeløb;Client interest amount
+CustTr;ClIntAm;Klientrentebeløp;Klienträntebelopp;Klientrentebeløb;Client interest amount
+CustTr;PmVaAmCD;Bet.avvik kont.rab.;Bet.avvik kont.rab.;Betalingsafvigelse kontantrabat;W/off variance cash discount
+CustTr;CID;KID-kode;OCR-kod;KID-kode;CID code
+CustTr;OrgDueDt;Opprinnelig forfallsdato;Ursprungligt förfallodatum;Oprindelig forfaldsdato;Original due date
+CustTr;FreeAm;Rentefritt beløp;Räntefritt belopp;Rentefrit beløb;Interest free amount
+CustTr;FreeCurA;Rentefritt beløp;Räntefritt belopp;Rentefrit beløb;Interest free amount
+CustTr;LegRRNo;Inkasso kjørenr.;Inkasso löpnr.;Inkasso kørselsnr.;Debt collection run no.
+CustTr;CurCExRt;Valutakorreksjons kurs;Valuta just. växlingskurs;Kursreguleringskurs;Curr. corr. exch. rate
+CustTr;CurCAm;Valutakorreksjons beløp;Valuta just. belopp;Kursreguleringsbeløb;Curr. corr. amount
+CustTr;CurCDt;Valutakorreksjons dato;Valuta just. datum;Kursreguleringsdato;Curr. corr. date
+CustTr;CurCRNo;Valutakorreksjons kjøring;Valuta just. körningsnr.;Kursreguleringskørselsnr.;Curr. corr. run no.
+CustTr;LastCAm;Siste Valutakorreksjons beløp;Senaste valuta just. belopp;Sidste kursreguleringsbeløb;Last curr. corr. amount
+CustTr;BankG;Bankkonto;Bankkonto/giro;Bankkonto;Bank account
+CustTr;ExtRef3;Ekstern referanse 3;Extern referens 3;Ekstern reference 3;External reference 3
+CustTr;RemDocNo;Purredok.nr.;Påminnelsedok.nr.;Rykkerdokumentnr.;Reminder doc.no.
+CustTr;ClSugFrD;Klientrenteforslag fra dato;Klientränteförslag från datum;Klientrenteforslag fra dato;Client interest proposal from date
+CustTr;ClSugToD;Klientrenteforslag til dato;Klientränteförslag till datum;Klientrenteforslag til dato;Client interest proposal to date
+CustTr;ClSugCAm;Klientrenteforslagsbeløp;Klientränta förslagsbelopp;Klientrenteforslagsbeløb;Client interest proposal amount
+CustTr;ClSugAm;Klientrenteforslagsbeløp;Klientränta förslagsbelopp;Klientrenteforslagsbeløb;Client interest proposal amount
+CustTr;Cur2;Valutanr 2;Valutanr 2;Valutanr. 2;Currency no. 2
+CustTr;ExRt2;Valutakurs 2;Valutakurs 2;Valutakurs 2;Exchange rate 2
+CustTr;CurAm2;Beløp;Belopp;Beløb;Amount
+CustTr;CRCshAm;Restkontantbeløp;Restkontantbelopp;Restkontantbeløb;Rest cash amount
+CustTr;RCshAm;Restkontantbeløp;Restkontantbelopp;Restkontantbeløb;Rest cash amount
+CustTr;RemSt;Purreforslagsstatus;Påminnelseförslagsstatus;Rykkerforslagstatus;Reminder suggestion status
+CustTr;Ctry;Landnr;Landnr;Landnr.;Country no.
+CustTr;InAcDocNo;Regn.dok.nr.;Bokföringsdokumentnr.;Regn.dok.nr.;Accounting document no.
+CustTr;CurVatAm;Mva-beløp;Momsbelopp;Momsbeløb;VAT amount
+CustTr;CurAmExVat;Beløp ekskl. mva.;Belopp exkl. moms;Beløb ekskl. moms;Amount excl. VAT
+CustTr;ApPmtRef;AutoPay betalingsreferanse;AutoPay betalningsreferens;AutoPay betalingsreference;AutoPay payment reference
+CustTr;RfRDt;Forfall inkl. løpedager;Förfallodatum inkl respitdagar;Forfaldsdato inkl. løbedage;Ready for reminder
+CustTr;ApTk;Approval-token;Godkännandetecken;Godkendelsestegn;Approval token
+CustTr;OrVoNo;Opprinnelig bilagsnr.;Ursprungligt vernr;Oprindeligt bilagsnr.;Original voucher no.
+CustTr;ApWfH;Approval arbeidsflyt-ID;Approval flödeshantering;Approval arbejdsgang-id;Approval workflow handle
+CustTr;DColSDt;Innfordring sendt dato;Inkasso sänt datum;Inkasso afsendelsesdato;Debt collection sent date
+CustTr;DColSTm;Innfordring sendt kl.;Inkasso, sänt kl;Inkasso afsendelsestid;Debt collection sent time
+CustTr;DColRSt;Innfordring svarstatus;Inkasso, svarsstatus;Inkasso svarstatus;Debt collection response status
+CustTr;DColLUDt;Innfordring siste endret dato;Inkasso, senast uppdaterad, datum;Inkasso sidst opdateret dato;Debt collection last updated date
+CustTr;DColLUTm;Innfordring siste endret kl.;Inkasso, senast uppdaterad kl;Inkasso sidst opdateret tid;Debt collection last updated time
+CustTr;DColCNo;Innfordring saksnr.;Inkasso löpnr.;Inkasso sagsnr.;Debt collection case no.
+CustTr;DColCT;Innfordring sakstype;Inkasso, ärendetyp;Inkasso sagstype;Debt collection case type
+CustTr;DColSt;Innfordring status;Inkassostatus;Inkassostatus;Debt collection status
+CustTr;DColLst;Inkassogodkjenning;Inkassogodkännande;Inkassogodkendelse;Debt collection approval
+CustTr;DColRAm;Innfordring restbeløp;Inkasso, restblopp;Inkasso restbeløb;Debt collection rest amount
+CustTr;DColInt;Innfordring utestående rente;Utestående inkassoränta;Inkasso udestående rente;Debt collection outstanding interest
+CustTr;DColFee;Innfordring utestående gebyr;Utestående inkassoavgift;Inkasso udestående gebyr;Debt collection outstanding fee
+CustTr;DColUsrSt;Sak brukerstatus;Sak användarstatus;Sagsbrugerstatus;Case user status
+CustTr;DColUsrSDt;Innfordring status sendt dato;Inkasso, användarstatus sänd datum;Inkassostatus afsendt dato;Debt collection status sent date
+CustTr;DColUsrSTm;Innfordring status sendt kl.;Inkasso, användarstatus sänt kl;Inkassostatus afsendt tid;Debt collection status sent time
+CustTr;DColUsrR;Innfordring brukerbekreftelse;Inkasso, användarbekräftelse;Inkasso brugerbekræftelse;Debt collection user acknowledgement
+CustTr;DColMSDt;Innfordring matching sendt dato;Inkasso, matchning sänd datum;Inkasso match afsendt dato;Debt collection matching sent date
+CustTr;DColMSTm;Innfordring matching sendt kl.;Inkasso, matchning sänd kl;Inkasso match afsendt tid;Debt collection matching sent time
+CustTr;DColMAm;Innfordring matching beløp;Inkasso, matchningsbelopp;Inkasso match beløb;Debt collection matching amount
+CustTr;DColMR;Innfordring matching bekreftelse;Inkasso, matchningsbekräftelse;Inkasso match bekræftelse;Debt collection matching acknowledgement
+CustTr;AcAppTskNo;Aktive Approval-oppgavenr.;Aktivt godkännandeärendenr;Aktiv Approval opgavenr.;Active approval task no.
+CustTr;WfDocId;Workflow dokument-ID;Workflow dokument ID;Workflow dokument-ID;Workflow document ID
+CustTr;DColId;Innfordrings-ID;Inkasso-ID;Inkasso-ID;Debt collection ID
+CustTr;DColValSt;Innfordring valideringsstatus;Inkasso, valideringsstatus;Inkasso valideringsstatus;Debt collection validation status
+CustTr;DColIntCur;Innfordring utestående rente i valuta;Utestående inkassoränta i valuta;Inkasso udestående rente i valuta;Debt collection outstanding interest in currency
+CustTr;DColFeeCur;Innfordring utestående gebyr i valuta;Utestående inkassoavgift i valuta;Inkasso udestående gebyr i valuta;Debt collection outstanding fee in currency
+CustTr;MemoNo;Memo-nr.;Memo nr.;Notat nr.;Memo no.
+CustTr;RemCAm;Remittert beløp i valuta;Betalat belopp i valuta;Betalt beløb i valuta;Paid curr. amount
+CustTr;ApLSeqNo;AutoPay logg sekv.nr.;AutoPay-log sekvensnr.;AutoPay-log sekv. nr.;AutoPay log seq. no.
+CustTr;PayIdx;Betaling elementindeks;Betalning elementindex;Betaling elementindeks;Payment element index
+CustTr;PayLnIdx;Betalingslinje elementindeks;Betalningslinje elementindex;Betalingslinje elementindeks;Payment line element index
+CustTr;StrElIdx;Strukturert elementindeks;Strukturerat elementindex;Struktureret elementindeks;Structured element index
+CustTr;DColMVC;Innfordring blandet mva-kode;Inkasso blandad momskod;Inkasso blandet momskode;Debt collection mixed VAT code
+SupTr;ValDt;Valuteringsdato;Bokföringsdat;Bogføringsdato;Value date
+SupTr;VoTp;Bilagsart;Ver. typ;Bilagsart;Voucher type
+SupTr;ExRt;Valutakurs;Valutakurs;Valutakurs;Exchange rate
+SupTr;OrdNo;Ordrenr;Ordernr;Ordrenr.;Order no.
+SupTr;Ref;Referanse;Referens;Reference;Reference
+SupTr;Purc;Kjøp;Köp;Køb;Purchases
+SupTr;Pri;Prioritet;Prioritet;Prioritet;Priority
+SupTr;CID;KID-kode;OCR-kod;KID-kode;CID code
+SupTr;Att;Att.ansv.;Att.ansv.;Att.ansvarlig;Auth. responsible
+SupTr;AttDt1;Att.dato 1;Att.datum 1;Att.dato 1;Auth. date 1
+SupTr;AttDt2;Att.dato 2;Att.datum 2;Att.dato 2;Auth. date 2
+SupTr;ExcRmt;Remittert;Betalat;Betalt;Paid
+SupTr;EstPayDt;Planlagt bet.dato;Planerat bet.dat;Planlagt betalingsdato;Estimated pay date
+SupTr;RmtRnNo;Remit. kjørenr;Utbet. körnr;Betal. kørselsnr.;Paym. run no.
+SupTr;Qty;Mengde;Mängd;Mængde;Quantity
+SupTr;R1;Ansvarsenhet 1;Koddel 1;Ansvarsenhed 1;Organisational unit 1
+SupTr;R2;Ansvarsenhet 2;Koddel 2;Ansvarsenhed 2;Organisational unit 2
+SupTr;R3;Ansvarsenhet 3;Koddel 3;Ansvarsenhed 3;Organisational unit 3
+SupTr;R4;Ansvarsenhet 4;Koddel 4;Ansvarsenhed 4;Organisational unit 4
+SupTr;R5;Ansvarsenhet 5;Koddel 5;Ansvarsenhed 5;Organisational unit 5
+SupTr;R6;Ansvarsenhet 6;Koddel 6;Ansvarsenhed 6;Organisational unit 6
+SupTr;SrcTp;Opprinnelse;Ursprung;Oprindelse;Origin
+SupTr;SrcJNo;Oppr. kjørenr;Urspr. körnr;Oprindelses kørselsnr.;Original run no.
+SupTr;Err;Feilmelding;Felmeddelande;Fejlmeddelelse;Error message
+SupTr;AgAcCl;Motk.type;Motkontotyp;Modk.type;Cross-account type
+SupTr;AgAcNo;Motkonto;Motkonto;Modkonto;Cross-account no.
+SupTr;Ctrl;Kontrollstatus;Kontrollstatus;Kontrolstatus;Control status
+SupTr;NoteNm;Memofilnavn;Memofilnamn;Notatfilnavn;Memo file name
+SupTr;Cr;Kredit;Kredit;Kredit;Credit
+SupTr;PmtTrm;Betalingsbet.;Bet.villkor;Betalingsbetingelser;Payment terms
+SupTr;CshDueDt;Kontant forf.dato;Kontant förf.datum;Kontant forfaldsdato;Cash due date
+SupTr;CshCurAm;Kontantbeløp;Kontantbelopp;Kontantbeløb;Cash amount
+SupTr;CshAm;Kontantbeløp;Kontantbelopp;Kontantbeløb;Cash amount
+SupTr;PrtCurAm;Delbetaling;Delbetalning;Delbetaling;Part payment
+SupTr;PrtAm;Delbetaling;Delbetalning;Delbetaling;Part payment
+SupTr;Txt2;Ekstratekst;Extratext;Ekstratekst;Additional text
+SupTr;BankG;Bankkonto;Bankkonto/giro;Bankkonto;Bank account
+SupTr;VoGr1;Bilagsgr. 1;Verifikationsgr. 1;Bilagsgruppe 1;Voucher group 1
+SupTr;VoGr2;Bilagsgr. 2;Verifikationsgr. 2;Bilagsgruppe 2;Voucher group 2
+SupTr;FixCurAm;Fast beløp;Fast belopp;Fast beløb;Fixed amount
+SupTr;FixAm;Fast beløp;Fast belopp;Fast beløb;Fixed amount
+SupTr;PrevVoNo;Tidligere bilagsnr;Tidigare ver.nr;Forrige bilagsnr.;Previous voucher no.
+SupTr;AttVoNo;Att.bilagsnr;Att.ver.nr;Atternativ bilagsnr.;Att. voucher no.
+SupTr;TransSt;Trans.status;Trans.status;Transaktionsstatus;Trans. status
+SupTr;EFT1;EBF valutakode;EBF valutakonto;EBF valutakode;EFT currency code
+SupTr;EFT2;EBF avg.kode;EBF avg.kod;EBF afg.kode;EFT bank fee code
+SupTr;EFT3;Dekl.kode;EBF riksb.kod;Deklerationskode;EFT decl.code
+SupTr;EFT4;EBF bet.metode;EBF bet.metod;EBF bet.metode;EFT paym.method
+SupTr;VatAm;Mva-beløp;Momsbelopp;Momsbeløb;VAT amount
+SupTr;BPmtNo;Betalingsnr;Betalningsnr;Betalingsnr.;Payment no.
+SupTr;TmpTr;Midl. trans.;Preliminär trans.;Midlertidig transaktion;Temporary transaction
+SupTr;CNAm;Kreditert beløp;Krediterat belopp;Krediteret beløb;Credited amount
+SupTr;DelActNo;Leveres aktørnr;Levereras aktörnr;Leveres aktørnr.;Delivery associate no.
+SupTr;PictNo;Bildefilnavn;Bildfilnamn;Billedefilnavn;Picture file name
+SupTr;WebPg;Web-side;Webbsida;Webside;Web page
+SupTr;Free1;Fri 1;Fri 1;Fri 1;Free 1
+SupTr;Free2;Fri 2;Fri 2;Fri 2;Free 2
+SupTr;Free3;Fri 3;Fri 3;Fri 3;Free 3
+SupTr;Free4;Fri 4;Fri 4;Fri 4;Free 4
+SupTr;R7;Ansvarsenhet 7;Koddel 7;Ansvarsenhed 7;Organisational unit 7
+SupTr;R8;Ansvarsenhet 8;Koddel 8;Ansvarsenhed 8;Organisational unit 8
+SupTr;R9;Ansvarsenhet 9;Koddel 9;Ansvarsenhed 9;Organisational unit 9
+SupTr;R10;Ansvarsenhet 10;Koddel 10;Ansvarsenhed 10;Organisational unit 10
+SupTr;R11;Ansvarsenhet 11;Koddel 11;Ansvarsenhed 11;Organisational unit 11
+SupTr;R12;Ansvarsenhet 12;Koddel 12;Ansvarsenhed 12;Organisational unit 12
+SupTr;GiroChSm;Gironr-sjekksum;Gironr-checksum;Gironr. checksum;Giro no.check sum
+SupTr;PmtMt;Betalingsmåte;Betalningssätt;Betalingsmåde;Payment method
+SupTr;Un;Enhet;Enhet;Enhed;Unit
+SupTr;PrBt;Periodebuntnr;Periodbuntnr;Periodebundtnr.;Period batch no.
+SupTr;UpdBndNo;Oppdatert buntnr;Uppdaterat buntnr;Opdateret bundtnr.;Updated batch no.
+SupTr;UpdLnNo;Oppdatert linjenr;Uppdaterat radnr;Opdateret linjenr.;Updated voucher line no.
+SupTr;AcYrPr;Regnsk. år/per.;Redovisn. år/period;Regnskabsår/periode;Account. year/period
+SupTr;WfId;Visma ID;Visma ID;Visma ID;Visma ID
+SupTr;PLDNo;Scan-dok.nr;Scan-dok.nr;Scan dokumentnr.;Scan doc. no.
+SupTr;PLDFlow;Scan-status;Scan-status;Scan-status;Scan status
+SupTr;BankCon;Bankforb.nr;Bankförb.nr;Bankforbindelsesnr.;Bank no.
+SupTr;BankAcLn;Bankkonto-linjenr;Bankkonto-radnr;Bankkonto-linjenr.;Bank account line no.
+SupTr;PmtCur;Belastes valutanr;Belastas valutanr;Belastes valutanr.;Deduct currency no.
+SupTr;TrfExRt;Kurs mot innl.;Växel kurs;Kurs mod indl.;Rate comp. with domestic curr.
+SupTr;CurCExRt;Valutakorreksjons kurs;Valuta just. växlingskurs;Kursreguleringskurs;Curr. corr. exch. rate
+SupTr;CurCAm;Valutakorreksjons beløp;Valuta just. belopp;Kursreguleringsbeløb;Curr. corr. amount
+SupTr;CurCDt;Valutakorreksjons dato;Valuta just. datum;Kursreguleringsdato;Curr. corr. date
+SupTr;CurCRNo;Valutakorreksjons kjøring;Valuta just. körningsnr.;Kursreguleringskørselsnr.;Curr. corr. run no.
+SupTr;LastCAm;Siste Valutakorreksjons beløp;Senaste valuta just. belopp;Sidste kursreguleringsbeløb;Last curr. corr. amount
+SupTr;RemCAm;Remittert beløp i valuta;Betalat belopp i valuta;Betalt beløb i valuta;Paid curr. amount
+SupTr;ExtRef1;Ekstern referanse 1;Extern referens 1;Ekstern reference 1;External reference 1
+SupTr;ExtRef2;Ekstern referanse 2;Extern referens 2;Ekstern reference 2;External reference 2
+SupTr;Dt1;Dato 1;Datum 1;Dato 1;Date 1
+SupTr;Dt2;Dato 2;Datum 2;Dato 2;Date 2
+SupTr;ExtRef3;Ekstern referanse 3;Extern referens 3;Ekstern reference 3;External reference 3
+SupTr;Cur2;Valutanr 2;Valutanr 2;Valutanr. 2;Currency no. 2
+SupTr;ExRt2;Valutakurs 2;Valutakurs 2;Valutakurs 2;Exchange rate 2
+SupTr;CurAm2;Beløp;Belopp;Beløb;Amount
+SupTr;CRCshAm;Restkontantbeløp;Restkontantbelopp;Restkontantbeløb;Rest cash amount
+SupTr;RCshAm;Restkontantbeløp;Restkontantbelopp;Restkontantbeløb;Rest cash amount
+SupTr;EftFrmTp;EBF blankett-type;EBF blankett-typ;EBF kortart;EFT form type
+SupTr;Ctry;Landnr;Landnr;Landnr.;Country no.
+SupTr;RmtSup;Remitteres lev.nr;Betalas lev.nr;Betal leverandørnr.;Payment supplier no.
+SupTr;InAcDocNo;Regn.dok.nr.;Bokföringsdokumentnr.;Regn.dok.nr.;Accounting document no.
+SupTr;CurVatAm;Mva-beløp;Momsbelopp;Momsbeløb;VAT amount
+SupTr;CurAmExVat;Beløp ekskl. mva.;Belopp exkl. moms;Beløb ekskl. moms;Amount excl. VAT
+SupTr;ApTk;Approval-token;Godkännandetecken;Godkendelsestegn;Approval token
+SupTr;OrVoNo;Opprinnelig bilagsnr.;Ursprungligt vernr;Oprindeligt bilagsnr.;Original voucher no.
+SupTr;ApWfH;Approval arbeidsflyt-ID;Approval flödeshantering;Approval arbejdsgang-id;Approval workflow handle
+SupTr;AcAppTskNo;Aktive Approval-oppgavenr.;Aktivt godkännandeärendenr;Aktiv Approval opgavenr.;Active approval task no.
+SupTr;WfDocId;Workflow dokument-ID;Workflow dokument ID;Workflow dokument-ID;Workflow document ID
+SupTr;MemoNo;Memo-nr.;Memo nr.;Notat nr.;Memo no.

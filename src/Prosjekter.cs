@@ -28,6 +28,15 @@ namespace Konverteringsfabrikken
         private static readonly string[] Reservert = { "CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9",
             "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9" };
 
+        /// <summary>Fra 1.84: prosjektet som nye prosjekter kopieres fra som standard (Tom 10.11.2026). Mappingen der har alle feltene i måltabellene.</summary>
+        public const string MalProsjekt = "MAL";
+
+        /// <summary>Prosjektet som «Kopier fra eksisterende» velger på forhånd: MAL hvis det finnes (uansett store/små bokstaver), ellers null.</summary>
+        public static string StandardKopi(IList<string> prosjekter)
+        {
+            return (prosjekter ?? new List<string>()).FirstOrDefault(n => string.Equals(n, MalProsjekt, StringComparison.OrdinalIgnoreCase));
+        }
+
         public static string Mappe(string rot) { return Path.Combine(rot, MappeNavn); }
         public static string ProsjektMappe(string rot, string navn) { return Path.Combine(Mappe(rot), navn); }
 

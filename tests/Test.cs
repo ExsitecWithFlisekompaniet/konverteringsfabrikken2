@@ -657,13 +657,46 @@ public static class Test
         MappingRedigering.Bygg(new List<MappingLinje> {
             new MappingLinje { M3 = "OKCUNO" },
             new MappingLinje { Maal = "Nm", M3 = "OKCUNM" }, new MappingLinje { Maal = "nm", M3 = "OKCUA1" },
-            new MappingLinje { Maal = "Ad1" },
+            new MappingLinje { Maal = "Ad1", Transform = "trim" },
             new MappingLinje { Maal = "ActNo", M3 = "#neste" } }, feil);
         Er(feil.Count, 4, "mappingvindu: fire feil (mangler felt, dobbelt, mangler M3, ugyldig sekvens)");
         Er(feil[0].StartsWith("Linje 1"), true, "mappingvindu: feil med linjenummer: " + feil[0]);
         feil.Clear();
         MappingRedigering.Bygg(new List<MappingLinje> { new MappingLinje(), new MappingLinje() }, feil);
         Er(feil.Count, 1, "mappingvindu: tom mapping gir feil");
+
+        // 1.83: felt i Visma Business som ikke er mappet (bare Maal)
+        feil.Clear();
+        var umappet = MappingRedigering.Bygg(new List<MappingLinje> {
+            new MappingLinje { Maal = "CustNo", M3 = "OKCUNO" }, new MappingLinje { Maal = "Ad3" }, new MappingLinje { Maal = "MailAd", M3 = " " } }, feil);
+        Er(feil.Count + "|" + umappet.Count + "|" + umappet.Count(KolonneDef.ErMappet), "0|3|1", "ikke mappet: linje med bare Visma Business-felt lagres uten feil");
+        Er(umappet[1].Kilde == null && umappet[1].Konstant == null && umappet[1].Sekvens == null, true, "ikke mappet: ingen kilde, konstant eller sekvens");
+        feil.Clear();
+        MappingRedigering.Bygg(new List<MappingLinje> { new MappingLinje { Maal = "Ad3" } }, feil);
+        Er(feil.Count, 1, "ikke mappet: mapping med bare umappede felt gir feil");
+        Er(MappingRedigering.Advarsler(kunder, new List<KolonneDef> { new KolonneDef { Maal = "CustNo" } }, "", true, null).Any(a => a.Contains("CustNo")), true, "ikke mappet: umappet nøkkelfelt varsles");
+        var sd = new StegDef();
+        sd.SettKolonner(umappet);
+        Er(sd.AlleKolonner.Count + "|" + sd.Kolonner.Count + "|" + sd.Kolonner[0].Maal, "3|1|CustNo", "ikke mappet: Kolonner har bare de mappede, AlleKolonner alle");
+        Er(string.Join(",", MappingRedigering.Linjer(sd).Select(l => l.Maal)), "CustNo,Ad3,MailAd", "ikke mappet: vises i Se/Endre mapping i filens rekkefølge");
+        string umMappe = Path.Combine(Path.GetTempPath(), "kf_umappet_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(umMappe);
+        try
+        {
+            string umFil = Path.Combine(umMappe, "02_kunder.json");
+            File.Copy(Path.Combine(rot, "mapping", "02_kunder.json"), umFil);
+            var kol = new List<KolonneDef>(kunder.Kolonner);
+            kol.Add(new KolonneDef { Maal = "Ad3" });
+            MappingLaster.LagreKolonner(umFil, kol, kunder.KildeSql);
+            string lagret = File.ReadAllText(umFil);
+            Er(lagret.Contains("{\n      \"Maal\": \"Ad3\"\n    }"), true, "ikke mappet: lagres som { \"Maal\": … } i mapping-filen");
+            var umFeil = new List<string>();
+            var lest = MappingLaster.LesSteg(umMappe, umFeil)[0];
+            Er(lest.Kolonner.Count + "|" + lest.AlleKolonner.Count, kunder.Kolonner.Count + "|" + (kunder.Kolonner.Count + 1), "ikke mappet: LesSteg skiller mappede fra alle");
+            MappingLaster.LagreKolonner(umFil, MappingRedigering.Bygg(MappingRedigering.Linjer(lest), umFeil), lest.KildeSql);
+            Er(File.ReadAllText(umFil) == lagret && umFeil.Count == 0, true, "ikke mappet: lagring uten endring gir samme fil");
+        }
+        finally { try { Directory.Delete(umMappe, true); } catch { } }
 
         var adv = MappingRedigering.Advarsler(kunder, nye, kunder.KildeSql, false, null);
         Er(adv.Count == 1 && adv[0].Contains("CEMAIL") && !adv[0].Contains("OKCUNM"), true, "mappingvindu: varsler M3-kolonne som mangler i SELECT");
@@ -789,6 +822,9 @@ public static class Test
 
     static void TestProsjekter()
     {
+        // 1.84: nye prosjekter kopieres fra MAL som standard
+        Er(Prosjekter.StandardKopi(new List<string> { "Flisekompaniet", "mal", "TEST 1" }), "mal", "prosjekter: MAL velges som standard for kopi (uansett store/små bokstaver)");
+        Er(Prosjekter.StandardKopi(new List<string> { "Flisekompaniet", "MAL kopi" }) == null && Prosjekter.StandardKopi(null) == null, true, "prosjekter: uten MAL er ingen kopi valgt");
         string rot = Path.Combine(Path.GetTempPath(), "kf_prosj_" + Guid.NewGuid().ToString("N"));
         string gammelRot = Program.Rot, gammelProsjekt = Program.ProsjektMappe;
         try

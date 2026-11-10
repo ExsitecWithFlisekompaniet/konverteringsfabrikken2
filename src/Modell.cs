@@ -388,7 +388,20 @@ namespace Konverteringsfabrikken
         public bool StoppVedFeil { get; set; }
         /// <summary>Nekter å kjøre hvis måltabellen allerede har rader (vern mot dobbel import av historikk).</summary>
         public bool KunHvisTom { get; set; }
+        /// <summary>Kolonnene som skal importeres (bare de som er mappet, fra 1.83). Hele listen i filen står i AlleKolonner.</summary>
         public List<KolonneDef> Kolonner { get; set; }
+        /// <summary>Fra 1.83: alle linjene i "Kolonner" i mapping-filen, også felt som ikke er mappet, i filens rekkefølge (Se/Endre mapping).
+        /// Null når steget ikke er lest fra fil; da gjelder Kolonner.</summary>
+        [ScriptIgnore]
+        public List<KolonneDef> AlleKolonner { get; set; }
+
+        /// <summary>Setter hele listen fra mapping-filen: AlleKolonner = alle linjene, Kolonner = bare de som er mappet.</summary>
+        public void SettKolonner(List<KolonneDef> alle)
+        {
+            AlleKolonner = alle ?? new List<KolonneDef>();
+            Kolonner = AlleKolonner.Where(KolonneDef.ErMappet).ToList();
+        }
+
         /// <summary>Tabellen i Visma NXT (identifier i datamodellen, f.eks. Associate). Bare steg med NxtTabell vises når Til system er Visma NXT (fra 1.63).</summary>
         public string NxtTabell { get; set; }
         /// <summary>Valgfritt: feltnavn i NXT per Visma Business-kolonne (Maal → identifier), når det ikke kan finnes fra sqlName i NXT-modellen.</summary>
@@ -422,6 +435,13 @@ namespace Konverteringsfabrikken
         /// <summary>"max" = fortsett fra høyeste verdi i måltabellen, eller et tall.</summary>
         public string Sekvens { get; set; }
         public string Merknad { get; set; }
+
+        /// <summary>Fra 1.83: en linje med bare Maal (ingen Kilde, Konstant eller Sekvens) er et felt i Visma Business som ikke er mappet.
+        /// Den står i mapping-filen og i Se/Endre mapping, så alle feltene i tabellen kan ses og fylles ut, men motoren hopper over den.</summary>
+        public static bool ErMappet(KolonneDef k)
+        {
+            return k != null && (k.Konstant != null || !string.IsNullOrEmpty(k.Sekvens) || !string.IsNullOrEmpty(k.Kilde));
+        }
     }
 
     public class AvstemmingFil
@@ -467,6 +487,7 @@ namespace Konverteringsfabrikken
                     s.Fil = Path.GetFileName(fil);
                     if (string.IsNullOrEmpty(s.Id)) s.Id = Path.GetFileNameWithoutExtension(fil);
                     if (string.IsNullOrEmpty(s.Knapp)) s.Knapp = s.Id;
+                    s.SettKolonner(s.Kolonner);
                     liste.Add(s);
                 }
                 catch (Exception ex)

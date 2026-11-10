@@ -1477,10 +1477,10 @@ namespace Konverteringsfabrikken
               "Första gången: inställningarna, mappningen, kodmappningen, nummerkartorna och loggen du har i programmappen i dag flyttas in i det första projektet du skapar.",
               "Første gang: indstillingerne, mappingen, kodemappingen, nummerkortene og loggen, du har i programmappen i dag, flyttes ind i det første projekt, du opretter.",
               "First time: the settings, mapping, code mapping, number maps and log you have in the program folder today are moved into the first project you create.");
-            L("Kryss av for å kopiere innstillinger, mapping og kodemapping fra et prosjekt som finnes. Uten kryss lages prosjektet fra malen i programmappen.",
-              "Kryssa i för att kopiera inställningar, mappning och kodmappning från ett befintligt projekt. Utan kryss skapas projektet från mallen i programmappen.",
-              "Sæt kryds for at kopiere indstillinger, mapping og kodemapping fra et eksisterende projekt. Uden kryds oprettes projektet ud fra skabelonen i programmappen.",
-              "Tick to copy settings, mapping and code mapping from an existing project. Without a tick, the project is created from the template in the program folder.");
+            L("Kryss av for å kopiere innstillinger, mapping og kodemapping fra et prosjekt som finnes. Uten kryss lages prosjektet fra malen i programmappen. Finnes prosjektet MAL, er det valgt på forhånd.",
+              "Kryssa i för att kopiera inställningar, mappning och kodmappning från ett befintligt projekt. Utan kryss skapas projektet från mallen i programmappen. Finns projektet MAL är det förvalt.",
+              "Sæt kryds for at kopiere indstillinger, mapping og kodemapping fra et eksisterende projekt. Uden kryds oprettes projektet ud fra skabelonen i programmappen. Findes projektet MAL, er det valgt på forhånd.",
+              "Tick to copy settings, mapping and code mapping from an existing project. Without a tick, the project is created from the template in the program folder. If the project MAL exists, it is selected in advance.");
             L("Kunne ikke fjerne {0}: {1}",
               "Kunde inte ta bort {0}: {1}",
               "Kunne ikke fjerne {0}: {1}",
@@ -1676,6 +1676,11 @@ namespace Konverteringsfabrikken
             L("Kundelogoen er fjernet.", "Kundlogotypen är borttagen.", "Kundelogoet er fjernet.", "The customer logo has been removed.");
             L("Kundelogoen er lagret: {0}", "Kundlogotypen är sparad: {0}", "Kundelogoet er gemt: {0}", "The customer logo has been saved: {0}");
             L("Logoen kunne ikke lagres: {0}", "Logotypen kunde inte sparas: {0}", "Logoet kunne ikke gemmes: {0}", "The logo could not be saved: {0}");
+            // 1.83: alle felt i måltabellen i mappingen
+            L("Linjer uten M3-felt (grå) er felt i Visma Business som ikke er mappet. De importeres ikke.",
+              "Rader utan M3-fält (grå) är fält i Visma Business som inte är mappade. De importeras inte.",
+              "Linjer uden M3-felt (grå) er felter i Visma Business, der ikke er mappet. De importeres ikke.",
+              "Lines without an M3 field (grey) are Visma Business fields that are not mapped. They are not imported.");
         }
     }
 }
