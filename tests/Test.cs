@@ -138,8 +138,26 @@ public static class Test
             Kaster(() => FilKilde.Les(Path.Combine(mappe, "ikke.xlsb"), 0), "ugyldig xlsb kaster");
             string forMange = Path.Combine(mappe, "formange.xlsb");
             LagXlsb(forMange, 0, true);
-            try { FilKilde.Les(forMange, 0); Er("kastet ikke", "kastet", "xlsb for mange kolonner kaster"); }
-            catch (InvalidDataException ex) { Er(ex.Message.Contains("Rad 7"), true, "xlsb radnummer i feilmelding: " + ex.Message); }
+            // Fra 1.87: i Excel er en verdi utenfor overskriftene en kolonne uten overskrift; den leses ikke og meldes én gang (Avdelinger.xlsx, 11.11.2026)
+            using (var l = FilKilde.Apne(forMange, 0))
+            {
+                string meldt = "";
+                l.UtenOverskrift = (kol, r) => meldt += kol + "@" + r + ";";
+                int n = 0; string rad7 = null;
+                while (l.Read()) { n++; if (l.RadNr == 7) rad7 = l.GetString(0) + "|" + l.FieldCount; }
+                Er(n + "|" + rad7 + "|" + meldt + "|" + string.Join(",", l.KolonnerUtenOverskrift), "4|1|4|F@7;|F", "xlsb kolonne uten overskrift hoppes over og meldes");
+            }
+            string utenOverskrift = Path.Combine(mappe, "avdelinger.xlsx");
+            LagXlsxRader(utenOverskrift, new[] { new[] { "EAAITM", "EATX40" }, new[] { "20001", "Lager", "", "0" }, new[] { "20003", "Proffbutikk", "", "0" } });
+            using (var l = FilKilde.Apne(utenOverskrift, 0))
+            {
+                int meldinger = 0;
+                l.UtenOverskrift = (kol, r) => meldinger++;
+                l.Read(); l.Read();
+                Er(l.GetString(0) + "|" + l.GetString(1) + "|" + l.FieldCount + "|" + meldinger + "|" + string.Join(",", l.KolonnerUtenOverskrift) + "|" + l.Read(),
+                    "20003|Proffbutikk|2|1|D|False", "xlsx kolonne uten overskrift hoppes over og meldes én gang");
+            }
+            Er(FilKilde.KolonneBokstav(0) + FilKilde.KolonneBokstav(19) + "|" + FilKilde.KolonneBokstav(27) + "|" + FilKilde.KolonneBokstav(FilKilde.KolonneIndeks("XFD1")), "AT|AB|XFD", "kolonnebokstav fra indeks");
             // Stor .xlsb (200 000 rader) leses rad for rad uten å fylle minnet
             string storXlsb = Path.Combine(mappe, "stor.xlsb");
             LagXlsb(storXlsb, 200000, false);

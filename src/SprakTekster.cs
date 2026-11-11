@@ -371,6 +371,10 @@ namespace Konverteringsfabrikken
             L("{0} er tom. Første rad skal være overskrifter med M3-kolonnenavnene.", "{0} är tom. Första raden ska vara rubriker med M3-kolumnnamnen.", "{0} er tom. Første række skal være overskrifter med M3-kolonnenavnene.", "{0} is empty. The first row must be headers with the M3 column names.");
             L("Kolonnen «{0}» finnes to ganger i overskriftsraden i {1}.", "Kolumnen ”{0}” finns två gånger i rubrikraden i {1}.", "Kolonnen »{0}« findes to gange i overskriftsrækken i {1}.", "The column “{0}” appears twice in the header row of {1}.");
             L("Rad {0} i {1} har flere kolonner ({2}) enn overskriftsraden ({3}).", "Rad {0} i {1} har fler kolumner ({2}) än rubrikraden ({3}).", "Række {0} i {1} har flere kolonner ({2}) end overskriftsrækken ({3}).", "Row {0} in {1} has more columns ({2}) than the header row ({3}).");
+            L("{0}: kolonne {1} har verdier (første i rad {2}), men ingen overskrift. Kolonnen leses ikke.",
+              "{0}: kolumn {1} har värden (första på rad {2}), men ingen rubrik. Kolumnen läses inte.",
+              "{0}: kolonne {1} har værdier (første i række {2}), men ingen overskrift. Kolonnen læses ikke.",
+              "{0}: column {1} has values (first in row {2}) but no header. The column is not read.");
             L("Kolonnen {0} finnes ikke i {1}.", "Kolumnen {0} finns inte i {1}.", "Kolonnen {0} findes ikke i {1}.", "The column {0} does not exist in {1}.");
             L("Ingen rad er lest.", "Ingen rad är läst.", "Ingen række er læst.", "No row has been read.");
             L("{0}: anførselstegn som ikke er lukket, fra rad {1}.", "{0}: citattecken som inte är stängt, från rad {1}.", "{0}: anførselstegn, der ikke er lukket, fra række {1}.", "{0}: unclosed quotation mark, from row {1}.");

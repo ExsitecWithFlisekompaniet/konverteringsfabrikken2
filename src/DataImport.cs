@@ -300,6 +300,7 @@ namespace Konverteringsfabrikken
                     var fl = FilKilde.Apne(v.Fil, topp);
                     k.Leser = fl;
                     if (fl.HoppetOver > 0) Logg.Info("  " + T("{0}: overskriftene står i rad {1}. Radene over er informasjon og importeres ikke.", Path.GetFileName(v.Fil), fl.OverskriftRad));
+                    MeldUtenOverskrift(fl, Path.GetFileName(v.Fil));
                     return k;
                 }
                 k.Tilkobling = ApneDatabase(v.Database);

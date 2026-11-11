@@ -128,6 +128,14 @@ namespace Konverteringsfabrikken
             return n - 1;
         }
 
+        /// <summary>Kolonnebokstavene for en kolonneindeks (0 → A, 19 → T, 27 → AB).</summary>
+        public static string KolonneBokstav(int indeks)
+        {
+            string s = "";
+            for (int n = indeks + 1; n > 0; n = (n - 1) / 26) s = (char)('A' + (n - 1) % 26) + s;
+            return s;
+        }
+
         /// <summary>Excel lagrer tall som binære flyttall (0,1 + 0,2 = 0.30000000000000004). Heltall beholdes som de er, andre rundes til 15 sifre.</summary>
         public static string Tall(string v)
         {
@@ -168,6 +176,14 @@ namespace Konverteringsfabrikken
         public long RadNr { get; protected set; }
 
         protected FilLeser(string fil) { Fil = fil; }
+
+        /// <summary>Fra 1.87: true for Excel (.xlsx, .xlsb): verdier i kolonner uten overskrift leses ikke, i stedet for å gi feil. CSV gir fortsatt feil.</summary>
+        protected virtual bool HoppOverUtenOverskrift { get { return false; } }
+        private readonly SortedSet<int> utenOverskrift = new SortedSet<int>();
+        /// <summary>Kolonnebokstavene (T, AB …) der en rad hadde verdi, men overskriftsraden er tom. Lest så langt.</summary>
+        public List<string> KolonnerUtenOverskrift { get { return utenOverskrift.Select(FilKilde.KolonneBokstav).ToList(); } }
+        /// <summary>Kalles første gang en kolonne uten overskrift har en verdi (kolonnebokstav, radnummer).</summary>
+        public Action<string, long> UtenOverskrift;
 
         /// <summary>Leser neste rå rad i filen. false ved slutten av filen.</summary>
         protected abstract bool LesRad(List<string> rad);
@@ -247,7 +263,13 @@ namespace Konverteringsfabrikken
                 if (rad.All(t => string.IsNullOrWhiteSpace(t))) continue;   // tomme rader hoppes over
                 for (int i = navn.Length; i < rad.Count; i++)
                     if (!string.IsNullOrWhiteSpace(rad[i]))
-                        throw new InvalidDataException(Sprak.T("Rad {0} i {1} har flere kolonner ({2}) enn overskriftsraden ({3}).", RadNr, Path.GetFileName(Fil), rad.Count, navn.Length));
+                    {
+                        // Fra 1.87: i Excel er en verdi utenfor overskriftene en celle i en kolonne uten overskrift (f.eks. 0 i kolonne T i
+                        // Toms Avdelinger.xlsx). Den leses ikke, og kolonnen meldes én gang. I CSV betyr det at raden er tolket feil, så der stopper det.
+                        if (!HoppOverUtenOverskrift)
+                            throw new InvalidDataException(Sprak.T("Rad {0} i {1} har flere kolonner ({2}) enn overskriftsraden ({3}).", RadNr, Path.GetFileName(Fil), rad.Count, navn.Length));
+                        if (utenOverskrift.Add(i) && UtenOverskrift != null) UtenOverskrift(FilKilde.KolonneBokstav(i), RadNr);
+                    }
                 var v = new string[navn.Length];
                 for (int i = 0; i < v.Length; i++) v[i] = i < rad.Count ? (rad[i] ?? "") : "";
                 verdier = v;
@@ -476,6 +498,8 @@ namespace Konverteringsfabrikken
         private readonly List<string> delte;
         private long nesteRadNr = 1;
 
+        protected override bool HoppOverUtenOverskrift { get { return true; } }
+
         public ExcelLeser(string fil) : base(fil)
         {
             strom = new FileStream(fil, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 1 << 16);
@@ -665,6 +689,8 @@ namespace Konverteringsfabrikken
         private byte[] buf = new byte[256];
         private long ventendeRad = -1;   // radnummeret (0-basert) fra en BrtRowHdr som er lest, men ikke behandlet
         private bool slutt;
+
+        protected override bool HoppOverUtenOverskrift { get { return true; } }
 
         public XlsbLeser(string fil) : base(fil)
         {

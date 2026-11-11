@@ -177,6 +177,12 @@ namespace Konverteringsfabrikken
 
         /// <summary>Åpner kilden for steget. topp &gt; 0 leser bare de første radene (forhåndsvisning), og topp = -1 bare overskriftene (validering).
         /// Fra M3 brukes KildeSql med sortering. Fra fil leses alle kolonnene i filen i filens rekkefølge; filteret og sorteringen i KildeSql gjelder ikke.</summary>
+        /// <summary>Fra 1.87: advarsel i aktivitetsvinduet første gang en kolonne uten overskrift i en Excel-fil har en verdi.</summary>
+        public static void MeldUtenOverskrift(FilLeser fl, string filnavn)
+        {
+            fl.UtenOverskrift = (kolonne, rad) => Logg.Advarsel("  " + T("{0}: kolonne {1} har verdier (første i rad {2}), men ingen overskrift. Kolonnen leses ikke.", filnavn, kolonne, rad));
+        }
+
         public Kildedata ApneKilde(StegDef s, int topp)
         {
             // Fra 1.85: malprosjektet har ikke noe Fra system, og mappingen har ingen kilder
@@ -195,6 +201,7 @@ namespace Konverteringsfabrikken
                     var fl = FilKilde.Apne(fil, topp);   // leses rad for rad, ikke inn i minnet
                     k.Leser = fl;
                     if (fl.HoppetOver > 0) Logg.Info("  " + T("{0}: overskriftene står i rad {1}. Radene over er informasjon og importeres ikke.", k.Navn, fl.OverskriftRad));
+                    MeldUtenOverskrift(fl, k.Navn);
                 }
                 else
                 {
