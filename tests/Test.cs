@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -195,6 +195,19 @@ public static class Test
                 var mangler = Motor.ManglendeKolonner(kunder, k.Leser);
                 Er(mangler.Contains("OKCUNO") || mangler.Contains("OKCUNM"), false, "kolonner i filen gjenkjennes");
                 Er(mangler.Contains("OKVRNO"), true, "manglende kolonne meldes");
+                // 1.89: HoppOverManglendeKolonner
+                var kopi = new List<string>(mangler);
+                Er(Motor.HoppOver(kunder, true, kopi).Count, 0, "uten valget hoppes ingen kolonner over");
+                kunder.HoppOverManglendeKolonner = true;
+                var nokkelKilde = kunder.Kolonner.First(c => kunder.Nokkel.Contains(c.Maal) && !string.IsNullOrEmpty(c.Kilde)).Kilde;
+                kopi = new List<string>(mangler); kopi.Add(nokkelKilde);
+                var hopp = Motor.HoppOver(kunder, true, kopi);
+                Er(hopp.Contains("OKVRNO") && !kopi.Contains("OKVRNO"), true, "manglende kolonne hoppes over med valget");
+                Er(kopi.Contains(nokkelKilde) && !hopp.Contains(nokkelKilde), true, "manglende nøkkelkolonne stopper fortsatt");
+                Er(Motor.HoppOver(kunder, false, new List<string>(mangler)).Count, 0, "bare for fil, ikke SQL");
+                Er(Motor.Hoppes(kunder.Kolonner.First(c => c.Kilde == "OKVRNO"), hopp), true, "linjen med manglende kolonne hoppes");
+                kunder.HoppOverManglendeKolonner = false;
+                Er(new StegDef { Modus = "Erstatt" }.Erstatt && !new StegDef().Erstatt, true, "modus erstatt");
                 int n = 0; while (k.Leser.Read()) n++;
                 Er(n, 2, "leser alle radene fra fil");
             }
@@ -1092,6 +1105,16 @@ public static class Test
         Er(tf.Bruk("Abcdefgh", "left:3"), "Abc", "left");
         Er(tf.Bruk("", "default:X"), "X", "default");
         Er(tf.Bruk(DBNull.Value, "trim|nullhvistom"), null, "nullhvistom");
+        Er(string.Join(",", new object[] { "x", "X ", "", DBNull.Value, "1", "0" }.Select(v => tf.Bruk(v, "trim|bool01"))), "1,1,0,0,1,0", "bool01: x = avkrysset, blank = 0");
+        // 1.90: vboppslag mot en tabell i Visma Business (her en falsk Cur-tabell)
+        int vbLest = 0;
+        tf.VbOppslag = (tab, kol, ver) => { vbLest++; return new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase) { { "NOK", 47 }, { "SEK", 46 } }; };
+        Er(tf.Bruk("NOK", "trim|vboppslag:Cur.ISO.CurNo") + "|" + tf.Bruk("sek ", "trim|vboppslag:Cur.ISO.CurNo") + "|" + (tf.Bruk("", "trim|vboppslag:Cur.ISO.CurNo") == null) + "|" + vbLest, "47|46|True|1", "vboppslag: ISO → CurNo, blank = null, tabellen leses én gang");
+        try { tf.Bruk("XYZ", "vboppslag:Cur.ISO.CurNo"); Er("ingen feil", "feil", "vboppslag: ukjent kode feiler"); }
+        catch (ArgumentException ex) { Er(ex.Message.Contains("'XYZ'"), true, "vboppslag: ukjent kode feiler med verdien"); }
+        try { tf.Bruk("NOK", "vboppslag:Cur;DROP.ISO.CurNo"); Er("ingen feil", "feil", "vboppslag: ugyldig navn stoppes"); }
+        catch (ArgumentException) { Er(true, true, "vboppslag: ugyldig navn stoppes"); }
+        tf.VbOppslag = null;
         Kaster(() => tf.Bruk("a", "finnesikke"), "ukjent transformasjon kaster");
 
         Er(tf.Bruk("10023", "trim|nummer:kunde"), 10023, "kunde rent tall beholdes");

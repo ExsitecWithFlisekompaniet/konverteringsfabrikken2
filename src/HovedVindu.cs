@@ -1132,14 +1132,17 @@ namespace Konverteringsfabrikken
             }
         }
 
-        private bool BekreftSkarp(string hva)
+        private bool BekreftSkarp(string hva, IEnumerable<StegDef> stegene)
         {
             if (cbProve.Checked) return true;
             if (inn.TilNxt)
                 return MessageBox.Show(this, T("{0} sendes til Visma NXT, firma-ID {1}.\n\nNXT har ingen tilbakerulling, men radene denne kjøringen lager, kan slettes igjen med knappen «Slett i NXT» i stegraden. Har du kjørt prøvekjøring først? Fortsette?", hva, inn.NxtFirmaId),
                     T("Skarp kjøring"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
             string db = T("{0} på {1}", tbVbDb.Text.Trim(), tbInstans.Text.Trim());
-            return MessageBox.Show(this, T("{0} skrives til Visma Business-databasen «{1}».\n\nHar du tatt backup? Fortsette?", hva, db),
+            // Fra 1.89: steg med «Erstatt hele tabellen» sletter alle rader i måltabellen først
+            var erstatt = stegene.Where(x => x.Erstatt).Select(x => string.Format("«{0}» ({1})", x.KnappTekst, x.MaalTabell)).ToList();
+            string slett = erstatt.Count == 0 ? "" : T("ALLE eksisterende rader slettes før importen: {0}", string.Join(", ", erstatt)) + "\n\n";
+            return MessageBox.Show(this, slett + T("{0} skrives til Visma Business-databasen «{1}».\n\nHar du tatt backup? Fortsette?", hva, db),
                 T("Skarp kjøring"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes;
         }
 
@@ -1147,7 +1150,7 @@ namespace Konverteringsfabrikken
         {
             LesInnstillinger();
             if (!s.ErAktiv) { Logg.Advarsel(T("{0} er deaktivert. Kryss av for steget for å aktivere det.", s.KnappTekst)); return; }
-            if (!BekreftSkarp("«" + s.KnappTekst + "»")) return;
+            if (!BekreftSkarp("«" + s.KnappTekst + "»", new[] { s })) return;
             var kjorer = NyKjorer();
             bool prove = cbProve.Checked;
             await Utfor(s.KnappTekst, ct => KjorOgVis(kjorer, s, prove, ct));
@@ -1180,7 +1183,7 @@ namespace Konverteringsfabrikken
             LesInnstillinger();
             var aktive = VisteSteg.Where(s => s.ErAktiv).ToList();
             if (aktive.Count == 0) { Logg.Advarsel(T("Ingen steg er aktive. Kryss av for stegene som skal kjøres.")); return; }
-            if (!BekreftSkarp(T("Alle {0} aktive steg", aktive.Count))) return;
+            if (!BekreftSkarp(T("Alle {0} aktive steg", aktive.Count), aktive)) return;
             var kjorer = NyKjorer();
             bool prove = cbProve.Checked;
             await Utfor(T("Kjører alle steg"), ct =>

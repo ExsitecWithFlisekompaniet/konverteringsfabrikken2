@@ -81,6 +81,27 @@ namespace Konverteringsfabrikken
         {
             this.inn = inn;
             this.tf = tf;
+            if (tf != null) tf.VbOppslag = LesVbOppslag;
+        }
+
+        /// <summary>Fra 1.90: leser oppslagstabellen for transformasjonen vboppslag (f.eks. Cur: ISO → CurNo) fra Visma Business.
+        /// Egen tilkobling, bare lesing. Tom oppslagsverdi tas ikke med; ved like verdier gjelder første.</summary>
+        public Dictionary<string, object> LesVbOppslag(string tabell, string kolonne, string verdi)
+        {
+            var r = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+            using (var vb = Vb())
+            using (var cmd = new SqlCommand(string.Format("SELECT [{0}], [{1}] FROM {2}", kolonne, verdi, Sitér(tabell)), vb))
+            {
+                cmd.CommandTimeout = inn.KommandoTimeoutSek;
+                using (var rd = cmd.ExecuteReader())
+                    while (rd.Read())
+                    {
+                        string n = Transformasjoner.Tekst(rd.GetValue(0)).Trim();
+                        if (n.Length > 0 && !r.ContainsKey(n)) r[n] = rd.GetValue(1);
+                    }
+            }
+            Logg.Info("  " + T("Oppslag i Visma Business: {0} verdier fra {1} ({2} → {3})", r.Count, tabell, kolonne, verdi));
+            return r;
         }
 
         /// <summary>Backup-mappen i prosjektet som er åpent (fra 1.75), f.eks. Prosjekter\Flisekompaniet\Backup. Når den er satt og
@@ -230,6 +251,43 @@ namespace Konverteringsfabrikken
             for (int i = 0; i < rd.FieldCount; i++) kol.Add(rd.GetName(i));
             return s.Kolonner.Where(k => !string.IsNullOrEmpty(k.Kilde) && k.Konstant == null && !kol.Contains(k.Kilde))
                 .Select(k => k.Kilde).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
+        /// <summary>Kildekolonnene som gir et nøkkelfelt. De hoppes aldri over (fra 1.89).</summary>
+        private static HashSet<string> NokkelKilder(StegDef s)
+        {
+            return new HashSet<string>(s.Kolonner.Where(k => !string.IsNullOrEmpty(k.Kilde) && k.Konstant == null && s.Nokkel.Contains(k.Maal, StringComparer.OrdinalIgnoreCase))
+                .Select(k => k.Kilde), StringComparer.OrdinalIgnoreCase);
+        }
+
+        /// <summary>Fra 1.89: kildekolonnene som mangler i filen og kan hoppes over (steget har HoppOverManglendeKolonner, kilden er en fil,
+        /// og kolonnen gir ikke et nøkkelfelt). De som ikke kan hoppes over, blir stående i <paramref name="mangler"/>.</summary>
+        public static HashSet<string> HoppOver(StegDef s, bool fraFil, List<string> mangler)
+        {
+            var hopp = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            if (!fraFil || !s.HoppOverManglendeKolonner) return hopp;
+            var nokkel = NokkelKilder(s);
+            foreach (var m in mangler.ToList())
+                if (!nokkel.Contains(m)) { hopp.Add(m); mangler.Remove(m); }
+            return hopp;
+        }
+
+        /// <summary>Om kolonnelinjen skal hoppes over fordi kildekolonnen mangler i overskriftsraden i filen (fra 1.89).</summary>
+        public static bool Hoppes(KolonneDef k, HashSet<string> hopp)
+        {
+            return hopp.Count > 0 && k.Konstant == null && !string.IsNullOrEmpty(k.Kilde) && hopp.Contains(k.Kilde);
+        }
+
+        private static string FeltListe(StegDef s, HashSet<string> kolonner)
+        {
+            return string.Join(", ", s.Kolonner.Where(k => Hoppes(k, kolonner)).Select(k => k.Kilde + " → " + k.Maal));
+        }
+
+        /// <summary>Advarsel i aktivitetsvinduet for kolonnene som mangler i filen og hoppes over (fra 1.89).</summary>
+        public static void MeldHoppOver(StegDef s, string filNavn, HashSet<string> hopp)
+        {
+            if (hopp.Count == 0) return;
+            Logg.Advarsel("  " + T("Filen {0} mangler kolonnene {1}. De hoppes over, og feltene får 0 eller tom tekst.", filNavn, FeltListe(s, hopp)));
         }
 
         public static string Sitér(string tabell)
@@ -409,6 +467,19 @@ namespace Konverteringsfabrikken
                     foreach (var k in s.Kolonner)
                         if (!skjema.ContainsKey(k.Maal)) throw new InvalidOperationException(T("Kolonnen {0} finnes ikke i {1}", k.Maal, s.MaalTabell));
 
+                    // Fra 1.89: Modus "erstatt" sletter alle rader i måltabellen først. Slettingen er i transaksjonen,
+                    // så prøvekjøring og feil ruller den tilbake sammen med importen.
+                    if (s.Erstatt)
+                    {
+                        using (var cmd = new SqlCommand("DELETE FROM " + Sitér(s.MaalTabell), vb, tx))
+                        {
+                            cmd.CommandTimeout = inn.KommandoTimeoutSek;
+                            int slettet = cmd.ExecuteNonQuery();
+                            Logg.Advarsel("  " + T("Erstatt hele tabellen: {0:N0} rader i {1} er slettet før importen", slettet, s.MaalTabell)
+                                + (provekjoring ? " (" + T("prøvekjøring") + ")" : ""));
+                        }
+                    }
+
                     if (s.KunHvisTom)
                     {
                         using (var cmd = new SqlCommand("SELECT COUNT_BIG(*) FROM " + Sitér(s.MaalTabell), vb, tx))
@@ -429,7 +500,8 @@ namespace Konverteringsfabrikken
 
                     // Eksisterende nøkler
                     var eksisterende = new HashSet<string>();
-                    bool sjekkNokkel = s.Nokkel.Count > 0 && string.Equals(s.Modus, "hoppOverEksisterende", StringComparison.OrdinalIgnoreCase);
+                    // Med "erstatt" er tabellen tom nå, men nøkkelsjekken fanger like nøkler i filen (ellers feiler hele bulk-skrivingen).
+                    bool sjekkNokkel = s.Nokkel.Count > 0 && (s.Erstatt || string.Equals(s.Modus, "hoppOverEksisterende", StringComparison.OrdinalIgnoreCase));
                     if (s.Nokkel.Count > 0)
                     {
                         using (var cmd = new SqlCommand(string.Format("SELECT {0} FROM {1}",
@@ -471,6 +543,8 @@ namespace Konverteringsfabrikken
                             var ordinal = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
                             for (int i = 0; i < rd.FieldCount; i++) ordinal[rd.GetName(i)] = i;
                             var mangler = ManglendeKolonner(s, rd);
+                            var hopp = HoppOver(s, kilde.FraFil, mangler);
+                            MeldHoppOver(s, kilde.Navn, hopp);
                             if (mangler.Count > 0)
                                 throw new InvalidOperationException(kilde.FraFil
                                     ? T("Filen {0} mangler kolonnene {1}. Overskriftene i filen må hete som M3-kolonnene i mapping\\{2}.", kilde.Navn, string.Join(", ", mangler), s.Fil)
@@ -481,13 +555,12 @@ namespace Konverteringsfabrikken
                             while (rd.Read())
                             {
                                 ct.ThrowIfCancellationRequested();
-                                res.Lest++;
-                                verdier.Clear();
+                                res.Lest++;                                verdier.Clear();
                                 string nokkelTekst = "";
                                 string feltTekst = "";
                                 try
                                 {
-                                    foreach (var k in s.Kolonner.Where(k => string.IsNullOrEmpty(k.Sekvens)))
+                                    foreach (var k in s.Kolonner.Where(k => string.IsNullOrEmpty(k.Sekvens) && !Hoppes(k, hopp)))
                                     {
                                         feltTekst = (k.Konstant != null ? "=" + k.Konstant : k.Kilde) + " → " + k.Maal;
                                         object raa = k.Konstant != null ? (object)k.Konstant : rd.GetValue(ordinal[k.Kilde]);
@@ -613,13 +686,15 @@ namespace Konverteringsfabrikken
             using (var kilde = ApneKilde(s, antall))
             {
                 var rd = kilde.Leser;
+                var hopp = HoppOver(s, kilde.FraFil, ManglendeKolonner(s, rd));
+                MeldHoppOver(s, kilde.Navn, hopp);
                 long rad = 0;
                 while (rd.Read())
-                {
-                    var r = dt.NewRow();
+                {                    var r = dt.NewRow();
                     var feil = new List<string>();
                     foreach (var k in s.Kolonner)
                     {
+                        if (Hoppes(k, hopp)) continue;
                         try
                         {
                             object v;
@@ -677,7 +752,9 @@ namespace Konverteringsfabrikken
                         using (var kilde = ApneKilde(s, -1))
                         {
                             if (fil) Logg.Info("  " + T("{0}: leser fra filen {1}", s.KnappTekst, inn.Kilde(s.Id).Fil));
-                            foreach (var m in ManglendeKolonner(s, kilde.Leser))
+                            var mangler = ManglendeKolonner(s, kilde.Leser);
+                            MeldHoppOver(s, kilde.Navn, HoppOver(s, kilde.FraFil, mangler));
+                            foreach (var m in mangler)
                                 meld.Add(fil ? T("kolonne mangler i filen {0}: {1}", kilde.Navn, m) : T("M3-kolonne mangler i spørringen: {0}", m));
                         }
                     }
@@ -688,7 +765,20 @@ namespace Konverteringsfabrikken
                         foreach (var del in k.Transform.Split('|'))
                         {
                             string d = del.Trim();
-                            if (d.StartsWith("lookup", StringComparison.OrdinalIgnoreCase))
+                            if (d.StartsWith("vboppslag:", StringComparison.OrdinalIgnoreCase))
+                            {
+                                // Fra 1.90: tabellen og begge kolonnene må finnes i Visma Business
+                                try
+                                {
+                                    var del3 = Transformasjoner.VbOppslagDeler(d.Substring(d.IndexOf(':') + 1));
+                                    var ts = LesSkjema(vb, null, del3[0]);
+                                    if (ts.Count == 0) meld.Add(T("måltabellen {0} finnes ikke", del3[0]));
+                                    else foreach (var kol in new[] { del3[1], del3[2] }.Where(x => !ts.ContainsKey(x)))
+                                        meld.Add(T("Kolonnen {0} finnes ikke i {1}", kol, del3[0]));
+                                }
+                                catch (Exception ex) { meld.Add(ex.Message); }
+                            }
+                            else if (d.StartsWith("lookup", StringComparison.OrdinalIgnoreCase))
                             {
                                 string navn = d.Substring(d.IndexOf(':') + 1);
                                 try { Transformasjoner.LesKodefil(System.IO.Path.Combine(Program.KodeMappe, navn + ".csv")); }

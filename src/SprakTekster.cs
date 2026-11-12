@@ -290,7 +290,39 @@ namespace Konverteringsfabrikken
               "Filen {0} saknar kolumnerna {1}. Rubrikerna i filen måste heta som M3-kolumnerna i mapping\\{2}.",
               "Filen {0} mangler kolonnerne {1}. Overskrifterne i filen skal hedde som M3-kolonnerne i mapping\\{2}.",
               "The file {0} is missing the columns {1}. The headers in the file must be named like the M3 columns in mapping\\{2}.");
-            L("Kildekolonnen {0} finnes ikke i M3-spørringen", "Källkolumnen {0} finns inte i M3-frågan", "Kildekolonnen {0} findes ikke i M3-forespørgslen", "The source column {0} is not in the M3 query");
+            L("Filen {0} mangler kolonnene {1}. De hoppes over, og feltene får 0 eller tom tekst.",
+              "Filen {0} saknar kolumnerna {1}. De hoppas över, och fälten får 0 eller tom text.",
+              "Filen {0} mangler kolonnerne {1}. De springes over, og felterne får 0 eller tom tekst.",
+              "The file {0} is missing the columns {1}. They are skipped, and the fields get 0 or empty text.");
+            L("Erstatt hele tabellen: {0:N0} rader i {1} er slettet før importen",
+              "Ersätt hela tabellen: {0:N0} rader i {1} har raderats före importen",
+              "Erstat hele tabellen: {0:N0} rækker i {1} er slettet før importen",
+              "Replace the whole table: {0:N0} rows in {1} were deleted before the import");
+            L("«Erstatt hele tabellen» gjelder bare Visma Business. I Visma NXT slettes ingenting, og rader som finnes fra før, hoppes over.",
+              "«Ersätt hela tabellen» gäller bara Visma Business. I Visma NXT raderas ingenting, och rader som redan finns hoppas över.",
+              "«Erstat hele tabellen» gælder kun Visma Business. I Visma NXT slettes intet, og rækker, der findes i forvejen, springes over.",
+              "“Replace the whole table” only applies to Visma Business. In Visma NXT nothing is deleted, and rows that already exist are skipped.");
+            L("vboppslag må skrives som vboppslag:TABELL.KOLONNE.VERDI, f.eks. vboppslag:Cur.ISO.CurNo",
+              "vboppslag måste skrivas som vboppslag:TABELL.KOLUMN.VÄRDE, t.ex. vboppslag:Cur.ISO.CurNo",
+              "vboppslag skal skrives som vboppslag:TABEL.KOLONNE.VÆRDI, f.eks. vboppslag:Cur.ISO.CurNo",
+              "vboppslag must be written as vboppslag:TABLE.COLUMN.VALUE, e.g. vboppslag:Cur.ISO.CurNo");
+            L("vboppslag krever tilkobling til Visma Business-databasen",
+              "vboppslag kräver anslutning till Visma Business-databasen",
+              "vboppslag kræver forbindelse til Visma Business-databasen",
+              "vboppslag requires a connection to the Visma Business database");
+            L("Verdien '{0}' finnes ikke i {1}.{2} i Visma Business",
+              "Värdet '{0}' finns inte i {1}.{2} i Visma Business",
+              "Værdien '{0}' findes ikke i {1}.{2} i Visma Business",
+              "The value '{0}' does not exist in {1}.{2} in Visma Business");
+            L("Oppslag i Visma Business: {0} verdier fra {1} ({2} → {3})",
+              "Uppslag i Visma Business: {0} värden från {1} ({2} → {3})",
+              "Opslag i Visma Business: {0} værdier fra {1} ({2} → {3})",
+              "Lookup in Visma Business: {0} values from {1} ({2} → {3})");
+            L("ALLE eksisterende rader slettes før importen: {0}",
+              "ALLA befintliga rader raderas före importen: {0}",
+              "ALLE eksisterende rækker slettes før importen: {0}",
+              "ALL existing rows are deleted before the import: {0}");
+            L("Kildekolonnen {0} finnes ikke i M3-spørringen","Källkolumnen {0} finns inte i M3-frågan", "Kildekolonnen {0} findes ikke i M3-forespørgslen", "The source column {0} is not in the M3 query");
             L("Tekst kuttet til {0} tegn i {1} (første gang: rad {2})", "Text kortad till {0} tecken i {1} (första gången: rad {2})", "Tekst afkortet til {0} tegn i {1} (første gang: række {2})", "Text truncated to {0} characters in {1} (first time: row {2})");
             L("Stoppet ved første feil: {0}", "Stoppade vid första felet: {0}", "Stoppet ved første fejl: {0}", "Stopped at the first error: {0}");
             L("«{0}» ble rullet tilbake. Ingenting er lagret.", "”{0}” rullades tillbaka. Inget har sparats.", "»{0}« blev rullet tilbage. Intet er gemt.", "“{0}” was rolled back. Nothing has been saved.");

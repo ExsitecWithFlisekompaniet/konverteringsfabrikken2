@@ -60,6 +60,8 @@ $xr.Close()
 function Navn([string]$tabell, [string]$felt) {
     # R1-R12 (organisasjonsenhetene) har ingen fast tekst i installasjonen; navnene settes per firma
     if ($felt -match '^R(\d{1,2})$') { $n = $Matches[1]; return @("Ansvarsenhet $n", "Koddel $n", "Ansvarsenhed $n", "Organisational unit $n") }
+    # Nummeret i tabellene R1-R12 er "@ nr." i installasjonen (@ = navnet paa ansvarsenheten i firmaet); ellers ville det blitt "1 nr." (1.88)
+    if ($felt -eq "RNo" -and $tabell -match '^R\d{1,2}$') { return @("Ansvarsenhetsnr", "Koddelsnr", "Ansvarsenhedsnr.", "Org. unit no.") }
     $nr = $tabellNr[$tabell]
     if (-not $nr) { return $null }
     $tag = $kolTekst[$nr + "|" + $felt]

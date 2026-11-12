@@ -114,6 +114,7 @@ namespace Konverteringsfabrikken
             this.inn = inn;
             this.tf = tf;
             motor = new Motor(inn, tf);
+            if (tf != null) tf.VbOppslag = null;   // vboppslag (1.90) leser Visma Business, som ikke finnes når Til system er NXT
             klient = new NxtKlient(inn);
         }
 
@@ -620,7 +621,9 @@ namespace Konverteringsfabrikken
 
             // Nøkkelfeltene i NXT, til å hoppe over rader som finnes fra før
             var nokkelFelt = s.Nokkel.Select(n => plan.Where(p => string.Equals(p.Key.Maal, n, StringComparison.OrdinalIgnoreCase)).Select(p => p.Value.Navn).FirstOrDefault()).ToList();
-            bool sjekkNokkel = nokkelFelt.Count > 0 && nokkelFelt.All(n => n != null) && string.Equals(s.Modus, "hoppOverEksisterende", StringComparison.OrdinalIgnoreCase);
+            // «Erstatt hele tabellen» (1.89) gjelder bare Visma Business: i NXT slettes ingenting, og rader som finnes, hoppes over.
+            if (s.Erstatt) Logg.Advarsel("  " + T("«Erstatt hele tabellen» gjelder bare Visma Business. I Visma NXT slettes ingenting, og rader som finnes fra før, hoppes over."));
+            bool sjekkNokkel = nokkelFelt.Count > 0 && nokkelFelt.All(n => n != null) && (s.Erstatt || string.Equals(s.Modus, "hoppOverEksisterende", StringComparison.OrdinalIgnoreCase));
             var eksisterende = new HashSet<string>();
             if (sjekkNokkel)
             {
@@ -651,6 +654,8 @@ namespace Konverteringsfabrikken
                         var ordinal = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
                         for (int i = 0; i < rd.FieldCount; i++) ordinal[rd.GetName(i)] = i;
                         var mangel = Motor.ManglendeKolonner(s, rd);
+                        var hopp = Motor.HoppOver(s, kilde.FraFil, mangel);
+                        Motor.MeldHoppOver(s, kilde.Navn, hopp);
                         if (mangel.Count > 0)
                             throw new InvalidOperationException(kilde.FraFil
                                 ? T("Filen {0} mangler kolonnene {1}. Overskriftene i filen må hete som M3-kolonnene i mapping\\{2}.", kilde.Navn, string.Join(", ", mangel), s.Fil)
@@ -660,8 +665,7 @@ namespace Konverteringsfabrikken
                         while (rd.Read())
                         {
                             ct.ThrowIfCancellationRequested();
-                            res.Lest++;
-                            var verdier = new Dictionary<string, object>();
+                            res.Lest++;                            var verdier = new Dictionary<string, object>();
                             string nokkelTekst = "", feltTekst = "", returKilde = null;
                             try
                             {
@@ -678,6 +682,7 @@ namespace Konverteringsfabrikken
                                 foreach (var p in plan)
                                 {
                                     var k = p.Key;
+                                    if (Motor.Hoppes(k, hopp)) continue;
                                     feltTekst = (k.Konstant != null ? "=" + k.Konstant : k.Kilde) + " → " + k.Maal + " (" + p.Value.Navn + ")";
                                     object raa = k.Konstant != null ? (object)k.Konstant : rd.GetValue(ordinal[k.Kilde]);
                                     object v = TilNxt(tf.Bruk(raa, kjeder[k]), p.Value);
@@ -912,12 +917,15 @@ namespace Konverteringsfabrikken
             using (var kilde = motor.ApneKilde(s, antall))
             {
                 var rd = kilde.Leser;
+                var hopp = Motor.HoppOver(s, kilde.FraFil, Motor.ManglendeKolonner(s, rd));
+                Motor.MeldHoppOver(s, kilde.Navn, hopp);
                 while (rd.Read())
                 {
                     var r = dt.NewRow();
                     var feil = new List<string>();
                     foreach (var p in plan)
                     {
+                        if (Motor.Hoppes(p.Key, hopp)) continue;
                         try
                         {
                             object raa = p.Key.Konstant != null ? (object)p.Key.Konstant : rd[p.Key.Kilde];
@@ -957,6 +965,7 @@ namespace Konverteringsfabrikken
                     using (var kilde = motor.ApneKilde(s, -1))
                     {
                         var m = Motor.ManglendeKolonner(s, kilde.Leser);
+                        Motor.MeldHoppOver(s, kilde.Navn, Motor.HoppOver(s, kilde.FraFil, m));
                         if (m.Count > 0) { feil++; Logg.Feil("  " + T("Kildekolonnen {0} finnes ikke i M3-spørringen", string.Join(", ", m))); }
                     }
                 }

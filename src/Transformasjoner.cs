@@ -22,8 +22,15 @@ namespace Konverteringsfabrikken
 
         public static readonly string[] Kjente = {
             "trim", "upper", "lower", "int", "long", "decimal", "negate", "abs", "date", "year", "month",
-            "left:N", "right:N", "default:X", "nullhvistom", "siffer", "lookup:NAVN", "lookupellersamme:NAVN", "nummer:SERIE", "bool01", "positiv"
+            "left:N", "right:N", "default:X", "nullhvistom", "siffer", "lookup:NAVN", "lookupellersamme:NAVN", "nummer:SERIE", "bool01", "positiv",
+            "vboppslag:TABELL.KOLONNE.VERDI"
         };
+
+        /// <summary>Fra 1.90: leser en tabell i Visma Business til oppslag (tabell, kolonnen det slås opp på, kolonnen som gis tilbake).
+        /// Settes av Motor; null når det ikke finnes noen VB-tilkobling (f.eks. Visma NXT).</summary>
+        public Func<string, string, string, Dictionary<string, object>> VbOppslag { get; set; }
+        private readonly Dictionary<string, Dictionary<string, object>> vbTabeller =
+            new Dictionary<string, Dictionary<string, object>>(StringComparer.OrdinalIgnoreCase);
 
         public Transformasjoner(string kodeMappe, Innstillinger inn)
         {
@@ -81,10 +88,12 @@ namespace Konverteringsfabrikken
                 case "bool01":
                     {
                         string s = Tekst(v).Trim().ToUpperInvariant();
-                        return (s == "1" || s == "J" || s == "Y" || s == "TRUE") ? 1 : 0;
+                        // «X» (avkrysset i Excel) gir 1 fra 1.90; blank gir 0
+                        return (s == "1" || s == "J" || s == "Y" || s == "TRUE" || s == "X") ? 1 : 0;
                     }
                 case "lookup": return Slaa(arg, v, false);
                 case "lookupellersamme": return Slaa(arg, v, true);
+                case "vboppslag": return VbSlaa(arg, v);
                 case "nummer": return Kart(arg).Nummer(Tekst(v).Trim());
                 case "nxtnummer":
                     {
@@ -133,6 +142,34 @@ namespace Konverteringsfabrikken
             if (s == "") return 0m;
             if (s.Contains(",") && !s.Contains(".")) s = s.Replace(',', '.');
             return decimal.Parse(s, NumberStyles.Number, CultureInfo.InvariantCulture);
+        }
+
+        /// <summary>Deler «Cur.ISO.CurNo» i tabell, oppslagskolonne og verdikolonne. Bare bokstaver, tall og _ er lov (navnene settes inn i SQL).</summary>
+        public static string[] VbOppslagDeler(string arg)
+        {
+            var d = (arg ?? "").Split('.').Select(x => x.Trim()).ToArray();
+            if (d.Length != 3 || d.Any(x => x.Length == 0 || !x.All(c => char.IsLetterOrDigit(c) || c == '_')))
+                throw new ArgumentException(Sprak.T("vboppslag må skrives som vboppslag:TABELL.KOLONNE.VERDI, f.eks. vboppslag:Cur.ISO.CurNo"));
+            return d;
+        }
+
+        /// <summary>Fra 1.90: slår opp verdien i en tabell i Visma Business (f.eks. ISO-kode → CurNo i Cur). Tom verdi gir null
+        /// (0 eller tom i måltabellen). Tabellen leses én gang per kjøring.</summary>
+        private object VbSlaa(string arg, object v)
+        {
+            var d = VbOppslagDeler(arg);
+            string s = Tekst(v).Trim();
+            if (s == "") return null;
+            Dictionary<string, object> tabell;
+            if (!vbTabeller.TryGetValue(arg, out tabell))
+            {
+                if (VbOppslag == null) throw new InvalidOperationException(Sprak.T("vboppslag krever tilkobling til Visma Business-databasen"));
+                tabell = VbOppslag(d[0], d[1], d[2]);
+                vbTabeller[arg] = tabell;
+            }
+            object r;
+            if (tabell.TryGetValue(s, out r)) return r;
+            throw new ArgumentException(Sprak.T("Verdien '{0}' finnes ikke i {1}.{2} i Visma Business", s, d[0], d[1]));
         }
 
         private object Slaa(string navn, object v, bool sammeHvisMangler)

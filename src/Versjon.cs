@@ -1,4 +1,4 @@
-using System.Reflection;
+﻿using System.Reflection;
 
 // Versjonsnummeret til programmet. Det står ett sted, her, og brukes i vinduet, i exe-filens egenskaper,
 // som versjonsmerke på GitHub (v1.0, v1.1 …) og på forsiden av brukerveiledningen.
@@ -16,7 +16,7 @@ namespace Konverteringsfabrikken
 {
     public static class Versjon
     {
-        public const string Nummer = "1.87";
+        public const string Nummer = "1.91";
 
         /// <summary>Versjonsmerket på GitHub, for eksempel v1.0.</summary>
         public static string Tag { get { return "v" + Nummer; } }

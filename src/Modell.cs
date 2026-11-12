@@ -415,11 +415,18 @@ namespace Konverteringsfabrikken
         public string Sortering { get; set; }
         public string MaalTabell { get; set; }
         public List<string> Nokkel { get; set; }
-        /// <summary>"insert" eller "hoppOverEksisterende".</summary>
+        /// <summary>"insert", "hoppOverEksisterende" eller (fra 1.89) "erstatt" = alle rader i måltabellen slettes før importen
+        /// (i samme transaksjon, så prøvekjøring og feil ruller slettingen tilbake). Bare Visma Business.</summary>
         public string Modus { get; set; }
+        /// <summary>Modus "erstatt" (fra 1.89).</summary>
+        [ScriptIgnore]
+        public bool Erstatt { get { return string.Equals(Modus, "erstatt", StringComparison.OrdinalIgnoreCase); } }
         public bool StoppVedFeil { get; set; }
         /// <summary>Nekter å kjøre hvis måltabellen allerede har rader (vern mot dobbel import av historikk).</summary>
         public bool KunHvisTom { get; set; }
+        /// <summary>Fra 1.89: ved import fra fil hoppes mappede kolonner over (med advarsel) når kildekolonnen ikke står i overskriftsraden
+        /// (rad 1) i filen, i stedet for at steget stopper. Nøkkelkolonner hoppes aldri over. Feltet får da 0/tom tekst som et felt uten mapping.</summary>
+        public bool HoppOverManglendeKolonner { get; set; }
         /// <summary>Kolonnene som skal importeres (bare de som er mappet, fra 1.83). Hele listen i filen står i AlleKolonner.</summary>
         public List<KolonneDef> Kolonner { get; set; }
         /// <summary>Fra 1.83: alle linjene i "Kolonner" i mapping-filen, også felt som ikke er mappet, i filens rekkefølge (Se/Endre mapping).

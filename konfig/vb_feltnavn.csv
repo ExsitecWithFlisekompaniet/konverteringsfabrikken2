@@ -1563,3 +1563,157 @@ R1;BalProc;Saldobeh.;Saldo;Saldobehandling;Balance processing
 R1;AcSet;Kontosett;Kontosätt;Kontosæt;Account set
 R1;MemoNo;Memo-nr.;Memo nr.;Notat nr.;Memo no.
 R1;FlGr;Flytgruppe;Flödesgrupp;Flowgruppe;Flow group
+R7;RNo;Ansvarsenhetsnr;Koddelsnr;Ansvarsenhedsnr.;Org. unit no.
+R7;Nm;Navn;Namn;Navn;Name
+R7;Ad1;Adresselinje 1;Adressrad 1;Adresselinje 1;Address line 1
+R7;Ad2;Adresselinje 2;Adressrad 2;Adresselinje 2;Address line 2
+R7;Ad3;Adresselinje 3;Adressrad 3;Adresselinje 3;Address line 3
+R7;Ad4;Adresselinje 4;Adressrad 4;Adresselinje 4;Address line 4
+R7;PNo;Postnr;Postnr;Postnr.;Post code
+R7;PArea;Poststed;Postadress;By;Postal area
+R7;IntAd;Web-side;Webbsida;Webside;Web page
+R7;MailAd;E-postadresse;E-postadress;E-mailadresse;E-mail address
+R7;Prin;Oppdragsgiver;Uppdragsgiv.;Opgavegiver;Principal
+R7;Rsp;Ansvarlig;Ansvarig;Ansvarlig;Responsible
+R7;CustNo;Kundenr;Kundnr.;Kundenr.;Cust. no.
+R7;SupNo;Lev.nr;Lev.nr;Leverandørnr.;Sup. no.
+R7;St;Status;Status;Status;Status
+R7;Susp;Ansvarsenhetsbehandling;Koddelsbehandling;Ansvarsenhedsbehandling;Org. unit processing
+R7;Gr;Gr. 1;Gr. 1;Gruppe 1;Gr. 1
+R7;Gr2;Gr. 2;Gr. 2;Gruppe 2;Gr. 2
+R7;Gr3;Gr. 3;Gr. 3;Gruppe 3;Gr. 3
+R7;Gr4;Gr. 4;Gr. 4;Gruppe 4;Gr. 4
+R7;Gr5;Gr. 5;Gr. 5;Gruppe 5;Gr. 5
+R7;Gr6;Gr. 6;Gr. 6;Gruppe 6;Gr. 6
+R7;Gr7;Gr. 7;Gr. 7;Gruppe 7;Gr. 7
+R7;Gr8;Gr. 8;Gr. 8;Gruppe 8;Gr. 8
+R7;Gr9;Gr. 9;Gr. 9;Gruppe 9;Gr. 9
+R7;Gr10;Gr. 10;Gr. 10;Gruppe 10;Gr. 10
+R7;Gr11;Gr. 11;Gr. 11;Gruppe 11;Gr. 11
+R7;Gr12;Gr. 12;Gr. 12;Gruppe 12;Gr. 12
+R7;Inf;Opplysning 1;Upplysning 1;Oplysning 1;Inf. 1
+R7;Inf2;Opplysning 2;Upplysning 2;Oplysning 2;Inf. 2
+R7;Inf3;Opplysning 3;Upplysning 3;Oplysning 3;Inf. 3
+R7;Inf4;Opplysning 4;Upplysning 4;Oplysning 4;Inf. 4
+R7;Inf5;Opplysning 5;Upplysning 5;Oplysning 5;Inf. 5
+R7;Inf6;Opplysning 6;Upplysning 6;Oplysning 6;Inf. 6
+R7;Inf7;Opplysning 7;Upplysning 7;Oplysning 7;Inf. 7
+R7;Inf8;Opplysning 8;Upplysning 8;Oplysning 8;Inf. 8
+R7;R1;Ansvarsenhet 1;Koddel 1;Ansvarsenhed 1;Organisational unit 1
+R7;R2;Ansvarsenhet 2;Koddel 2;Ansvarsenhed 2;Organisational unit 2
+R7;R3;Ansvarsenhet 3;Koddel 3;Ansvarsenhed 3;Organisational unit 3
+R7;R4;Ansvarsenhet 4;Koddel 4;Ansvarsenhed 4;Organisational unit 4
+R7;R5;Ansvarsenhet 5;Koddel 5;Ansvarsenhed 5;Organisational unit 5
+R7;R6;Ansvarsenhet 6;Koddel 6;Ansvarsenhed 6;Organisational unit 6
+R7;MainR7;Hovedenhet;Huvudenhet;Hovedenhed;Main unit
+R7;R8;Ansvarsenhet 8;Koddel 8;Ansvarsenhed 8;Organisational unit 8
+R7;R9;Ansvarsenhet 9;Koddel 9;Ansvarsenhed 9;Organisational unit 9
+R7;R10;Ansvarsenhet 10;Koddel 10;Ansvarsenhed 10;Organisational unit 10
+R7;R11;Ansvarsenhet 11;Koddel 11;Ansvarsenhed 11;Organisational unit 11
+R7;R12;Ansvarsenhet 12;Koddel 12;Ansvarsenhed 12;Organisational unit 12
+R7;AccRes;Akk. resultat;Ack. resultat;Akkummuleret resultat;Acc. PL
+R7;EStDt;Beregnet startdato;Ber. startdat;Beregnet startdato;Planned start date
+R7;EEndDt;Beregnet sluttdato;Ber. slutdat;Beregnet slutdato;Planned end date
+R7;RStDt;Reell startdato;Verkligt startdat;Reel startdato;Actual start date
+R7;REndDt;Reell sluttdato;Verkligt slutdat;Reel slutdato;Actual end date
+R7;PictFNm;Bildefilnavn;Bildfilnamn;Billedefilnavn;Picture file name
+R7;NoteNm;Memofilnavn;Memofilnamn;Notatfilnavn;Memo file name
+R7;Am1;Beløp 1;Belopp 1;Beløb 1;Amount 1
+R7;Am2;Beløp 2;Belopp 2;Beløb 2;Amount 2
+R7;Am3;Beløp 3;Belopp 3;Beløb 3;Amount 3
+R7;Am4;Beløp 4;Belopp 4;Beløb 4;Amount 4
+R7;ActNo1;Aktørnr 1;Aktörnr 1;Aktørnr. 1;Associate no. 1
+R7;ActNo2;Aktørnr 2;Aktörnr 2;Aktørnr. 2;Associate no. 2
+R7;ActNo3;Aktørnr 3;Aktörnr 3;Aktørnr. 3;Associate no. 3
+R7;ActNo4;Aktørnr 4;Aktörnr 4;Aktørnr. 4;Associate no. 4
+R7;Dt1;Dato 1;Datum 1;Dato 1;Date 1
+R7;Dt2;Dato 2;Datum 2;Dato 2;Date 2
+R7;Dt3;Dato 3;Datum 3;Dato 3;Date 3
+R7;Dt4;Dato 4;Datum 4;Dato 4;Date 4
+R7;Ctry;Landnr;Landnr;Landnr.;Country no.
+R7;LiaActNo;Kontaktperson;Kontaktperson;Kontaktperson;Contact
+R7;NewRNo;Nytt ansv.enhetsnr;Nytt ansvarsenhetssnr;Nyt ansvarsenhedsnr.;New Org. unit no.
+R7;OldRNo;Gammelt ansv.enhetsnr;Tidigare ansvarsenhetersnr;Gammelt ansvarsenhedsnr.;Old Org. unit no.
+R7;Cur;Valutanr;Valutanr;Valutanr.;Currency no.
+R7;Cur2;Valutanr 2;Valutanr 2;Valutanr. 2;Currency no. 2
+R7;BalProc;Saldobeh.;Saldo;Saldobehandling;Balance processing
+R7;AcSet;Kontosett;Kontosätt;Kontosæt;Account set
+R7;MemoNo;Memo-nr.;Memo nr.;Notat nr.;Memo no.
+R7;FlGr;Flytgruppe;Flödesgrupp;Flowgruppe;Flow group
+R3;RNo;Ansvarsenhetsnr;Koddelsnr;Ansvarsenhedsnr.;Org. unit no.
+R3;Nm;Navn;Namn;Navn;Name
+R3;Ad1;Adresselinje 1;Adressrad 1;Adresselinje 1;Address line 1
+R3;Ad2;Adresselinje 2;Adressrad 2;Adresselinje 2;Address line 2
+R3;Ad3;Adresselinje 3;Adressrad 3;Adresselinje 3;Address line 3
+R3;Ad4;Adresselinje 4;Adressrad 4;Adresselinje 4;Address line 4
+R3;PNo;Postnr;Postnr;Postnr.;Post code
+R3;PArea;Poststed;Postadress;By;Postal area
+R3;Prin;Oppdragsgiver;Uppdragsgiv.;Opgavegiver;Principal
+R3;Rsp;Ansvarlig;Ansvarig;Ansvarlig;Responsible
+R3;CustNo;Kundenr;Kundnr.;Kundenr.;Cust. no.
+R3;SupNo;Lev.nr;Lev.nr;Leverandørnr.;Sup. no.
+R3;St;Status;Status;Status;Status
+R3;Susp;Ansvarsenhetsbehandling;Koddelsbehandling;Ansvarsenhedsbehandling;Org. unit processing
+R3;Gr;Gr. 1;Gr. 1;Gruppe 1;Gr. 1
+R3;Gr2;Gr. 2;Gr. 2;Gruppe 2;Gr. 2
+R3;Gr3;Gr. 3;Gr. 3;Gruppe 3;Gr. 3
+R3;Gr4;Gr. 4;Gr. 4;Gruppe 4;Gr. 4
+R3;Gr5;Gr. 5;Gr. 5;Gruppe 5;Gr. 5
+R3;Gr6;Gr. 6;Gr. 6;Gruppe 6;Gr. 6
+R3;Inf;Opplysning 1;Upplysning 1;Oplysning 1;Inf. 1
+R3;Inf2;Opplysning 2;Upplysning 2;Oplysning 2;Inf. 2
+R3;Inf3;Opplysning 3;Upplysning 3;Oplysning 3;Inf. 3
+R3;Inf4;Opplysning 4;Upplysning 4;Oplysning 4;Inf. 4
+R3;Inf5;Opplysning 5;Upplysning 5;Oplysning 5;Inf. 5
+R3;Inf6;Opplysning 6;Upplysning 6;Oplysning 6;Inf. 6
+R3;R1;Ansvarsenhet 1;Koddel 1;Ansvarsenhed 1;Organisational unit 1
+R3;R2;Ansvarsenhet 2;Koddel 2;Ansvarsenhed 2;Organisational unit 2
+R3;MainR3;Hovedenhet;Huvudenhet;Hovedenhed;Main unit
+R3;R4;Ansvarsenhet 4;Koddel 4;Ansvarsenhed 4;Organisational unit 4
+R3;R5;Ansvarsenhet 5;Koddel 5;Ansvarsenhed 5;Organisational unit 5
+R3;R6;Ansvarsenhet 6;Koddel 6;Ansvarsenhed 6;Organisational unit 6
+R3;AccRes;Akk. resultat;Ack. resultat;Akkummuleret resultat;Acc. PL
+R3;EStDt;Beregnet startdato;Ber. startdat;Beregnet startdato;Planned start date
+R3;EEndDt;Beregnet sluttdato;Ber. slutdat;Beregnet slutdato;Planned end date
+R3;RStDt;Reell startdato;Verkligt startdat;Reel startdato;Actual start date
+R3;REndDt;Reell sluttdato;Verkligt slutdat;Reel slutdato;Actual end date
+R3;NoteNm;Memofilnavn;Memofilnamn;Notatfilnavn;Memo file name
+R3;Gr7;Gr. 7;Gr. 7;Gruppe 7;Gr. 7
+R3;Gr8;Gr. 8;Gr. 8;Gruppe 8;Gr. 8
+R3;Gr9;Gr. 9;Gr. 9;Gruppe 9;Gr. 9
+R3;Gr10;Gr. 10;Gr. 10;Gruppe 10;Gr. 10
+R3;Gr11;Gr. 11;Gr. 11;Gruppe 11;Gr. 11
+R3;Gr12;Gr. 12;Gr. 12;Gruppe 12;Gr. 12
+R3;Inf7;Opplysning 7;Upplysning 7;Oplysning 7;Inf. 7
+R3;Inf8;Opplysning 8;Upplysning 8;Oplysning 8;Inf. 8
+R3;IntAd;Web-side;Webbsida;Webside;Web page
+R3;MailAd;E-postadresse;E-postadress;E-mailadresse;E-mail address
+R3;PictFNm;Bildefilnavn;Bildfilnamn;Billedefilnavn;Picture file name
+R3;Am1;Beløp 1;Belopp 1;Beløb 1;Amount 1
+R3;Am2;Beløp 2;Belopp 2;Beløb 2;Amount 2
+R3;Am3;Beløp 3;Belopp 3;Beløb 3;Amount 3
+R3;Am4;Beløp 4;Belopp 4;Beløb 4;Amount 4
+R3;ActNo1;Aktørnr 1;Aktörnr 1;Aktørnr. 1;Associate no. 1
+R3;ActNo2;Aktørnr 2;Aktörnr 2;Aktørnr. 2;Associate no. 2
+R3;ActNo3;Aktørnr 3;Aktörnr 3;Aktørnr. 3;Associate no. 3
+R3;ActNo4;Aktørnr 4;Aktörnr 4;Aktørnr. 4;Associate no. 4
+R3;Dt1;Dato 1;Datum 1;Dato 1;Date 1
+R3;Dt2;Dato 2;Datum 2;Dato 2;Date 2
+R3;Dt3;Dato 3;Datum 3;Dato 3;Date 3
+R3;Dt4;Dato 4;Datum 4;Dato 4;Date 4
+R3;R7;Ansvarsenhet 7;Koddel 7;Ansvarsenhed 7;Organisational unit 7
+R3;R8;Ansvarsenhet 8;Koddel 8;Ansvarsenhed 8;Organisational unit 8
+R3;R9;Ansvarsenhet 9;Koddel 9;Ansvarsenhed 9;Organisational unit 9
+R3;R10;Ansvarsenhet 10;Koddel 10;Ansvarsenhed 10;Organisational unit 10
+R3;R11;Ansvarsenhet 11;Koddel 11;Ansvarsenhed 11;Organisational unit 11
+R3;R12;Ansvarsenhet 12;Koddel 12;Ansvarsenhed 12;Organisational unit 12
+R3;Ctry;Landnr;Landnr;Landnr.;Country no.
+R3;LiaActNo;Kontaktperson;Kontaktperson;Kontaktperson;Contact
+R3;NewRNo;Nytt ansv.enhetsnr;Nytt ansvarsenhetssnr;Nyt ansvarsenhedsnr.;New Org. unit no.
+R3;OldRNo;Gammelt ansv.enhetsnr;Tidigare ansvarsenhetersnr;Gammelt ansvarsenhedsnr.;Old Org. unit no.
+R3;Cur;Valutanr;Valutanr;Valutanr.;Currency no.
+R3;Cur2;Valutanr 2;Valutanr 2;Valutanr. 2;Currency no. 2
+R3;BalProc;Saldobeh.;Saldo;Saldobehandling;Balance processing
+R3;AcSet;Kontosett;Kontosätt;Kontosæt;Account set
+R3;MemoNo;Memo-nr.;Memo nr.;Notat nr.;Memo no.
+R3;FlGr;Flytgruppe;Flödesgrupp;Flowgruppe;Flow group
