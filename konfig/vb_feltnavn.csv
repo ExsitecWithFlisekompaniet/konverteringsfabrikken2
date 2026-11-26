@@ -1717,3 +1717,129 @@ R3;BalProc;Saldobeh.;Saldo;Saldobehandling;Balance processing
 R3;AcSet;Kontosett;Kontosätt;Kontosæt;Account set
 R3;MemoNo;Memo-nr.;Memo nr.;Notat nr.;Memo no.
 R3;FlGr;Flytgruppe;Flödesgrupp;Flowgruppe;Flow group
+FreeInf3;PK;Primærnøkkel;Primärnyckel;Primærnøgle;Primary key
+FreeInf3;ActNo;Aktørnr;Aktörnr;Aktørnr.;Associate no.
+FreeInf3;Cust;Kundenr;Kundnr.;Kundenr.;Cust. no.
+FreeInf3;Sup;Lev.nr;Lev.nr;Leverandørnr.;Sup. no.
+FreeInf3;Emp;Ans.nr;Anst.nr;Ansatnr.;Empl. no.
+FreeInf3;R1;Ansvarsenhet 1;Koddel 1;Ansvarsenhed 1;Organisational unit 1
+FreeInf3;R2;Ansvarsenhet 2;Koddel 2;Ansvarsenhed 2;Organisational unit 2
+FreeInf3;R3;Ansvarsenhet 3;Koddel 3;Ansvarsenhed 3;Organisational unit 3
+FreeInf3;R4;Ansvarsenhet 4;Koddel 4;Ansvarsenhed 4;Organisational unit 4
+FreeInf3;R5;Ansvarsenhet 5;Koddel 5;Ansvarsenhed 5;Organisational unit 5
+FreeInf3;R6;Ansvarsenhet 6;Koddel 6;Ansvarsenhed 6;Organisational unit 6
+FreeInf3;R7;Ansvarsenhet 7;Koddel 7;Ansvarsenhed 7;Organisational unit 7
+FreeInf3;R8;Ansvarsenhet 8;Koddel 8;Ansvarsenhed 8;Organisational unit 8
+FreeInf3;R9;Ansvarsenhet 9;Koddel 9;Ansvarsenhed 9;Organisational unit 9
+FreeInf3;R10;Ansvarsenhet 10;Koddel 10;Ansvarsenhed 10;Organisational unit 10
+FreeInf3;R11;Ansvarsenhet 11;Koddel 11;Ansvarsenhed 11;Organisational unit 11
+FreeInf3;R12;Ansvarsenhet 12;Koddel 12;Ansvarsenhed 12;Organisational unit 12
+FreeInf3;OrdNo;Ordrenr;Ordernr;Ordrenr.;Order no.
+FreeInf3;OrdLnNo;Ordrelinjenr;Orderradnr;Ordrelinjenr.;Order line no.
+FreeInf3;ProdNo;Produktnr;Produktnr;Produktnr.;Product no.
+FreeInf3;StrLnNo;Strukturlinjenr;Strukturradnr;Styklistelinjenr.;Structure line no.
+FreeInf3;DelLnNo;Lev.alt.linjenr;Lev.alt.radnr;Leverandør alternativt linjenr.;Supplier alt. line no.
+FreeInf3;StcNo;Lagernr;Lagernr;Lagernr.;Warehouse no.
+FreeInf3;OrdJNo;Ordrejour.nr;Orderjour nr;Ordrejournalnr.;Order jour. no.
+FreeInf3;ProdTrNo;Prod.trans.nr;Art.trans.nr;Produkttransaktionsnr.;Prod. trans. no.
+FreeInf3;AcNo;Kontonr;Kontonr;Kontonr.;Account no.
+FreeInf3;AcCl;Kontotype;Kontotyp;Kontotype;Account type
+FreeInf3;VoJNo;Bilagsjour.nr;Verjour nr;Bilagsjournalnr.;Voucher jour. no.
+FreeInf3;EntNo;Rev.nr;Rev.nr;Revisionsnr.;Audit no.
+FreeInf3;BgNo;Budsjettnr;Budgetnr;Budgetnr.;Budget no.
+FreeInf3;BgLnNo;Budsjettlinjenr;Budgetradnr;Budgetlinjenr.;Budget line no.
+FreeInf3;AgrRefNo;Aktivitetsref.nr.;Aktivitetsref. nr.;Aktivitetsreferencenr.;Appointm. ref. no.
+FreeInf3;AcYr;Regnskapsår;Redovisningsår;Regnskabsår;Accounting period year
+FreeInf3;AcPr;Regnskapsperiode;Redovisningsperiod;Regnskabsperiode;Accounting period
+FreeInf3;TxYr;Avg.år;Momsår;Momsår;VAT year
+FreeInf3;TxTrm;Avg.term.;Momsper.;Momstermin;VAT term
+FreeInf3;StYrPr;Realisert år/periode;Realiserat år/period;Realiseret år/periode;Realised year/period
+FreeInf3;BndNo;Buntnr;Buntnr;Bundtnr.;Batch no.
+FreeInf3;BndLnNo;Bilagslinjenr;Ver.radnr;Bilagslinjenr.;Voucher line no.
+FreeInf3;FrInfTp;Fri informasjonstype 1;Fri informationstyp 1;Fri informationstype 1;Free information type 1
+FreeInf3;Gr;Gr. 1;Gr. 1;Gruppe 1;Gr. 1
+FreeInf3;Gr2;Gr. 2;Gr. 2;Gruppe 2;Gr. 2
+FreeInf3;Gr3;Gr. 3;Gr. 3;Gruppe 3;Gr. 3
+FreeInf3;Gr4;Gr. 4;Gr. 4;Gruppe 4;Gr. 4
+FreeInf3;Txt1;Tekst 1;Text 1;Tekst 1;Text 1
+FreeInf3;Txt2;Tekst 2;Text 2;Tekst 2;Text 2
+FreeInf3;Dt1;Dato 1;Datum 1;Dato 1;Date 1
+FreeInf3;Dt2;Dato 2;Datum 2;Dato 2;Date 2
+FreeInf3;Dt3;Dato 3;Datum 3;Dato 3;Date 3
+FreeInf3;Dt4;Dato 4;Datum 4;Dato 4;Date 4
+FreeInf3;Val1;Verdi 1;Värde 1;Værdi 1;Value 1
+FreeInf3;Val2;Verdi 2;Värde 2;Værdi 2;Value 2
+FreeInf3;Val3;Verdi 3;Värde 3;Værdi 3;Value 3
+FreeInf3;Val4;Verdi 4;Värde 4;Værdi 4;Value 4
+FreeInf3;Val5;Verdi 5;Värde 5;Værdi 5;Value 5
+FreeInf3;Val6;Verdi 6;Värde 6;Værdi 6;Value 6
+FreeInf3;Val7;Verdi 7;Värde 7;Værdi 7;Value 7
+FreeInf3;Val8;Verdi 8;Värde 8;Værdi 8;Value 8
+FreeInf3;Val9;Verdi 9;Värde 9;Værdi 9;Value 9
+FreeInf3;Val10;Verdi 10;Värde 10;Værdi 10;Value 10
+FreeInf3;Val11;Verdi 11;Värde 11;Værdi 11;Value 11
+FreeInf3;Val12;Verdi 12;Värde 12;Værdi 12;Value 12
+FreeInf3;Val13;Verdi 13;Värde 13;Værdi 13;Value 13
+FreeInf3;Val14;Verdi 14;Värde 14;Værdi 14;Value 14
+FreeInf3;Txt3;Tekst 3;Text 3;Tekst 3;Text 3
+FreeInf3;Txt4;Tekst 4;Text 4;Tekst 4;Text 4
+FreeInf3;FreeInf1;Fri info 1;Fri info 1;Fri info 1;Free info 1
+FreeInf3;FreeInf2;Fri info 2;Fri info 2;Fri info 2;Free info 2
+FreeInf3;MainFrI3;Hoved fri info;Huvud fri info;Hoved fri info;Main free info
+FreeInf3;PictFNm;Bildefilnavn;Bildfilnamn;Billedefilnavn;Picture file name
+FreeInf3;WebPg;Web-side;Webbsida;Webside;Web page
+FreeInf3;NoteNm;Memofilnavn;Memofilnamn;Notatfilnavn;Memo file name
+FreeInf3;InfCatNo;Fri informasjon kategori;Fri informationskategori;Fri inf. kategori;Free information category
+FreeInf3;PrCatNo;Produktkategori;Produktkategori;Produktkategori;Product category
+FreeInf3;Dt5;Dato 5;Datum 5;Dato 5;Date 5
+FreeInf3;Dt6;Dato 6;Datum 6;Dato 6;Date 6
+FreeInf3;Dt7;Dato 7;Datum 7;Dato 7;Date 7
+FreeInf3;Dt8;Dato 8;Datum 8;Dato 8;Date 8
+FreeInf3;Dt9;Dato 9;Datum 9;Dato 9;Date 9
+FreeInf3;Dt10;Dato 10;Datum 10;Dato 10;Date 10
+FreeInf3;Dt11;Dato 11;Datum 11;Dato 11;Date 11
+FreeInf3;Dt12;Dato 12;Datum 12;Dato 12;Date 12
+FreeInf3;Dt13;Dato 13;Datum 13;Dato 13;Date 13
+FreeInf3;Dt14;Dato 14;Datum 14;Dato 14;Date 14
+FreeInf3;PropNo;Driftsmiddelnr;Anläggningsnr;Anlægsaktivnr.;Cap. asset no.
+FreeInf3;PriceLn;Pris linjenr.;Pris radnr.;Prislinjenr.;Price line no.
+FreeInf3;ShpNo;Partinr;Batchnr;Partinr.;Shipment no.
+FreeInf3;FrInfTp2;Fri informasjonstype 2 (Fri info. 3);Fri information 3 typ 2;Fri informationstype 2 (Fri info. 3);Free information 3 type 2
+FreeInf3;FrInfTp3;Fri informasjonstype 3 (Fri info. 3);Fri information 3 typ 3;Fri informationstype 3 (Fri info. 3);Free information 3 type 3
+FreeInf3;Val15;Verdi 15;Värde 15;Værdi 15;Value 15
+FreeInf3;Val16;Verdi 16;Värde 16;Værdi 16;Value 16
+FreeInf3;Val17;Verdi 17;Värde 17;Værdi 17;Value 17
+FreeInf3;Val18;Verdi 18;Värde 18;Værdi 18;Value 18
+FreeInf3;Val19;Verdi 19;Värde 19;Værdi 19;Value 19
+FreeInf3;Val20;Verdi 20;Värde 20;Værdi 20;Value 20
+FreeInf3;Val21;Verdi 21;Värde 21;Værdi 21;Value 21
+FreeInf3;Val22;Verdi 22;Värde 22;Værdi 22;Value 22
+FreeInf3;Val23;Verdi 23;Värde 23;Værdi 23;Value 23
+FreeInf3;Val24;Verdi 24;Värde 24;Værdi 24;Value 24
+FreeInf3;Val25;Verdi 25;Värde 25;Værdi 25;Value 25
+FreeInf3;Val26;Verdi 26;Värde 26;Værdi 26;Value 26
+FreeInf3;Val27;Verdi 27;Värde 27;Værdi 27;Value 27
+FreeInf3;Val28;Verdi 28;Värde 28;Værdi 28;Value 28
+FreeInf3;Gr5;Gr. 5;Gr. 5;Gruppe 5;Gr. 5
+FreeInf3;Gr6;Gr. 6;Gr. 6;Gruppe 6;Gr. 6
+FreeInf3;Gr7;Gr. 7;Gr. 7;Gruppe 7;Gr. 7
+FreeInf3;Gr8;Gr. 8;Gr. 8;Gruppe 8;Gr. 8
+FreeInf3;Gr9;Gr. 9;Gr. 9;Gruppe 9;Gr. 9
+FreeInf3;Gr10;Gr. 10;Gr. 10;Gruppe 10;Gr. 10
+FreeInf3;Gr11;Gr. 11;Gr. 11;Gruppe 11;Gr. 11
+FreeInf3;Gr12;Gr. 12;Gr. 12;Gruppe 12;Gr. 12
+FreeInf3;ResNo;Res.nr;Resursnr;Res.nr;Res. no.
+FreeInf3;TsGrNo;Timegruppenr.;Tidgrupp nr.;Timegruppenr.;Time schedule group no.
+FreeInf3;YrPr;Timeperiode;Tidperiod;Time periode;Time schedule period
+FreeInf3;PrtSeqNo;Deltaker sekv.nr.;Deltagare sekv.nr.;Deltager sekvensnr.;Participant sequence no.
+FreeInf3;AdNo;Adr.nr;Adr.nr;Adressenr.;Addr. no.
+FreeInf3;ProgNo;Prog.nr;Prog nr;Programnr.;Prog. no.
+FreeInf3;TemplLnNo;Mal-linjenr;Mall-radnr;Skabelon-linjenr.;Template line no.
+FreeInf3;DocNo;Dok.nr;Dok nr;Dokumentnr.;Doc. no.
+FreeInf3;DocVerNo;Dok.ver.nr.;Dok. versionsnr.;Dokumentversionsnr.;Doc. version no.
+FreeInf3;DocLkLnNo;Dok.kobling linjenr.;Dok. länk rad nr.;Dok. kobling linjenr.;Doc. link line no.
+FreeInf3;BankLnNo;Banksekv.nr;Banksekv.nr;Banksekvensnr.;Bank seq. no.
+FreeInf3;PrxNo;Fullmaktsnr;Fullmaktsnr;Fuldmagtsnr.;Proxy no.
+FreeInf3;RealJNo;Realisasjonsjournalnr.;Realisationsjournalnr.;Realisationsjournalnr.;Realisation journal no.
+FreeInf3;RealLnNo;Realisasjonsjournallinjenr;Realiseringsjournalradnr;Realisationsjournallinjenr.;Realisation journal line no.
+FreeInf3;MemoNo;Memo-nr.;Memo nr.;Notat nr.;Memo no.
