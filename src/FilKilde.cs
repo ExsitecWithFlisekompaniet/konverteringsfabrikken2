@@ -162,6 +162,8 @@ namespace Konverteringsfabrikken
     public abstract class FilLeser : IDataReader
     {
         protected readonly string Fil;
+        /// <summary>Filnavnet uten mappe (for meldinger).</summary>
+        public string FilNavn { get { return Path.GetFileName(Fil ?? ""); } }
         private string[] navn = new string[0];
         private Dictionary<string, int> indeks = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
         private string[] verdier;

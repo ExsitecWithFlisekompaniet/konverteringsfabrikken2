@@ -286,12 +286,33 @@ namespace Konverteringsfabrikken
             if (fil != null) k.Fil = fil;
         }
 
+        /// <summary>Fra 1.96: setter hovedfilen, nøkkelen og tilleggsfilene for et steg (fra fil). Uten tilleggsfiler er det som én fil.</summary>
+        public void SettFiler(string stegId, string fil, string nokkel, List<TilleggsFil> tillegg)
+        {
+            SettKilde(stegId, false, fil);
+            var k = Kilde(stegId);
+            bool flere = tillegg != null && tillegg.Count > 0;
+            k.Nokkel = flere ? nokkel : null;
+            k.Tillegg = flere ? tillegg : null;
+        }
+
         /// <summary>Lagrer bare StegKilder i innstillingsfilen. Resten av filen beholdes som den er, også felt som er endret
         /// i vinduet uten at «Lagre innstillinger» er trykket. Finnes ikke filen, lagres alle innstillingene.</summary>
         public void LagreStegKilder(string fil)
         {
-            LagreDel(fil, "StegKilder", (StegKilder ?? new List<StegKilde>())
-                .Select(k => new Dictionary<string, object> { { "Steg", k.Steg }, { "BrukSql", k.BrukSql }, { "Fil", k.Fil ?? "" } }).ToList());
+            LagreDel(fil, "StegKilder", (StegKilder ?? new List<StegKilde>()).Select(StegKildeVerdier).ToList());
+        }
+
+        /// <summary>Én oppføring i StegKilder. Nokkel og Tillegg skrives bare når steget har tilleggsfiler (fra 1.96).</summary>
+        private static Dictionary<string, object> StegKildeVerdier(StegKilde k)
+        {
+            var d = new Dictionary<string, object> { { "Steg", k.Steg }, { "BrukSql", k.BrukSql }, { "Fil", k.Fil ?? "" } };
+            if (k.HarTillegg)
+            {
+                d["Nokkel"] = k.Nokkel ?? "";
+                d["Tillegg"] = k.Tillegg.Select(t => new Dictionary<string, object> { { "Fil", t.Fil ?? "" }, { "Nokkel", t.Nokkel ?? "" }, { "Filter", t.Filter ?? "" } }).ToList();
+            }
+            return d;
         }
 
         /// <summary>Lagrer bare språkvalget i innstillingsfilen, på samme måte som <see cref="LagreStegKilder"/>.</summary>
@@ -377,8 +398,34 @@ namespace Konverteringsfabrikken
     {
         public string Steg { get; set; }
         public bool BrukSql { get; set; }
+        /// <summary>Hovedfilen. Hver rad i den gir én rad til Visma Business.</summary>
         public string Fil { get; set; }
+        /// <summary>Fra 1.96: nøkkelkolonnen i hovedfilen (f.eks. MMITNO) når steget har tilleggsfiler.</summary>
+        public string Nokkel { get; set; }
+        /// <summary>Fra 1.96: tilleggsfiler som kobles til hovedfilen på nøkkelen (f.eks. MITAUN med MUITNO).</summary>
+        public List<TilleggsFil> Tillegg { get; set; }
         public StegKilde() { BrukSql = true; Fil = ""; }
+
+        /// <summary>Alle filene: hovedfilen først, så tilleggsfilene.</summary>
+        public List<string> AlleFiler()
+        {
+            var l = new List<string> { Fil ?? "" };
+            if (Tillegg != null) l.AddRange(Tillegg.Select(t => t.Fil ?? ""));
+            return l;
+        }
+
+        public bool HarTillegg { get { return Tillegg != null && Tillegg.Count > 0; } }
+    }
+
+    /// <summary>Fra 1.96: en fil som kobles til hovedfilen i et steg. For hver rad i hovedfilen brukes første rad i tilleggsfilen
+    /// med samme nøkkel (og som passer filteret). Uten treff blir feltene fra tilleggsfilen tomme, og raden importeres likevel.</summary>
+    public class TilleggsFil
+    {
+        public string Fil { get; set; }
+        /// <summary>Nøkkelkolonnen i tilleggsfilen (f.eks. MUITNO), som sammenlignes med nøkkelen i hovedfilen.</summary>
+        public string Nokkel { get; set; }
+        /// <summary>Valgfritt filter: KOLONNE=verdi, flere skilt med ; (alle må passe), f.eks. MUAUTY=1.</summary>
+        public string Filter { get; set; }
     }
 
     /// <summary>Hovedvinduets plassering og størrelse (normal tilstand) og om det var maksimert.</summary>
@@ -475,6 +522,9 @@ namespace Konverteringsfabrikken
         /// <summary>"max" = fortsett fra høyeste verdi i måltabellen, eller et tall.</summary>
         public string Sekvens { get; set; }
         public string Merknad { get; set; }
+        /// <summary>Fra 1.96: hvilken importfil Kilde hentes fra når steget har flere filer (1 = hovedfilen, 2 = første tilleggsfil …).
+        /// Brukes av Se/Endre mapping til å vise feltet i riktig Importfil-kolonne. Motoren finner kolonnen på navnet.</summary>
+        public int? FilNr { get; set; }
 
         /// <summary>Fra 1.95: skilletegnet mellom flere kildefelt i Kilde, f.eks. "OKCUA1#OKCUA2".</summary>
         public const char FeltSkille = '#';
@@ -616,6 +666,7 @@ namespace Konverteringsfabrikken
                 if (k.Konstant != null) d["Konstant"] = k.Konstant;
                 if (k.Konstant == null && !string.IsNullOrEmpty(k.Sekvens)) d["Sekvens"] = k.Sekvens;
                 else if (!string.IsNullOrEmpty(k.Kilde)) d["Kilde"] = k.Kilde;
+                if (!string.IsNullOrEmpty(k.Kilde) && k.FilNr.HasValue && k.FilNr.Value > 1) d["FilNr"] = k.FilNr.Value;
                 if (!string.IsNullOrEmpty(k.Transform)) d["Transform"] = k.Transform;
                 if (!string.IsNullOrEmpty(k.Merknad)) d["Merknad"] = k.Merknad;
                 liste.Add(d);

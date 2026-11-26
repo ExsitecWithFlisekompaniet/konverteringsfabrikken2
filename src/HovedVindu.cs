@@ -962,22 +962,29 @@ namespace Konverteringsfabrikken
             if (!s.ErAktiv) return T("deaktivert");
             if (inn.FraFil(s.Id))
             {
-                string fil = inn.Kilde(s.Id).Fil;
-                return T("fil: {0}", string.IsNullOrEmpty(fil) ? T("ikke valgt") : fil.Substring(fil.LastIndexOfAny(new[] { '\\', '/' }) + 1));
+                var k = inn.Kilde(s.Id);
+                string fil = k.Fil;
+                string tekst = T("fil: {0}", string.IsNullOrEmpty(fil) ? T("ikke valgt") : fil.Substring(fil.LastIndexOfAny(new[] { '\\', '/' }) + 1));
+                return k.HarTillegg && !string.IsNullOrEmpty(fil) ? tekst + " " + T("+ {0} til", k.Tillegg.Count) : tekst;
             }
             return "–";
         }
+
+        private static string FlereFilerTips() { return T("Velg flere filer for å koble dem på en nøkkel, f.eks. MITMAS og MITAUN på artikkelnummeret."); }
 
         /// <summary>Verktøytips på knappen og avkrysningsboksen Fil/SQL viser hvor steget henter data fra.</summary>
         private void VisKilde(StegDef s, Control kilde, Button b)
         {
             bool fil = inn.FraFil(s.Id);
-            string sti = inn.Kilde(s.Id).Fil;
+            var sk = inn.Kilde(s.Id);
+            string sti = sk.Fil;
             string hvor = fil ? T("Kilde: fil {0}", string.IsNullOrEmpty(sti) ? T("(ikke valgt)") : sti) : T("Kilde: M3 (SQL)");
+            if (fil && sk.HarTillegg && !string.IsNullOrEmpty(sti))
+                hvor += "\n" + T("Nøkkel: {0}", sk.Nokkel) + string.Concat(sk.Tillegg.Select(t => "\n" + T("+ {0}, nøkkel {1}", t.Fil, t.Nokkel) + (string.IsNullOrWhiteSpace(t.Filter) ? "" : ", " + T("filter {0}", t.Filter))));
             if (inn.KunFil)
-                tips.SetToolTip(kilde, T("Velg filen (CSV eller Excel) steget skal hente data fra. Overskriftene må hete som M3-kolonnene i mappingen. Filen huskes i konfig\\innstillinger.json.") + "\n\n" + hvor);
+                tips.SetToolTip(kilde, T("Velg filen (CSV eller Excel) steget skal hente data fra. Overskriftene må hete som M3-kolonnene i mappingen. Filen huskes i konfig\\innstillinger.json.") + "\n" + FlereFilerTips() + "\n\n" + hvor);
             else
-                tips.SetToolTip(kilde, T("Fil/SQL: avkrysset henter steget data fra M3 med SQL. Uten kryss hentes data fra en CSV- eller Excel-fil,\nder overskriftene heter som M3-kolonnene i mappingen. Valget og filen huskes i konfig\\innstillinger.json.") + "\n\n" + hvor);
+                tips.SetToolTip(kilde, T("Fil/SQL: avkrysset henter steget data fra M3 med SQL. Uten kryss hentes data fra en CSV- eller Excel-fil,\nder overskriftene heter som M3-kolonnene i mappingen. Valget og filen huskes i konfig\\innstillinger.json.") + "\n" + FlereFilerTips() + "\n\n" + hvor);
             string merk = s.MerknadTekst;
             tips.SetToolTip(b, T("{0}\n\nMål: {1}\nFil: mapping\\{2}\n{3}", s.BeskrivelseTekst, s.MaalTabell, s.Fil, hvor)
                 + (string.IsNullOrEmpty(merk) ? "" : "\n\n" + T("Merk: {0}", merk)));
@@ -991,7 +998,7 @@ namespace Konverteringsfabrikken
             // Med Visma NXT sjekkes det i stedet når steget kjøres.
             Func<Dictionary<string, MaalKolonne>> skjema = null;
             if (!inn.TilNxt) skjema = () => { var m = NyMotor(); using (var vb = m.Vb()) return Motor.LesSkjema(vb, null, s.MaalTabell); };
-            using (var d = new MappingVindu(s, Path.Combine(Program.MappingMappe, s.Fil), fil, inn.Kilde(s.Id).Fil, skjema))
+            using (var d = new MappingVindu(s, Path.Combine(Program.MappingMappe, s.Fil), fil, inn.Kilde(s.Id).AlleFiler(), skjema))
             {
                 d.ShowDialog(this);
                 if (d.Lagret)
@@ -1012,9 +1019,10 @@ namespace Konverteringsfabrikken
             if (settKildeIGang) return;
             var forrige = inn.Kilde(s.Id);
             string fil = forrige.Fil ?? "";
+            FilValg valgt = null;
             if (!cb.Checked)
             {
-                string valgt = VelgFil(s, fil);
+                valgt = VelgFiler(s, fil);
                 if (valgt == null)
                 {
                     settKildeIGang = true;
@@ -1023,14 +1031,14 @@ namespace Konverteringsfabrikken
                     Logg.Info(T("«{0}»: ingen fil valgt, steget henter fortsatt fra M3.", s.KnappTekst));
                     return;
                 }
-                fil = valgt;
             }
             try
             {
-                inn.SettKilde(s.Id, cb.Checked, fil);
+                if (cb.Checked) inn.SettKilde(s.Id, true, fil);
+                else inn.SettFiler(s.Id, valgt.Fil, valgt.Nokkel, valgt.Tillegg);
                 inn.LagreStegKilder(Program.KonfigFil);
                 if (cb.Checked) Logg.Info(T("«{0}» henter fra M3 med SQL (lagret i konfig\\innstillinger.json)", s.KnappTekst));
-                else Logg.Info(T("«{0}» henter fra filen {1} (lagret i konfig\\innstillinger.json)", s.KnappTekst, fil));
+                else LoggFilValg(s, valgt);
             }
             catch (Exception ex)
             {
@@ -1041,16 +1049,48 @@ namespace Konverteringsfabrikken
             VisKilde(s, cb, b);
         }
 
-        /// <summary>Filvelgeren for et steg. Starter i Kundefiler i prosjektet (fra 1.73), og forrige fil foreslås når den ligger der.
+        /// <summary>Fra 1.96: filene for et steg. Hovedfilen, nøkkelen i den og tilleggsfilene (tom ved én fil).</summary>
+        private class FilValg
+        {
+            public string Fil;
+            public string Nokkel;
+            public List<TilleggsFil> Tillegg;
+        }
+
+        /// <summary>Fra 1.96: velg én eller flere filer. Med flere filer åpnes <see cref="FilKoblingDialog"/> for hovedfil, nøkler og filter.
         /// Gir null hvis brukeren avbryter.</summary>
-        private string VelgFil(StegDef s, string forrige)
+        private FilValg VelgFiler(StegDef s, string forrige)
+        {
+            var filer = VelgFil(s, forrige, true);
+            if (filer == null) return null;
+            if (filer.Length == 1) return new FilValg { Fil = filer[0] };
+            using (var k = new FilKoblingDialog(s.KnappTekst, filer, inn.Kilde(s.Id)))
+            {
+                if (k.ShowDialog(this) != DialogResult.OK) return null;
+                return new FilValg { Fil = k.Hovedfil, Nokkel = k.Nokkel, Tillegg = k.Tillegg };
+            }
+        }
+
+        private void LoggFilValg(StegDef s, FilValg v)
+        {
+            if (v.Tillegg == null || v.Tillegg.Count == 0)
+                Logg.Info(T("«{0}» henter fra filen {1} (lagret i konfig\\innstillinger.json)", s.KnappTekst, v.Fil));
+            else
+                Logg.Info(T("«{0}» henter fra hovedfilen {1} med nøkkelen {2}, og fra {3} (lagret i konfig\\innstillinger.json)", s.KnappTekst, v.Fil, v.Nokkel,
+                    string.Join(", ", v.Tillegg.Select(t => Path.GetFileName(t.Fil) + " (" + t.Nokkel + (string.IsNullOrWhiteSpace(t.Filter) ? "" : ", " + t.Filter) + ")"))));
+        }
+
+        /// <summary>Filvelgeren for et steg. Starter i Kundefiler i prosjektet (fra 1.73), og forrige fil foreslås når den ligger der.
+        /// Gir null hvis brukeren avbryter. Fra 1.96 kan flere filer velges (<paramref name="flere"/>).</summary>
+        private string[] VelgFil(StegDef s, string forrige, bool flere)
         {
             using (var d = new OpenFileDialog
             {
-                Title = T("Velg fil for «{0}» (overskrifter som M3-kolonnene)", s.KnappTekst),
+                Title = flere ? T("Velg én eller flere filer for «{0}» (overskrifter som M3-kolonnene)", s.KnappTekst) : T("Velg fil for «{0}» (overskrifter som M3-kolonnene)", s.KnappTekst),
                 Filter = FilKilde.Filter(),
                 CheckFileExists = true,
-                RestoreDirectory = true
+                RestoreDirectory = true,
+                Multiselect = flere
             })
             {
                 try
@@ -1062,20 +1102,21 @@ namespace Konverteringsfabrikken
                         d.FileName = Path.GetFileName(forrige);
                 }
                 catch (Exception) { }
-                return d.ShowDialog(this) == DialogResult.OK ? d.FileName : null;
+                return d.ShowDialog(this) == DialogResult.OK ? d.FileNames : null;
             }
         }
 
-        /// <summary>Knappen «Velg fil» i stegraden når Fra system er «M3 (fil)» (fra 1.77). Filen lagres i StegKilder (BrukSql = false).</summary>
+        /// <summary>Knappen «Velg fil» i stegraden når Fra system er «M3 (fil)» (fra 1.77). Filen lagres i StegKilder (BrukSql = false).
+        /// Fra 1.96 kan flere filer velges.</summary>
         private void VelgFilForSteg(StegDef s, Control knapp, Button b, Label st)
         {
-            string fil = VelgFil(s, inn.Kilde(s.Id).Fil ?? "");
-            if (fil == null) return;
+            var valgt = VelgFiler(s, inn.Kilde(s.Id).Fil ?? "");
+            if (valgt == null) return;
             try
             {
-                inn.SettKilde(s.Id, false, fil);
+                inn.SettFiler(s.Id, valgt.Fil, valgt.Nokkel, valgt.Tillegg);
                 inn.LagreStegKilder(Program.KonfigFil);
-                Logg.Info(T("«{0}» henter fra filen {1} (lagret i konfig\\innstillinger.json)", s.KnappTekst, fil));
+                LoggFilValg(s, valgt);
             }
             catch (Exception ex)
             {

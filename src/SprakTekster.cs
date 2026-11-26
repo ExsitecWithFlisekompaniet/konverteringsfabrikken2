@@ -1832,6 +1832,97 @@ namespace Konverteringsfabrikken
               "flera fält med # är bara tillåtet till textfält: {0}",
               "flere felter med # er kun tilladt til tekstfelter: {0}",
               "several fields with # are only allowed for text fields: {0}");
+            // 1.96: flere importfiler koblet på en nøkkel
+            L("Nøkkelen i hovedfilen {0} mangler. Velg filene på nytt og fyll inn nøkkelen.",
+              "Nyckeln i huvudfilen {0} saknas. Välj filerna på nytt och fyll i nyckeln.",
+              "Nøglen i hovedfilen {0} mangler. Vælg filerne igen, og udfyld nøglen.",
+              "The key in the main file {0} is missing. Select the files again and fill in the key.");
+            L("Nøkkelen i tilleggsfilen {0} mangler. Velg filene på nytt og fyll inn nøkkelen.",
+              "Nyckeln i tilläggsfilen {0} saknas. Välj filerna på nytt och fyll i nyckeln.",
+              "Nøglen i tillægsfilen {0} mangler. Vælg filerne igen, og udfyld nøglen.",
+              "The key in the additional file {0} is missing. Select the files again and fill in the key.");
+            L("Kolonnen {0} finnes ikke i {1}. Sjekk nøkkelen og filteret for filen.",
+              "Kolumnen {0} finns inte i {1}. Kontrollera nyckeln och filtret för filen.",
+              "Kolonnen {0} findes ikke i {1}. Kontrollér nøglen og filteret for filen.",
+              "The column {0} does not exist in {1}. Check the key and the filter for the file.");
+            L("Filteret «{0}» for {1} er ugyldig. Skriv KOLONNE=verdi, flere skilt med ;, f.eks. MUAUTY=1.",
+              "Filtret ”{0}” för {1} är ogiltigt. Skriv KOLUMN=värde, flera åtskilda med ;, t.ex. MUAUTY=1.",
+              "Filteret »{0}« for {1} er ugyldigt. Skriv KOLONNE=værdi, flere adskilt med ;, f.eks. MUAUTY=1.",
+              "The filter “{0}” for {1} is invalid. Write COLUMN=value, several separated by ;, e.g. MUAUTY=1.");
+            L("{0}: {1} rader lest, {2} passet filteret, {3} ulike nøkler i {4}. Første treff per nøkkel brukes.",
+              "{0}: {1} rader lästa, {2} passade filtret, {3} olika nycklar i {4}. Första träffen per nyckel används.",
+              "{0}: {1} rækker læst, {2} passede filteret, {3} forskellige nøgler i {4}. Første match pr. nøgle bruges.",
+              "{0}: {1} rows read, {2} matched the filter, {3} different keys in {4}. The first match per key is used.");
+            L("{0} rader i {1} hadde ikke treff i {2}. Feltene fra {2} er tomme for dem.",
+              "{0} rader i {1} hade ingen träff i {2}. Fälten från {2} är tomma för dem.",
+              "{0} rækker i {1} havde ingen match i {2}. Felterne fra {2} er tomme for dem.",
+              "{0} rows in {1} had no match in {2}. The fields from {2} are empty for them.");
+            L("Kolonnen {0} finnes ikke i filene.", "Kolumnen {0} finns inte i filerna.", "Kolonnen {0} findes ikke i filerne.", "The column {0} does not exist in the files.");
+            L("Kobler {0} på nøkkelen {1}", "Kopplar {0} på nyckeln {1}", "Kobler {0} på nøglen {1}", "Joining {0} on the key {1}");
+            L("Disse kolonnene finnes i flere filer, og verdien fra den første filen brukes: {0}",
+              "Dessa kolumner finns i flera filer, och värdet från den första filen används: {0}",
+              "Disse kolonner findes i flere filer, og værdien fra den første fil bruges: {0}",
+              "These columns exist in several files, and the value from the first file is used: {0}");
+            L("Linje {0}: «{1}» har felt i mer enn én Importfil-kolonne. Bruk bare én fil per linje.",
+              "Rad {0}: ”{1}” har fält i mer än en Importfil-kolumn. Använd bara en fil per rad.",
+              "Linje {0}: »{1}« har felter i mere end én Importfil-kolonne. Brug kun én fil pr. linje.",
+              "Line {0}: “{1}” has fields in more than one Import file column. Use only one file per line.");
+            L("Disse kolonnene finnes ikke i importfil {0} ({1}): {2}",
+              "Dessa kolumner finns inte i importfil {0} ({1}): {2}",
+              "Disse kolonner findes ikke i importfil {0} ({1}): {2}",
+              "These columns do not exist in import file {0} ({1}): {2}");
+            L("Importfil {0} ({1})", "Importfil {0} ({1})", "Importfil {0} ({1})", "Import file {0} ({1})");
+            L("Kolonnen i denne importfilen. Fyll ut bare én Importfil-kolonne per linje. Filene kobles på nøkkelen som er valgt med Velg fil.",
+              "Kolumnen i denna importfil. Fyll bara i en Importfil-kolumn per rad. Filerna kopplas på nyckeln som valts med Välj fil.",
+              "Kolonnen i denne importfil. Udfyld kun én Importfil-kolonne pr. linje. Filerne kobles på nøglen, der er valgt med Vælg fil.",
+              "The column in this import file. Fill in only one Import file column per line. The files are joined on the key chosen with Choose file.");
+            L("Velg nøkkelen i hovedfilen {0}.", "Välj nyckeln i huvudfilen {0}.", "Vælg nøglen i hovedfilen {0}.", "Choose the key in the main file {0}.");
+            L("Velg nøkkelen i {0}.", "Välj nyckeln i {0}.", "Vælg nøglen i {0}.", "Choose the key in {0}.");
+            L("Flere filer – {0}", "Flera filer – {0}", "Flere filer – {0}", "Several files – {0}");
+            L("Hovedfil", "Huvudfil", "Hovedfil", "Main file");
+            L("hovedfil", "huvudfil", "hovedfil", "main file");
+            L("Hver rad i hovedfilen blir én rad i Visma Business. Tilleggsfilene kobles på med nøkkelen: første rad med samme nøkkel (som passer filteret) brukes, og uten treff blir feltene fra filen tomme. Filteret skrives KOLONNE=verdi, flere skilt med ;, f.eks. MUAUTY=1.",
+              "Varje rad i huvudfilen blir en rad i Visma Business. Tilläggsfilerna kopplas på med nyckeln: första raden med samma nyckel (som passar filtret) används, och utan träff blir fälten från filen tomma. Filtret skrivs KOLUMN=värde, flera åtskilda med ;, t.ex. MUAUTY=1.",
+              "Hver række i hovedfilen bliver én række i Visma Business. Tillægsfilerne kobles på med nøglen: første række med samme nøgle (som passer filteret) bruges, og uden match bliver felterne fra filen tomme. Filteret skrives KOLONNE=værdi, flere adskilt med ;, f.eks. MUAUTY=1.",
+              "Each row in the main file becomes one row in Visma Business. The additional files are joined on the key: the first row with the same key (that matches the filter) is used, and without a match the fields from the file are empty. The filter is written COLUMN=value, several separated by ;, e.g. MUAUTY=1.");
+            L("Filen som styrer radene. Hver rad i den gir én rad til Visma Business. De andre filene er tilleggsfiler.",
+              "Filen som styr raderna. Varje rad i den ger en rad till Visma Business. De andra filerna är tilläggsfiler.",
+              "Filen, der styrer rækkerne. Hver række i den giver én række til Visma Business. De andre filer er tillægsfiler.",
+              "The file that drives the rows. Each row in it gives one row to Visma Business. The other files are additional files.");
+            L("Nøkkelkolonnen i denne filen, f.eks. MMITNO i MITMAS og MUITNO i MITAUN. Verdiene sammenlignes uten mellomrom foran og bak og uten hensyn til store og små bokstaver.",
+              "Nyckelkolumnen i denna fil, t.ex. MMITNO i MITMAS och MUITNO i MITAUN. Värdena jämförs utan mellanslag före och efter och utan hänsyn till stora och små bokstäver.",
+              "Nøglekolonnen i denne fil, f.eks. MMITNO i MITMAS og MUITNO i MITAUN. Værdierne sammenlignes uden mellemrum foran og bagved og uden hensyn til store og små bogstaver.",
+              "The key column in this file, e.g. MMITNO in MITMAS and MUITNO in MITAUN. The values are compared without leading and trailing spaces and ignoring case.");
+            L("Valgfritt filter for tilleggsfilen: KOLONNE=verdi, flere skilt med ; (alle må passe), f.eks. MUAUTY=1. Bare rader som passer, brukes.",
+              "Valfritt filter för tilläggsfilen: KOLUMN=värde, flera åtskilda med ; (alla måste passa), t.ex. MUAUTY=1. Bara rader som passar används.",
+              "Valgfrit filter for tillægsfilen: KOLONNE=værdi, flere adskilt med ; (alle skal passe), f.eks. MUAUTY=1. Kun rækker, der passer, bruges.",
+              "Optional filter for the additional file: COLUMN=value, several separated by ; (all must match), e.g. MUAUTY=1. Only matching rows are used.");
+            L("Bruk filene", "Använd filerna", "Brug filerne", "Use the files");
+            L("Lagrer filene, nøklene og filtrene for steget i konfig\\innstillinger.json.",
+              "Sparar filerna, nycklarna och filtren för steget i konfig\\innstillinger.json.",
+              "Gemmer filerne, nøglerne og filtrene for trinnet i konfig\\innstillinger.json.",
+              "Saves the files, keys and filters for the step in konfig\\innstillinger.json.");
+            L("Lukker uten å endre filvalget.", "Stänger utan att ändra filvalet.", "Lukker uden at ændre filvalget.", "Closes without changing the file selection.");
+            L("Fil", "Fil", "Fil", "File");
+            L("Filter (tilleggsfiler)", "Filter (tilläggsfiler)", "Filter (tillægsfiler)", "Filter (additional files)");
+            L("kan ikke leses", "kan inte läsas", "kan ikke læses", "cannot be read");
+            L("Filvalget er ikke lagret:", "Filvalet är inte sparat:", "Filvalget er ikke gemt:", "The file selection has not been saved:");
+            L("«{0}» henter fra hovedfilen {1} med nøkkelen {2}, og fra {3} (lagret i konfig\\innstillinger.json)",
+              "”{0}” hämtar från huvudfilen {1} med nyckeln {2}, och från {3} (sparat i konfig\\innstillinger.json)",
+              "»{0}« henter fra hovedfilen {1} med nøglen {2} og fra {3} (gemt i konfig\\innstillinger.json)",
+              "“{0}” reads from the main file {1} with the key {2}, and from {3} (saved in konfig\\innstillinger.json)");
+            L("Velg én eller flere filer for «{0}» (overskrifter som M3-kolonnene)",
+              "Välj en eller flera filer för ”{0}” (rubriker som M3-kolumnerna)",
+              "Vælg én eller flere filer til »{0}« (overskrifter som M3-kolonnerne)",
+              "Select one or more files for “{0}” (headers as the M3 columns)");
+            L("+ {0} til", "+ {0} till", "+ {0} til", "+ {0} more");
+            L("Nøkkel: {0}", "Nyckel: {0}", "Nøgle: {0}", "Key: {0}");
+            L("+ {0}, nøkkel {1}", "+ {0}, nyckel {1}", "+ {0}, nøgle {1}", "+ {0}, key {1}");
+            L("filter {0}", "filter {0}", "filter {0}", "filter {0}");
+            L("Velg flere filer for å koble dem på en nøkkel, f.eks. MITMAS og MITAUN på artikkelnummeret.",
+              "Välj flera filer för att koppla dem på en nyckel, t.ex. MITMAS och MITAUN på artikelnumret.",
+              "Vælg flere filer for at koble dem på en nøgle, f.eks. MITMAS og MITAUN på varenummeret.",
+              "Select several files to join them on a key, e.g. MITMAS and MITAUN on the item number.");
             L("Kunne ikke lese feltypene i Visma Business, så flere felt med # er ikke kontrollert: {0}",
               "Kunde inte läsa fälttyperna i Visma Business, så flera fält med # är inte kontrollerade: {0}",
               "Kunne ikke læse felttyperne i Visma Business, så flere felter med # er ikke kontrolleret: {0}",

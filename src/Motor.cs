@@ -217,6 +217,37 @@ namespace Konverteringsfabrikken
             fl.UtenOverskrift = (kolonne, rad) => Logg.Advarsel("  " + T("{0}: kolonne {1} har verdier (første i rad {2}), men ingen overskrift. Kolonnen leses ikke.", filnavn, kolonne, rad));
         }
 
+        /// <summary>Fra 1.96: kobler tilleggsfilene til hovedfilen på nøkkelen (<see cref="KoblingLeser"/>). Tilleggsfilene leses helt,
+        /// også ved forhåndsvisning, men bare de mappede kolonnene og første treff per nøkkel holdes i minnet.</summary>
+        private KoblingLeser ApneTillegg(StegDef s, StegKilde sk, FilLeser hoved, int topp, Kildedata k)
+        {
+            var tillegg = new List<KeyValuePair<FilLeser, TilleggsFil>>();
+            try
+            {
+                foreach (var t in sk.Tillegg)
+                {
+                    var tl = FilKilde.Apne(t.Fil, topp < 0 ? -1 : 0);
+                    tillegg.Add(new KeyValuePair<FilLeser, TilleggsFil>(tl, t));
+                    string tn = System.IO.Path.GetFileName(t.Fil);
+                    if (tl.HoppetOver > 0) Logg.Info("  " + T("{0}: overskriftene står i rad {1}. Radene over er informasjon og importeres ikke.", tn, tl.OverskriftRad));
+                    MeldUtenOverskrift(tl, tn);
+                }
+                var kl = new KoblingLeser(hoved, k.Navn, sk.Nokkel, tillegg);
+                kl.Behov = new HashSet<string>(s.Kolonner.SelectMany(KolonneDef.Kilder), StringComparer.OrdinalIgnoreCase);
+                k.Navn = string.Join(" + ", sk.AlleFiler().Select(f => System.IO.Path.GetFileName(f)));
+                if (topp >= 0) Logg.Info("  " + T("Kobler {0} på nøkkelen {1}", k.Navn, sk.Nokkel + " = " + string.Join(", ", sk.Tillegg.Select(t => t.Nokkel + (string.IsNullOrWhiteSpace(t.Filter) ? "" : " (" + t.Filter + ")")))));
+                if (kl.Dubletter.Count > 0) Logg.Advarsel("  " + T("Disse kolonnene finnes i flere filer, og verdien fra den første filen brukes: {0}", Kort(kl.Dubletter)));
+                return kl;
+            }
+            catch
+            {
+                foreach (var t in tillegg) t.Key.Dispose();
+                hoved.Dispose();
+                k.Leser = null;
+                throw;
+            }
+        }
+
         public Kildedata ApneKilde(StegDef s, int topp)
         {
             // Fra 1.85: malprosjektet har ikke noe Fra system, og mappingen har ingen kilder
@@ -236,6 +267,8 @@ namespace Konverteringsfabrikken
                     k.Leser = fl;
                     if (fl.HoppetOver > 0) Logg.Info("  " + T("{0}: overskriftene står i rad {1}. Radene over er informasjon og importeres ikke.", k.Navn, fl.OverskriftRad));
                     MeldUtenOverskrift(fl, k.Navn);
+                    var sk = inn.Kilde(s.Id);
+                    if (sk.HarTillegg) k.Leser = ApneTillegg(s, sk, fl, topp, k);
                 }
                 else
                 {

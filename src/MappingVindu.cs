@@ -18,6 +18,12 @@ namespace Konverteringsfabrikken
         public string FastVerdi { get; set; }
         public string Transform { get; set; }
         public KolonneDef Original { get; set; }
+        /// <summary>Fra 1.96: hvilken Importfil-kolonne M3 står i (1 = hovedfilen). Bare når steget har flere filer.</summary>
+        public int FilNr { get; set; }
+        /// <summary>Fra 1.96: linjen har felt i mer enn én Importfil-kolonne (feil).</summary>
+        public bool FlereFiler { get; set; }
+
+        public MappingLinje() { FilNr = 1; }
 
         public bool ErTom
         {
@@ -52,7 +58,8 @@ namespace Konverteringsfabrikken
 
         public static List<MappingLinje> Linjer(StegDef s)
         {
-            return (s.AlleKolonner ?? s.Kolonner).Select(k => new MappingLinje { Maal = k.Maal, M3 = M3Felt(k), FastVerdi = k.Konstant, Transform = k.Transform, Original = k }).ToList();
+            return (s.AlleKolonner ?? s.Kolonner).Select(k => new MappingLinje { Maal = k.Maal, M3 = M3Felt(k), FastVerdi = k.Konstant, Transform = k.Transform, Original = k,
+                FilNr = k.FilNr.HasValue && k.FilNr.Value > 1 && !string.IsNullOrEmpty(k.Kilde) ? k.FilNr.Value : 1 }).ToList();
         }
 
         /// <summary>Gjør linjene om til kolonner. Tomme linjer hoppes over. Feil (manglende felt, dobbelt mappet felt,
@@ -72,6 +79,7 @@ namespace Konverteringsfabrikken
                 string fast = (l.FastVerdi ?? "").Trim();
                 if (maal.Length == 0) { feil.Add(T("Linje {0}: feltet i Visma Business mangler.", nr)); continue; }
                 if (!brukt.Add(maal)) { feil.Add(T("Linje {0}: «{1}» er mappet mer enn én gang.", nr, maal)); continue; }
+                if (l.FlereFiler) { feil.Add(T("Linje {0}: «{1}» har felt i mer enn én Importfil-kolonne. Bruk bare én fil per linje.", nr, maal)); continue; }
                 var k = new KolonneDef { Maal = maal, Transform = transform.Length > 0 ? transform : null, Merknad = l.Original != null ? l.Original.Merknad : null };
                 if (fast.Length > 0)
                 {
@@ -100,6 +108,7 @@ namespace Konverteringsfabrikken
                 else if (transform.Length == 0)
                     k.Merknad = l.Original != null ? l.Original.Merknad : null; // felt som ikke er mappet (fra 1.83): lagres med bare Maal
                 else { feil.Add(T("Linje {0}: «{1}» mangler felt i M3-kolonnen (kolonnenavn eller #max) eller fast verdi.", nr, maal)); continue; }
+                if (!string.IsNullOrEmpty(k.Kilde) && l.FilNr > 1) k.FilNr = l.FilNr;   // fra 1.96: feltet hentes fra en tilleggsfil
                 resultat.Add(k);
             }
             if (!resultat.Any(KolonneDef.ErMappet) && feil.Count == 0) feil.Add(T("Mappingen må ha minst én linje."));
@@ -235,15 +244,28 @@ namespace Konverteringsfabrikken
         /// (eller ikke finnes i importfilen), og nøkkelfelt som ikke lenger er mappet.</summary>
         public static List<string> Advarsler(StegDef s, List<KolonneDef> kolonner, string kildeSql, bool fraFil, IList<string> filKolonner)
         {
+            return Advarsler(s, kolonner, kildeSql, fraFil, filKolonner == null ? null : new List<IList<string>> { filKolonner }, null);
+        }
+
+        /// <summary>Fra 1.96: med flere filer sjekkes hvert felt mot overskriftene i filen det står i (FilNr). En fil som ikke kan leses (null), sjekkes ikke.</summary>
+        public static List<string> Advarsler(StegDef s, List<KolonneDef> kolonner, string kildeSql, bool fraFil, IList<IList<string>> filKolonner, IList<string> filNavn)
+        {
             var adv = new List<string>();
-            var kilder = kolonner.SelectMany(KolonneDef.Kilder).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             if (fraFil)
             {
                 if (filKolonner != null)
                 {
-                    var finnes = new HashSet<string>(filKolonner, StringComparer.OrdinalIgnoreCase);
-                    var mangler = kilder.Where(k => !finnes.Contains(k)).ToList();
-                    if (mangler.Count > 0) adv.Add(T("Disse kolonnene finnes ikke i importfilen: {0}", string.Join(", ", mangler)));
+                    for (int f = 0; f < filKolonner.Count; f++)
+                    {
+                        if (filKolonner[f] == null) continue;
+                        var finnes = new HashSet<string>(filKolonner[f], StringComparer.OrdinalIgnoreCase);
+                        int nr = f + 1;
+                        var mangler = kolonner.Where(k => (k.FilNr ?? 1) == nr || (filKolonner.Count == 1 && nr == 1))
+                            .SelectMany(KolonneDef.Kilder).Distinct(StringComparer.OrdinalIgnoreCase).Where(k => !finnes.Contains(k)).ToList();
+                        if (mangler.Count == 0) continue;
+                        if (filKolonner.Count == 1) adv.Add(T("Disse kolonnene finnes ikke i importfilen: {0}", string.Join(", ", mangler)));
+                        else adv.Add(T("Disse kolonnene finnes ikke i importfil {0} ({1}): {2}", nr, filNavn != null && f < filNavn.Count ? filNavn[f] : "", string.Join(", ", mangler)));
+                    }
                 }
             }
             else
@@ -267,6 +289,9 @@ namespace Konverteringsfabrikken
         private readonly string fil;
         private readonly bool fraFil;
         private readonly string importFil;
+        /// <summary>Fra 1.96: alle importfilene (hovedfilen først). Én Importfil-kolonne per fil.</summary>
+        private readonly List<string> importFiler;
+        private readonly List<string> filKolonner = new List<string>();
         private readonly DataGridView grid;
         private readonly TextBox tbSql;
         private readonly VbFeltnavn feltnavn;
@@ -277,27 +302,30 @@ namespace Konverteringsfabrikken
 
         private static string T(string tekst, params object[] a) { return Sprak.T(tekst, a); }
 
-        public MappingVindu(StegDef s, string mappingFil, bool fraFil, string importFil) : this(s, mappingFil, fraFil, importFil, null) { }
+        public MappingVindu(StegDef s, string mappingFil, bool fraFil, string importFil) : this(s, mappingFil, fraFil, new List<string> { importFil ?? "" }, null) { }
 
+        /// <param name="importFiler">Importfilene (hovedfilen først). Fra 1.96 får hver fil sin egen Importfil-kolonne.</param>
         /// <param name="hentSkjema">Fra 1.95: leser kolonnene i måltabellen i Visma Business, så flere felt (A#B) til et felt
         /// som ikke er tekst stoppes ved lagring. Null = sjekkes ikke her (Visma NXT; motoren sjekker ved kjøring).</param>
-        public MappingVindu(StegDef s, string mappingFil, bool fraFil, string importFil, Func<Dictionary<string, MaalKolonne>> hentSkjema)
+        public MappingVindu(StegDef s, string mappingFil, bool fraFil, IList<string> importFiler, Func<Dictionary<string, MaalKolonne>> hentSkjema)
         {
             this.hentSkjema = hentSkjema;
             steg = s;
             fil = mappingFil;
             this.fraFil = fraFil;
-            this.importFil = importFil ?? "";
+            this.importFiler = (importFiler == null || importFiler.Count == 0 ? new List<string> { "" } : importFiler.Select(f => f ?? "").ToList());
+            if (!fraFil) this.importFiler = new List<string> { "" };
+            this.importFil = this.importFiler[0];
             Text = T("Se/Endre mapping – {0}", s.KnappTekst);
             Font = Tema.Skrift(9f);
             BackColor = Tema.Flate;
             StartPosition = FormStartPosition.CenterParent;
-            Size = new Size(1040, 740);
+            Size = new Size(Math.Min(1040 + 180 * (this.importFiler.Count - 1), Screen.PrimaryScreen.WorkingArea.Width), 740);
             MinimumSize = new Size(640, 460);
             MinimizeBox = false;
             ShowInTaskbar = false;
 
-            string kilde = fraFil ? T("filen {0}", this.importFil.Length == 0 ? T("(ikke valgt)") : Path.GetFileName(this.importFil)) : T("M3 (SQL)");
+            string kilde = fraFil ? T("filen {0}", this.importFil.Length == 0 ? T("(ikke valgt)") : string.Join(" + ", this.importFiler.Select(f => Path.GetFileName(f)))) : T("M3 (SQL)");
             var info = new Label
             {
                 Text = T("Mål: tabellen {0} i Visma Business   ·   Kilde: {1}   ·   Lagres i mapping\\{2}", s.MaalTabell, kilde, s.Fil),
@@ -324,7 +352,15 @@ namespace Konverteringsfabrikken
             navnKolonne.DefaultCellStyle.ForeColor = Tema.Dempet;
             grid.Columns.Add(navnKolonne);
             grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Maal", HeaderText = "Visma Business", FillWeight = 20, SortMode = DataGridViewColumnSortMode.NotSortable });
-            grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "M3", HeaderText = m3Overskrift, FillWeight = 22, SortMode = DataGridViewColumnSortMode.NotSortable });
+            // Fra 1.96: én Importfil-kolonne per fil. Den første heter fortsatt M3; de neste M3_2, M3_3 …
+            for (int f = 0; f < importFiler.Count; f++)
+            {
+                string kn = f == 0 ? "M3" : "M3_" + (f + 1);
+                string ov = f == 0 && importFiler.Count == 1 ? m3Overskrift
+                    : T("Importfil {0} ({1})", f + 1, this.importFiler[f].Length == 0 ? T("ikke valgt") : Path.GetFileName(this.importFiler[f]));
+                grid.Columns.Add(new DataGridViewTextBoxColumn { Name = kn, HeaderText = ov, FillWeight = 22, SortMode = DataGridViewColumnSortMode.NotSortable });
+                filKolonner.Add(kn);
+            }
             grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "FastVerdi", HeaderText = T("Fast verdi"), FillWeight = 16, SortMode = DataGridViewColumnSortMode.NotSortable });
             grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Transform", HeaderText = T("Transformasjon"), FillWeight = 30, SortMode = DataGridViewColumnSortMode.NotSortable });
             foreach (var l in MappingRedigering.Linjer(s)) LeggTil(l);
@@ -369,6 +405,8 @@ namespace Konverteringsfabrikken
             grid.Columns["Navn"].ToolTipText = T("Feltnavnet slik det vises i Visma Business. Fylles ut automatisk.");
             grid.Columns["Maal"].ToolTipText = T("Kolonnen i Visma Business-tabellen (SQL-navn), f.eks. CustNo.");
             grid.Columns["M3"].ToolTipText = T("Kolonnen i M3 eller importfilen, flere med # mellom (bare til tekstfelt), eller #max / #tall for fortløpende nummer. Brukes ikke når Fast verdi er fylt ut.");
+            if (filKolonner.Count > 1)
+                foreach (var k in filKolonner) grid.Columns[k].ToolTipText = T("Kolonnen i denne importfilen. Fyll ut bare én Importfil-kolonne per linje. Filene kobles på nøkkelen som er valgt med Velg fil.") + "\n" + grid.Columns["M3"].ToolTipText;
             grid.Columns["FastVerdi"].ToolTipText = T("Fast verdi som skrives til feltet i Visma Business på alle rader, i stedet for verdien fra M3-kolonnen. Verdien brukes som den er, uten transformasjon. Tom = M3-kolonnen brukes.");
             grid.Columns["Transform"].ToolTipText = T("Behandling av verdien, kjedet med |, f.eks. trim|lookup:land. Tom = verdien kopieres som den er.");
 
@@ -388,7 +426,13 @@ namespace Konverteringsfabrikken
 
         private void LeggTil(MappingLinje l)
         {
-            int i = grid.Rows.Add("", l.Maal ?? "", l.M3 ?? "", l.FastVerdi ?? "", l.Transform ?? "");
+            int i = grid.Rows.Add(TomRad());
+            var r = grid.Rows[i];
+            r.Cells["Maal"].Value = l.Maal ?? "";
+            // Fra 1.96: feltet står i kolonnen for filen det hentes fra. Er filen ikke valgt lenger, står det i den første.
+            r.Cells[filKolonner[l.FilNr >= 1 && l.FilNr <= filKolonner.Count ? l.FilNr - 1 : 0]].Value = l.M3 ?? "";
+            r.Cells["FastVerdi"].Value = l.FastVerdi ?? "";
+            r.Cells["Transform"].Value = l.Transform ?? "";
             grid.Rows[i].Tag = l.Original;
             VisNavn(grid.Rows[i]);
             VisMappet(grid.Rows[i]);
@@ -412,11 +456,14 @@ namespace Konverteringsfabrikken
         {
             if (r == null || r.IsNewRow) return;
             bool fast = Celle(r, "FastVerdi").Trim().Length > 0;
-            bool ikkeMappet = !fast && Celle(r, "M3").Trim().Length == 0 && Celle(r, "Transform").Trim().Length == 0;
+            bool ikkeMappet = !fast && filKolonner.All(k => Celle(r, k).Trim().Length == 0) && Celle(r, "Transform").Trim().Length == 0;
             r.Cells["Maal"].Style.ForeColor = ikkeMappet ? Tema.Dempet : Color.Empty;
-            r.Cells["M3"].Style.ForeColor = fast ? Tema.Dempet : Color.Empty;
+            foreach (var k in filKolonner) r.Cells[k].Style.ForeColor = fast ? Tema.Dempet : Color.Empty;
             r.Cells["Transform"].Style.ForeColor = fast ? Tema.Dempet : Color.Empty;
         }
+
+        /// <summary>Verdiene til en tom rad: én tom tekst per kolonne.</summary>
+        private object[] TomRad() { return Enumerable.Repeat((object)"", grid.Columns.Count).ToArray(); }
 
         private static string Celle(DataGridViewRow r, string kolonne)
         {
@@ -426,38 +473,51 @@ namespace Konverteringsfabrikken
 
         private MappingLinje Linje(DataGridViewRow r)
         {
-            return new MappingLinje { Maal = Celle(r, "Maal"), M3 = Celle(r, "M3"), FastVerdi = Celle(r, "FastVerdi"), Transform = Celle(r, "Transform"), Original = r.Tag as KolonneDef };
+            // Fra 1.96: feltet hentes fra filen der det står. Står det noe i mer enn én Importfil-kolonne, er det en feil.
+            var fylt = filKolonner.Select((k, i) => new { Nr = i + 1, Tekst = Celle(r, k) }).Where(x => x.Tekst.Trim().Length > 0).ToList();
+            return new MappingLinje { Maal = Celle(r, "Maal"), M3 = fylt.Count > 0 ? fylt[0].Tekst : "", FilNr = fylt.Count > 0 ? fylt[0].Nr : 1, FlereFiler = fylt.Count > 1,
+                FastVerdi = Celle(r, "FastVerdi"), Transform = Celle(r, "Transform"), Original = r.Tag as KolonneDef };
         }
 
         /// <summary>Sørger for at det alltid står fem tomme linjer nederst.</summary>
         private void FyllLedige()
         {
             // Ikke når vinduet lukkes: da fjernes kolonnene, og RowsRemoved kommer uten kolonner
-            if (fyller || IsDisposed || Disposing || grid.IsDisposed || grid.Columns.Count < 5) return;
+            if (fyller || IsDisposed || Disposing || grid.IsDisposed || grid.Columns.Count < 4 + filKolonner.Count) return;
             fyller = true;
             try
             {
                 int tomme = 0;
                 for (int i = grid.Rows.Count - 1; i >= 0 && Linje(grid.Rows[i]).ErTom; i--) tomme++;
-                for (; tomme < MappingRedigering.LedigeLinjer; tomme++) grid.Rows.Add("", "", "", "", "");
+                for (; tomme < MappingRedigering.LedigeLinjer; tomme++) grid.Rows.Add(TomRad());
             }
             finally { fyller = false; }
         }
 
-        /// <summary>Overskriftene i importfilen, eller null hvis filen ikke kan leses.</summary>
-        private IList<string> FilKolonner()
+        /// <summary>Overskriftene i hver importfil (hovedfilen først). Null for en fil som ikke kan leses, og null uten filer.</summary>
+        private IList<IList<string>> FilKolonner()
         {
-            if (!fraFil || importFil.Length == 0 || !File.Exists(importFil)) return null;
-            try
+            if (!fraFil || importFil.Length == 0) return null;
+            var alle = new List<IList<string>>();
+            foreach (var f in importFiler)
             {
-                using (var l = FilKilde.Apne(importFil, -1))
+                IList<string> navn = null;
+                if (f.Length > 0 && File.Exists(f))
                 {
-                    var navn = new List<string>();
-                    for (int i = 0; i < l.FieldCount; i++) navn.Add(l.GetName(i));
-                    return navn;
+                    try
+                    {
+                        using (var l = FilKilde.Apne(f, -1))
+                        {
+                            var n = new List<string>();
+                            for (int i = 0; i < l.FieldCount; i++) n.Add(l.GetName(i));
+                            navn = n;
+                        }
+                    }
+                    catch (Exception) { navn = null; }
                 }
+                alle.Add(navn);
             }
-            catch (Exception) { return null; }
+            return alle;
         }
 
         private void Lagre()
@@ -485,9 +545,10 @@ namespace Konverteringsfabrikken
             // Nye M3-kolonner legges inn i SELECT (også når steget henter fra fil, så spørringen er klar når det byttes tilbake til SQL)
             var lagtTil = new List<string>();
             var ikkeLagtTil = new List<string>();
-            sql = MappingRedigering.LeggTilISelect(sql, MappingRedigering.ManglerISql(kolonner, sql), lagtTil, ikkeLagtTil);
+            // Bare felt fra hovedfilen: felt fra en tilleggsfil (fra 1.96) hører ikke hjemme i M3-spørringen for steget
+            sql = MappingRedigering.LeggTilISelect(sql, MappingRedigering.ManglerISql(kolonner.Where(k => (k.FilNr ?? 1) == 1).ToList(), sql), lagtTil, ikkeLagtTil);
             if (lagtTil.Count > 0) tbSql.Text = sql;
-            var adv = MappingRedigering.Advarsler(steg, kolonner, sql, fraFil, FilKolonner());
+            var adv = MappingRedigering.Advarsler(steg, kolonner, sql, fraFil, FilKolonner(), importFiler.Select(f => Path.GetFileName(f)).ToList());
             if (adv.Count > 0 && MessageBox.Show(this, string.Join("\n\n", adv) + "\n\n" + T("Lagre likevel?"), Text,
                 MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) != DialogResult.Yes) return;
             try

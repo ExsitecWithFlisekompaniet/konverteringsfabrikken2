@@ -709,6 +709,92 @@ public static class Test
         finally { try { Directory.Delete(mappe, true); } catch { } }
     }
 
+    /// <summary>1.96: flere importfiler i ett steg, koblet på en nøkkel (MITMAS + MITAUN).</summary>
+    static void TestFlereFiler()
+    {
+        string mappe = Path.Combine(Path.GetTempPath(), "kf_flere_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(mappe);
+        try
+        {
+            string mitmas = Path.Combine(mappe, "MITMAS.csv"), mitaun = Path.Combine(mappe, "MITAUN.csv"), mitpop = Path.Combine(mappe, "MITPOP.csv");
+            File.WriteAllText(mitmas, "MMITNO;MMITDS;MMUNMS\nA1;Flis hvit;STK\n A2 ;Lim;KG\nA3;Fuge;STK\n");
+            // Flere rader per artikkel: type 2 først, så type 1. A3 finnes ikke.
+            File.WriteAllText(mitaun, "MUITNO;MUAUTY;MUALUN;MUCOFA;MMITDS\nA1;2;PAL;100;feil\nA1;1;STK;1;feil\na2;1;KG;1;feil\nA1;1;ESKE;10;feil\n");
+            File.WriteAllText(mitpop, "MPITNO;MPPOPN\nA1;ALIAS-1\nA2;ALIAS-2\n");
+
+            Er(FilKoblingRegler.GjettNokkel("MMITNO", new List<string> { "MUCONO", "MUITNO", "MUAUTY" }), "MUITNO", "flere filer: nøkkel gjettes (MMITNO → MUITNO)");
+            Er(FilKoblingRegler.GjettNokkel("ITEM", new List<string> { "X", "item" }), "item", "flere filer: samme navn gjettes");
+            Er(FilKoblingRegler.GjettNokkel("MMITNO", new List<string> { "MUITDS" }) == null, true, "flere filer: ingen gjetting uten treff");
+            Er(KoblingLeser.TolkFilter(" MUAUTY = 1 ; MUALUN=STK", "f").Count, 2, "flere filer: filter med to vilkår");
+            Kaster(() => KoblingLeser.TolkFilter("MUAUTY", "f"), "flere filer: ugyldig filter kaster");
+            var sjekk = FilKoblingRegler.Sjekk("MITMAS.csv", new List<string> { "MMITNO" }, "", new List<string> { "MITAUN.csv" },
+                new List<IList<string>> { new List<string> { "MUITNO" } }, new List<TilleggsFil> { new TilleggsFil { Nokkel = "MUXX", Filter = "MUAUTY=1" } });
+            Er(sjekk.Count, 3, "flere filer: sjekk finner manglende nøkkel, ukjent nøkkel og ukjent filterkolonne");
+
+            var inn = new Innstillinger { SqlInstans = "SRV", VbDatabase = "F0001" };
+            inn.SettFiler("art", mitmas, "MMITNO", new List<TilleggsFil> {
+                new TilleggsFil { Fil = mitaun, Nokkel = "MUITNO", Filter = "MUAUTY=1" },
+                new TilleggsFil { Fil = mitpop, Nokkel = "MPITNO" } });
+            string innFil = Path.Combine(mappe, "innstillinger.json");
+            File.WriteAllText(innFil, "{\"SqlInstans\":\"ANNEN\"}");
+            inn.LagreStegKilder(innFil);
+            var lest = Innstillinger.Les(innFil);
+            var sk = lest.Kilde("art");
+            Er(lest.FraFil("art") + "|" + sk.Nokkel + "|" + sk.Tillegg.Count + "|" + sk.Tillegg[0].Filter + "|" + sk.AlleFiler().Count, "True|MMITNO|2|MUAUTY=1|3", "flere filer: lagres og leses i innstillingene");
+            inn.SettFiler("art2", mitmas, null, null);
+            inn.LagreStegKilder(innFil);
+            var art2 = Innstillinger.Les(innFil).Kilde("art2");
+            Er(art2.HarTillegg + "|" + (art2.Nokkel ?? "null") + "|" + File.ReadAllText(innFil).Contains("Tillegg\": null"), "False|null|False", "flere filer: én fil har ingen tillegg, og Tillegg skrives ikke");
+
+            var s = new StegDef { Id = "art", Knapp = "Artikler", Nokkel = new List<string> { "ProdNo" } };
+            s.SettKolonner(new List<KolonneDef> {
+                new KolonneDef { Maal = "ProdNo", Kilde = "MMITNO" }, new KolonneDef { Maal = "Descr", Kilde = "MMITDS" },
+                new KolonneDef { Maal = "StSaleUn", Kilde = "MUALUN", FilNr = 2 }, new KolonneDef { Maal = "Inf", Kilde = "MUALUN#MPPOPN", FilNr = 2 } });
+            var motor = new Motor(lest, new Transformasjoner(Path.Combine(Program.Rot, "kodemapping"), lest));
+            using (var k = motor.ApneKilde(s, 0))
+            {
+                Er(k.Navn, "MITMAS.csv + MITAUN.csv + MITPOP.csv", "flere filer: navnet viser alle filene");
+                Er(Motor.ManglendeKolonner(s, k.Leser).Count, 0, "flere filer: kolonnene fra alle filene finnes");
+                var kl = (KoblingLeser)k.Leser;
+                Er(kl.Dubletter.Count == 1 && kl.Dubletter[0].Contains("MMITDS"), true, "flere filer: kolonne med samme navn i tilleggsfilen hoppes over");
+                var rader = new List<string>();
+                while (k.Leser.Read())
+                    rader.Add(k.Leser["MMITNO"].ToString().Trim() + "=" + k.Leser["MMITDS"] + "/" + k.Leser["MUALUN"] + "/" + k.Leser["MUCOFA"] + "/" + k.Leser["MPPOPN"]);
+                Er(string.Join(" ", rader), "A1=Flis hvit/STK//ALIAS-1 A2=Lim/KG//ALIAS-2 A3=Fuge///", "flere filer: første treff som passer filteret, nøkkel uten store/små og mellomrom, tomt uten treff, bare kolonnene som trengs");
+                Er(string.Join(",", kl.UtenTreff()), "1,1", "flere filer: rader uten treff telles per fil");
+            }
+            using (var k = motor.ApneKilde(s, -1))
+                Er(k.Leser.FieldCount + "|" + k.Leser.Read(), "9|False", "flere filer: validering leser bare overskrifter");
+            using (var k = motor.ApneKilde(s, 2))
+            {
+                int n = 0; while (k.Leser.Read()) n++;
+                Er(n, 2, "flere filer: forhåndsvisning begrenser hovedfilen");
+            }
+            inn.SettFiler("art", mitmas, "MMITNO", new List<TilleggsFil> { new TilleggsFil { Fil = mitaun, Nokkel = "FINNESIKKE" } });
+            Kaster(() => { using (new Motor(inn, new Transformasjoner(Path.Combine(Program.Rot, "kodemapping"), inn)).ApneKilde(s, 0)) { } }, "flere filer: ukjent nøkkel stopper");
+
+            // Se/Endre mapping: feltet står i kolonnen for sin fil, og bare én fil per linje
+            var linjer = MappingRedigering.Linjer(s);
+            Er(string.Join(",", linjer.Select(l => l.FilNr)), "1,1,2,2", "flere filer: linjene vet hvilken fil feltet er fra");
+            var feil = new List<string>();
+            var kol = MappingRedigering.Bygg(linjer, feil);
+            Er(feil.Count + "|" + kol[2].FilNr + "|" + (kol[0].FilNr.HasValue ? "satt" : "null"), "0|2|null", "flere filer: FilNr lagres bare for tilleggsfiler");
+            MappingRedigering.Bygg(new List<MappingLinje> { new MappingLinje { Maal = "Descr", M3 = "MMITDS", FlereFiler = true } }, feil);
+            Er(feil.Count == 1 && feil[0].StartsWith("Linje 1"), true, "flere filer: felt i to Importfil-kolonner gir feil");
+            var adv = MappingRedigering.Advarsler(s, new List<KolonneDef> { new KolonneDef { Maal = "Descr", Kilde = "MUALUN" }, new KolonneDef { Maal = "Inf", Kilde = "MMITDS", FilNr = 2 }, new KolonneDef { Maal = "ProdNo", Kilde = "MMITNO" } },
+                "", true, new List<IList<string>> { new List<string> { "MMITNO", "MMITDS" }, new List<string> { "MUITNO", "MUALUN" } }, new List<string> { "MITMAS.csv", "MITAUN.csv" });
+            Er(adv.Count == 2 && adv[0].Contains("MUALUN") && adv[0].Contains("MITMAS") && adv[1].Contains("MMITDS") && adv[1].Contains("MITAUN"), true, "flere filer: hvert felt sjekkes mot sin fil");
+            string mf = Path.Combine(mappe, "17_art.json");
+            File.WriteAllText(mf, "{\n  \"Id\": \"art\",\n  \"Kolonner\": []\n}\n");
+            MappingLaster.LagreKolonner(mf, kol, null);
+            string tekst = File.ReadAllText(mf);
+            Er(tekst.Contains("\"Kilde\": \"MUALUN\",\n      \"FilNr\": 2") && !tekst.Contains("\"FilNr\": 1"), true, "flere filer: FilNr skrives i mapping-filen");
+            var lestSteg = MappingLaster.LesSteg(mappe, new List<string>()).First(x => x.Id == "art");
+            Er(lestSteg.Kolonner[2].FilNr, 2, "flere filer: FilNr leses fra mapping-filen");
+        }
+        finally { try { Directory.Delete(mappe, true); } catch { } }
+    }
+
     /// <summary>1.95: flere importfelt til ett tekstfelt med #.</summary>
     static void TestFlereFelt(StegDef kunder)
     {
@@ -846,6 +932,7 @@ public static class Test
 
         TestFastVerdi(rot, kunder);
         TestFlereFelt(kunder);
+        TestFlereFiler();
 
         var adv = MappingRedigering.Advarsler(kunder, nye, kunder.KildeSql, false, null);
         Er(adv.Count == 1 && adv[0].Contains("CEMAIL") && !adv[0].Contains("OKCUNM"), true, "mappingvindu: varsler M3-kolonne som mangler i SELECT");
