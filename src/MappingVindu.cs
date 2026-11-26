@@ -8,23 +8,26 @@ using System.Windows.Forms;
 
 namespace Konverteringsfabrikken
 {
-    /// <summary>Én linje i vinduet Se/Endre mapping: Visma Business-felt, M3-felt (eller =konstant / #sekvens) og transformasjon.
+    /// <summary>Én linje i vinduet Se/Endre mapping: Visma Business-felt, M3-felt (eller #sekvens), fast verdi og transformasjon.
     /// Original er kolonnen linjen ble lest fra, så merknaden beholdes når linjen lagres.</summary>
     public class MappingLinje
     {
         public string Maal { get; set; }
         public string M3 { get; set; }
+        /// <summary>Fra 1.94: Fast verdi (Konstant). Er den fylt ut, skrives den til feltet i stedet for M3-feltet, uten transformasjon.</summary>
+        public string FastVerdi { get; set; }
         public string Transform { get; set; }
         public KolonneDef Original { get; set; }
 
         public bool ErTom
         {
-            get { return string.IsNullOrWhiteSpace(Maal) && string.IsNullOrWhiteSpace(M3) && string.IsNullOrWhiteSpace(Transform); }
+            get { return string.IsNullOrWhiteSpace(Maal) && string.IsNullOrWhiteSpace(M3) && string.IsNullOrWhiteSpace(FastVerdi) && string.IsNullOrWhiteSpace(Transform); }
         }
     }
 
     /// <summary>Logikken bak vinduet Se/Endre mapping, uten grensesnitt, så den kan testes.
-    /// M3-kolonnen viser kolonnenavnet (Kilde), =verdi for en fast verdi (Konstant) eller #max / #tall for fortløpende nummer (Sekvens).</summary>
+    /// M3-kolonnen viser kolonnenavnet (Kilde) eller #max / #tall for fortløpende nummer (Sekvens). Fra 1.94 står den faste
+    /// verdien (Konstant) i en egen kolonne, Fast verdi; =verdi i M3-kolonnen gir fortsatt en fast verdi.</summary>
     public static class MappingRedigering
     {
         /// <summary>Antall tomme linjer som alltid står nederst i vinduet.</summary>
@@ -40,9 +43,16 @@ namespace Konverteringsfabrikken
             return k.Kilde ?? "";
         }
 
+        /// <summary>Teksten i M3-kolonnen i vinduet fra 1.94: kolonnenavnet eller #sekvens. Den faste verdien står i egen kolonne.</summary>
+        public static string M3Felt(KolonneDef k)
+        {
+            if (!string.IsNullOrEmpty(k.Sekvens)) return "#" + k.Sekvens;
+            return k.Kilde ?? "";
+        }
+
         public static List<MappingLinje> Linjer(StegDef s)
         {
-            return (s.AlleKolonner ?? s.Kolonner).Select(k =>new MappingLinje { Maal = k.Maal, M3 = M3Tekst(k), Transform = k.Transform, Original = k }).ToList();
+            return (s.AlleKolonner ?? s.Kolonner).Select(k => new MappingLinje { Maal = k.Maal, M3 = M3Felt(k), FastVerdi = k.Konstant, Transform = k.Transform, Original = k }).ToList();
         }
 
         /// <summary>Gjør linjene om til kolonner. Tomme linjer hoppes over. Feil (manglende felt, dobbelt mappet felt,
@@ -59,10 +69,18 @@ namespace Konverteringsfabrikken
                 string maal = (l.Maal ?? "").Trim();
                 string m3 = (l.M3 ?? "").Trim();
                 string transform = (l.Transform ?? "").Trim();
+                string fast = (l.FastVerdi ?? "").Trim();
                 if (maal.Length == 0) { feil.Add(T("Linje {0}: feltet i Visma Business mangler.", nr)); continue; }
                 if (!brukt.Add(maal)) { feil.Add(T("Linje {0}: «{1}» er mappet mer enn én gang.", nr, maal)); continue; }
                 var k = new KolonneDef { Maal = maal, Transform = transform.Length > 0 ? transform : null, Merknad = l.Original != null ? l.Original.Merknad : null };
-                if (m3.StartsWith("="))
+                if (fast.Length > 0)
+                {
+                    // Fra 1.94: Fast verdi går foran M3-feltet. Kolonnenavnet beholdes, så det brukes igjen når Fast verdi tømmes.
+                    // En sekvens (#max) eller =verdi i M3-kolonnen gjelder ikke da.
+                    k.Konstant = fast;
+                    if (m3.Length > 0 && !m3.StartsWith("=") && !m3.StartsWith("#")) k.Kilde = m3;
+                }
+                else if (m3.StartsWith("="))
                     k.Konstant = m3.Substring(1).Trim();
                 else if (m3.StartsWith("#"))
                 {
@@ -76,7 +94,7 @@ namespace Konverteringsfabrikken
                     k.Kilde = m3;
                 else if (transform.Length == 0)
                     k.Merknad = l.Original != null ? l.Original.Merknad : null; // felt som ikke er mappet (fra 1.83): lagres med bare Maal
-                else { feil.Add(T("Linje {0}: «{1}» mangler felt i M3-kolonnen (kolonnenavn, =fast verdi eller #max).", nr, maal)); continue; }
+                else { feil.Add(T("Linje {0}: «{1}» mangler felt i M3-kolonnen (kolonnenavn eller #max) eller fast verdi.", nr, maal)); continue; }
                 resultat.Add(k);
             }
             if (!resultat.Any(KolonneDef.ErMappet) && feil.Count == 0) feil.Add(T("Mappingen må ha minst én linje."));
@@ -265,7 +283,7 @@ namespace Konverteringsfabrikken
             Font = Tema.Skrift(9f);
             BackColor = Tema.Flate;
             StartPosition = FormStartPosition.CenterParent;
-            Size = new Size(940, 700);
+            Size = new Size(1040, 720);
             MinimumSize = new Size(640, 460);
             MinimizeBox = false;
             ShowInTaskbar = false;
@@ -298,7 +316,8 @@ namespace Konverteringsfabrikken
             grid.Columns.Add(navnKolonne);
             grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Maal", HeaderText = "Visma Business", FillWeight = 20, SortMode = DataGridViewColumnSortMode.NotSortable });
             grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "M3", HeaderText = m3Overskrift, FillWeight = 22, SortMode = DataGridViewColumnSortMode.NotSortable });
-            grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Transform", HeaderText = T("Transformasjon"), FillWeight = 34, SortMode = DataGridViewColumnSortMode.NotSortable });
+            grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "FastVerdi", HeaderText = T("Fast verdi"), FillWeight = 16, SortMode = DataGridViewColumnSortMode.NotSortable });
+            grid.Columns.Add(new DataGridViewTextBoxColumn { Name = "Transform", HeaderText = T("Transformasjon"), FillWeight = 30, SortMode = DataGridViewColumnSortMode.NotSortable });
             foreach (var l in MappingRedigering.Linjer(s)) LeggTil(l);
             FyllLedige();
             grid.CellValueChanged += (o, e) =>
@@ -311,8 +330,8 @@ namespace Konverteringsfabrikken
 
             var hjelp = new Label
             {
-                Text = T("M3-kolonnen: kolonnenavnet i M3 eller importfilen, =verdi for en fast verdi, eller #max / #tall for fortløpende nummer. Tøm en linje (eller merk den og trykk Delete) for å fjerne mappingen.\nTransformasjon: behandling av verdien, kjedet med |, f.eks. trim|lookup:land. Tom = verdien kopieres som den er. Kontroller med Valider mapping etter lagring.") + "\n" + T("Linjer uten M3-felt (grå) er felt i Visma Business som ikke er mappet. De importeres ikke."),
-                Dock = DockStyle.Top, Height = 90, ForeColor = Tema.Dempet, Padding = new Padding(10, 4, 10, 0)
+                Text = T("M3-kolonnen: kolonnenavnet i M3 eller importfilen, eller #max / #tall for fortløpende nummer. Tøm en linje (eller merk den og trykk Delete) for å fjerne mappingen.\nFast verdi: skrives til feltet på alle rader i stedet for verdien fra M3-kolonnen, som den er, uten transformasjon. Tom = M3-kolonnen brukes.\nTransformasjon: behandling av verdien, kjedet med |, f.eks. trim|lookup:land. Tom = verdien kopieres som den er. Kontroller med Valider mapping etter lagring.") + "\n" + T("Linjer uten M3-felt og fast verdi (grå) er felt i Visma Business som ikke er mappet. De importeres ikke."),
+                Dock = DockStyle.Top, Height = 108, ForeColor = Tema.Dempet, Padding = new Padding(10, 4, 10, 0)
             };
             var lSql = new Label
             {
@@ -323,7 +342,7 @@ namespace Konverteringsfabrikken
             var sqlFelt = new NxtFelt(tbSql) { Dock = DockStyle.Top, Height = 92 };
             var sqlRamme = new Panel { Dock = DockStyle.Top, Height = 98, Padding = new Padding(8, 2, 8, 4) };
             sqlRamme.Controls.Add(sqlFelt);
-            var under = new Panel { Dock = DockStyle.Bottom, Height = 210 };
+            var under = new Panel { Dock = DockStyle.Bottom, Height = 228 };
             under.Controls.Add(sqlRamme);
             under.Controls.Add(lSql);
             under.Controls.Add(hjelp);
@@ -340,7 +359,8 @@ namespace Konverteringsfabrikken
             tips.SetToolTip(sqlFelt, tips.GetToolTip(tbSql));
             grid.Columns["Navn"].ToolTipText = T("Feltnavnet slik det vises i Visma Business. Fylles ut automatisk.");
             grid.Columns["Maal"].ToolTipText = T("Kolonnen i Visma Business-tabellen (SQL-navn), f.eks. CustNo.");
-            grid.Columns["M3"].ToolTipText = T("Kolonnen i M3 eller importfilen, =verdi for en fast verdi, eller #max / #tall for fortløpende nummer.");
+            grid.Columns["M3"].ToolTipText = T("Kolonnen i M3 eller importfilen, eller #max / #tall for fortløpende nummer. Brukes ikke når Fast verdi er fylt ut.");
+            grid.Columns["FastVerdi"].ToolTipText = T("Fast verdi som skrives til feltet i Visma Business på alle rader, i stedet for verdien fra M3-kolonnen. Verdien brukes som den er, uten transformasjon. Tom = M3-kolonnen brukes.");
             grid.Columns["Transform"].ToolTipText = T("Behandling av verdien, kjedet med |, f.eks. trim|lookup:land. Tom = verdien kopieres som den er.");
 
             var gridRamme = new Panel { Dock = DockStyle.Fill, Padding = new Padding(8, 0, 8, 0) };
@@ -359,7 +379,7 @@ namespace Konverteringsfabrikken
 
         private void LeggTil(MappingLinje l)
         {
-            int i = grid.Rows.Add("", l.Maal ?? "", l.M3 ?? "", l.Transform ?? "");
+            int i = grid.Rows.Add("", l.Maal ?? "", l.M3 ?? "", l.FastVerdi ?? "", l.Transform ?? "");
             grid.Rows[i].Tag = l.Original;
             VisNavn(grid.Rows[i]);
             VisMappet(grid.Rows[i]);
@@ -377,12 +397,16 @@ namespace Konverteringsfabrikken
             finally { fyller = forrige; }
         }
 
-        /// <summary>Fra 1.83: felt i Visma Business uten M3-felt (ikke mappet) vises med grå tekst, så de mappede linjene skiller seg ut.</summary>
+        /// <summary>Fra 1.83: felt i Visma Business uten M3-felt (ikke mappet) vises med grå tekst, så de mappede linjene skiller seg ut.
+        /// Fra 1.94: når Fast verdi er fylt ut, er M3-feltet grått, fordi det ikke brukes.</summary>
         private void VisMappet(DataGridViewRow r)
         {
             if (r == null || r.IsNewRow) return;
-            bool ikkeMappet = Celle(r, "M3").Trim().Length == 0 && Celle(r, "Transform").Trim().Length == 0;
+            bool fast = Celle(r, "FastVerdi").Trim().Length > 0;
+            bool ikkeMappet = !fast && Celle(r, "M3").Trim().Length == 0 && Celle(r, "Transform").Trim().Length == 0;
             r.Cells["Maal"].Style.ForeColor = ikkeMappet ? Tema.Dempet : Color.Empty;
+            r.Cells["M3"].Style.ForeColor = fast ? Tema.Dempet : Color.Empty;
+            r.Cells["Transform"].Style.ForeColor = fast ? Tema.Dempet : Color.Empty;
         }
 
         private static string Celle(DataGridViewRow r, string kolonne)
@@ -393,20 +417,20 @@ namespace Konverteringsfabrikken
 
         private MappingLinje Linje(DataGridViewRow r)
         {
-            return new MappingLinje { Maal = Celle(r, "Maal"), M3 = Celle(r, "M3"), Transform = Celle(r, "Transform"), Original = r.Tag as KolonneDef };
+            return new MappingLinje { Maal = Celle(r, "Maal"), M3 = Celle(r, "M3"), FastVerdi = Celle(r, "FastVerdi"), Transform = Celle(r, "Transform"), Original = r.Tag as KolonneDef };
         }
 
         /// <summary>Sørger for at det alltid står fem tomme linjer nederst.</summary>
         private void FyllLedige()
         {
             // Ikke når vinduet lukkes: da fjernes kolonnene, og RowsRemoved kommer uten kolonner
-            if (fyller || IsDisposed || Disposing || grid.IsDisposed || grid.Columns.Count < 3) return;
+            if (fyller || IsDisposed || Disposing || grid.IsDisposed || grid.Columns.Count < 5) return;
             fyller = true;
             try
             {
                 int tomme = 0;
                 for (int i = grid.Rows.Count - 1; i >= 0 && Linje(grid.Rows[i]).ErTom; i--) tomme++;
-                for (; tomme < MappingRedigering.LedigeLinjer; tomme++) grid.Rows.Add("", "", "", "");
+                for (; tomme < MappingRedigering.LedigeLinjer; tomme++) grid.Rows.Add("", "", "", "", "");
             }
             finally { fyller = false; }
         }

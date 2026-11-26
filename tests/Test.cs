@@ -659,6 +659,56 @@ public static class Test
         }
     }
 
+    /// <summary>1.94: kolonnen Fast verdi i Se/Endre mapping.</summary>
+    static void TestFastVerdi(string rot, StegDef kunder)
+    {
+        var feil = new List<string>();
+        var kol = MappingRedigering.Bygg(new List<MappingLinje> {
+            new MappingLinje { Maal = "CustNo", M3 = "OKCUNO", Transform = "trim" },
+            new MappingLinje { Maal = "CustPrGr", M3 = "OKDISY", FastVerdi = " 101 ", Transform = "trim|lookup:kundeprisgruppe" },
+            new MappingLinje { Maal = "Gr", FastVerdi = "5" },
+            new MappingLinje { Maal = "Gr2", M3 = "= 7" },
+            new MappingLinje { Maal = "ActNo", M3 = "#max", FastVerdi = "3" },
+            new MappingLinje { Maal = "Gr3", M3 = "OKCUCD", FastVerdi = "  " } }, feil);
+        Er(feil.Count, 0, "fast verdi: ingen feil");
+        var pr = kol.First(k => k.Maal == "CustPrGr");
+        Er(pr.Konstant + "|" + pr.Kilde + "|" + pr.Transform, "101|OKDISY|trim|lookup:kundeprisgruppe", "fast verdi: går foran M3-feltet, som beholdes");
+        Er(kol.First(k => k.Maal == "Gr").Konstant + "|" + KolonneDef.ErMappet(kol.First(k => k.Maal == "Gr")), "5|True", "fast verdi alene er mappet");
+        Er(kol.First(k => k.Maal == "Gr2").Konstant, "7", "fast verdi: =verdi i M3-kolonnen virker fortsatt");
+        var act = kol.First(k => k.Maal == "ActNo");
+        Er(act.Konstant + "|" + (act.Sekvens ?? "null"), "3|null", "fast verdi: går foran sekvens");
+        var gr3 = kol.First(k => k.Maal == "Gr3");
+        Er((gr3.Konstant ?? "null") + "|" + gr3.Kilde, "null|OKCUCD", "fast verdi: bare mellomrom = M3-feltet brukes");
+        Er(MappingRedigering.ManglerISql(kol, "SELECT OKCUNO FROM OCUSMA").Contains("OKDISY"), false, "fast verdi: M3-feltet trengs ikke i spørringen");
+        Er(MappingRedigering.Advarsler(kunder, kol, "", true, new List<string> { "OKCUNO", "OKCUCD" }).Count, 0, "fast verdi: M3-feltet trengs ikke i importfilen");
+        Er(new MappingLinje { FastVerdi = "1" }.ErTom, false, "fast verdi: linje med bare fast verdi er ikke tom");
+        feil.Clear();
+        MappingRedigering.Bygg(new List<MappingLinje> { new MappingLinje { Maal = "Gr", Transform = "trim" } }, feil);
+        Er(feil.Count == 1 && feil[0].Contains("fast verdi"), true, "fast verdi: transformasjon uten M3-felt eller fast verdi gir feil");
+
+        string mappe = Path.Combine(Path.GetTempPath(), "kf_fast_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(mappe);
+        try
+        {
+            string fil = Path.Combine(mappe, "02_kunder.json");
+            File.Copy(Path.Combine(rot, "mapping", "02_kunder.json"), fil);
+            MappingLaster.LagreKolonner(fil, kol, kunder.KildeSql);
+            string tekst = File.ReadAllText(fil);
+            Er(tekst.Contains("\"Maal\": \"CustPrGr\",\n      \"Konstant\": \"101\",\n      \"Kilde\": \"OKDISY\""), true, "fast verdi: lagres med Konstant og Kilde");
+            var lf = new List<string>();
+            var lest = MappingLaster.LesSteg(mappe, lf)[0];
+            var linje = MappingRedigering.Linjer(lest).First(l => l.Maal == "CustPrGr");
+            Er(linje.M3 + "|" + linje.FastVerdi, "OKDISY|101", "fast verdi: vises i egen kolonne, M3-feltet står igjen");
+            MappingLaster.LagreKolonner(fil, MappingRedigering.Bygg(MappingRedigering.Linjer(lest), lf), lest.KildeSql);
+            Er(File.ReadAllText(fil) == tekst && lf.Count == 0, true, "fast verdi: lagring uten endring gir samme fil");
+            var tom = MappingRedigering.Linjer(lest);
+            tom.First(l => l.Maal == "CustPrGr").FastVerdi = "";
+            var uten = MappingRedigering.Bygg(tom, lf).First(k => k.Maal == "CustPrGr");
+            Er((uten.Konstant ?? "null") + "|" + uten.Kilde, "null|OKDISY", "fast verdi tømt: M3-feltet brukes igjen");
+        }
+        finally { try { Directory.Delete(mappe, true); } catch { } }
+    }
+
     static void TestMappingRedigering(string rot, List<StegDef> steg)
     {
         var kunder = steg.First(s => s.Id == "kunder");
@@ -667,7 +717,8 @@ public static class Test
         Er(linjer[0].Maal + "|" + linjer[0].M3, "ActNo|#max", "mappingvindu: sekvens vises som #max");
         Er(linjer[1].M3 + "|" + linjer[1].Transform, "OKCUNO|trim|nummer:kunde", "mappingvindu: kilde og transformasjon");
         var ordre = steg.First(s => s.Id == "kundeordre");
-        Er(MappingRedigering.Linjer(ordre).First(l => l.Maal == "OrdTp").M3, "=1", "mappingvindu: konstant vises som =1");
+        var ordTp = MappingRedigering.Linjer(ordre).First(l => l.Maal == "OrdTp");
+        Er(ordTp.M3 + "|" + ordTp.FastVerdi, "|1", "mappingvindu: konstant vises i kolonnen Fast verdi");
 
         // Endre, legge til, tømme en linje og fem ledige linjer nederst
         linjer[2].M3 = "OKCUNM"; linjer[2].Transform = "trim|upper";
@@ -728,6 +779,8 @@ public static class Test
             Er(File.ReadAllText(umFil) == lagret && umFeil.Count == 0, true, "ikke mappet: lagring uten endring gir samme fil");
         }
         finally { try { Directory.Delete(umMappe, true); } catch { } }
+
+        TestFastVerdi(rot, kunder);
 
         var adv = MappingRedigering.Advarsler(kunder, nye, kunder.KildeSql, false, null);
         Er(adv.Count == 1 && adv[0].Contains("CEMAIL") && !adv[0].Contains("OKCUNM"), true, "mappingvindu: varsler M3-kolonne som mangler i SELECT");

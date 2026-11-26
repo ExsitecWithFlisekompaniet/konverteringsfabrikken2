@@ -469,6 +469,7 @@ namespace Konverteringsfabrikken
     {
         public string Maal { get; set; }
         public string Kilde { get; set; }
+        /// <summary>Fast verdi. Går foran Kilde, og fra 1.94 brukes den som den er, uten Transform.</summary>
         public string Konstant { get; set; }
         public string Transform { get; set; }
         /// <summary>"max" = fortsett fra høyeste verdi i måltabellen, eller et tall.</summary>
@@ -574,8 +575,9 @@ namespace Konverteringsfabrikken
             {
                 var d = new Dictionary<string, object>();
                 d["Maal"] = k.Maal;
+                // Fra 1.94 kan Konstant (Fast verdi) og Kilde stå sammen: Konstant brukes, og Kilde beholdes til Fast verdi tømmes
                 if (k.Konstant != null) d["Konstant"] = k.Konstant;
-                else if (!string.IsNullOrEmpty(k.Sekvens)) d["Sekvens"] = k.Sekvens;
+                if (k.Konstant == null && !string.IsNullOrEmpty(k.Sekvens)) d["Sekvens"] = k.Sekvens;
                 else if (!string.IsNullOrEmpty(k.Kilde)) d["Kilde"] = k.Kilde;
                 if (!string.IsNullOrEmpty(k.Transform)) d["Transform"] = k.Transform;
                 if (!string.IsNullOrEmpty(k.Merknad)) d["Merknad"] = k.Merknad;

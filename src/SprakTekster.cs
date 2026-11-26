@@ -1793,6 +1793,28 @@ namespace Konverteringsfabrikken
               "Rader utan M3-fält (grå) är fält i Visma Business som inte är mappade. De importeras inte.",
               "Linjer uden M3-felt (grå) er felter i Visma Business, der ikke er mappet. De importeres ikke.",
               "Lines without an M3 field (grey) are Visma Business fields that are not mapped. They are not imported.");
+            // 1.94: kolonnen Fast verdi i Se/Endre mapping
+            L("Fast verdi", "Fast värde", "Fast værdi", "Fixed value");
+            L("M3-kolonnen: kolonnenavnet i M3 eller importfilen, eller #max / #tall for fortløpende nummer. Tøm en linje (eller merk den og trykk Delete) for å fjerne mappingen.\nFast verdi: skrives til feltet på alle rader i stedet for verdien fra M3-kolonnen, som den er, uten transformasjon. Tom = M3-kolonnen brukes.\nTransformasjon: behandling av verdien, kjedet med |, f.eks. trim|lookup:land. Tom = verdien kopieres som den er. Kontroller med Valider mapping etter lagring.",
+              "M3-kolumnen: kolumnnamnet i M3 eller importfilen, eller #max / #tal för löpande nummer. Töm en rad (eller markera den och tryck Delete) för att ta bort mappningen.\nFast värde: skrivs till fältet på alla rader i stället för värdet från M3-kolumnen, som det är, utan transformation. Tomt = M3-kolumnen används.\nTransformation: behandling av värdet, kedjad med |, t.ex. trim|lookup:land. Tom = värdet kopieras som det är. Kontrollera med Validera mappning efter att du sparat.",
+              "M3-kolonnen: kolonnenavnet i M3 eller importfilen, eller #max / #tal for fortløbende nummer. Tøm en linje (eller markér den, og tryk Delete) for at fjerne mappingen.\nFast værdi: skrives til feltet på alle rækker i stedet for værdien fra M3-kolonnen, som den er, uden transformation. Tom = M3-kolonnen bruges.\nTransformation: behandling af værdien, kædet med |, f.eks. trim|lookup:land. Tom = værdien kopieres, som den er. Kontrollér med Valider mapping, når du har gemt.",
+              "M3 column: the column name in M3 or the import file, or #max / #number for sequential numbers. Clear a line (or select it and press Delete) to remove the mapping.\nFixed value: written to the field on every row instead of the value from the M3 column, as is, without transformation. Empty = the M3 column is used.\nTransformation: processing of the value, chained with |, e.g. trim|lookup:land. Empty = the value is copied as is. Check with Validate mapping after saving.");
+            L("Linjer uten M3-felt og fast verdi (grå) er felt i Visma Business som ikke er mappet. De importeres ikke.",
+              "Rader utan M3-fält och fast värde (grå) är fält i Visma Business som inte är mappade. De importeras inte.",
+              "Linjer uden M3-felt og fast værdi (grå) er felter i Visma Business, der ikke er mappet. De importeres ikke.",
+              "Lines without an M3 field or fixed value (grey) are Visma Business fields that are not mapped. They are not imported.");
+            L("Kolonnen i M3 eller importfilen, eller #max / #tall for fortløpende nummer. Brukes ikke når Fast verdi er fylt ut.",
+              "Kolumnen i M3 eller importfilen, eller #max / #tal för löpnummer. Används inte när Fast värde är ifyllt.",
+              "Kolonnen i M3 eller importfilen, eller #max / #tal for fortløbende nummer. Bruges ikke, når Fast værdi er udfyldt.",
+              "The column in M3 or the import file, or #max / #number for a running number. Not used when Fixed value is filled in.");
+            L("Fast verdi som skrives til feltet i Visma Business på alle rader, i stedet for verdien fra M3-kolonnen. Verdien brukes som den er, uten transformasjon. Tom = M3-kolonnen brukes.",
+              "Fast värde som skrivs till fältet i Visma Business på alla rader, i stället för värdet från M3-kolumnen. Värdet används som det är, utan transformation. Tomt = M3-kolumnen används.",
+              "Fast værdi, der skrives til feltet i Visma Business på alle rækker i stedet for værdien fra M3-kolonnen. Værdien bruges, som den er, uden transformation. Tom = M3-kolonnen bruges.",
+              "Fixed value written to the Visma Business field on every row, instead of the value from the M3 column. The value is used as is, without transformation. Empty = the M3 column is used.");
+            L("Linje {0}: «{1}» mangler felt i M3-kolonnen (kolonnenavn eller #max) eller fast verdi.",
+              "Rad {0}: ”{1}” saknar fält i M3-kolumnen (kolumnnamn eller #max) eller fast värde.",
+              "Linje {0}: »{1}« mangler felt i M3-kolonnen (kolonnenavn eller #max) eller fast værdi.",
+              "Line {0}: “{1}” has no field in the M3 column (column name or #max) or fixed value.");
         }
     }
 }

@@ -684,8 +684,8 @@ namespace Konverteringsfabrikken
                                     var k = p.Key;
                                     if (Motor.Hoppes(k, hopp)) continue;
                                     feltTekst = (k.Konstant != null ? "=" + k.Konstant : k.Kilde) + " → " + k.Maal + " (" + p.Value.Navn + ")";
-                                    object raa = k.Konstant != null ? (object)k.Konstant : rd.GetValue(ordinal[k.Kilde]);
-                                    object v = TilNxt(tf.Bruk(raa, kjeder[k]), p.Value);
+                                    // Fast verdi (Konstant) brukes som den er, uten transformasjon (fra 1.94)
+                                    object v = TilNxt(k.Konstant != null ? (object)k.Konstant : tf.Bruk(rd.GetValue(ordinal[k.Kilde]), kjeder[k]), p.Value);
                                     if (v != null) verdier[p.Value.Navn] = v;
                                 }
                                 feltTekst = "";
@@ -928,8 +928,7 @@ namespace Konverteringsfabrikken
                         if (Motor.Hoppes(p.Key, hopp)) continue;
                         try
                         {
-                            object raa = p.Key.Konstant != null ? (object)p.Key.Konstant : rd[p.Key.Kilde];
-                            object v = TilNxt(tf.Bruk(raa, kjeder[p.Key]), p.Value);
+                            object v = TilNxt(p.Key.Konstant != null ? (object)p.Key.Konstant : tf.Bruk(rd[p.Key.Kilde], kjeder[p.Key]), p.Value);
                             r[p.Value.Navn] = v == null ? "" : (v is decimal ? ((decimal)v).ToString(CultureInfo.InvariantCulture) : Transformasjoner.Tekst(v));
                         }
                         catch (Exception ex) { feil.Add(p.Key.Maal + ": " + ex.Message); }

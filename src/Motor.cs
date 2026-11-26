@@ -563,8 +563,8 @@ namespace Konverteringsfabrikken
                                     foreach (var k in s.Kolonner.Where(k => string.IsNullOrEmpty(k.Sekvens) && !Hoppes(k, hopp)))
                                     {
                                         feltTekst = (k.Konstant != null ? "=" + k.Konstant : k.Kilde) + " → " + k.Maal;
-                                        object raa = k.Konstant != null ? (object)k.Konstant : rd.GetValue(ordinal[k.Kilde]);
-                                        object v = tf.Bruk(raa, k.Transform);
+                                        // Fast verdi (Konstant) går foran kilden og brukes som den er, uten transformasjon (fra 1.94)
+                                        object v = k.Konstant != null ? (object)k.Konstant : tf.Bruk(rd.GetValue(ordinal[k.Kilde]), k.Transform);
                                         bool kuttet;
                                         verdier[k.Maal] = TilMaal(v, skjema[k.Maal], out kuttet);
                                         if (kuttet && kuttetKolonner.Add(k.Maal))
@@ -701,8 +701,7 @@ namespace Konverteringsfabrikken
                             if (!string.IsNullOrEmpty(k.Sekvens)) v = T("(sekvens)");
                             else
                             {
-                                object raa = k.Konstant != null ? (object)k.Konstant : rd[k.Kilde];
-                                v = tf.Bruk(raa, k.Transform);
+                                v = k.Konstant != null ? (object)k.Konstant : tf.Bruk(rd[k.Kilde], k.Transform);
                                 MaalKolonne mk;
                                 if (skjema.TryGetValue(k.Maal, out mk)) { bool kuttet; v = TilMaal(v, mk, out kuttet); if (kuttet) feil.Add(T("{0} kuttet", k.Maal)); }
                                 else feil.Add(T("{0} finnes ikke i VB", k.Maal));
