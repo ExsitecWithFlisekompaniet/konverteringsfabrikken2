@@ -987,7 +987,11 @@ namespace Konverteringsfabrikken
         private void SeEndreMapping(StegDef s, Button b)
         {
             bool fil = inn.FraFil(s.Id);
-            using (var d = new MappingVindu(s, Path.Combine(Program.MappingMappe, s.Fil), fil, inn.Kilde(s.Id).Fil))
+            // Fra 1.95: feltypene i Visma Business, så Se/Endre mapping kan stoppe flere felt (A#B) til et felt som ikke er tekst.
+            // Med Visma NXT sjekkes det i stedet når steget kjøres.
+            Func<Dictionary<string, MaalKolonne>> skjema = null;
+            if (!inn.TilNxt) skjema = () => { var m = NyMotor(); using (var vb = m.Vb()) return Motor.LesSkjema(vb, null, s.MaalTabell); };
+            using (var d = new MappingVindu(s, Path.Combine(Program.MappingMappe, s.Fil), fil, inn.Kilde(s.Id).Fil, skjema))
             {
                 d.ShowDialog(this);
                 if (d.Lagret)

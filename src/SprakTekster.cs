@@ -1803,10 +1803,10 @@ namespace Konverteringsfabrikken
               "Rader utan M3-fält och fast värde (grå) är fält i Visma Business som inte är mappade. De importeras inte.",
               "Linjer uden M3-felt og fast værdi (grå) er felter i Visma Business, der ikke er mappet. De importeres ikke.",
               "Lines without an M3 field or fixed value (grey) are Visma Business fields that are not mapped. They are not imported.");
-            L("Kolonnen i M3 eller importfilen, eller #max / #tall for fortløpende nummer. Brukes ikke når Fast verdi er fylt ut.",
-              "Kolumnen i M3 eller importfilen, eller #max / #tal för löpnummer. Används inte när Fast värde är ifyllt.",
-              "Kolonnen i M3 eller importfilen, eller #max / #tal for fortløbende nummer. Bruges ikke, når Fast værdi er udfyldt.",
-              "The column in M3 or the import file, or #max / #number for a running number. Not used when Fixed value is filled in.");
+            L("Kolonnen i M3 eller importfilen, flere med # mellom (bare til tekstfelt), eller #max / #tall for fortløpende nummer. Brukes ikke når Fast verdi er fylt ut.",
+              "Kolumnen i M3 eller importfilen, flera med # emellan (bara till textfält), eller #max / #tal för löpnummer. Används inte när Fast värde är ifyllt.",
+              "Kolonnen i M3 eller importfilen, flere med # imellem (kun til tekstfelter), eller #max / #tal for fortløbende nummer. Bruges ikke, når Fast værdi er udfyldt.",
+              "The column in M3 or the import file, several with # between them (text fields only), or #max / #number for a running number. Not used when Fixed value is filled in.");
             L("Fast verdi som skrives til feltet i Visma Business på alle rader, i stedet for verdien fra M3-kolonnen. Verdien brukes som den er, uten transformasjon. Tom = M3-kolonnen brukes.",
               "Fast värde som skrivs till fältet i Visma Business på alla rader, i stället för värdet från M3-kolumnen. Värdet används som det är, utan transformation. Tomt = M3-kolumnen används.",
               "Fast værdi, der skrives til feltet i Visma Business på alle rækker i stedet for værdien fra M3-kolonnen. Værdien bruges, som den er, uden transformation. Tom = M3-kolonnen bruges.",
@@ -1815,6 +1815,27 @@ namespace Konverteringsfabrikken
               "Rad {0}: ”{1}” saknar fält i M3-kolumnen (kolumnnamn eller #max) eller fast värde.",
               "Linje {0}: »{1}« mangler felt i M3-kolonnen (kolonnenavn eller #max) eller fast værdi.",
               "Line {0}: “{1}” has no field in the M3 column (column name or #max) or fixed value.");
+            // 1.95: flere importfelt til ett tekstfelt med #
+            L("Flere felt til ett tekstfelt: skriv feltene med # mellom, f.eks. OKCUA1#OKCUA2. Verdiene slås sammen med mellomrom, og tomme felt hoppes over.",
+              "Flera fält till ett textfält: skriv fälten med # emellan, t.ex. OKCUA1#OKCUA2. Värdena slås ihop med mellanslag, och tomma fält hoppas över.",
+              "Flere felter til ét tekstfelt: skriv felterne med # imellem, f.eks. OKCUA1#OKCUA2. Værdierne sættes sammen med mellemrum, og tomme felter springes over.",
+              "Several fields into one text field: write the fields with # between them, e.g. OKCUA1#OKCUA2. The values are joined with a space, and empty fields are skipped.");
+            L("Linje {0}: «{1}» har et tomt felt. Skriv feltene med # mellom, f.eks. OKCUA1#OKCUA2.",
+              "Rad {0}: ”{1}” har ett tomt fält. Skriv fälten med # emellan, t.ex. OKCUA1#OKCUA2.",
+              "Linje {0}: »{1}« har et tomt felt. Skriv felterne med # imellem, f.eks. OKCUA1#OKCUA2.",
+              "Line {0}: “{1}” has an empty field. Write the fields with # between them, e.g. OKCUA1#OKCUA2.");
+            L("Flere felt med # kan bare mappes til tekstfelt i Visma Business: {0}",
+              "Flera fält med # kan bara mappas till textfält i Visma Business: {0}",
+              "Flere felter med # kan kun mappes til tekstfelter i Visma Business: {0}",
+              "Several fields with # can only be mapped to text fields in Visma Business: {0}");
+            L("flere felt med # er bare lov til tekstfelt: {0}",
+              "flera fält med # är bara tillåtet till textfält: {0}",
+              "flere felter med # er kun tilladt til tekstfelter: {0}",
+              "several fields with # are only allowed for text fields: {0}");
+            L("Kunne ikke lese feltypene i Visma Business, så flere felt med # er ikke kontrollert: {0}",
+              "Kunde inte läsa fälttyperna i Visma Business, så flera fält med # är inte kontrollerade: {0}",
+              "Kunne ikke læse felttyperne i Visma Business, så flere felter med # er ikke kontrolleret: {0}",
+              "Could not read the field types in Visma Business, so several fields with # have not been checked: {0}");
         }
     }
 }

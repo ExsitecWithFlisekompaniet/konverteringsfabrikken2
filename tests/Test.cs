@@ -709,6 +709,70 @@ public static class Test
         finally { try { Directory.Delete(mappe, true); } catch { } }
     }
 
+    /// <summary>1.95: flere importfelt til ett tekstfelt med #.</summary>
+    static void TestFlereFelt(StegDef kunder)
+    {
+        var feil = new List<string>();
+        var kol = MappingRedigering.Bygg(new List<MappingLinje> {
+            new MappingLinje { Maal = "CustNo", M3 = "OKCUNO" },
+            new MappingLinje { Maal = "Ad1", M3 = "OKCUA1 # OKCUA2", Transform = "trim" },
+            new MappingLinje { Maal = "Ad2", M3 = "OKCUA3#OKCUA4", FastVerdi = "X" } }, feil);
+        Er(feil.Count, 0, "flere felt: ingen feil");
+        var ad1 = kol.First(k => k.Maal == "Ad1");
+        Er(ad1.Kilde + "|" + string.Join(",", KolonneDef.Kilder(ad1)), "OKCUA1#OKCUA2|OKCUA1,OKCUA2", "flere felt: lagres som A#B og deles på #");
+        Er(KolonneDef.Kilder(kol.First(k => k.Maal == "Ad2")).Count, 0, "flere felt: fast verdi går foran");
+        Er(KolonneDef.Kilder(new KolonneDef { Maal = "ActNo", Sekvens = "max" }).Count, 0, "flere felt: sekvens leser ingen felt");
+        feil.Clear();
+        MappingRedigering.Bygg(new List<MappingLinje> { new MappingLinje { Maal = "Ad1", M3 = "OKCUA1##OKCUA2" }, new MappingLinje { Maal = "Ad2", M3 = "OKCUA3#" } }, feil);
+        Er(feil.Count == 2 && feil[0].StartsWith("Linje 1") && feil[1].StartsWith("Linje 2"), true, "flere felt: tomt felt mellom # gir feil");
+        feil.Clear();
+        var sek = MappingRedigering.Bygg(new List<MappingLinje> { new MappingLinje { Maal = "ActNo", M3 = "#max" } }, feil);
+        Er(sek[0].Sekvens + "|" + feil.Count, "max|0", "flere felt: #max er fortsatt sekvens");
+
+        var verdier = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase) { { "OKCUA1", " Storgata 1 " }, { "OKCUA2", "" }, { "OKCUA3", DBNull.Value }, { "OKCUA4", "Postboks 5" }, { "OKCUNO", 10023 } };
+        Func<string, object> hent = n => verdier[n];
+        Er(KolonneDef.LesKilde(new KolonneDef { Maal = "Ad1", Kilde = "OKCUA1#OKCUA2#OKCUA3#OKCUA4" }, hent), "Storgata 1 Postboks 5", "flere felt: slått sammen med mellomrom, tomme hoppes over");
+        Er(KolonneDef.LesKilde(new KolonneDef { Maal = "Ad1", Kilde = "OKCUA2#OKCUA3" }, hent), "", "flere felt: alle tomme gir tom tekst");
+        Er(KolonneDef.LesKilde(new KolonneDef { Maal = "CustNo", Kilde = "OKCUNO" }, hent) is int, true, "flere felt: ett felt gir verdien uendret");
+        var k2 = new KolonneDef { Maal = "Ad1", Kilde = "OKCUA1#OKCUA4" };
+        Er(KolonneDef.LesKilde(k2, hent) + "|", "Storgata 1 Postboks 5|", "flere felt: samme linje to ganger");
+        k2.Kilde = "OKCUA4";
+        Er(KolonneDef.LesKilde(k2, hent), "Postboks 5", "flere felt: ny Kilde leses på nytt");
+
+        Er(string.Join(",", MappingRedigering.ManglerISql(kol, "SELECT OKCUNO, OKCUA1 FROM OCUSMA")), "OKCUA2", "flere felt: hvert felt må stå i spørringen");
+        var lagt = new List<string>(); var ikke = new List<string>();
+        Er(MappingRedigering.LeggTilISelect("SELECT OKCUNO FROM OCUSMA", MappingRedigering.ManglerISql(kol, "SELECT OKCUNO FROM OCUSMA"), lagt, ikke), "SELECT OKCUNO, OKCUA1, OKCUA2 FROM OCUSMA", "flere felt: begge legges inn i SELECT");
+        Er(MappingRedigering.Advarsler(kunder, kol, "", true, new List<string> { "OKCUNO", "OKCUA1" }).Any(a => a.Contains("OKCUA2") && !a.Contains("OKCUA3")), true, "flere felt: hvert felt må finnes i importfilen");
+
+        var s = new StegDef { Id = "t", Nokkel = new List<string> { "CustNo" }, HoppOverManglendeKolonner = true };
+        s.SettKolonner(kol);
+        var tab = new System.Data.DataTable();
+        tab.Columns.Add("OKCUNO"); tab.Columns.Add("OKCUA1");
+        using (var rd = tab.CreateDataReader())
+        {
+            var mangler = Motor.ManglendeKolonner(s, rd);
+            Er(string.Join(",", mangler), "OKCUA2", "flere felt: manglende felt i kilden");
+            var hopp = Motor.HoppOver(s, true, mangler);
+            Er(Motor.Hoppes(ad1, hopp) + "|" + mangler.Count, "True|0", "flere felt: linjen hoppes over når ett felt mangler");
+        }
+        var ord = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase) { { "OKCUA1", 0 }, { "OKCUA2", 1 } };
+        var tab2 = new System.Data.DataTable(); tab2.Columns.Add("OKCUA1"); tab2.Columns.Add("OKCUA2"); tab2.Rows.Add("Storgata 1", "Postboks 5");
+        var s2 = new StegDef { Id = "t2", Nokkel = new List<string> { "Ad1" } };
+        s2.SettKolonner(new List<KolonneDef> { new KolonneDef { Maal = "Ad1", Kilde = "OKCUA1#OKCUA2" } });
+        using (var rd = tab2.CreateDataReader())
+        {
+            rd.Read();
+            Er(Motor.KildeNokkel(s2, rd, ord), "OKCUA1#OKCUA2=Storgata 1 Postboks 5", "flere felt: nøkkel i feilfilen");
+        }
+
+        var skjema = new Dictionary<string, MaalKolonne>(StringComparer.OrdinalIgnoreCase) {
+            { "Ad1", new MaalKolonne { Navn = "Ad1", Type = "varchar" } }, { "CustNo", new MaalKolonne { Navn = "CustNo", Type = "int" } }, { "Ad2", new MaalKolonne { Navn = "Ad2", Type = "int" } } };
+        Er(Motor.SammensattIkkeTekst(kol, skjema).Count, 0, "flere felt: til tekstfelt er lov (og fast verdi sjekkes ikke)");
+        var tilTall = new List<KolonneDef> { new KolonneDef { Maal = "CustNo", Kilde = "OKCUNO#OKCUA1" }, new KolonneDef { Maal = "Ad1", Kilde = "OKCUA1#OKCUA2" } };
+        Er(string.Join(",", Motor.SammensattIkkeTekst(tilTall, skjema)), "OKCUNO#OKCUA1 → CustNo (int)", "flere felt: til et felt som ikke er tekst gir feil");
+        Er(new MaalKolonne { Type = "nvarchar" }.ErTekst + "|" + new MaalKolonne { Type = "decimal" }.ErTekst + "|" + new MaalKolonne { Type = "char" }.ErTekst, "True|False|True", "flere felt: tekstfelt kjennes igjen");
+    }
+
     static void TestMappingRedigering(string rot, List<StegDef> steg)
     {
         var kunder = steg.First(s => s.Id == "kunder");
@@ -781,6 +845,7 @@ public static class Test
         finally { try { Directory.Delete(umMappe, true); } catch { } }
 
         TestFastVerdi(rot, kunder);
+        TestFlereFelt(kunder);
 
         var adv = MappingRedigering.Advarsler(kunder, nye, kunder.KildeSql, false, null);
         Er(adv.Count == 1 && adv[0].Contains("CEMAIL") && !adv[0].Contains("OKCUNM"), true, "mappingvindu: varsler M3-kolonne som mangler i SELECT");

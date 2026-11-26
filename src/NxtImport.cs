@@ -526,6 +526,9 @@ namespace Konverteringsfabrikken
                 }
                 if (f == null) { hoppetOver.Add(k.Maal + " – " + grunn); continue; }
                 if (plan.Any(p => p.Value.Navn == f.Navn)) { hoppetOver.Add(T("{0} (skrives allerede til {1})", k.Maal, f.Navn)); continue; }
+                // Fra 1.95: flere kildefelt (A#B) bare til tekstfelt. Er typen ukjent (uten introspeksjon), sendes teksten, og NXT avviser den om feltet ikke er tekst.
+                if (KolonneDef.Kilder(k).Count > 1 && !string.IsNullOrEmpty(f.Type) && f.Type != "String")
+                    throw new InvalidOperationException(T("Flere felt med # kan bare mappes til tekstfelt i Visma Business: {0}", k.Kilde + " → " + k.Maal + " (" + f.Type + ")"));
                 plan.Add(new KeyValuePair<KolonneDef, NxtInputFelt>(k, f));
             }
             return plan;
@@ -662,6 +665,7 @@ namespace Konverteringsfabrikken
                                 : T("Kildekolonnen {0} finnes ikke i M3-spørringen", string.Join(", ", mangel)));
 
                         var batch = new List<Ventende>();
+                        Func<string, object> hent = n => rd.GetValue(ordinal[n]);
                         while (rd.Read())
                         {
                             ct.ThrowIfCancellationRequested();
@@ -674,7 +678,7 @@ namespace Konverteringsfabrikken
                                     // M3-nøkkelen til raden (f.eks. ordrenummeret i M3). Finnes den i nummerkartet, er raden sendt før.
                                     var rk = retur.Kolonne;
                                     feltTekst = rk.Kilde + " → " + rk.Maal;
-                                    returKilde = Transformasjoner.Tekst(tf.Bruk(rk.Konstant != null ? (object)rk.Konstant : rd.GetValue(ordinal[rk.Kilde]), retur.ForKjede)).Trim();
+                                    returKilde = Transformasjoner.Tekst(tf.Bruk(rk.Konstant != null ? (object)rk.Konstant : KolonneDef.LesKilde(rk, hent), retur.ForKjede)).Trim();
                                     int fra;
                                     if (returKilde.Length > 0 && returKart.Finnes(returKilde, out fra)) { res.Hoppet++; continue; }
                                     nokkelTekst = returKilde;
@@ -685,7 +689,8 @@ namespace Konverteringsfabrikken
                                     if (Motor.Hoppes(k, hopp)) continue;
                                     feltTekst = (k.Konstant != null ? "=" + k.Konstant : k.Kilde) + " → " + k.Maal + " (" + p.Value.Navn + ")";
                                     // Fast verdi (Konstant) brukes som den er, uten transformasjon (fra 1.94)
-                                    object v = TilNxt(k.Konstant != null ? (object)k.Konstant : tf.Bruk(rd.GetValue(ordinal[k.Kilde]), kjeder[k]), p.Value);
+                                    // Fra 1.95 kan kilden være flere felt (A#B), slått sammen med mellomrom
+                                    object v = TilNxt(k.Konstant != null ? (object)k.Konstant : tf.Bruk(KolonneDef.LesKilde(k, hent), kjeder[k]), p.Value);
                                     if (v != null) verdier[p.Value.Navn] = v;
                                 }
                                 feltTekst = "";
@@ -928,7 +933,7 @@ namespace Konverteringsfabrikken
                         if (Motor.Hoppes(p.Key, hopp)) continue;
                         try
                         {
-                            object v = TilNxt(p.Key.Konstant != null ? (object)p.Key.Konstant : tf.Bruk(rd[p.Key.Kilde], kjeder[p.Key]), p.Value);
+                            object v = TilNxt(p.Key.Konstant != null ? (object)p.Key.Konstant : tf.Bruk(KolonneDef.LesKilde(p.Key, n => rd[n]), kjeder[p.Key]), p.Value);
                             r[p.Value.Navn] = v == null ? "" : (v is decimal ? ((decimal)v).ToString(CultureInfo.InvariantCulture) : Transformasjoner.Tekst(v));
                         }
                         catch (Exception ex) { feil.Add(p.Key.Maal + ": " + ex.Message); }

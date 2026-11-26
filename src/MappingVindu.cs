@@ -91,7 +91,12 @@ namespace Konverteringsfabrikken
                     k.Sekvens = sek.Equals("max", StringComparison.OrdinalIgnoreCase) ? "max" : sek;
                 }
                 else if (m3.Length > 0)
-                    k.Kilde = m3;
+                {
+                    // Fra 1.95: flere felt med #, f.eks. OKCUA1#OKCUA2. Ingen tomme felt mellom skilletegnene.
+                    if (m3.IndexOf(KolonneDef.FeltSkille) >= 0 && m3.Split(KolonneDef.FeltSkille).Any(d => d.Trim().Length == 0))
+                    { feil.Add(T("Linje {0}: «{1}» har et tomt felt. Skriv feltene med # mellom, f.eks. OKCUA1#OKCUA2.", nr, m3)); continue; }
+                    k.Kilde = m3.IndexOf(KolonneDef.FeltSkille) >= 0 ? string.Join(KolonneDef.FeltSkille.ToString(), m3.Split(KolonneDef.FeltSkille).Select(d => d.Trim())) : m3;
+                }
                 else if (transform.Length == 0)
                     k.Merknad = l.Original != null ? l.Original.Merknad : null; // felt som ikke er mappet (fra 1.83): lagres med bare Maal
                 else { feil.Add(T("Linje {0}: «{1}» mangler felt i M3-kolonnen (kolonnenavn eller #max) eller fast verdi.", nr, maal)); continue; }
@@ -106,8 +111,7 @@ namespace Konverteringsfabrikken
         public static List<string> ManglerISql(List<KolonneDef> kolonner, string kildeSql)
         {
             string sql = kildeSql ?? "";
-            return kolonner.Where(k => k.Konstant == null && string.IsNullOrEmpty(k.Sekvens) && !string.IsNullOrEmpty(k.Kilde))
-                .Select(k => k.Kilde.Trim()).Distinct(StringComparer.OrdinalIgnoreCase)
+            return kolonner.SelectMany(KolonneDef.Kilder).Distinct(StringComparer.OrdinalIgnoreCase)
                 .Where(k => !Regex.IsMatch(sql, "(?<![A-Za-z0-9_])" + Regex.Escape(k) + "(?![A-Za-z0-9_])", RegexOptions.IgnoreCase)).ToList();
         }
 
@@ -232,8 +236,7 @@ namespace Konverteringsfabrikken
         public static List<string> Advarsler(StegDef s, List<KolonneDef> kolonner, string kildeSql, bool fraFil, IList<string> filKolonner)
         {
             var adv = new List<string>();
-            var kilder = kolonner.Where(k => k.Konstant == null && string.IsNullOrEmpty(k.Sekvens) && !string.IsNullOrEmpty(k.Kilde))
-                .Select(k => k.Kilde).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            var kilder = kolonner.SelectMany(KolonneDef.Kilder).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
             if (fraFil)
             {
                 if (filKolonner != null)
@@ -267,14 +270,20 @@ namespace Konverteringsfabrikken
         private readonly DataGridView grid;
         private readonly TextBox tbSql;
         private readonly VbFeltnavn feltnavn;
+        private readonly Func<Dictionary<string, MaalKolonne>> hentSkjema;
         private bool fyller;
 
         public bool Lagret { get; private set; }
 
         private static string T(string tekst, params object[] a) { return Sprak.T(tekst, a); }
 
-        public MappingVindu(StegDef s, string mappingFil, bool fraFil, string importFil)
+        public MappingVindu(StegDef s, string mappingFil, bool fraFil, string importFil) : this(s, mappingFil, fraFil, importFil, null) { }
+
+        /// <param name="hentSkjema">Fra 1.95: leser kolonnene i måltabellen i Visma Business, så flere felt (A#B) til et felt
+        /// som ikke er tekst stoppes ved lagring. Null = sjekkes ikke her (Visma NXT; motoren sjekker ved kjøring).</param>
+        public MappingVindu(StegDef s, string mappingFil, bool fraFil, string importFil, Func<Dictionary<string, MaalKolonne>> hentSkjema)
         {
+            this.hentSkjema = hentSkjema;
             steg = s;
             fil = mappingFil;
             this.fraFil = fraFil;
@@ -283,7 +292,7 @@ namespace Konverteringsfabrikken
             Font = Tema.Skrift(9f);
             BackColor = Tema.Flate;
             StartPosition = FormStartPosition.CenterParent;
-            Size = new Size(1040, 720);
+            Size = new Size(1040, 740);
             MinimumSize = new Size(640, 460);
             MinimizeBox = false;
             ShowInTaskbar = false;
@@ -330,8 +339,8 @@ namespace Konverteringsfabrikken
 
             var hjelp = new Label
             {
-                Text = T("M3-kolonnen: kolonnenavnet i M3 eller importfilen, eller #max / #tall for fortløpende nummer. Tøm en linje (eller merk den og trykk Delete) for å fjerne mappingen.\nFast verdi: skrives til feltet på alle rader i stedet for verdien fra M3-kolonnen, som den er, uten transformasjon. Tom = M3-kolonnen brukes.\nTransformasjon: behandling av verdien, kjedet med |, f.eks. trim|lookup:land. Tom = verdien kopieres som den er. Kontroller med Valider mapping etter lagring.") + "\n" + T("Linjer uten M3-felt og fast verdi (grå) er felt i Visma Business som ikke er mappet. De importeres ikke."),
-                Dock = DockStyle.Top, Height = 108, ForeColor = Tema.Dempet, Padding = new Padding(10, 4, 10, 0)
+                Text = T("M3-kolonnen: kolonnenavnet i M3 eller importfilen, eller #max / #tall for fortløpende nummer. Tøm en linje (eller merk den og trykk Delete) for å fjerne mappingen.\nFast verdi: skrives til feltet på alle rader i stedet for verdien fra M3-kolonnen, som den er, uten transformasjon. Tom = M3-kolonnen brukes.\nTransformasjon: behandling av verdien, kjedet med |, f.eks. trim|lookup:land. Tom = verdien kopieres som den er. Kontroller med Valider mapping etter lagring.") + "\n" + T("Flere felt til ett tekstfelt: skriv feltene med # mellom, f.eks. OKCUA1#OKCUA2. Verdiene slås sammen med mellomrom, og tomme felt hoppes over.") + "\n" + T("Linjer uten M3-felt og fast verdi (grå) er felt i Visma Business som ikke er mappet. De importeres ikke."),
+                Dock = DockStyle.Top, Height = 126, ForeColor = Tema.Dempet, Padding = new Padding(10, 4, 10, 0)
             };
             var lSql = new Label
             {
@@ -342,7 +351,7 @@ namespace Konverteringsfabrikken
             var sqlFelt = new NxtFelt(tbSql) { Dock = DockStyle.Top, Height = 92 };
             var sqlRamme = new Panel { Dock = DockStyle.Top, Height = 98, Padding = new Padding(8, 2, 8, 4) };
             sqlRamme.Controls.Add(sqlFelt);
-            var under = new Panel { Dock = DockStyle.Bottom, Height = 228 };
+            var under = new Panel { Dock = DockStyle.Bottom, Height = 246 };
             under.Controls.Add(sqlRamme);
             under.Controls.Add(lSql);
             under.Controls.Add(hjelp);
@@ -359,7 +368,7 @@ namespace Konverteringsfabrikken
             tips.SetToolTip(sqlFelt, tips.GetToolTip(tbSql));
             grid.Columns["Navn"].ToolTipText = T("Feltnavnet slik det vises i Visma Business. Fylles ut automatisk.");
             grid.Columns["Maal"].ToolTipText = T("Kolonnen i Visma Business-tabellen (SQL-navn), f.eks. CustNo.");
-            grid.Columns["M3"].ToolTipText = T("Kolonnen i M3 eller importfilen, eller #max / #tall for fortløpende nummer. Brukes ikke når Fast verdi er fylt ut.");
+            grid.Columns["M3"].ToolTipText = T("Kolonnen i M3 eller importfilen, flere med # mellom (bare til tekstfelt), eller #max / #tall for fortløpende nummer. Brukes ikke når Fast verdi er fylt ut.");
             grid.Columns["FastVerdi"].ToolTipText = T("Fast verdi som skrives til feltet i Visma Business på alle rader, i stedet for verdien fra M3-kolonnen. Verdien brukes som den er, uten transformasjon. Tom = M3-kolonnen brukes.");
             grid.Columns["Transform"].ToolTipText = T("Behandling av verdien, kjedet med |, f.eks. trim|lookup:land. Tom = verdien kopieres som den er.");
 
@@ -457,6 +466,16 @@ namespace Konverteringsfabrikken
             var feil = new List<string>();
             var linjer = grid.Rows.Cast<DataGridViewRow>().Select(Linje).ToList();
             var kolonner = MappingRedigering.Bygg(linjer, feil);
+            // Fra 1.95: flere felt (A#B) bare til tekstfelt i Visma Business
+            if (feil.Count == 0 && hentSkjema != null && kolonner.Any(k => KolonneDef.Kilder(k).Count > 1))
+            {
+                try
+                {
+                    foreach (var x in Motor.SammensattIkkeTekst(kolonner, hentSkjema()))
+                        feil.Add(T("Flere felt med # kan bare mappes til tekstfelt i Visma Business: {0}", x));
+                }
+                catch (Exception ex) { Logg.Advarsel(T("Kunne ikke lese feltypene i Visma Business, så flere felt med # er ikke kontrollert: {0}", ex.Message)); }
+            }
             if (feil.Count > 0)
             {
                 MessageBox.Show(this, T("Mappingen er ikke lagret:") + "\n\n" + string.Join("\n", feil), Text, MessageBoxButtons.OK, MessageBoxIcon.Warning);

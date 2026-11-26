@@ -476,6 +476,43 @@ namespace Konverteringsfabrikken
         public string Sekvens { get; set; }
         public string Merknad { get; set; }
 
+        /// <summary>Fra 1.95: skilletegnet mellom flere kildefelt i Kilde, f.eks. "OKCUA1#OKCUA2".</summary>
+        public const char FeltSkille = '#';
+
+        private string kilderFor;
+        private List<string> kilderListe;
+
+        /// <summary>Fra 1.95: kildefeltene linjen leser, Kilde delt på #. Tom liste når linjen ikke leser fra kilden
+        /// (fast verdi, sekvens eller ikke mappet).</summary>
+        public static List<string> Kilder(KolonneDef k)
+        {
+            if (k == null || k.Konstant != null || !string.IsNullOrEmpty(k.Sekvens) || string.IsNullOrEmpty(k.Kilde)) return new List<string>();
+            if (!ReferenceEquals(k.kilderFor, k.Kilde))
+            {
+                k.kilderListe = k.Kilde.Split(FeltSkille).Select(d => d.Trim()).Where(d => d.Length > 0).ToList();
+                k.kilderFor = k.Kilde;
+            }
+            return k.kilderListe;
+        }
+
+        /// <summary>Fra 1.95: verdien fra kilden før transformasjonene. Ett felt gir verdien som den er. Flere felt (A#B) slås sammen
+        /// til tekst med mellomrom mellom; tomme felt hoppes over, så det ikke blir doble mellomrom.</summary>
+        public static object LesKilde(KolonneDef k, Func<string, object> hent)
+        {
+            var kilder = Kilder(k);
+            if (kilder.Count == 0) return null;
+            if (kilder.Count == 1) return hent(kilder[0]);
+            var deler = new List<string>(kilder.Count);
+            foreach (var n in kilder)
+            {
+                object v = hent(n);
+                if (v == null || v == DBNull.Value) continue;
+                string t = Transformasjoner.Tekst(v).Trim();
+                if (t.Length > 0) deler.Add(t);
+            }
+            return string.Join(" ", deler);
+        }
+
         /// <summary>Fra 1.83: en linje med bare Maal (ingen Kilde, Konstant eller Sekvens) er et felt i Visma Business som ikke er mappet.
         /// Den står i mapping-filen og i Se/Endre mapping, så alle feltene i tabellen kan ses og fylles ut, men motoren hopper over den.</summary>
         public static bool ErMappet(KolonneDef k)

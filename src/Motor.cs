@@ -61,6 +61,19 @@ namespace Konverteringsfabrikken
             }
         }
         public bool Skrivbar { get { return !Identitet && !Beregnet && Type != "timestamp" && Type != "rowversion"; } }
+
+        /// <summary>Fra 1.95: tekstfelt (char, varchar, nchar, nvarchar, text, ntext). Bare de kan ha flere kildefelt (A#B).</summary>
+        public bool ErTekst
+        {
+            get
+            {
+                switch (Type)
+                {
+                    case "char": case "varchar": case "nchar": case "nvarchar": case "text": case "ntext": return true;
+                    default: return false;
+                }
+            }
+        }
     }
 
     /// <summary>Resultatet av Test tilkoblinger for én database.</summary>
@@ -249,15 +262,37 @@ namespace Konverteringsfabrikken
         {
             var kol = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
             for (int i = 0; i < rd.FieldCount; i++) kol.Add(rd.GetName(i));
-            return s.Kolonner.Where(k => !string.IsNullOrEmpty(k.Kilde) && k.Konstant == null && !kol.Contains(k.Kilde))
-                .Select(k => k.Kilde).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            // Fra 1.95 kan en linje lese flere felt (A#B); hvert av dem må finnes
+            return s.Kolonner.SelectMany(KolonneDef.Kilder).Where(n => !kol.Contains(n))
+                .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+        }
+
+        /// <summary>Fra 1.95: linjer med flere kildefelt (A#B) til et felt i Visma Business som ikke er tekst, som «OKCUA1#OKCUA2 → CustNo (int)».
+        /// Flere felt kan bare slås sammen til et tekstfelt.</summary>
+        public static List<string> SammensattIkkeTekst(StegDef s, Dictionary<string, MaalKolonne> skjema)
+        {
+            return SammensattIkkeTekst(s.Kolonner, skjema);
+        }
+
+        public static List<string> SammensattIkkeTekst(IEnumerable<KolonneDef> kolonner, Dictionary<string, MaalKolonne> skjema)
+        {
+            return kolonner.Where(k => KolonneDef.Kilder(k).Count > 1 && skjema.ContainsKey(k.Maal) && !skjema[k.Maal].ErTekst)
+                .Select(k => k.Kilde + " → " + k.Maal + " (" + skjema[k.Maal].Type + ")").ToList();
+        }
+
+        /// <summary>Stopper steget hvis flere kildefelt (A#B) er mappet til et felt som ikke er tekst (fra 1.95).</summary>
+        private static void SjekkSammensatt(StegDef s, Dictionary<string, MaalKolonne> skjema)
+        {
+            var ikkeTekst = SammensattIkkeTekst(s, skjema);
+            if (ikkeTekst.Count > 0)
+                throw new InvalidOperationException(T("Flere felt med # kan bare mappes til tekstfelt i Visma Business: {0}", string.Join(", ", ikkeTekst)));
         }
 
         /// <summary>Kildekolonnene som gir et nøkkelfelt. De hoppes aldri over (fra 1.89).</summary>
         private static HashSet<string> NokkelKilder(StegDef s)
         {
-            return new HashSet<string>(s.Kolonner.Where(k => !string.IsNullOrEmpty(k.Kilde) && k.Konstant == null && s.Nokkel.Contains(k.Maal, StringComparer.OrdinalIgnoreCase))
-                .Select(k => k.Kilde), StringComparer.OrdinalIgnoreCase);
+            return new HashSet<string>(s.Kolonner.Where(k => s.Nokkel.Contains(k.Maal, StringComparer.OrdinalIgnoreCase))
+                .SelectMany(KolonneDef.Kilder), StringComparer.OrdinalIgnoreCase);
         }
 
         /// <summary>Fra 1.89: kildekolonnene som mangler i filen og kan hoppes over (steget har HoppOverManglendeKolonner, kilden er en fil,
@@ -275,7 +310,8 @@ namespace Konverteringsfabrikken
         /// <summary>Om kolonnelinjen skal hoppes over fordi kildekolonnen mangler i overskriftsraden i filen (fra 1.89).</summary>
         public static bool Hoppes(KolonneDef k, HashSet<string> hopp)
         {
-            return hopp.Count > 0 && k.Konstant == null && !string.IsNullOrEmpty(k.Kilde) && hopp.Contains(k.Kilde);
+            // Med flere felt (A#B) hoppes linjen over når ett av dem mangler
+            return hopp.Count > 0 && KolonneDef.Kilder(k).Any(hopp.Contains);
         }
 
         private static string FeltListe(StegDef s, HashSet<string> kolonner)
@@ -466,6 +502,7 @@ namespace Konverteringsfabrikken
                     if (skjema.Count == 0) throw new InvalidOperationException(T("Måltabellen finnes ikke i Visma Business: {0}", s.MaalTabell));
                     foreach (var k in s.Kolonner)
                         if (!skjema.ContainsKey(k.Maal)) throw new InvalidOperationException(T("Kolonnen {0} finnes ikke i {1}", k.Maal, s.MaalTabell));
+                    SjekkSammensatt(s, skjema);
 
                     // Fra 1.89: Modus "erstatt" sletter alle rader i måltabellen først. Slettingen er i transaksjonen,
                     // så prøvekjøring og feil ruller den tilbake sammen med importen.
@@ -552,6 +589,7 @@ namespace Konverteringsfabrikken
 
                             var kuttetKolonner = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                             var verdier = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
+                            Func<string, object> hent = n => rd.GetValue(ordinal[n]);
                             while (rd.Read())
                             {
                                 ct.ThrowIfCancellationRequested();
@@ -564,7 +602,8 @@ namespace Konverteringsfabrikken
                                     {
                                         feltTekst = (k.Konstant != null ? "=" + k.Konstant : k.Kilde) + " → " + k.Maal;
                                         // Fast verdi (Konstant) går foran kilden og brukes som den er, uten transformasjon (fra 1.94)
-                                        object v = k.Konstant != null ? (object)k.Konstant : tf.Bruk(rd.GetValue(ordinal[k.Kilde]), k.Transform);
+                                        // Fra 1.95 kan kilden være flere felt (A#B), slått sammen med mellomrom før transformasjonene
+                                        object v = k.Konstant != null ? (object)k.Konstant : tf.Bruk(KolonneDef.LesKilde(k, hent), k.Transform);
                                         bool kuttet;
                                         verdier[k.Maal] = TilMaal(v, skjema[k.Maal], out kuttet);
                                         if (kuttet && kuttetKolonner.Add(k.Maal))
@@ -653,10 +692,11 @@ namespace Konverteringsfabrikken
         /// ellers første kolonne i mappingen som hentes fra kilden, for eksempel «OKCUNO=10023».</summary>
         public static string KildeNokkel(StegDef s, IDataRecord rd, Dictionary<string, int> ordinal)
         {
-            var k = s.Kolonner.FirstOrDefault(x => !string.IsNullOrEmpty(x.Kilde) && x.Konstant == null && s.Nokkel.Contains(x.Maal, StringComparer.OrdinalIgnoreCase) && ordinal.ContainsKey(x.Kilde))
-                ?? s.Kolonner.FirstOrDefault(x => !string.IsNullOrEmpty(x.Kilde) && x.Konstant == null && ordinal.ContainsKey(x.Kilde));
+            Func<KolonneDef, bool> lesbar = x => { var n = KolonneDef.Kilder(x); return n.Count > 0 && n.All(ordinal.ContainsKey); };
+            var k = s.Kolonner.FirstOrDefault(x => lesbar(x) && s.Nokkel.Contains(x.Maal, StringComparer.OrdinalIgnoreCase))
+                ?? s.Kolonner.FirstOrDefault(lesbar);
             if (k == null) return "";
-            return k.Kilde + "=" + Transformasjoner.Tekst(rd.GetValue(ordinal[k.Kilde])).Trim();
+            return k.Kilde + "=" + Transformasjoner.Tekst(KolonneDef.LesKilde(k, n => rd.GetValue(ordinal[n]))).Trim();
         }
 
         private static string RadTekst(IDataRecord rd)
@@ -682,6 +722,7 @@ namespace Konverteringsfabrikken
 
             Dictionary<string, MaalKolonne> skjema;
             using (var vb = Vb()) skjema = LesSkjema(vb, null, s.MaalTabell);
+            SjekkSammensatt(s, skjema);
 
             using (var kilde = ApneKilde(s, antall))
             {
@@ -701,7 +742,7 @@ namespace Konverteringsfabrikken
                             if (!string.IsNullOrEmpty(k.Sekvens)) v = T("(sekvens)");
                             else
                             {
-                                v = k.Konstant != null ? (object)k.Konstant : tf.Bruk(rd[k.Kilde], k.Transform);
+                                v = k.Konstant != null ? (object)k.Konstant : tf.Bruk(KolonneDef.LesKilde(k, n => rd[n]), k.Transform);
                                 MaalKolonne mk;
                                 if (skjema.TryGetValue(k.Maal, out mk)) { bool kuttet; v = TilMaal(v, mk, out kuttet); if (kuttet) feil.Add(T("{0} kuttet", k.Maal)); }
                                 else feil.Add(T("{0} finnes ikke i VB", k.Maal));
@@ -738,6 +779,7 @@ namespace Konverteringsfabrikken
                     else
                     {
                         foreach (var k in s.Kolonner.Where(k => !skjema.ContainsKey(k.Maal))) meld.Add(T("VB-kolonne mangler: {0}", k.Maal));
+                        foreach (var x in SammensattIkkeTekst(s, skjema)) meld.Add(T("flere felt med # er bare lov til tekstfelt: {0}", x));
                         foreach (var n in s.Nokkel.Where(n => !skjema.ContainsKey(n))) meld.Add(T("nøkkelkolonne mangler: {0}", n));
                         var mappet = new HashSet<string>(s.Kolonner.Select(k => k.Maal), StringComparer.OrdinalIgnoreCase);
                         var pakrevd = skjema.Values.Where(k => k.Skrivbar && !k.Nullbar && !k.HarStandard && !mappet.Contains(k.Navn)).Select(k => k.Navn).ToList();

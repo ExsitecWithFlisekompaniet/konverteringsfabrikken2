@@ -120,10 +120,11 @@ namespace Konverteringsfabrikken
         {
             if (steg == null) return;
             int plass = 5; // etter _Gruppe, _Rad, _Nokkel, _Feil og _Felt
-            foreach (var k in steg.Kolonner)
+            // Fra 1.95 kan en linje lese flere felt (A#B); alle flyttes fram
+            foreach (var navn in steg.Kolonner.SelectMany(KolonneDef.Kilder))
             {
-                if (string.IsNullOrEmpty(k.Kilde) || k.Konstant != null || !Rader.Columns.Contains(k.Kilde)) continue;
-                var c = Rader.Columns[k.Kilde];
+                if (!Rader.Columns.Contains(navn)) continue;
+                var c = Rader.Columns[navn];
                 if (c.Ordinal < plass) continue;
                 c.SetOrdinal(plass++);
             }
