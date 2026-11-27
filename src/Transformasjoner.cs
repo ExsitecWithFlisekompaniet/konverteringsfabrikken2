@@ -186,7 +186,45 @@ namespace Konverteringsfabrikken
             if (tabell.TryGetValue(nokkel, out ut)) return ut;
             if (sammeHvisMangler) return nokkel;
             if (tabell.TryGetValue("*", out ut)) return ut;
-            throw new KeyNotFoundException(Sprak.T("Verdien '{0}' finnes ikke i kodemapping {1}.csv", nokkel, navn));
+            // Fra 1.97 (Tom): ingen treff og ingen *-linje i filen gir 999 i stedet for radfeil. Verdiene meldes i aktivitetsvinduet.
+            Dictionary<string, int> mangler;
+            if (!ingenTreff.TryGetValue(navn, out mangler))
+            {
+                mangler = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+                ingenTreff[navn] = mangler;
+            }
+            int n;
+            mangler.TryGetValue(nokkel, out n);
+            mangler[nokkel] = n + 1;
+            return IngenTreffVerdi;
+        }
+
+        /// <summary>Fra 1.97: verdien lookup gir når koden ikke finnes i kodemapping-filen og filen ikke har en *-linje.</summary>
+        public const string IngenTreffVerdi = "999";
+
+        /// <summary>Fra 1.97: lookup uten treff per kodemapping-fil: verdi → antall rader. Tømmes av <see cref="MeldIngenTreff"/>.</summary>
+        private readonly Dictionary<string, Dictionary<string, int>> ingenTreff =
+            new Dictionary<string, Dictionary<string, int>>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>Fra 1.97: tekstene om lookup uten treff siden forrige gang (én per kodemapping-fil), og tømmer listen.</summary>
+        public List<string> IngenTreff()
+        {
+            var ut = new List<string>();
+            foreach (var p in ingenTreff.OrderBy(x => x.Key, StringComparer.OrdinalIgnoreCase))
+            {
+                var verdier = p.Value.OrderByDescending(x => x.Value).ThenBy(x => x.Key, StringComparer.OrdinalIgnoreCase)
+                    .Select(x => (x.Key == "" ? Sprak.T("(tom verdi)") : x.Key) + " (" + x.Value.ToString("N0", Sprak.Kultur) + ")").ToList();
+                ut.Add(Sprak.T("{0:N0} rader har verdier som ikke finnes i kodemapping {1}.csv, og fikk {2}: {3}",
+                    p.Value.Values.Sum(), p.Key, IngenTreffVerdi, Motor.Kort(verdier)));
+            }
+            ingenTreff.Clear();
+            return ut;
+        }
+
+        /// <summary>Fra 1.97: skriver lookup uten treff som advarsler i aktivitetsvinduet.</summary>
+        public void MeldIngenTreff()
+        {
+            foreach (var t in IngenTreff()) Logg.Advarsel("  " + t);
         }
 
         /// <summary>CSV med semikolon: M3;VB. Første linje er overskrift. Linjer som starter med # ignoreres.</summary>

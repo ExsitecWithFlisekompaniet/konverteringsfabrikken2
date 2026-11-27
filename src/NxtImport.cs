@@ -739,6 +739,7 @@ namespace Konverteringsfabrikken
                         Logg.Advarsel("  " + T("{0:N0} rader er allerede lagret i Visma NXT. De kan slettes med «Slett i NXT».", res.Skrevet));
                 }
                 res.Tid = klokke.Elapsed;
+                tf.MeldIngenTreff();
                 if (feilfil.Antall > 0) { res.FeilFil = feilfil.Sti; Logg.Advarsel("  " + T("Rader med feil: {0}", feilfil.Sti)); }
             }
             if (fremdrift != null) fremdrift(res.Lest);
@@ -946,6 +947,7 @@ namespace Konverteringsfabrikken
                 }
             }
             tf.ForkastNummerkart();
+            tf.MeldIngenTreff();
             return dt;
         }
 

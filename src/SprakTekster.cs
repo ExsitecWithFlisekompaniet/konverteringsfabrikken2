@@ -456,7 +456,11 @@ namespace Konverteringsfabrikken
             L("Ugyldig dato: {0}", "Ogiltigt datum: {0}", "Ugyldig dato: {0}", "Invalid date: {0}");
             L("lookup mangler navn", "lookup saknar namn", "lookup mangler navn", "lookup has no name");
             L("Verdien '{0}' finnes ikke i kodemapping {1}.csv", "Värdet '{0}' finns inte i kodmappning {1}.csv", "Værdien '{0}' findes ikke i kodemapping {1}.csv", "The value '{0}' is not in code mapping {1}.csv");
-            L("Finner ikke kodemapping {0}", "Hittar inte kodmappning {0}", "Kan ikke finde kodemapping {0}", "Cannot find code mapping {0}");
+            L("{0:N0} rader har verdier som ikke finnes i kodemapping {1}.csv, og fikk {2}: {3}",
+              "{0:N0} rader har värden som inte finns i kodmappning {1}.csv och fick {2}: {3}",
+              "{0:N0} rækker har værdier, der ikke findes i kodemapping {1}.csv, og fik {2}: {3}",
+              "{0:N0} rows have values that are not in code mapping {1}.csv and got {2}: {3}");
+            L("Finner ikke kodemapping {0}","Hittar inte kodmappning {0}", "Kan ikke finde kodemapping {0}", "Cannot find code mapping {0}");
 
             // ---------------------------------------------------------------- GitHub
             L("Adressen til GitHub-repoet er tom.", "Adressen till GitHub-repot är tom.", "Adressen til GitHub-repoet er tom.", "The GitHub repository address is empty.");

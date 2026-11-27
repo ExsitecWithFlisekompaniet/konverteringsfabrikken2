@@ -701,6 +701,7 @@ namespace Konverteringsfabrikken
                     }
                 }
                 res.Tid = klokke.Elapsed;
+                tf.MeldIngenTreff();
                 if (feilfil.Antall > 0) { res.FeilFil = feilfil.Sti; Logg.Advarsel("  " + T("Rader med feil: {0}", feilfil.Sti)); }
             }
             if (fremdrift != null) fremdrift(res.Lest);
@@ -791,6 +792,7 @@ namespace Konverteringsfabrikken
                 }
             }
             tf.ForkastNummerkart();
+            tf.MeldIngenTreff();
             return dt;
         }
 
@@ -982,6 +984,7 @@ namespace Konverteringsfabrikken
             {
                 if (m3 != null) m3.Dispose();
                 tf.ForkastNummerkart();   // nummer:-transformasjoner i FilNokkel skal ikke lagre noe
+                tf.MeldIngenTreff();
             }
             int avvik = dt.AsEnumerable().Count(r => (string)r["Status"] != "OK");
             int filer = dt.AsEnumerable().Select(r => (string)r["Kilde"]).Distinct().Count(x => x != "M3");

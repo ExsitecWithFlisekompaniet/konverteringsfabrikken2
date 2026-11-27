@@ -1300,7 +1300,20 @@ public static class Test
         Er(tf.Bruk("99", "trim|lookup:betalingsbetingelser"), "1", "lookup betaling * standard");
         Er(tf.Bruk("NOK", "trim|lookup:valuta"), "578", "lookup valuta ISO");
         Er(tf.Bruk("NO987654321MVA", "siffer|left:9"), "987654321", "siffer orgnr");
-        Kaster(() => tf.Bruk("XYZ", "lookup:valuta"), "lookup uten treff kaster");
+        // Fra 1.97: lookup uten treff gir 999 (filen har ingen *-linje), og verdiene meldes per fil
+        tf.IngenTreff();
+        Er(tf.Bruk("XYZ", "lookup:valuta"), "999", "lookup uten treff gir 999");
+        Er(tf.Bruk("XYZ", "trim|lookup:valuta|int"), 999, "lookup uten treff gir 999 som tall");
+        Er(tf.Bruk("ABC", "lookup:valuta"), "999", "lookup uten treff, annen verdi");
+        Er(tf.Bruk("99", "trim|lookup:betalingsbetingelser"), "1", "lookup uten treff: *-linjen i filen går foran 999");
+        Er(tf.Bruk("NOK", "trim|lookup:valuta"), "578", "lookup med treff er uendret");
+        var ingen = tf.IngenTreff();
+        Er(ingen.Count, 1, "lookup uten treff: én melding per kodemapping-fil");
+        Er(ingen.Count == 1 && ingen[0].Contains("valuta.csv") && ingen[0].Contains("XYZ (2)") && ingen[0].Contains("ABC (1)") && ingen[0].Contains("999")
+            && ingen[0].IndexOf("XYZ") < ingen[0].IndexOf("ABC"), true, "lookup uten treff: verdiene med antall, flest først");
+        Er(tf.IngenTreff().Count, 0, "lookup uten treff: listen tømmes etter melding");
+        Er(tf.Bruk("XYZ", "lookupellersamme:valuta"), "XYZ", "lookupellersamme er uendret");
+        Er(tf.IngenTreff().Count, 0, "lookupellersamme meldes ikke");
         Er(tf.Bruk("3000 ", "trim|lookupellersamme:konto|int"), 3000, "konto ellersamme int");
         Er(tf.Bruk(20240131m, "date"), 20240131, "dato fra decimal");
         Er(tf.Bruk(0, "date"), 0, "dato 0");
