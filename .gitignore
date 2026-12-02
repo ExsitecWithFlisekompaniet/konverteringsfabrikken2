@@ -25,3 +25,6 @@ __pycache__/
 
 # Sikkerhetskopier (f.eks. land.csv.bak fra «Hent land og valuta fra VB») og backup av databasen
 *.bak
+
+# Lokale Claude-innstillinger (tillatelser) per maskin
+.claude/settings.local.json

@@ -116,7 +116,7 @@ Alt skrives i én transaksjon; **Prøvekjøring** ruller tilbake. **Stopp** i ho
 
 Knappen **Push til GitHub** ved siden av **Brukerveiledning (PDF)** sender programmet til GitHub-repoet `https://github.com/ExsitecWithFlisekompaniet/konverteringsfabrikken2`.
 
-1. Versjonen er programmets eget nummer, som vises øverst i vinduet (`src\Versjon.cs`). Programmet spør etter en kort beskrivelse av hva som er endret og testet.
+1. Versjonen er programmets eget nummer, som vises øverst i vinduet (`src\Versjon.cs`). Programmet spør etter hvem som har gjort endringene (**Utført av**, fra 1.99) og en kort beskrivelse av hva som er endret og testet. Navnet settes inn i versjonshistorikken, for eksempel «v1.99 (Kari): …», fordi alle på serveren pusher med samme GitHub-bruker.
 2. Du må krysse av for at versjonen er testet før knappen kan trykkes.
 3. Programmet lagrer endringene som én commit, merker den med versjonen (git-tag) og sender begge til GitHub.
 
@@ -141,6 +141,20 @@ Gi ikke bort din egen programmappe: den har logger, innstillinger og din Git-kob
 3. **Bygge:** Kollegaen kjører `build.bat` (exe-filen ligger ikke på GitHub) og `lag_snarvei.bat`, og fyller inn egne innstillinger.
 
 Nye versjoner hentes med `git pull` i mappen, og deretter `build.bat` på nytt.
+
+## Arbeidsrutine på serveren (flere personer, fra 1.99)
+
+Tre personer jobber på samme server i `C:\Exsitec\Konverteringsfabrikken`, alle med den felles Windows-brukeren `konsulent`. Alle pusher til `konverteringsfabrikken2` med samme GitHub-bruker (ExsitecWithFlisekompaniet). Serveren tillater bare én pålogging for `konsulent` om gangen, så dere jobber etter tur.
+
+Hver person har sin egen Claude-konto. Claude husker prosjektet gjennom `CLAUDE.md` i mappen, ikke gjennom kontoen, så alle får samme utgangspunkt.
+
+1. **Logg inn** på serveren som `konsulent`. Åpne Claude-appen, og logg inn med **din egen** Claude-konto (logg ut den forrige hvis den fortsatt er innlogget).
+2. **Start en økt med prosjektmappen:** I Claude-appen velger du fanen **Code**, ny økt, og velger mappen `C:\Exsitec\Konverteringsfabrikken`. Da leser Claude `CLAUDE.md` automatisk. Skriv for eksempel «start økt, jeg er Kari»; prosjekt-skillen `konverteringsfabrikken` (`.claude\skills\`) viser versjonen, siste endring, neste steg og om forrige person har noe som ikke er pushet.
+3. **Jobb** som vanlig. Claude øker versjonsnummeret og skriver i versjonshistorikken for hver endring.
+4. **Avslutt:** Be Claude oppdatere `CLAUDE.md` med status. Bygg, test, og trykk **Push til GitHub** med navnet ditt i **Utført av**. La aldri endringer stå igjen uten push.
+5. **Logg ut av Claude-appen** før du logger av serveren.
+
+`CLAUDE.local.md` er ikke personlig på denne serveren, fordi alle bruker samme mappe og Windows-bruker. Personlige ting hører hjemme i din egen Claude-konto.
 
 ## Gjenopprette VB-databasen
 

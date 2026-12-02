@@ -737,9 +737,9 @@ namespace Konverteringsfabrikken
             using (var d = new PushDialog(status))
             {
                 if (d.ShowDialog(this) != DialogResult.OK) return;
-                string versjon = d.Versjon, beskrivelse = d.Beskrivelse, url = d.RepoUrl, navn = d.Navn, epost = d.Epost;
+                string versjon = d.Versjon, beskrivelse = d.Beskrivelse, url = d.RepoUrl, navn = d.Navn, epost = d.Epost, utfortAv = d.UtfortAv;
                 bool ok = false;
-                await Utfor(T("Sender til GitHub"), ct => { arkiv.Publiser(versjon, beskrivelse, url, navn, epost); ok = true; });
+                await Utfor(T("Sender til GitHub"), ct => { arkiv.Publiser(versjon, beskrivelse, url, navn, epost, utfortAv); ok = true; });
                 if (ok)
                 {
                     string side = url.Trim().TrimEnd('/');
@@ -1755,7 +1755,7 @@ namespace Konverteringsfabrikken
     /// <summary>Spør etter versjon, beskrivelse og GitHub-adresse før push. Krever at brukeren bekrefter at versjonen er testet.</summary>
     public class PushDialog : Form
     {
-        private readonly TextBox tbUrl, tbVersjon, tbBeskrivelse, tbNavn, tbEpost;
+        private readonly TextBox tbUrl, tbVersjon, tbUtfortAv, tbBeskrivelse, tbNavn, tbEpost;
         private readonly CheckBox cbTestet;
         private readonly Button ok;
         private readonly bool trengerBruker;
@@ -1766,6 +1766,8 @@ namespace Konverteringsfabrikken
         public string RepoUrl { get { return tbUrl.Text.Trim(); } }
         public string Versjon { get { return tbVersjon.Text.Trim(); } }
         public string Beskrivelse { get { return tbBeskrivelse.Text.Trim(); } }
+        /// <summary>Hvem som har gjort endringene (fra 1.99). Står i commit-meldingen og versjonsmerket, ikke som Git-forfatter.</summary>
+        public string UtfortAv { get { return tbUtfortAv.Text.Trim(); } }
         public string Navn { get { return tbNavn.Text.Trim(); } }
         public string Epost { get { return tbEpost.Text.Trim(); } }
 
@@ -1778,7 +1780,7 @@ namespace Konverteringsfabrikken
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false; MinimizeBox = false;
             StartPosition = FormStartPosition.CenterParent;
-            ClientSize = new Size(560, trengerBruker ? 400 : 336);
+            ClientSize = new Size(560, trengerBruker ? 436 : 372);
 
             var tl = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, Padding = new Padding(12) };
             tl.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
@@ -1792,6 +1794,7 @@ namespace Konverteringsfabrikken
 
             tbUrl = new TextBox { Dock = DockStyle.Fill, Text = status.RepoUrl ?? GitArkiv.StandardRepo };
             tbVersjon = new TextBox { Width = 100, Text = Konverteringsfabrikken.Versjon.Tag, ReadOnly = true };
+            tbUtfortAv = new TextBox { Dock = DockStyle.Fill };
             tbBeskrivelse = new TextBox { Dock = DockStyle.Fill, Multiline = true, Height = 90, ScrollBars = ScrollBars.Vertical };
             tbNavn = new TextBox { Dock = DockStyle.Fill, Text = Environment.UserName };
             tbEpost = new TextBox { Dock = DockStyle.Fill };
@@ -1800,6 +1803,8 @@ namespace Konverteringsfabrikken
             Legg(tl, T("GitHub-repo"), new NxtFelt(tbUrl) { Dock = DockStyle.Fill, Height = 28 }, rad++);
             Legg(tl, T("Versjon"), new NxtFelt(tbVersjon) { Width = 110, Height = 28 }, rad++);
             tips.SetToolTip(tbVersjon, T("Programmets versjonsnummer, slik det vises øverst i vinduet. Endres i src\\Versjon.cs."));
+            Legg(tl, T("Utført av"), new NxtFelt(tbUtfortAv) { Dock = DockStyle.Fill, Height = 28 }, rad++);
+            tips.SetToolTip(tbUtfortAv, T("Navnet på den som har gjort endringene. Alle pusher med samme GitHub-bruker, så navnet settes inn i versjonshistorikken, for eksempel «v1.99 (Kari): …»."));
             Legg(tl, T("Hva er endret og testet"), new NxtFelt(tbBeskrivelse) { Dock = DockStyle.Fill, Height = 96 }, rad++);
             if (trengerBruker)
             {
@@ -1826,12 +1831,12 @@ namespace Konverteringsfabrikken
             knapper.Controls.Add(avbryt); knapper.Controls.Add(ok);
             CancelButton = avbryt;
 
-            EventHandler sjekk = (s, e) => ok.Enabled = cbTestet.Checked && Versjon.Length > 0 && Beskrivelse.Length > 0 && RepoUrl.Length > 0;
-            cbTestet.CheckedChanged += sjekk; tbVersjon.TextChanged += sjekk; tbBeskrivelse.TextChanged += sjekk; tbUrl.TextChanged += sjekk;
+            EventHandler sjekk = (s, e) => ok.Enabled = cbTestet.Checked && Versjon.Length > 0 && UtfortAv.Length > 0 && Beskrivelse.Length > 0 && RepoUrl.Length > 0;
+            cbTestet.CheckedChanged += sjekk; tbVersjon.TextChanged += sjekk; tbUtfortAv.TextChanged += sjekk; tbBeskrivelse.TextChanged += sjekk; tbUrl.TextChanged += sjekk;
 
             Controls.Add(tl);
             Controls.Add(knapper);
-            ActiveControl = tbBeskrivelse;
+            ActiveControl = tbUtfortAv;
         }
 
         private static void Legg(TableLayoutPanel tl, string tekst, Control c, int rad)

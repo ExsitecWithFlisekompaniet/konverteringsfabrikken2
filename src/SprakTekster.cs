@@ -648,6 +648,18 @@ namespace Konverteringsfabrikken
               "Skriv kort vad som har ändrats och hur det har testats. Texten följer med i versionshistoriken på GitHub.",
               "Skriv kort, hvad der er ændret, og hvordan det er testet. Teksten kommer med i versionshistorikken på GitHub.",
               "Write briefly what has changed and how it was tested. The text goes into the version history on GitHub.");
+            L("Utført av",
+              "Utfört av",
+              "Udført af",
+              "Done by");
+            L("Navnet på den som har gjort endringene. Alle pusher med samme GitHub-bruker, så navnet settes inn i versjonshistorikken, for eksempel «v1.99 (Kari): …».",
+              "Namnet på den som har gjort ändringarna. Alla pushar med samma GitHub-användare, så namnet läggs in i versionshistoriken, till exempel «v1.99 (Kari): …».",
+              "Navnet på den, der har lavet ændringerne. Alle pusher med den samme GitHub-bruger, så navnet sættes ind i versionshistorikken, for eksempel «v1.99 (Kari): …».",
+              "The name of the person who made the changes. Everyone pushes with the same GitHub user, so the name is added to the version history, for example «v1.99 (Kari): …».");
+            L("Skriv hvem som har gjort endringene.",
+              "Skriv vem som har gjort ändringarna.",
+              "Skriv, hvem der har lavet ændringerne.",
+              "Enter who made the changes.");
             L("Navnet ditt, slik det skal stå som forfatter på GitHub.",
               "Ditt namn, så som det ska stå som författare på GitHub.",
               "Dit navn, som det skal stå som forfatter på GitHub.",

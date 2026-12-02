@@ -1584,6 +1584,8 @@ public static class Test
         Er(GitArkiv.NesteVersjon("v1.0"), "v1.1", "neste versjon");
         Er(GitArkiv.NesteVersjon("v1.2.9"), "v1.2.10", "neste versjon med tre ledd");
         Er(GitArkiv.GyldigVersjon("1.0"), false, "versjon uten v avvises");
+        Er(GitArkiv.Melding("v1.99", " Kari ", " Ny knapp "), "v1.99 (Kari): Ny knapp", "commit-melding med navnet til den som gjorde endringene");
+        Er(GitArkiv.Melding("v1.99", "", "Ny knapp"), "v1.99: Ny knapp", "commit-melding uten navn");
         Er(GitArkiv.SjekkRepoUrl(GitArkiv.StandardRepo), null, "standardadressen er gyldig");
         Er(GitArkiv.SjekkRepoUrl("https://github.com/ExsitecWithFlisekompaniet/konverteringsfabrikken"), null, "adresse uten .git er gyldig");
         Er(GitArkiv.SjekkRepoUrl("https://bruker:token@github.com/a/b.git") != null, true, "adresse med token avvises");

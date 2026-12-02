@@ -209,8 +209,17 @@ namespace Konverteringsfabrikken
 
         /// <summary>Lagrer alle endringer som én commit, merker den med versjonen og sender begge til GitHub.
         /// Første gang opprettes repoet og koblingen til GitHub. Navn og e-post brukes bare hvis Git-brukeren ikke er satt opp.</summary>
-        public void Publiser(string versjon, string beskrivelse, string repoUrl, string navn, string epost)
+        /// <summary>Teksten i commit og versjonsmerke: «v1.99 (Kari): beskrivelse». Navnet viser hvem som gjorde endringene,
+        /// fordi alle pusher med samme Git-bruker og GitHub-konto (felles Windows-bruker på serveren, fra 1.99).</summary>
+        public static string Melding(string versjon, string utfortAv, string beskrivelse)
         {
+            string navn = (utfortAv ?? "").Trim();
+            return (versjon ?? "").Trim() + (navn.Length > 0 ? " (" + navn + ")" : "") + ": " + (beskrivelse ?? "").Trim();
+        }
+
+        public void Publiser(string versjon, string beskrivelse, string repoUrl, string navn, string epost, string utfortAv)
+        {
+            if (string.IsNullOrWhiteSpace(utfortAv)) throw new ArgumentException(Sprak.T("Skriv hvem som har gjort endringene."));
             versjon = (versjon ?? "").Trim();
             if (!GyldigVersjon(versjon)) throw new ArgumentException(Sprak.T("Versjonen må ha formen v1.0 eller v1.0.1."));
             string urlFeil = SjekkRepoUrl(repoUrl);
@@ -284,7 +293,7 @@ namespace Konverteringsfabrikken
                         string.Join(", ", forbudte.Take(10)) + (forbudte.Count > 10 ? " …" : "")));
                 }
 
-                string melding = versjon + ": " + beskrivelse.Trim();
+                string melding = Melding(versjon, utfortAv, beskrivelse);
                 string fil = Path.Combine(Path.GetTempPath(), "kf_git_" + Guid.NewGuid().ToString("N") + ".txt");
                 try
                 {
