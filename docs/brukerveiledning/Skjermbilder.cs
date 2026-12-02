@@ -23,7 +23,7 @@ public static class Skjermbilder
     // Nummer i veiledningen → navnet på kontrollen i HovedVindu
     static readonly string[][] Merker =
     {
-        new[] { "1", "lblPush" }, new[] { "2", "fraSkap" }, new[] { "3", "knapperFra" }, new[] { "4", "cbProve" },
+        new[] { "1", "github" }, new[] { "2", "fraSkap" }, new[] { "3", "knapperFra" }, new[] { "4", "cbProve" },
         new[] { "5", "cbTriggere" }, new[] { "6", "veiledning" }, new[] { "7", "github" }, new[] { "8", "sitat" },
         new[] { "9", "steg" }, new[] { "10", "vis" }, new[] { "11", "status" }, new[] { "12", "bunn" }, new[] { "13", "aktivitet" },
         new[] { "14", "cbSprak" }, new[] { "15", "kilde" }, new[] { "16", "mapping" }, new[] { "17", "faner" }, new[] { "18", "backup" }, new[] { "19", "valider" }, new[] { "20", "tilSkap" }, new[] { "21", "knapperTil" }, new[] { "22", "byttProsjekt" }, new[] { "23", "kundeLogo" }

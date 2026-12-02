@@ -44,7 +44,7 @@ namespace Konverteringsfabrikken
         private LogoFelt logo;
         private string sitatTekst;
         private Label statusTekst;
-        private Label lblPush;
+        private NxtKnapp github;   // Push til GitHub i topplinjen (fra 1.100), med «Ikke» i rødt når versjonen ikke er pushet
         private FlowLayoutPanel valgLinje, valgLinje2;
         private Button btnStopp;
         private DataImportVindu dataImportVindu;
@@ -116,18 +116,15 @@ namespace Konverteringsfabrikken
                 t = git == null ? PushTilstand.IkkePushet : await Task.Run(() => new GitArkiv(Program.Rot, git, null).LesPushTilstand(Versjon.Tag));
             }
             catch (Exception) { }
-            if (IsDisposed || lblPush.IsDisposed) return;
-            switch (t)
-            {
-                case PushTilstand.Pushet:
-                    lblPush.Text = "·  " + T("pushet til GitHub"); lblPush.ForeColor = Tema.Suksess; break;
-                case PushTilstand.EndretEtterPush:
-                    lblPush.Text = "·  " + T("endret etter push – ikke på GitHub"); lblPush.ForeColor = Tema.Advarsel; break;
-                case PushTilstand.IkkePushet:
-                    lblPush.Text = "·  " + T("ikke pushet til GitHub"); lblPush.ForeColor = Tema.Advarsel; break;
-                default:
-                    lblPush.Text = ""; break;
-            }
+            if (IsDisposed || github == null || github.IsDisposed) return;
+            // Fra 1.100: statusen vises på knappen. «Ikke» er rødt når versjonen ikke er pushet (også endret etter push),
+            // ellers samme farge som knappen, så det ikke synes.
+            bool ikke = t == PushTilstand.IkkePushet || t == PushTilstand.EndretEtterPush;
+            github.ForstavelseFarge = ikke ? Tema.PushIkke : Color.Empty;
+            string status = t == PushTilstand.Pushet ? T("Denne versjonen er pushet til GitHub.")
+                : t == PushTilstand.EndretEtterPush ? T("Koden er endret etter push. Endringene er ikke på GitHub.")
+                : t == PushTilstand.IkkePushet ? T("Denne versjonen er ikke pushet til GitHub.") : "";
+            tips.SetToolTip(github, (status.Length > 0 ? status + "\n" : "") + T("Arkiverer en testet versjon av programmet i GitHub-repoet: commit, versjonsmerke og push.\nLogg, innstillinger og nummerkart sendes aldri."));
         }
 
         // ================================================================ oppbygging
@@ -140,9 +137,15 @@ namespace Konverteringsfabrikken
             topp.Controls.Add(tittel);
             var versjon = new Label { Text = T("versjon {0}", Versjon.Nummer), ForeColor = Tema.NavDempet, Font = Tema.Skrift(10f), AutoSize = true, Location = new Point(16 + tittel.PreferredWidth + 4, 13) };
             topp.Controls.Add(versjon);
-            lblPush = new Label { Name = "lblPush", Text = "", ForeColor = Tema.NavDempet, Font = Tema.Skrift(9f), AutoSize = true, Location = new Point(versjon.Right + 6, 16) };
-            topp.Controls.Add(lblPush);
-            tips.SetToolTip(lblPush, T("Om denne versjonen av programmet er arkivert på GitHub. Se Push til GitHub."));
+            // Fra 1.100: Push til GitHub står her, der statusteksten («pushet til GitHub» / «ikke pushet til GitHub») sto før.
+            // Knappen heter «Ikke Pushet til GitHub»; «Ikke» er rødt før push og usynlig (knappens farge) etter (OppdaterPushStatus).
+            github = new NxtKnapp(KnappStil.Hoved) { Name = "github", Text = T("Pushet til GitHub"), Forstavelse = T("Ikke"), Height = 27 };
+            github.Width = github.GetPreferredSize(Size.Empty).Width;   // med «Ikke» i fet skrift (1.101)
+            github.Location = new Point(versjon.Right + 10, versjon.Top + (versjon.PreferredHeight - github.Height) / 2);
+            github.Click += PushTilGitHub;
+            handlinger.Add(github);
+            tips.SetToolTip(github, T("Arkiverer en testet versjon av programmet i GitHub-repoet: commit, versjonsmerke og push.\nLogg, innstillinger og nummerkart sendes aldri."));
+            topp.Controls.Add(github);
             undertittel = new Label { Name = "undertittel", Text = "", ForeColor = Tema.NavDempet, AutoSize = true, Location = new Point(19, 36) };
             topp.Controls.Add(undertittel);
 
@@ -320,10 +323,6 @@ namespace Konverteringsfabrikken
             tips.SetToolTip(veiledning, T("Åpner brukerveiledningen (PDF) på valgt språk."));
             tips.SetToolTip(valider, T("Sjekker alle mapping-filene mot databasene: at tabeller og kolonner finnes i M3 og Visma Business, og at importfilene har riktige kolonner. Endrer ingenting.\nKjør dette før første prøvekjøring og etter hver endring i mappingen."));
             tips.SetToolTip(lastMapping, T("Leser mapping-filene i mappen mapping på nytt. Bruk dette etter at du har endret en mapping-fil utenfor programmet."));
-            var github = new NxtKnapp(KnappStil.Hoved) { Name = "github", Text = T("Push til GitHub"), AutoSize = true, Height = 27, Margin = new Padding(8, 0, 0, 0) };
-            github.Click += PushTilGitHub;
-            handlinger.Add(github);
-            tips.SetToolTip(github, T("Arkiverer en testet versjon av programmet i GitHub-repoet: commit, versjonsmerke og push.\nLogg, innstillinger og nummerkart sendes aldri."));
             // Dagens sitat står i topplinjen fra 1.40, mellom tittelen og språkvalget, så linjen med knapper får plass til backup og gjenoppretting
             sitat = new Label { Name = "sitat", AutoSize = false, AutoEllipsis = true, Height = 46, Width = 300, TextAlign = ContentAlignment.MiddleRight, BackColor = Color.Transparent, ForeColor = Tema.Dempet, Font = Tema.Skrift(9.5f, FontStyle.Italic) };
             if (sitatTekst != null) { sitat.Text = sitatTekst; tips.SetToolTip(sitat, sitatTekst); }
@@ -335,7 +334,8 @@ namespace Konverteringsfabrikken
             tips.SetToolTip(backup, T("Tar full backup av Visma Business-databasen til mappen Backup i prosjektet (når SQL Server kjører på denne maskinen). Gjør dette før hver skarp kjøring, så du kan gå tilbake."));
             tips.SetToolTip(gjenopprett, T("Setter Visma Business-databasen tilbake til en tidligere backup fra mappen Backup i prosjektet. Alt som er gjort etter backupen, forsvinner. Du må bekrefte med databasenavnet."));
             valg.Controls.Add(cbProve); valg.Controls.Add(cbTriggere); valg.Controls.Add(valider); valg.Controls.Add(lastMapping); valg.Controls.Add(veiledning);
-            valg2.Controls.Add(github); valg2.Controls.Add(backup); valg2.Controls.Add(gjenopprett);
+            backup.Margin = new Padding(0, 0, 0, 0);
+            valg2.Controls.Add(backup); valg2.Controls.Add(gjenopprett);
             topp.Controls.Add(sitat);
             // Fra 1.82: kundelogoen (konfig\logo.png i prosjektet) midt i topplinjen, ellers rammen «Kundelogo her». Klikk = hent/bytt logo.
             logo = new LogoFelt { Name = "kundeLogo", Size = new Size(190, 46), Bilde = KundeLogo.Les(KundeLogo.Fil) };
@@ -344,14 +344,13 @@ namespace Konverteringsfabrikken
             topp.Controls.Add(logo);
             EventHandler plasserSitat = (s, e) =>
             {
-                int fra = Math.Max(Math.Max(lblPush.Right, versjon.Right), 470) + 30;
+                int fra = Math.Max(Math.Max(github.Right, versjon.Right), 470) + 30;
                 int midt = (topp.ClientSize.Width - logo.Width) / 2;
                 logo.Location = new Point(Math.Max(fra - 20, Math.Min(midt, byttProsjekt.Left - 20 - logo.Width)), (topp.Height - logo.Height) / 2);
                 fra = logo.Right + 20;
                 sitat.Bounds = new Rectangle(fra, 6, Math.Max(0, byttProsjekt.Left - 20 - fra), 46);
             };
             topp.Resize += plasserSitat;
-            lblPush.TextChanged += plasserSitat;
             plasserSitat(null, null);
             valgLinje = valg;
             valgLinje2 = valg2;

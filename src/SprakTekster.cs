@@ -14,9 +14,12 @@ namespace Konverteringsfabrikken
               "Det sparade SQL-lösenordet kunde inte läsas. Det har sparats av en annan Windows-användare eller på en annan dator. Skriv in lösenordet igen och spara.",
               "Den gemte SQL-adgangskode kunne ikke læses. Den er gemt af en anden Windows-bruger eller på en anden maskine. Indtast adgangskoden igen, og gem.",
               "The saved SQL password could not be read. It was saved by another Windows user or on another computer. Enter the password again and save.");
-            L("pushet til GitHub", "pushad till GitHub", "pushet til GitHub", "pushed to GitHub");
-            L("endret etter push – ikke på GitHub", "ändrad efter push – inte på GitHub", "ændret efter push – ikke på GitHub", "changed after push – not on GitHub");
-            L("ikke pushet til GitHub", "inte pushad till GitHub", "ikke pushet til GitHub", "not pushed to GitHub");
+            // Fra 1.100: knappen i topplinjen er «Ikke» + «Pushet til GitHub»; «Ikke» er rødt før push og usynlig etter
+            L("Ikke", "Inte", "Ikke", "Not");
+            L("Pushet til GitHub", "Pushad till GitHub", "Pushet til GitHub", "Pushed to GitHub");
+            L("Denne versjonen er pushet til GitHub.", "Den här versionen är pushad till GitHub.", "Denne version er pushet til GitHub.", "This version is pushed to GitHub.");
+            L("Koden er endret etter push. Endringene er ikke på GitHub.", "Koden är ändrad efter push. Ändringarna finns inte på GitHub.", "Koden er ændret efter push. Ændringerne er ikke på GitHub.", "The code has changed after push. The changes are not on GitHub.");
+            L("Denne versjonen er ikke pushet til GitHub.", "Den här versionen är inte pushad till GitHub.", "Denne version er ikke pushet til GitHub.", "This version is not pushed to GitHub.");
             L("Konverteringsfabrikken {0} – M3 til Visma Business", "Konverteringsfabrikken {0} – M3 till Visma Business", "Konverteringsfabrikken {0} – M3 til Visma Business", "Konverteringsfabrikken {0} – M3 to Visma Business");
             L("versjon {0}", "version {0}", "version {0}", "version {0}");
             L("regnskap, reskontro, lager og ordre", "redovisning, reskontra, lager och order", "regnskab, debitorer/kreditorer, lager og ordrer", "accounting, ledgers, inventory and orders");

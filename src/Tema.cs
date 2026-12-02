@@ -85,6 +85,7 @@ namespace Konverteringsfabrikken
         public static readonly Color Advarsel = Farge("#B45F06");
         public static readonly Color AdvarselFlate = Farge("#FCF2DC");
         public static readonly Color Feil = Farge("#C8323F");
+        public static readonly Color PushIkke = Farge("#FF8A8A");       // «Ikke» på Push til GitHub-knappen (fra 1.100): lys rød, så den leses på petrol (1.101: lysere, var #FF5C5C)
         public static readonly Color FeilTekst = Farge("#A12036");
         public static readonly Color FeilFlate = Farge("#FDECEE");
 
@@ -227,6 +228,45 @@ namespace Konverteringsfabrikken
 
         public KnappStil Stil { get { return stil; } set { stil = value; Invalidate(); } }
 
+        private string forstavelse;
+        private Color forstavelseFarge = Color.Empty;
+
+        /// <summary>Ord foran teksten med egen farge, f.eks. «Ikke» på Push til GitHub (fra 1.100). Ordet tar alltid plass, så knappen ikke endrer bredde.</summary>
+        public string Forstavelse { get { return forstavelse; } set { forstavelse = value; Invalidate(); } }
+        /// <summary>Fargen på forstavelsen. Color.Empty = samme farge som knappen, så ordet ikke synes.</summary>
+        public Color ForstavelseFarge { get { return forstavelseFarge; } set { forstavelseFarge = value; Invalidate(); } }
+
+        private Font fetSkrift;
+        /// <summary>Forstavelsen skrives med fet skrift (fra 1.101), samme størrelse som resten.</summary>
+        private Font FetSkrift
+        {
+            get
+            {
+                if (fetSkrift == null || fetSkrift.Size != Font.Size) { if (fetSkrift != null) fetSkrift.Dispose(); fetSkrift = new Font(Font, FontStyle.Bold); }
+                return fetSkrift;
+            }
+        }
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing && fetSkrift != null) { fetSkrift.Dispose(); fetSkrift = null; }
+            base.Dispose(disposing);
+        }
+
+        private static int Bredde(IDeviceContext g, string s, Font f)
+        {
+            var np = TextFormatFlags.NoPadding | TextFormatFlags.SingleLine;
+            return g == null ? TextRenderer.MeasureText(s, f, Size.Empty, np).Width : TextRenderer.MeasureText(g, s, f, Size.Empty, np).Width;
+        }
+
+        /// <summary>Bredden på forstavelse (fet), mellomrom og tekst uten marg.</summary>
+        private void MaalTekst(IDeviceContext g, out int bForan, out int bMellom, out int bResten)
+        {
+            bForan = Bredde(g, forstavelse, FetSkrift);
+            bMellom = Bredde(g, "a a", Font) - Bredde(g, "aa", Font);
+            bResten = Bredde(g, Text, Font);
+        }
+
         protected override void OnMouseEnter(EventArgs e) { over = true; Invalidate(); base.OnMouseEnter(e); }
         protected override void OnMouseLeave(EventArgs e) { over = false; nede = false; Invalidate(); base.OnMouseLeave(e); }
         protected override void OnMouseDown(MouseEventArgs e) { nede = true; Invalidate(); base.OnMouseDown(e); }
@@ -238,6 +278,12 @@ namespace Konverteringsfabrikken
         public override Size GetPreferredSize(Size proposedSize)
         {
             var s = TextRenderer.MeasureText(Text, Font);
+            if (!string.IsNullOrEmpty(forstavelse))
+            {
+                int bForan, bMellom, bResten;
+                MaalTekst(null, out bForan, out bMellom, out bResten);
+                return new Size(bForan + bMellom + bResten + 40, Math.Max(30, s.Height + 12));
+            }
             return new Size(s.Width + 32, Math.Max(30, s.Height + 12));
         }
 
@@ -274,7 +320,19 @@ namespace Konverteringsfabrikken
             tr = new Rectangle(tr.X + Padding.Left, tr.Y, tr.Width - Padding.Left - Padding.Right, tr.Height);
             var flagg = TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.SingleLine;
             flagg |= (TextAlign == ContentAlignment.MiddleLeft || TextAlign == ContentAlignment.TopLeft || TextAlign == ContentAlignment.BottomLeft) ? TextFormatFlags.Left : TextFormatFlags.HorizontalCenter;
-            TextRenderer.DrawText(g, Text, Font, tr, tekst, flagg);
+            if (string.IsNullOrEmpty(forstavelse))
+            {
+                TextRenderer.DrawText(g, Text, Font, tr, tekst, flagg);
+                return;
+            }
+            // Forstavelse i egen farge, så resten av teksten; begge midtstilt som én tekst
+            int bForan, bMellom, bResten;
+            MaalTekst(g, out bForan, out bMellom, out bResten);
+            int x = tr.X + Math.Max(0, (tr.Width - (bForan + bMellom + bResten)) / 2);
+            var fFarge = forstavelseFarge.IsEmpty ? flate : forstavelseFarge;
+            var vs = TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.Left | TextFormatFlags.NoPadding;
+            TextRenderer.DrawText(g, forstavelse, FetSkrift, new Rectangle(x, tr.Y, bForan + 2, tr.Height), fFarge, vs);
+            TextRenderer.DrawText(g, Text, Font, new Rectangle(x + bForan + bMellom, tr.Y, Math.Max(0, tr.Right - (x + bForan + bMellom)), tr.Height), tekst, vs | TextFormatFlags.EndEllipsis);
         }
     }
 
