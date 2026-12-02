@@ -482,7 +482,7 @@ def innhold():
     s += [H2('Before the first time')]
     s += [avkrysning([
         '<b>Git for Windows</b> is installed on the migration server (git-scm.com/download/win). The default choices in the installation are correct. If Git is missing, the program offers to open the download page.',
-        '<b>The repository exists on GitHub:</b> <font name="Mono" size="9">github.com/ExsitecWithFlisekompaniet/konverteringsfabrikken</font>, created as Private and completely empty, that is without a README, .gitignore or licence.',
+        '<b>The repository exists on GitHub:</b> <font name="Mono" size="9">github.com/ExsitecWithFlisekompaniet/konverteringsfabrikken2</font>, created as Private and completely empty, that is without a README, .gitignore or licence.',
         '<b>You have access</b> to the repository with a GitHub user.',
     ])]
     s += [H2('How to do it')]
@@ -509,7 +509,7 @@ def innhold():
     s += [P('If a colleague is to use or develop the program, give them access to the repository on GitHub, and the colleague fetches (clones) it to their own computer. Do not hand over your own program folder: it contains logs and settings, and the Git setup in the folder has your name and e-mail as the author.')]
     s += [P('<b>Give access</b> (done by you on github.com):')]
     s += [liste([
-        'Open the repository <font name="Mono" size="9">github.com/ExsitecWithFlisekompaniet/konverteringsfabrikken</font> and choose <b>Settings</b>.',
+        'Open the repository <font name="Mono" size="9">github.com/ExsitecWithFlisekompaniet/konverteringsfabrikken2</font> and choose <b>Settings</b>.',
         'Choose <b>Collaborators and teams</b> (or <b>Collaborators</b>) and <b>Add people</b>. Search for the colleague\'s GitHub user name or e-mail.',
         'Choose a role: <b>Read</b> if the colleague will only use the program (can clone, but not push), or <b>Write</b> if the colleague will develop it further and push new versions.',
         'The colleague gets an e-mail with the invitation and must accept it before cloning works.',
@@ -519,7 +519,7 @@ def innhold():
         'Install Git for Windows (git-scm.com/download/win).',
         'Open the command prompt and run the command below. The first time, a sign-in window opens: sign in with <b>your own</b> GitHub user.',
     ], True)]
-    s += [kode('git clone https://github.com/ExsitecWithFlisekompaniet/konverteringsfabrikken.git C:\\Exsitec\\Konverteringsfabrikken')]
+    s += [kode('git clone https://github.com/ExsitecWithFlisekompaniet/konverteringsfabrikken2.git C:\\Exsitec\\Konverteringsfabrikken')]
     s += [liste([
         'Double-click <font name="Mono" size="9">build.bat</font> in the folder to create <font name="Mono" size="9">Konverteringsfabrikken.exe</font>. The exe file is not on GitHub.',
         'Double-click <font name="Mono" size="9">lag_snarvei.bat</font> to get a shortcut on the desktop.',

@@ -35,7 +35,7 @@ namespace Konverteringsfabrikken
     /// så programmet ser aldri passord eller token.</summary>
     public class GitArkiv
     {
-        public const string StandardRepo = "https://github.com/ExsitecWithFlisekompaniet/konverteringsfabrikken.git";
+        public const string StandardRepo = "https://github.com/ExsitecWithFlisekompaniet/konverteringsfabrikken2.git";
         public const string NedlastingGit = "https://git-scm.com/download/win";
 
         /// <summary>Filer som aldri skal til GitHub, selv om .gitignore skulle være endret eller slettet.

@@ -114,7 +114,7 @@ Alt skrives i én transaksjon; **Prøvekjøring** ruller tilbake. **Stopp** i ho
 
 ## Arkivere en testet versjon på GitHub
 
-Knappen **Push til GitHub** ved siden av **Brukerveiledning (PDF)** sender programmet til GitHub-repoet `https://github.com/ExsitecWithFlisekompaniet/konverteringsfabrikken`.
+Knappen **Push til GitHub** ved siden av **Brukerveiledning (PDF)** sender programmet til GitHub-repoet `https://github.com/ExsitecWithFlisekompaniet/konverteringsfabrikken2`.
 
 1. Versjonen er programmets eget nummer, som vises øverst i vinduet (`src\Versjon.cs`). Programmet spør etter en kort beskrivelse av hva som er endret og testet.
 2. Du må krysse av for at versjonen er testet før knappen kan trykkes.
@@ -135,7 +135,7 @@ Gi ikke bort din egen programmappe: den har logger, innstillinger og din Git-kob
 1. **Gi tilgang:** På GitHub åpner du repoet, velger **Settings** og **Collaborators and teams** (eller **Collaborators**), og **Add people**. Velg **Read** for bare bruk, eller **Write** for å pushe nye versjoner. Kollegaen godtar invitasjonen i e-posten.
 2. **Klone:** Kollegaen installerer Git for Windows og kjører
    ```
-   git clone https://github.com/ExsitecWithFlisekompaniet/konverteringsfabrikken.git C:\Exsitec\Konverteringsfabrikken
+   git clone https://github.com/ExsitecWithFlisekompaniet/konverteringsfabrikken2.git C:\Exsitec\Konverteringsfabrikken
    ```
    og logger inn med sin egen GitHub-bruker.
 3. **Bygge:** Kollegaen kjører `build.bat` (exe-filen ligger ikke på GitHub) og `lag_snarvei.bat`, og fyller inn egne innstillinger.

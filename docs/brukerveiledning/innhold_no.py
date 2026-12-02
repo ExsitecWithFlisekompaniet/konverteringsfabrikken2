@@ -482,7 +482,7 @@ def innhold():
     s += [H2('Før første gang')]
     s += [avkrysning([
         '<b>Git for Windows</b> er installert på migreringsserveren (git-scm.com/download/win). Standardvalgene i installasjonen er riktige. Mangler Git, tilbyr programmet å åpne nedlastingssiden.',
-        '<b>Repoet finnes på GitHub:</b> <font name="Mono" size="9">github.com/ExsitecWithFlisekompaniet/konverteringsfabrikken</font>, opprettet som Private og helt tomt, altså uten README, .gitignore eller lisens.',
+        '<b>Repoet finnes på GitHub:</b> <font name="Mono" size="9">github.com/ExsitecWithFlisekompaniet/konverteringsfabrikken2</font>, opprettet som Private og helt tomt, altså uten README, .gitignore eller lisens.',
         '<b>Du har tilgang</b> til repoet med en GitHub-bruker.',
     ])]
     s += [H2('Slik gjør du det')]
@@ -509,7 +509,7 @@ def innhold():
     s += [P('Skal en kollega bruke eller videreutvikle programmet, gir du tilgang til repoet på GitHub, og kollegaen henter (kloner) det til sin egen maskin. Ikke gi bort din egen programmappe: den inneholder logger og innstillinger, og koblingen i mappen har ditt navn og din e-post som forfatter.')]
     s += [P('<b>Gi tilgang</b> (gjøres av deg på github.com):')]
     s += [liste([
-        'Åpne repoet <font name="Mono" size="9">github.com/ExsitecWithFlisekompaniet/konverteringsfabrikken</font> og velg <b>Settings</b>.',
+        'Åpne repoet <font name="Mono" size="9">github.com/ExsitecWithFlisekompaniet/konverteringsfabrikken2</font> og velg <b>Settings</b>.',
         'Velg <b>Collaborators and teams</b> (eller <b>Collaborators</b>) og <b>Add people</b>. Søk opp kollegaens GitHub-brukernavn eller e-post.',
         'Velg rolle: <b>Read</b> hvis kollegaen bare skal bruke programmet (kan klone, men ikke pushe), eller <b>Write</b> hvis kollegaen skal utvikle videre og pushe nye versjoner.',
         'Kollegaen får en e-post med invitasjonen og må godta den før kloningen virker.',
@@ -519,7 +519,7 @@ def innhold():
         'Installer Git for Windows (git-scm.com/download/win).',
         'Åpne ledeteksten og kjør kommandoen under. Første gang åpnes et påloggingsvindu: logg inn med <b>din egen</b> GitHub-bruker.',
     ], True)]
-    s += [kode('git clone https://github.com/ExsitecWithFlisekompaniet/konverteringsfabrikken.git C:\\Exsitec\\Konverteringsfabrikken')]
+    s += [kode('git clone https://github.com/ExsitecWithFlisekompaniet/konverteringsfabrikken2.git C:\\Exsitec\\Konverteringsfabrikken')]
     s += [liste([
         'Dobbeltklikk <font name="Mono" size="9">build.bat</font> i mappen for å lage <font name="Mono" size="9">Konverteringsfabrikken.exe</font>. Exe-filen ligger ikke på GitHub.',
         'Dobbeltklikk <font name="Mono" size="9">lag_snarvei.bat</font> for å få en snarvei på skrivebordet.',
