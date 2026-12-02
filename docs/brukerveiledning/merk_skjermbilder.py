@@ -8,7 +8,8 @@ HER = os.path.dirname(os.path.abspath(__file__))
 RAA = sys.argv[1]
 UT = os.path.join(HER, 'bilder')
 os.makedirs(UT, exist_ok=True)
-FONT = ImageFont.truetype('/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf', 13)
+_POPPINS = [p for p in ('/usr/share/fonts/truetype/google-fonts/Poppins-Bold.ttf', os.path.join(HER, 'fonter', 'Poppins-Bold.ttf')) if os.path.exists(p)]
+FONT = ImageFont.truetype(_POPPINS[0], 13)
 ORANSJE = (232, 93, 4)
 
 
@@ -17,7 +18,8 @@ def plass(nr, x, y, b, h):
     if nr in (2, 20): return x + b - 18, y + 14
     if nr in (8,): return x + b - 10, y + 10
     if nr in (9, 10, 16): return x + b - 6, y + 6
-    if nr in (6, 7, 18, 19): return x + b // 2, y - 9
+    if nr in (6, 18, 19): return x + b // 2, y - 9
+    if nr == 1: return x - 8, y + h // 2   # versjonen: i mellomrommet etter tittelen (1.103)
     if nr in (22, 23): return x + b // 2, y + h + 9
     if nr in (4, 5): return x + b - 8, y - 6
     if nr == 11: return x + 40, y + h // 2
@@ -44,6 +46,6 @@ def merk(navn, kode, ut):
 for kode in ('no', 'sv', 'da', 'en'):
     merk('vindu', kode, 'vindu_merket_%s.png')
     merk('tilkobling', kode, 'tilkobling_merket_%s.png')
-    for navn in ('prosjekt', 'pushdialog', 'gjenopprett', 'mapping', 'feilvindu', 'dataimport', 'tilkobling_nxt', 'import_nxt', 'tilkobling_m3fil', 'import_m3fil', 'logo'):
+    for navn in ('prosjekt', 'pushdialog', 'gjenopprett', 'mapping', 'feilvindu', 'dataimport', 'tilkobling_nxt', 'import_nxt', 'tilkobling_m3fil', 'import_m3fil', 'logo', 'tilkobling_eget', 'import_eget'):
         shutil.copy(os.path.join(RAA, '%s_%s.png' % (navn, kode)), os.path.join(UT, '%s_%s.png' % (navn, kode)))
     print('ok', kode)

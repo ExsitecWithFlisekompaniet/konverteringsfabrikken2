@@ -1057,6 +1057,33 @@ public static class Test
     }
 
     // 1.85: biblioteket med Fra system og malprosjektet uten kilder
+    /// <summary>Fra 1.102: navnet på et eget Fra system står i stedet for «M3» i tekstene.</summary>
+    static void TestKildesystem()
+    {
+        string gammel = Sprak.Kode;
+        try
+        {
+            Sprak.Sett("no");
+            Sprak.Kildesystem = null;
+            Er(Sprak.T("Avstem M3 mot Visma Business"), "Avstem M3 mot Visma Business", "kildesystem: uten eget system står M3");
+            Er(Sprak.KildeNavn, "M3", "kildesystem: KildeNavn uten eget system");
+            Sprak.Kildesystem = "On Property";
+            Er(Sprak.T("Avstem M3 mot Visma Business"), "Avstem On Property mot Visma Business", "kildesystem: knappen Avstem");
+            Er(Sprak.T("M3-database"), "On Property-database", "kildesystem: M3- foran et ord");
+            Er(Sprak.T("Kildekolonnen {0} finnes ikke i M3-spørringen", "OKCUNO M3"), "Kildekolonnen OKCUNO M3 finnes ikke i On Property-spørringen", "kildesystem: argumentene byttes ikke");
+            Er(Sprak.ByttKilde("PrM3b M3FIL {M3}OCUSMA M3BE M3"), "PrM3b M3FIL {M3}OCUSMA M3BE On Property", "kildesystem: bare M3 som eget ord");
+            Er(Sprak.KildeNavn, "On Property", "kildesystem: KildeNavn");
+            Sprak.Sett("en");
+            Er(Sprak.T("Avstem M3 mot Visma Business"), "Reconcile On Property with Visma Business", "kildesystem: også på engelsk");
+            Sprak.Sett("no");
+            Er(Sprak.BeholdM3.All(Sprak.Finnes) + "", "True", "kildesystem: unntakene finnes i SprakTekster");
+            Er(Sprak.T("M3 (fil)"), "M3 (fil)", "kildesystem: valget M3 (fil) beholdes");
+            Sprak.Kildesystem = "  ";
+            Er(Sprak.KildeNavn, "M3", "kildesystem: blankt navn = M3");
+        }
+        finally { Sprak.Kildesystem = null; Sprak.Sett(gammel); }
+    }
+
     static void TestFraSystemer(string ekteRot)
     {
         string rot = Path.Combine(Path.GetTempPath(), "kf_frasys_" + Guid.NewGuid().ToString("N"));
@@ -1663,6 +1690,7 @@ public static class Test
         TestProsjekter();
         TestKundeLogo();
         TestFraSystemer(rot);
+        TestKildesystem();
         Console.WriteLine(feil == 0 ? "\nALLE TESTER OK" : "\n" + feil + " TESTER FEILET");
         return feil;
     }

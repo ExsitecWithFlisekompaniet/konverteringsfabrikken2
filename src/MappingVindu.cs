@@ -344,7 +344,7 @@ namespace Konverteringsfabrikken
             Tema.StilTabell(grid);
             grid.CellBorderStyle = DataGridViewCellBorderStyle.Single;
             grid.DefaultCellStyle.Font = Tema.Skrift(9.5f);
-            string m3Overskrift = fraFil ? T("Importfil ({0})", this.importFil.Length == 0 ? T("ikke valgt") : Path.GetFileName(this.importFil)) : "M3";
+            string m3Overskrift = fraFil ? T("Importfil ({0})", this.importFil.Length == 0 ? T("ikke valgt") : Path.GetFileName(this.importFil)) : Sprak.KildeNavn;
             // Første kolonne: feltnavnet slik brukerne ser det i Visma Business, på valgt språk (fra konfig\vb_feltnavn.csv). Kan ikke redigeres.
             feltnavn = VbFeltnavn.Les(VbFeltnavn.Fil);
             var navnKolonne = new DataGridViewTextBoxColumn { Name = "Navn", HeaderText = T("Navn i Visma Business"), FillWeight = 24, ReadOnly = true, SortMode = DataGridViewColumnSortMode.NotSortable };

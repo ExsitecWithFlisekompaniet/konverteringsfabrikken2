@@ -82,6 +82,8 @@ namespace Konverteringsfabrikken
 
 
             Sprak.Sett(inn.Sprak);
+            // Fra 1.102: med et eget Fra system (f.eks. On Property) står navnet i stedet for «M3» i alle tekster
+            Sprak.Kildesystem = inn.ErM3 || inn.ErMal ? null : inn.FraSystemVisning;
             VelgSitat();
 
             ByggVindu();
@@ -135,7 +137,7 @@ namespace Konverteringsfabrikken
             var topp = new Panel { Dock = DockStyle.Top, Height = 58, BackColor = Tema.Navigasjon };
             var tittel = new Label { Text = "Konverteringsfabrikken", ForeColor = Tema.Tekst, Font = Tema.Halvfet(15f), AutoSize = true, Location = new Point(16, 5) };
             topp.Controls.Add(tittel);
-            var versjon = new Label { Text = T("versjon {0}", Versjon.Nummer), ForeColor = Tema.NavDempet, Font = Tema.Skrift(10f), AutoSize = true, Location = new Point(16 + tittel.PreferredWidth + 4, 13) };
+            var versjon = new Label { Name = "versjon", Text = T("versjon {0}", Versjon.Nummer), ForeColor = Tema.NavDempet, Font = Tema.Skrift(10f), AutoSize = true, Location = new Point(16 + tittel.PreferredWidth + 4, 13) };
             topp.Controls.Add(versjon);
             // Fra 1.100: Push til GitHub står her, der statusteksten («pushet til GitHub» / «ikke pushet til GitHub») sto før.
             // Knappen heter «Ikke Pushet til GitHub»; «Ikke» er rødt før push og usynlig (knappens farge) etter (OppdaterPushStatus).
@@ -344,13 +346,15 @@ namespace Konverteringsfabrikken
             topp.Controls.Add(logo);
             EventHandler plasserSitat = (s, e) =>
             {
-                int fra = Math.Max(Math.Max(github.Right, versjon.Right), 470) + 30;
+                // Fra 1.105 også undertittelen, så en lang undertittel (prosjekt, Fra system, språk) ikke havner under logoen
+                int fra = Math.Max(Math.Max(github.Right, versjon.Right), Math.Max(470, undertittel.Right)) + 30;
                 int midt = (topp.ClientSize.Width - logo.Width) / 2;
                 logo.Location = new Point(Math.Max(fra - 20, Math.Min(midt, byttProsjekt.Left - 20 - logo.Width)), (topp.Height - logo.Height) / 2);
                 fra = logo.Right + 20;
                 sitat.Bounds = new Rectangle(fra, 6, Math.Max(0, byttProsjekt.Left - 20 - fra), 46);
             };
             topp.Resize += plasserSitat;
+            undertittel.SizeChanged += plasserSitat;   // AutoSize: bredden er ny først etter TextChanged
             plasserSitat(null, null);
             valgLinje = valg;
             valgLinje2 = valg2;
@@ -774,6 +778,8 @@ namespace Konverteringsfabrikken
         private Button Stor(string tekst, EventHandler klikk, int bredde)
         {
             var b = new NxtKnapp(KnappStil.Hoved) { Text = tekst, Width = bredde, Height = 36, Font = Tema.Halvfet(9.5f) };
+            // Fra 1.105: bredere når teksten er lengre, f.eks. «Avstem On Property mot Visma Business» med et eget Fra system
+            b.Width = Math.Max(bredde, TextRenderer.MeasureText(tekst, b.Font).Width + 36);
             b.Click += klikk;
             handlinger.Add(b);
             return b;
@@ -1344,7 +1350,7 @@ namespace Konverteringsfabrikken
                 if (dt != null)
                 {
                     int f = dt.AsEnumerable().Count(r => !string.IsNullOrEmpty(r.Field<string>("_Feil")));
-                    string kilde = inn.FraFil(s.Id) ? T("filen {0}", Path.GetFileName(inn.Kilde(s.Id).Fil)) : "M3";
+                    string kilde = inn.FraFil(s.Id) ? T("filen {0}", Path.GetFileName(inn.Kilde(s.Id).Fil)) : Sprak.KildeNavn;
                     new Tabellvindu(T("Forhåndsvisning – {0} → Visma NXT {1}", s.KnappTekst, s.NxtTabell),
                         T("De første {0} radene fra {2}, slik de sendes til Visma NXT (kolonnene har feltnavnene i NXT). {1} rader har merknader i kolonnen _Feil. Ingenting er sendt.", dt.Rows.Count, f, kilde), dt).Show(this);
                 }
@@ -1355,7 +1361,7 @@ namespace Konverteringsfabrikken
             if (dt != null)
             {
                 int feil = dt.AsEnumerable().Count(r => !string.IsNullOrEmpty(r.Field<string>("_Feil")));
-                string fra = inn.FraFil(s.Id) ? T("filen {0}", Path.GetFileName(inn.Kilde(s.Id).Fil)) : "M3";
+                string fra = inn.FraFil(s.Id) ? T("filen {0}", Path.GetFileName(inn.Kilde(s.Id).Fil)) : Sprak.KildeNavn;
                 new Tabellvindu(T("Forhåndsvisning – {0} → {1}", s.KnappTekst, s.MaalTabell),
                     T("De første {0} radene fra {2}, slik de blir i Visma Business. {1} rader har merknader i kolonnen _Feil. Ingenting er skrevet.", dt.Rows.Count, feil, fra), dt).Show(this);
             }

@@ -272,7 +272,7 @@ namespace Konverteringsfabrikken
                 }
                 else
                 {
-                    k.Navn = "M3";
+                    k.Navn = Sprak.KildeNavn;   // M3, eller navnet på et eget Fra system (1.102)
                     string sql;
                     if (topp < 0) sql = "SELECT TOP 0 * FROM (" + s.KildeSql + ") q";
                     else if (topp > 0) sql = string.Format("SELECT TOP ({0}) * FROM ({1}) q", topp, s.KildeSql);
@@ -987,10 +987,11 @@ namespace Konverteringsfabrikken
                 tf.MeldIngenTreff();
             }
             int avvik = dt.AsEnumerable().Count(r => (string)r["Status"] != "OK");
-            int filer = dt.AsEnumerable().Select(r => (string)r["Kilde"]).Distinct().Count(x => x != "M3");
+            string sqlKilde = inn.ErM3 ? "M3" : inn.FraSystemVisning;   // som kildeNavn over (fra 1.102 også for egne Fra system)
+            int filer = dt.AsEnumerable().Select(r => (string)r["Kilde"]).Distinct().Count(x => x != sqlKilde);
             if (avvik == 0) Logg.Ok(T("Avstemming: alle {0} kontrollpunkter stemmer", dt.Rows.Count));
             else Logg.Advarsel(T("Avstemming: {0} av {1} kontrollpunkter har avvik", avvik, dt.Rows.Count));
-            if (filer > 0) Logg.Info("  " + T("{0} kontroller er avstemt mot fil i stedet for M3 (se kolonnen Kilde)", dt.AsEnumerable().Count(r => (string)r["Kilde"] != "M3")));
+            if (filer > 0) Logg.Info("  " + T("{0} kontroller er avstemt mot fil i stedet for M3 (se kolonnen Kilde)", dt.AsEnumerable().Count(r => (string)r["Kilde"] != sqlKilde)));
             return dt;
         }
 

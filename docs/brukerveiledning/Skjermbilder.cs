@@ -23,7 +23,7 @@ public static class Skjermbilder
     // Nummer i veiledningen → navnet på kontrollen i HovedVindu
     static readonly string[][] Merker =
     {
-        new[] { "1", "github" }, new[] { "2", "fraSkap" }, new[] { "3", "knapperFra" }, new[] { "4", "cbProve" },
+        new[] { "1", "versjon" }, new[] { "2", "fraSkap" }, new[] { "3", "knapperFra" }, new[] { "4", "cbProve" },
         new[] { "5", "cbTriggere" }, new[] { "6", "veiledning" }, new[] { "7", "github" }, new[] { "8", "sitat" },
         new[] { "9", "steg" }, new[] { "10", "vis" }, new[] { "11", "status" }, new[] { "12", "bunn" }, new[] { "13", "aktivitet" },
         new[] { "14", "cbSprak" }, new[] { "15", "kilde" }, new[] { "16", "mapping" }, new[] { "17", "faner" }, new[] { "18", "backup" }, new[] { "19", "valider" }, new[] { "20", "tilSkap" }, new[] { "21", "knapperTil" }, new[] { "22", "byttProsjekt" }, new[] { "23", "kundeLogo" }
@@ -52,12 +52,18 @@ public static class Skjermbilder
             string kode = Sprak.Koder[i];
             if (Sprak.Kode != kode) { Console.WriteLine("FEIL: språket ble ikke byttet til " + kode); return 1; }
             // Aktivitetsvinduet viser oppstartslinjene på språket som vises
-            var logg = (TextBox)typeof(HovedVindu).GetField("loggBoks", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(f);
-            logg.Clear();
-            logg.AppendText("10:15:02 " + Sprak.T("INFO").PadRight(5) + " " + Sprak.T("Lastet {0} steg og {1} avstemmingskontroller fra mapping-mappen", 13, 12) + Environment.NewLine);
-            logg.AppendText("10:15:02 " + Sprak.T("INFO").PadRight(5) + " " + Sprak.T("Konverteringsfabrikken {0} startet. Loggfil: {1}", Versjon.Nummer, @"C:\Exsitec\Konverteringsfabrikken\logg\KF_20261026_101502.log") + Environment.NewLine);
-            logg.AppendText("10:15:40 OK    " + Sprak.T("M3: database {0}, {1:N0} kunder i firma {2}", "M3BE", 1834, 100) + Environment.NewLine);
-            logg.AppendText("10:15:40 OK    " + Sprak.T("Visma Business: database {0}", "F0001") + Environment.NewLine);
+            // Fra 1.103 også aktivitetsvinduet på Tilkobling-fanen (loggBoks2), så bildet ikke viser midlertidige stier
+            foreach (var loggNavn in new[] { "loggBoks", "loggBoks2" })
+            {
+                var lf = typeof(HovedVindu).GetField(loggNavn, BindingFlags.NonPublic | BindingFlags.Instance);
+                var logg = lf == null ? null : lf.GetValue(f) as TextBox;
+                if (logg == null) continue;
+                logg.Clear();
+                logg.AppendText("10:15:02 " + Sprak.T("INFO").PadRight(5) + " " + Sprak.T("Lastet {0} steg og {1} avstemmingskontroller fra mapping-mappen", 13, 12) + Environment.NewLine);
+                logg.AppendText("10:15:02 " + Sprak.T("INFO").PadRight(5) + " " + Sprak.T("Konverteringsfabrikken {0} startet. Loggfil: {1}", Versjon.Nummer, @"C:\Exsitec\Konverteringsfabrikken\Prosjekter\Eksempelkunde AS\logg\KF_20261026_101502.log") + Environment.NewLine);
+                logg.AppendText("10:15:40 OK    " + Sprak.T("M3: database {0}, {1:N0} kunder i firma {2}", "M3BE", 1834, 100) + Environment.NewLine);
+                logg.AppendText("10:15:40 OK    " + Sprak.T("Visma Business: database {0}", "F0001") + Environment.NewLine);
+            }
             Pump(300);
             // Fanene (fra 1.37): Import-fanen er hovedbildet, Tilkobling og utvalg får eget bilde med nummer 2 og 3
             var faner = (NxtFaner)typeof(HovedVindu).GetField("faner", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(f);
@@ -192,6 +198,44 @@ public static class Skjermbilder
         // Tilbake til norsk, så programmappens innstillinger står som før
         bytt.Invoke(f, new object[] { 0 });
         f.Close();
+        Pump(300);
+
+        // Fra 1.105: eget Fra system (On Property) – Tilkobling og Import, der navnet står i stedet for M3
+        string eget = Path.Combine(args[0], Prosjekter.MappeNavn, "Eksempel On Property");
+        if (Directory.Exists(eget))
+        {
+            string forrigeProsjekt = Program.ProsjektMappe;
+            Program.ProsjektMappe = eget;
+            foreach (var kode in Sprak.Koder)
+            {
+                var egetInn = Innstillinger.Les(Program.KonfigFil);
+                egetInn.Sprak = kode;
+                egetInn.LagreSprak(Program.KonfigFil);
+                var g = new HovedVindu { StartPosition = FormStartPosition.Manual, Location = new Point(0, 0), Size = new Size(1560, 860) };
+                g.Show(); Pump(1500);
+                foreach (var loggNavn in new[] { "loggBoks", "loggBoks2" })
+                {
+                    var lf = typeof(HovedVindu).GetField(loggNavn, BindingFlags.NonPublic | BindingFlags.Instance);
+                    var logg = lf == null ? null : lf.GetValue(g) as TextBox;
+                    if (logg == null) continue;
+                    logg.Clear();
+                    logg.AppendText("10:15:02 " + Sprak.T("INFO").PadRight(5) + " " + Sprak.T("Lastet {0} steg og {1} avstemmingskontroller fra mapping-mappen", 13, 12) + Environment.NewLine);
+                    logg.AppendText("10:15:02 " + Sprak.T("INFO").PadRight(5) + " " + Sprak.T("Konverteringsfabrikken {0} startet. Loggfil: {1}", Versjon.Nummer, @"C:\Exsitec\Konverteringsfabrikken\Prosjekter\Eksempel On Property\logg\KF_20261202_101502.log") + Environment.NewLine);
+                }
+                var fanerG = (NxtFaner)typeof(HovedVindu).GetField("faner", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(g);
+                var tipsG = (ToolTip)typeof(HovedVindu).GetField("tips", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(g);
+                tipsG.Active = false;
+                fanerG.Velg(0); Pump(500);
+                Lagre(g, Path.Combine(ut, "tilkobling_eget_" + kode + ".png"));
+                fanerG.Velg(1); Pump(500);
+                Lagre(g, Path.Combine(ut, "import_eget_" + kode + ".png"));
+                tipsG.Active = true;
+                g.Close(); Pump(300);
+                Console.WriteLine("OK eget Fra system " + kode);
+            }
+            Program.ProsjektMappe = forrigeProsjekt;
+            Sprak.Kildesystem = null;
+        }
         if (manglerTips.Count > 0)
         {
             foreach (var m in manglerTips.Distinct()) Console.WriteLine("MANGLER VERKTØYTIPS: " + m);

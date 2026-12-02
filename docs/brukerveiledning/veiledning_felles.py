@@ -17,17 +17,30 @@ HER = os.path.dirname(os.path.abspath(__file__))
 import re as _re
 VERSJON = _re.search(r'Nummer\s*=\s*"([^"]+)"', open(os.path.join(HER, '..', '..', 'src', 'Versjon.cs'), encoding='utf-8').read()).group(1)
 
-G = '/usr/share/fonts/truetype/google-fonts/'
-C = '/usr/share/fonts/truetype/crosextra/'
-pdfmetrics.registerFont(TTFont('Poppins', G + 'Poppins-Regular.ttf'))
-pdfmetrics.registerFont(TTFont('Poppins-Light', G + 'Poppins-Light.ttf'))
-pdfmetrics.registerFont(TTFont('Poppins-Medium', G + 'Poppins-Medium.ttf'))
-pdfmetrics.registerFont(TTFont('Poppins-Bold', G + 'Poppins-Bold.ttf'))
-pdfmetrics.registerFont(TTFont('Carlito', C + 'Carlito-Regular.ttf'))
-pdfmetrics.registerFont(TTFont('Carlito-Bold', C + 'Carlito-Bold.ttf'))
-pdfmetrics.registerFont(TTFont('Carlito-Italic', C + 'Carlito-Italic.ttf'))
-pdfmetrics.registerFont(TTFont('DejaVu', '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf'))
-pdfmetrics.registerFont(TTFont('Mono', '/usr/share/fonts/truetype/liberation/LiberationMono-Regular.ttf'))
+# Fontene finnes på Linux i /usr/share/fonts, og på Windows i fonter\ ved siden av dette skriptet (Poppins og Carlito, OFL,
+# lastet ned fra Google Fonts i 1.103) eller i C:\Windows\Fonts (Segoe UI Symbol for ☐ og Consolas for kode, i stedet for
+# DejaVu Sans og Liberation Mono). Den første filen som finnes, brukes.
+_STEDER = ['/usr/share/fonts/truetype/google-fonts/', '/usr/share/fonts/truetype/crosextra/',
+           '/usr/share/fonts/truetype/dejavu/', '/usr/share/fonts/truetype/liberation/',
+           os.path.join(HER, 'fonter') + os.sep, os.path.join(os.environ.get('WINDIR', 'C:\\Windows'), 'Fonts') + os.sep]
+
+def _font(navn, *filer):
+    for f in filer:
+        for sted in _STEDER:
+            if os.path.exists(sted + f):
+                pdfmetrics.registerFont(TTFont(navn, sted + f))
+                return
+    raise IOError('Fant ikke fonten %s (%s). Se fonter\\ i docs\\brukerveiledning.' % (navn, ', '.join(filer)))
+
+_font('Poppins', 'Poppins-Regular.ttf')
+_font('Poppins-Light', 'Poppins-Light.ttf')
+_font('Poppins-Medium', 'Poppins-Medium.ttf')
+_font('Poppins-Bold', 'Poppins-Bold.ttf')
+_font('Carlito', 'Carlito-Regular.ttf')
+_font('Carlito-Bold', 'Carlito-Bold.ttf')
+_font('Carlito-Italic', 'Carlito-Italic.ttf')
+_font('DejaVu', 'DejaVuSans.ttf', 'seguisym.ttf')
+_font('Mono', 'LiberationMono-Regular.ttf', 'consola.ttf')
 from reportlab.pdfbase.pdfmetrics import registerFontFamily
 registerFontFamily('Carlito', normal='Carlito', bold='Carlito-Bold', italic='Carlito-Italic', boldItalic='Carlito-Bold')
 

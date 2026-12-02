@@ -50,6 +50,7 @@ namespace Konverteringsfabrikken
             while (true)
             {
                 Sprak.Sett(Prosjekter.DialogSprak(Rot));
+                Sprak.Kildesystem = null;   // prosjektvalget viser M3 som valg (fra 1.102)
                 string mappe;
                 using (var d = new ProsjektVindu(Rot))
                 {
